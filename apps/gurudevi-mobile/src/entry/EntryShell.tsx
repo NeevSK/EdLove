@@ -60,6 +60,8 @@ import { FLOOR_PICTURES, FLOOR_PICTURES_WIDE } from '@/generated/floorPictures';
 import { queryClient } from '@/lib/queryClient';
 import { DeepLinkProvider } from '@/providers/DeepLinkProvider';
 import { GurudeviVerger } from '@/runtime/GurudeviVerger';
+import { SOUND_CUES } from '@/interaction/soundCues';
+import { SoundFeedbackProvider } from '@/interaction/soundFeedback';
 import WelcomeConceptPreview from '@/screens/WelcomeConceptPreview';
 import { SanctuaryPulseOverlay } from '@/somatic/SanctuaryPulseOverlay';
 import { useSomaticShake } from '@/somatic/useSomaticShake';
@@ -160,38 +162,41 @@ export function EntryShell() {
                                 <FABProvider>
                                   <MascotProvider config={fireflyMascotConfig}>
                                     <LayoutLoopSentinel name="RootShell" style={styles.root}>
+                                      {/* One sound player for the app; the shared feedback engine decides when it plays. */}
                                       {/* One floor under every screen: the world draws it, verger sets how richly. */}
-                                      <WorldStage>
-                                        <AppVersionGateOverlay />
-                                        <GuestPersistenceNotice />
-                                        <GuestConversionBoundary />
-                                        <PasswordRecoveryBoundary />
-                                        <BootstrapSessionProvider>
-                                          <ColdPushIntentBridge />
-                                          <AppLockOverlay />
-                                          <SessionRouteGate
-                                            appServices={<AuthenticatedAppServices />}
-                                          >
-                                            <EntryStack />
-                                          </SessionRouteGate>
-                                        </BootstrapSessionProvider>
-                                        <SanctuaryPulseOverlay
-                                          visible={isBreathingOpen}
-                                          onDismiss={() => setBreathingOpen(false)}
-                                          isPlayfulMode={true}
-                                          onSessionComplete={(seconds) => {
-                                            void inMemoryHealthAdapter.recordMindfulSession(
-                                              seconds,
-                                            );
-                                            sensoryFeedback.emit('success');
-                                          }}
-                                        />
-                                        <WorldMomentHost />
-                                        <ToastHost bottomOffset={120} />
-                                        {/* Typing: our keypad for numbers, and the bar above the phone's keyboard. */}
-                                        <KeypadHost />
-                                        <TypingBar />
-                                      </WorldStage>
+                                      <SoundFeedbackProvider sources={SOUND_CUES}>
+                                        <WorldStage>
+                                          <AppVersionGateOverlay />
+                                          <GuestPersistenceNotice />
+                                          <GuestConversionBoundary />
+                                          <PasswordRecoveryBoundary />
+                                          <BootstrapSessionProvider>
+                                            <ColdPushIntentBridge />
+                                            <AppLockOverlay />
+                                            <SessionRouteGate
+                                              appServices={<AuthenticatedAppServices />}
+                                            >
+                                              <EntryStack />
+                                            </SessionRouteGate>
+                                          </BootstrapSessionProvider>
+                                          <SanctuaryPulseOverlay
+                                            visible={isBreathingOpen}
+                                            onDismiss={() => setBreathingOpen(false)}
+                                            isPlayfulMode={true}
+                                            onSessionComplete={(seconds) => {
+                                              void inMemoryHealthAdapter.recordMindfulSession(
+                                                seconds,
+                                              );
+                                              sensoryFeedback.emit('success');
+                                            }}
+                                          />
+                                          <WorldMomentHost />
+                                          <ToastHost bottomOffset={120} />
+                                          {/* Typing: our keypad for numbers, and the bar above the phone's keyboard. */}
+                                          <KeypadHost />
+                                          <TypingBar />
+                                        </WorldStage>
+                                      </SoundFeedbackProvider>
                                     </LayoutLoopSentinel>
                                   </MascotProvider>
                                 </FABProvider>
