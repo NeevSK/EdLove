@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @repo/ui/components/web — the same generic components for the web, as plain DOM.
  *
  *   import { Button, Row, Section, Text } from '@repo/ui/components/web';
@@ -176,3 +176,4 @@ export {
 } from './ScrollArea/ScrollArea';
 
 export { Radar, type RadarProps } from './Radar/Radar';
+export { feel } from './feel';

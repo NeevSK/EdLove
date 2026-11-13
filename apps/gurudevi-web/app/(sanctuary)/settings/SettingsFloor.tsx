@@ -365,7 +365,9 @@ export function SettingsFloor({
   const fidelity = useWebFidelity();
 
   // Sensory & Notification preferences (aligned with mobile AppSettingsScreen.shared)
-  const [soundEnabled, setSoundEnabled] = useState(() => readStoredBool('gurudevi_sound_enabled', true));
+  // Sensory & Notification preferences (aligned with mobile AppSettingsScreen.shared)
+  // Sounds start off, as on the phone; the kit's feedback reads the same key.
+  const [soundEnabled, setSoundEnabled] = useState(() => readStoredBool('gurudevi_sound_enabled', false));
   const [quietMode, setQuietMode] = useState(() => readStoredBool('gurudevi_quiet_mode', false));
   const [pushNotifications, setPushNotifications] = useState(() =>
     readStoredBool('gurudevi_notif_push', true),
@@ -482,8 +484,14 @@ export function SettingsFloor({
             if (s.language && typeof s.language === 'string') {
               setLanguage(s.language as 'en' | 'si' | 'ta');
             }
-            if (typeof s.soundEnabled === 'boolean') setSoundEnabled(s.soundEnabled);
-            if (typeof s.quietMode === 'boolean') setQuietMode(s.quietMode);
+            if (typeof s.soundEnabled === 'boolean') {
+              setSoundEnabled(s.soundEnabled);
+              localStorage.setItem('gurudevi_sound_enabled', String(s.soundEnabled));
+            }
+            if (typeof s.quietMode === 'boolean') {
+              setQuietMode(s.quietMode);
+              localStorage.setItem('gurudevi_quiet_mode', String(s.quietMode));
+            }
             if (typeof s.pushNotifications === 'boolean') setPushNotifications(s.pushNotifications);
             if (typeof s.dailyReflections === 'boolean') setDailyReflections(s.dailyReflections);
             if (typeof s.communityAlerts === 'boolean') setCommunityAlerts(s.communityAlerts);

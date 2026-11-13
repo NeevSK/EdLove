@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { getToasts, subscribeToasts, type ToastItem, toast } from '../../shared/toasts';
 import { Button } from '../Button/Button';
+import { feel } from '../feel';
 import { WaitingSign } from '../WaitingSign/WaitingSign';
 
 const none = () => [] as const;
@@ -134,6 +135,16 @@ function Toast({
  */
 export function ToastHost() {
   const items = useSyncExternalStore(subscribeToasts, getToasts, none);
+  const felt = useRef(new Set<number>());
+  // Each new toast is felt once, as on the phone: success and failure only.
+  useEffect(() => {
+    for (const item of items) {
+      if (felt.current.has(item.id)) continue;
+      felt.current.add(item.id);
+      if (item.tone === 'success') feel('success');
+      else if (item.tone === 'danger') feel('error');
+    }
+  }, [items]);
   const [heights, setHeights] = useState<Record<number, number>>({});
   const [fanned, setFanned] = useState(false);
   const measure = useCallback(
