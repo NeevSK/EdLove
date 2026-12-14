@@ -39,7 +39,7 @@ export function WelcomeStage(props?: WelcomeStageProps) {
     const currentHost = typeof window !== 'undefined' ? window.location.host : '';
     const onExploreHost = classifyGurudeviHost(currentHost) === 'explore';
 
-    if (onExploreHost || typeof window === 'undefined') {
+    if (!isSanctuaryMode || onExploreHost || typeof window === 'undefined') {
       navigator.follow(targetPath, 'welcome', 'replace');
     } else {
       const exploreSelfUrl = resolveSurfaceUrl('explore', targetPath);

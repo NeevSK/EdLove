@@ -48,4 +48,17 @@ describe('Surface URLs Engine', () => {
       'http://sanctuary.localhost:8080/welcome',
     );
   });
+
+  it('keeps Cloudflare Pages preview/staging hosts on pages.dev', () => {
+    const opts = { host: '0e7b9f9c.gurudevi-explore.pages.dev', protocol: 'https:' };
+    expect(resolveSurfaceUrl('explore', '/self?intro=complete', opts)).toBe(
+      'https://0e7b9f9c.gurudevi-explore.pages.dev/self?intro=complete',
+    );
+    expect(resolveSurfaceUrl('public', '/status', opts)).toBe(
+      'https://gurudevi-public.pages.dev/status',
+    );
+    expect(resolveSurfaceUrl('sanctuary', '/sign-in', opts)).toBe(
+      'https://gurudevi-sanctuary.pages.dev/sign-in',
+    );
+  });
 });

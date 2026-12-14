@@ -12,6 +12,7 @@
  */
 
 import {
+  classifyPagesDevHost,
   EXPLORE_GURUDEVI_HOST,
   isLocalPreviewHost,
   PUBLIC_GURUDEVI_HOST,
@@ -111,6 +112,25 @@ export function resolveSurfaceUrl(
         return `${proto}://sanctuary.localhost${portSuffix}${cleanPath}`;
       case 'explore':
         return `${proto}://explore.localhost${portSuffix}${cleanPath}`;
+    }
+  }
+
+  // 2b. Cloudflare Pages preview/staging hosts (*.pages.dev)
+  if (activeHost) {
+    const pagesSurface = classifyPagesDevHost(activeHost);
+    if (pagesSurface !== null) {
+      if (pagesSurface === surface) {
+        const cleanHost = activeHost.replace(/:\d+$/, '');
+        return `https://${cleanHost}${cleanPath}`;
+      }
+      switch (surface) {
+        case 'public':
+          return `https://gurudevi-public.pages.dev${cleanPath}`;
+        case 'sanctuary':
+          return `https://gurudevi-sanctuary.pages.dev${cleanPath}`;
+        case 'explore':
+          return `https://gurudevi-explore.pages.dev${cleanPath}`;
+      }
     }
   }
 

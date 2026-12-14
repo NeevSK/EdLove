@@ -143,6 +143,16 @@ export function extractSchoolSubdomain(hostname: string): string | null {
   return subdomain;
 }
 
+export function classifyPagesDevHost(
+  hostname: string,
+): 'public' | 'sanctuary' | 'explore' | null {
+  const normalized = normalizeHostname(hostname);
+  if (/^([a-z0-9-]+\.)?gurudevi-public\.pages\.dev$/.test(normalized)) return 'public';
+  if (/^([a-z0-9-]+\.)?gurudevi-sanctuary\.pages\.dev$/.test(normalized)) return 'sanctuary';
+  if (/^([a-z0-9-]+\.)?gurudevi-explore\.pages\.dev$/.test(normalized)) return 'explore';
+  return null;
+}
+
 export function classifyGurudeviHost(hostname: string): GurudeviHost {
   const normalizedHostname = normalizeHostname(hostname);
   if (
@@ -161,6 +171,8 @@ export function classifyGurudeviHost(hostname: string): GurudeviHost {
     return 'sanctuary';
   if (normalizedHostname === EXPLORE_GURUDEVI_HOST || normalizedHostname === 'explore.localhost')
     return 'explore';
+  const pagesDevSurface = classifyPagesDevHost(normalizedHostname);
+  if (pagesDevSurface !== null) return pagesDevSurface;
   if (extractSchoolSubdomain(normalizedHostname) !== null) return 'school';
   return 'other';
 }

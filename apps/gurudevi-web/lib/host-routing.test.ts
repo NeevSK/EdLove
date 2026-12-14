@@ -242,4 +242,11 @@ describe('Subdomain Host-Routing for Edge Media', () => {
       kind: 'allow',
     });
   });
+
+  it('classifies Cloudflare Pages preview and production hosts', () => {
+    expect(classifyGurudeviHost('gurudevi-explore.pages.dev')).toBe('explore');
+    expect(classifyGurudeviHost('0e7b9f9c.gurudevi-explore.pages.dev')).toBe('explore');
+    expect(classifyGurudeviHost('gurudevi-sanctuary.pages.dev')).toBe('sanctuary');
+    expect(classifyGurudeviHost('gurudevi-public.pages.dev')).toBe('public');
+  });
 });

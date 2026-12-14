@@ -245,7 +245,7 @@ export function SupportHub({
                 href={config.bannerNotice.actionHref}
                 target={config.bannerNotice.isExternal ? '_blank' : undefined}
                 rel={config.bannerNotice.isExternal ? 'noopener noreferrer' : undefined}
-                className="inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-6 py-2.5 font-sans text-xs font-bold text-paper-light hover:bg-lotus transition-colors"
+                className="inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-6 py-2.5 font-sans text-xs font-bold text-white hover:bg-lotus transition-colors"
               >
                 {config.bannerNotice.actionLabel ?? 'Open Surface ↗'}
               </a>
@@ -511,7 +511,7 @@ export function SupportHub({
                       href={guide.primaryAction.href}
                       target={guide.primaryAction.isExternal ? '_blank' : undefined}
                       rel={guide.primaryAction.isExternal ? 'noopener noreferrer' : undefined}
-                      className="inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-6 py-2.5 font-sans text-xs font-bold text-paper-light hover:bg-lotus transition-colors"
+                      className="inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-6 py-2.5 font-sans text-xs font-bold text-white hover:bg-lotus transition-colors"
                     >
                       {guide.primaryAction.label}
                     </a>
@@ -735,7 +735,7 @@ export function SupportHub({
                     href={track.ctaHref}
                     target={track.isExternal ? '_blank' : undefined}
                     rel={track.isExternal ? 'noopener noreferrer' : undefined}
-                    className="inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-6 py-2.5 font-sans text-xs font-bold text-paper-light hover:bg-lotus transition-colors"
+                    className="inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-6 py-2.5 font-sans text-xs font-bold text-white hover:bg-lotus transition-colors"
                   >
                     {track.ctaLabel}
                   </a>
