@@ -3,7 +3,7 @@
  * Polymath Platform: Sovereign Dual-Engine Typechecker
  * 
  * Orchestrates:
- * 1. Primary Engine (`tsgo` / `tsc`): Official multi-threaded Go-based compiler in TypeScript 7.1.0-beta.
+ * 1. Primary Engine (`tsgo` / `tsc`): Official multi-threaded Go-based compiler in TypeScript 7.1.1-rc.
  *    Full composite project reference awareness, declaration emission, and cross-platform reliability.
  * 2. Velocity Engine (`tsrs`): High-throughput, zero-GC Rust type checker (oxc-project).
  *    Optimized for Linux/WSL2, CI runners (Dagger alpine containers), and sub-second fast feedback.

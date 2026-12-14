@@ -11,7 +11,8 @@ const STALE_BUILD =
   /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Unable to preload CSS/i;
 
 export function isStaleBuildError(error: unknown): boolean {
-  return error instanceof Error && STALE_BUILD.test(error.message);
+  const isError = typeof Error.isError === 'function' ? Error.isError(error) : error instanceof Error;
+  return isError && STALE_BUILD.test((error as Error).message);
 }
 
 /** Reloads once for a stale build; false when it already tried recently. */

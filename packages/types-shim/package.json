@@ -21,7 +21,7 @@
     "@repo/eslint-config": "workspace:^",
     "@repo/typescript-config": "workspace:*",
     "eslint": "^10.15.0",
-    "typescript": "7.1.0-beta",
+    "typescript": "7.1.1-rc",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "5.1.1"
   },

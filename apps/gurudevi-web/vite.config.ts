@@ -2,8 +2,8 @@ import path from 'node:path';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin, runnerImport } from 'vite';
-import { androidAssetLinks, appleAppSiteAssociation } from './lib/appLinks';
-import { architectureSourcePlugin } from './lib/dev/architectureSource';
+import { androidAssetLinks, appleAppSiteAssociation } from './lib/appLinks.ts';
+import { architectureSourcePlugin } from './lib/dev/architectureSource.ts';
 import { connectOrigins, headersBlock, securityHeaders } from '@repo/core/security/responseHeaders';
 
 /**
@@ -58,7 +58,7 @@ function hostFiles(connect: readonly string[]): Plugin {
 
 export default defineConfig(({ mode }) => {
   const explore = mode === 'explore';
-  const root = path.resolve(__dirname, 'spa');
+  const root = path.resolve(import.meta.dirname, 'spa');
 
   // Ground environment variables with canonical VITE_* priority, falling back to legacy Doppler/Expo keys
   const supabaseUrl =
@@ -86,11 +86,19 @@ export default defineConfig(({ mode }) => {
 
   return {
     root,
-    publicDir: path.resolve(__dirname, 'public'),
+    publicDir: path.resolve(import.meta.dirname, 'public'),
     server: {
       host: '0.0.0.0',
       port: 3000,
       strictPort: true,
+      fs: {
+        strict: 'extended',
+        allow: [
+          path.resolve(import.meta.dirname),
+          path.resolve(import.meta.dirname, '../../packages'),
+          path.resolve(import.meta.dirname, '../../node_modules'),
+        ],
+      },
     },
     plugins: [
       hostFiles(
@@ -118,7 +126,7 @@ export default defineConfig(({ mode }) => {
     ],
     resolve: {
       alias: [
-        { find: /^@\//, replacement: `${__dirname}/` },
+        { find: /^@\//, replacement: `${import.meta.dirname}/` },
         ...(explore
           ? [
               {
@@ -163,7 +171,7 @@ export default defineConfig(({ mode }) => {
       'process.env.SUPABASE_URL': JSON.stringify(explore ? '' : supabaseUrl),
     },
     build: {
-      outDir: path.resolve(__dirname, explore ? 'dist-explore' : 'dist-sanctuary'),
+      outDir: path.resolve(import.meta.dirname, explore ? 'dist-explore' : 'dist-sanctuary'),
       emptyOutDir: true,
     },
   };

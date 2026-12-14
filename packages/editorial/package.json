@@ -31,7 +31,7 @@
     "@biomejs/biome": "^2.6.8",
     "@repo/typescript-config": "workspace:*",
     "eslint": "^10.15.0",
-    "typescript": "7.1.0-beta",
+    "typescript": "7.1.1-rc",
     "vitest": "5.1.1"
   }
 }

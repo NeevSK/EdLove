@@ -228,7 +228,7 @@ export const FUNCTIONALITY_GUIDES: GuideItem[] = [
     ],
     primaryAction: {
       label: 'Inspect System Status',
-      href: '/status',
+      href: resolveSurfaceUrl('public', '/status'),
     },
     secondaryAction: {
       label: 'Run Local Diagnostics',

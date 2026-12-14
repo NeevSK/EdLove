@@ -56,10 +56,13 @@ export const classroomDetailService = {
       // Storage read fallback
     }
 
+    const isExploreClassroom = classroomId === 'explore-classroom';
     const snapshot: ClassroomDetailSnapshot = {
       classroomId,
-      classroomName: 'Grade 10A Science & Ecology',
-      subject: 'Biological & Environmental Sciences',
+      classroomName: isExploreClassroom ? 'Forest Learning Circle' : 'Grade 10A Science & Ecology',
+      subject: isExploreClassroom
+        ? 'Nature & Contemplative Learning'
+        : 'Biological & Environmental Sciences',
       students: getSandboxSamples<ClassroomDetailStudent[]>('classroomDetail', 'getStudents', [], []),
       lessons: getSandboxSamples<ClassroomDetailLesson[]>('classroomDetail', 'getLessons', [], []),
       assignments: getSandboxSamples<ClassroomDetailAssignment[]>('classroomDetail', 'getAssignments', [], []),

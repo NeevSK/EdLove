@@ -26,7 +26,7 @@ Gurudevi Web is the browser application of the **Gurudevi Sanctuary**. It brings
 ## 🎨 Craft & Accessibility Standards
 
 * **Accessible to All**: Full compliance with APCA and WCAG contrast guidelines for effortless reading in classroom environments.
-* **Browser-Native Performance**: Powered by Vite 8.3.5 SPA with `@tanstack/react-router` (`spa/`), Tailwind CSS v4, and semantic HTML without heavy native emulation wrappers.
+* **Browser-Native Performance**: Powered by Vite 8.4.3 SPA with `@tanstack/react-router` (`spa/`), Tailwind CSS v4, and semantic HTML without heavy native emulation wrappers.
 * **Mobile-First Responsiveness**: Designed to adapt gracefully from handheld smartphones up to wide classroom smart-displays.
 
 ---

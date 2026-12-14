@@ -13,11 +13,11 @@
 
 ## 🏛️ Architecture & Tech Stack
 
-Per ADR [`docs/decisions/2026-11-12-web-stack-astro-vite.md`](../../docs/decisions/2026-11-12-web-stack-astro-vite.md), the public portal is built on **Astro 7.4**:
+Per ADR [`docs/decisions/2026-11-12-web-stack-astro-vite.md`](../../docs/decisions/2026-11-12-web-stack-astro-vite.md), the public portal is built on **Astro 7.5**:
 
 * **Static Site Generation (SSG)**: Pre-rendered HTML at build time for instant page loads and optimal SEO.
 * **React 19 Islands**: Interactive components only where necessary via `@astrojs/react`.
-* **TypeScript 7.1 Content Mappers**: Native content collections mapped through `@astrojs/ts-content-mapper`.
+* **TypeScript 7.1.1-rc Content Mappers**: Native content collections mapped through `@astrojs/ts-content-mapper`.
 * **Styling**: Tailwind CSS v4 using `@tailwindcss/vite` and `@repo/ui` design tokens.
 * **Deployment**: Static asset hosting on Cloudflare Pages.
 

@@ -655,6 +655,7 @@
 .primaryBtn {
   min-height: 50px;
   height: auto;
+  padding: 12px 24px;
   border: 0;
   border-radius: 7px;
   background: #365d49;
