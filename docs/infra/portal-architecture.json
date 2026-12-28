@@ -1,0 +1,206 @@
+{
+  "overview": {
+    "title": "Gurudevi Sovereign Platform",
+    "vision": "A person-centred education platform that covers a person whole life with learning: wellbeing, classroom operations, community, and knowledge records.",
+    "invariants": [
+      "Offline-first and local-first SQLite replication via PowerSync.",
+      "Multi-device and multi-account identity with canonical UUIDv8.",
+      "Single fact ownership by domain (Tabs are places, not domains).",
+      "Strict 2026 Taxonomy (*Driver, *Monitor, *Vault, *.adapter.ts, use*Store)."
+    ]
+  },
+  "metricSubtitles": {
+    "apps": "iOS · Android · Web · API",
+    "layers": "Platform map",
+    "tiers": "Contracts to screens",
+    "traces": "End-to-end threads"
+  },
+  "apps": [
+    {
+      "id": "gurudevi-web",
+      "name": "Gurudevi Web",
+      "purpose": "Sanctuary & Explore Web Apps (Desktop / Tablet)",
+      "manifestDir": "apps/gurudevi-web",
+      "frameworkTemplate": "Vite {dep:vite} + React {dep:react} + TanStack Router (spa/)",
+      "styling": "CSS Modules + World Theme CSS Variables (var(--w-*))",
+      "deployment": "Static SPA on Cloudflare Pages",
+      "path": "apps/gurudevi-web",
+      "hosted": [
+        { "label": "sanctuary.gurudevi.app", "url": "https://sanctuary.gurudevi.app", "type": "prod", "desc": "Production Sanctuary Web App" },
+        { "label": "explore.gurudevi.app", "url": "https://explore.gurudevi.app", "type": "explore", "desc": "Explore & Learner Surface" }
+      ]
+    },
+    {
+      "id": "gurudevi-public",
+      "name": "Gurudevi Public",
+      "purpose": "Public SEO, Journal & Agent Knowledge Pages",
+      "manifestDir": "apps/gurudevi-public",
+      "frameworkTemplate": "Astro {dep:astro} (static + React islands)",
+      "path": "apps/gurudevi-public",
+      "deployment": "Static HTML on Cloudflare Pages",
+      "hosted": [
+        { "label": "gurudevi.app", "url": "https://gurudevi.app", "type": "public", "desc": "Public Portal & Documentation" },
+        { "label": "gurudevi.app/journal", "url": "https://gurudevi.app/journal", "type": "journal", "desc": "Civic Journal & Articles" }
+      ]
+    },
+    {
+      "id": "sanctuary-api",
+      "name": "Sanctuary API",
+      "purpose": "Core Backend Procedure & Gateway Engine",
+      "manifestDir": "apps/sanctuary-api",
+      "frameworkTemplate": "Node.js + Hono {dep:hono} + oRPC {dep:@orpc/server} (/api/v1)",
+      "database": "Supabase PostgreSQL + RLS + public.get_my_id()",
+      "path": "apps/sanctuary-api",
+      "deployment": "Fly.io / Edge Cloud Container",
+      "hosted": [
+        { "label": "api.sanctuary.gurudevi.app", "url": "https://api.sanctuary.gurudevi.app/api/v1", "type": "api", "desc": "Production RPC /api/v1" },
+        { "label": "localhost:3000/healthz", "url": "http://localhost:3000/healthz", "type": "local", "desc": "Local Gateway Health Check" }
+      ]
+    },
+    {
+      "id": "gurudevi-mobile",
+      "name": "Gurudevi Mobile",
+      "purpose": "Flagship Mobile Client (iOS / Android)",
+      "manifestDir": "apps/gurudevi-mobile",
+      "frameworkTemplate": "Expo SDK {major:expo} ({dep:expo}) · RN {dep:react-native}",
+      "styling": "NativeWind + World Token Recipes",
+      "motionTemplate": "Reanimated {dep:react-native-reanimated} + Skia {dep:react-native-skia}",
+      "path": "apps/gurudevi-mobile",
+      "deployment": "Expo EAS Cloud & Native Stores",
+      "hosted": [
+        { "label": "Expo EAS Dashboard", "url": "https://expo.dev/accounts/polymath/projects/gurudevi-mobile", "type": "eas", "desc": "EAS Builds & Update Channels" }
+      ]
+    }
+  ],
+  "macroLayers": [
+    { "level": 1, "name": "Channels", "desc": "Who calls in: Mobile App, Web, Messaging Bots, Sovereign Agent MCP tools" },
+    { "level": 2, "name": "Places", "desc": "Where people go: Self, Workspace, Community, Library, Profile, AI Companion" },
+    { "level": 3, "name": "Business Domains", "desc": "Who owns each fact: Wellbeing, Learning, Institution Ops, Family, Rewards" },
+    { "level": 4, "name": "Platform Services", "desc": "What every domain uses: Identity, Bonds, Privacy, Audit, Time, Notifications" },
+    { "level": 5, "name": "Runtime & Edge", "desc": "How it runs safely: PowerSync sync, sessions, Verger client runtime" },
+    { "level": 6, "name": "Substrate", "desc": "Where it is stored: Postgres RLS, SQLite WAL, Cedar policies" }
+  ],
+  "microTiers": [
+    { "tier": "T0", "name": "Contracts", "desc": "Zod schemas, types, constants (Single source of truth)" },
+    { "tier": "T1", "name": "Ports", "desc": "Typed interfaces for external dependencies (GrowthViewSource, INetworkPort)" },
+    { "tier": "T2", "name": "Pure Logic", "desc": "100% deterministic functions taking data and returning data" },
+    { "tier": "T3", "name": "Adapters (I/O)", "desc": "Only code that talks to Supabase, PowerSync, Storage, Network" },
+    { "tier": "C", "name": "Wiring", "desc": "Effect-TS Layers and AppRuntime bindings" },
+    { "tier": "T4", "name": "State", "desc": "Zustand stores, XState machines, TanStack Query definitions" },
+    { "tier": "T5", "name": "Hooks & Coordinators", "desc": "UI facades and multi-step business orchestrators" },
+    { "tier": "T6", "name": "Screens & Components", "desc": "Visual JSX presentations (Mobile Screen, Web Floor)" }
+  ],
+  "traces": [
+    {
+      "id": "classroom.teaching_loop",
+      "title": "Classroom Daily Teaching & Learning Loop",
+      "domain": "Classroom / Learning",
+      "actor": "Teacher / Section Head",
+      "pjcFile": "packages/core/src/flows/pjc/classroom.teaching_loop.yaml",
+      "flowFile": "packages/core/src/flows/classroom/teacherRollCall.flow.ts",
+      "purpose": "take_attendance",
+      "mobileRoute": "/(tabs)/workspace/attendance",
+      "webRoute": "/workspace/attendance",
+      "navOpCompact": "push",
+      "navOpRegular": "push",
+      "sheetDetents": "[0.5, 1.0]",
+      "authority": "TeacherBond / isTeacher(capacity)",
+      "apiProcedure": "sanctuary-api: /api/v1/attendance.mark",
+      "dbTables": ["attendance_records", "students", "classrooms"],
+      "downstreamFiles": [
+        "packages/classroom/src/machines/attendanceSessionMachine.ts",
+        "packages/classroom/src/logic/studentAttendanceSummary.ts",
+        "packages/core/src/flows/classroom/teacherRollCall.flow.ts",
+        "apps/gurudevi-mobile/app/(tabs)/workspace/index.tsx"
+      ]
+    },
+    {
+      "id": "admin.school_connection",
+      "title": "School Organization Connection & Onboarding",
+      "domain": "Institution Operations",
+      "actor": "Principal / School Founder",
+      "pjcFile": "packages/core/src/flows/pjc/admin.school_connection.yaml",
+      "flowFile": "packages/core/src/flows/admin/principalConnectSchool.flow.ts",
+      "purpose": "connect_institution",
+      "mobileRoute": "/(tabs)/workspace/school-connect",
+      "webRoute": "/workspace/school-connect",
+      "navOpCompact": "sheet",
+      "navOpRegular": "modal",
+      "sheetDetents": "[0.5, 1.0]",
+      "authority": "InstitutionalBond / isSovereignSteward",
+      "apiProcedure": "sanctuary-api: /api/v1/schools.connect",
+      "dbTables": ["schools", "memberships", "institutions"],
+      "downstreamFiles": [
+        "packages/admin/src/components/school/SchoolConnectionWelcome.tsx",
+        "packages/admin/src/components/school/InviteCodeManager.tsx",
+        "packages/admin/src/machines/schoolProvisioningMachine.ts"
+      ]
+    },
+    {
+      "id": "self.learner_growth",
+      "title": "Learner Holistic Growth & Skill Mastery",
+      "domain": "Wellbeing & Personal Growth",
+      "actor": "Learner / Student",
+      "pjcFile": "packages/core/src/flows/pjc/self.learner_growth.yaml",
+      "flowFile": "packages/core/src/flows/self/mindfulBreathing.flow.ts",
+      "purpose": "daily_reflection",
+      "mobileRoute": "/(tabs)/self/growth",
+      "webRoute": "/self/growth",
+      "navOpCompact": "push",
+      "navOpRegular": "panel",
+      "sheetDetents": "N/A (Push/Panel)",
+      "authority": "PersonalScope / isSelfUser",
+      "apiProcedure": "sanctuary-api: /api/v1/growth.reflect",
+      "dbTables": ["growth_entries", "learner_skills", "habits"],
+      "downstreamFiles": [
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/welcome/WelcomeStage.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/workspace/plan/PlanFloor.tsx"
+      ]
+    },
+    {
+      "id": "platform.founder_cockpit",
+      "title": "Founder & Operator Cockpit",
+      "domain": "Platform Governance",
+      "actor": "Platform Founder / Operator",
+      "pjcFile": "packages/core/src/flows/pjc/platform.founder_cockpit.yaml",
+      "flowFile": "packages/core/src/flows/founder/founderCommandDeck.flow.ts",
+      "purpose": "governance_audit",
+      "mobileRoute": "/(tabs)/workspace/cockpit",
+      "webRoute": "/workspace/cockpit",
+      "navOpCompact": "replace",
+      "navOpRegular": "replace",
+      "sheetDetents": "N/A (Replace)",
+      "authority": "TechnicalOperator / SOVEREIGN_STEWARD",
+      "apiProcedure": "sanctuary-api: /api/v1/cockpit.metrics",
+      "dbTables": ["platform_audit_events", "tenants", "users"],
+      "downstreamFiles": [
+        "packages/platform-mcp/src/services/ScoutService.ts",
+        "docs/architecture/authority-model.md"
+      ]
+    }
+  ],
+  "modules": {
+    "archetypeOrder": {
+      "Platform Spine": 1,
+      "Domain Bounded Context": 2,
+      "UI Kit & Themes": 3,
+      "Verger Adaptive Runtime": 4,
+      "Toolchain Config": 5
+    },
+    "archetypeRules": [
+      { "archetype": "Platform Spine", "dirs": ["core", "platform-mcp", "database", "schema", "policies", "types-shim"] },
+      { "archetype": "UI Kit & Themes", "dirs": ["ui", "graphics", "form-builder"] },
+      { "archetype": "Verger Adaptive Runtime", "prefixes": ["verger"] },
+      { "archetype": "Toolchain Config", "dirs": ["typescript-config", "eslint-config"] }
+    ],
+    "defaultArchetype": "Domain Bounded Context",
+    "boundaryRules": [
+      { "dir": "core", "rule": "Platform Spine: Auth, tenancy, contracts, API clients. Zero native pollution." },
+      { "dir": "platform-mcp", "rule": "Sovereign Control Plane & Gateway: Multiplexes downstream tools, zero business policy." },
+      { "dir": "ui", "rule": "Kit & Themes: Components read tokens from world recipes, never raw hex." },
+      { "prefix": "verger", "rule": "Verger Runtime: Host-neutral adaptive resource supervisor. Measures; never decides." }
+    ],
+    "defaultBoundaryRule": "Single fact ownership: Tab is a place, not a domain. Enforces hexagonal ports and pure schemas."
+  }
+}

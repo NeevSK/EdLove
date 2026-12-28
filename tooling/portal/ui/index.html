@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Polymath Sovereign Dev-Console</title>
+  <title>Sovereign Dev Portal — IDP</title>
   <link rel="stylesheet" href="/styles/theme.css">
   <link rel="stylesheet" href="/styles/base.css">
   <style>
@@ -16,7 +16,11 @@
       margin-bottom: 2rem;
     }
     .critique-card h3 {
-      font-size: 1.15rem;
+      font-family: var(--font-heading);
+      font-size: var(--text-lg);
+      font-weight: var(--weight-heading);
+      line-height: var(--leading-lg);
+      letter-spacing: var(--tracking-lg);
       color: var(--text);
       margin-bottom: 1rem;
       display: flex;
@@ -38,18 +42,25 @@
       gap: 0.6rem;
     }
     .critique-item h4 {
-      font-size: 1.05rem;
+      font-family: var(--font-heading);
+      font-size: var(--text-base);
       color: var(--text);
-      font-weight: 700;
+      font-weight: var(--weight-nav-active);
+      line-height: var(--leading-lg);
+      letter-spacing: var(--tracking-lg);
     }
     .critique-text {
-      font-size: 0.92rem;
-      line-height: 1.6;
+      font-family: var(--font-sans);
+      font-size: var(--text-base);
+      line-height: var(--leading-base);
+      letter-spacing: var(--tracking-base);
       color: var(--text-secondary);
     }
     .critique-reality {
-      font-size: 0.92rem;
-      line-height: 1.6;
+      font-family: var(--font-sans);
+      font-size: var(--text-base);
+      line-height: var(--leading-base);
+      letter-spacing: var(--tracking-base);
       color: var(--text);
       border-top: 1px dashed var(--border);
       padding-top: 0.6rem;
@@ -77,20 +88,28 @@
       align-items: center;
     }
     .stat-label {
-      font-size: 0.8rem;
-      font-weight: 700;
+      font-family: var(--font-sm);
+      font-size: var(--text-sm);
+      font-weight: var(--weight-nav);
+      line-height: var(--leading-sm);
       color: var(--text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: var(--tracking-sm);
     }
     .stat-value {
-      font-size: 1.65rem;
-      font-weight: 800;
+      font-family: var(--font-kpi);
+      font-size: var(--text-kpi);
+      font-weight: var(--weight-kpi);
       color: var(--text);
-      line-height: 1.2;
+      line-height: var(--leading-kpi);
+      letter-spacing: var(--tracking-kpi);
+      font-variant-numeric: var(--numeric-figures);
     }
     .stat-subtext {
-      font-size: 0.82rem;
+      font-family: var(--font-sm);
+      font-size: var(--text-sm);
+      font-weight: var(--weight-sm);
+      line-height: var(--leading-sm);
+      letter-spacing: var(--tracking-sm);
       color: var(--text-muted);
     }
 
@@ -115,9 +134,12 @@
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 0.85rem 1.1rem;
-      font-size: 0.9rem;
+      font-family: var(--font-table);
+      font-size: var(--text-table);
+      font-weight: var(--weight-table);
       color: var(--text-secondary);
-      line-height: 1.55;
+      line-height: var(--leading-table);
+      letter-spacing: var(--tracking-table);
     }
 
     /* Matrix Table */
@@ -132,19 +154,22 @@
       box-shadow: 0 2px 8px rgba(0,0,0,0.05);
     }
     table.matrix-table th, table.matrix-table td {
-      padding: 0.95rem 1.2rem;
+      padding: var(--space-row) 1.2rem;
       text-align: left;
       border-bottom: 1px solid var(--border);
-      font-size: 0.9rem;
+      font-family: var(--font-table);
+      font-size: var(--text-table);
+      font-weight: var(--weight-table);
+      line-height: var(--leading-table);
+      letter-spacing: var(--tracking-table);
       color: var(--text-secondary);
     }
     table.matrix-table th {
       background: var(--surface-hover);
       color: var(--text);
-      font-weight: 800;
-      text-transform: uppercase;
-      font-size: 0.8rem;
-      letter-spacing: 0.06em;
+      font-weight: var(--weight-table-head);
+      font-size: var(--text-table-head);
+      letter-spacing: var(--tracking-table-head);
     }
     table.matrix-table tr:hover {
       background: var(--surface-hover);
@@ -164,7 +189,9 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       color: var(--text);
-      font-size: 0.95rem;
+      font-family: var(--font-sans);
+      font-size: var(--text-base);
+      line-height: var(--leading-base);
       transition: all 0.2s;
     }
     .search-box:focus {
@@ -182,8 +209,11 @@
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text-secondary);
-      font-size: 0.85rem;
-      font-weight: 600;
+      font-family: var(--font-nav);
+      font-size: var(--text-nav);
+      font-weight: var(--weight-nav);
+      line-height: var(--leading-nav);
+      letter-spacing: var(--tracking-nav);
       padding: 0.45rem 0.85rem;
       border-radius: 9999px;
       cursor: pointer;
@@ -195,9 +225,9 @@
     }
     .cat-pill.active {
       background: var(--accent);
-      color: #0f172a;
+      color: var(--bg);
       border-color: var(--accent);
-      font-weight: 700;
+      font-weight: var(--weight-nav-active);
     }
 
     .file-group {
@@ -217,8 +247,10 @@
       user-select: none;
     }
     .file-group-title {
-      font-size: 1rem;
-      font-weight: 700;
+      font-family: var(--font-heading);
+      font-size: var(--text-base);
+      font-weight: var(--weight-heading);
+      letter-spacing: var(--tracking-lg);
       color: var(--accent);
       display: flex;
       align-items: center;
@@ -227,8 +259,10 @@
     .file-group-count {
       background: var(--pill-bg);
       color: var(--text-secondary);
-      font-size: 0.8rem;
-      font-weight: 600;
+      font-family: var(--font-sm);
+      font-size: var(--text-sm);
+      font-weight: var(--weight-nav);
+      letter-spacing: var(--tracking-sm);
       padding: 0.2rem 0.6rem;
       border-radius: 9999px;
     }
@@ -259,15 +293,19 @@
       overflow: hidden;
     }
     .file-card-name {
-      font-size: 0.92rem;
-      font-weight: 600;
+      font-family: var(--font-sans);
+      font-size: var(--text-base);
+      font-weight: var(--weight-nav-active);
+      line-height: var(--leading-base);
       color: var(--text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .file-card-path {
-      font-size: 0.82rem;
+      font-family: var(--font-mono);
+      font-size: var(--text-mono);
+      letter-spacing: var(--tracking-mono);
       color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
@@ -275,39 +313,59 @@
       margin-top: 0.15rem;
     }
     .ext-badge {
-      font-size: 0.68rem;
-      font-weight: 700;
+      font-family: var(--font-sm);
+      font-size: var(--text-sm);
+      font-weight: var(--weight-nav);
       padding: 0.15rem 0.45rem;
       border-radius: 4px;
-      text-transform: uppercase;
+      letter-spacing: var(--tracking-sm);
       flex-shrink: 0;
     }
-    .ext-md { background: rgba(56, 189, 248, 0.15); color: var(--accent); }
-    .ext-yaml { background: rgba(251, 191, 36, 0.15); color: var(--warning); }
-    .ext-ts { background: rgba(129, 140, 248, 0.15); color: var(--accent-alt); }
-    .ext-c4 { background: rgba(52, 211, 153, 0.15); color: var(--success); }
+    .ext-md { background: var(--surface-hover); color: var(--accent); }
+    .ext-yaml { background: var(--surface-hover); color: var(--warning); }
+    .ext-ts { background: var(--surface-hover); color: var(--accent-alt); }
+    .ext-c4 { background: var(--surface-hover); color: var(--success); }
 
     /* Side Panel */
     .side-panel {
       width: 0;
       opacity: 0;
       pointer-events: none;
+      position: relative;
       background: var(--panel-bg);
       border-left: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+      transition: opacity 0.2s ease;
       overflow: hidden;
       z-index: 10;
       box-shadow: var(--shadow);
+      flex-shrink: 0;
     }
     .side-panel.open {
-      width: 52%;
+      width: var(--side-panel-w, 50vw);
+      max-width: 92vw;
+      min-width: 300px;
       opacity: 1;
       pointer-events: auto;
     }
     .side-panel.fullscreen {
-      width: 85%;
+      width: 88vw;
+    }
+    .side-panel-resize {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 8px;
+      cursor: col-resize;
+      z-index: 20;
+      background: transparent;
+      transition: background 120ms ease;
+    }
+    .side-panel-resize:hover,
+    .side-panel-resize.dragging {
+      background: var(--accent);
     }
     .panel-header {
       background: var(--surface);
@@ -326,8 +384,10 @@
       gap: 0.2rem;
     }
     .panel-header-title {
-      font-size: 0.9rem;
-      font-weight: 700;
+      font-family: var(--font-heading);
+      font-size: var(--text-base);
+      font-weight: var(--weight-heading);
+      letter-spacing: var(--tracking-lg);
       color: var(--accent);
       white-space: nowrap;
       overflow: hidden;
@@ -336,17 +396,23 @@
     .panel-meta {
       display: flex;
       gap: 0.5rem;
-      font-size: 0.75rem;
-      color: var(--text-muted);
+      font-family: var(--font-sm);
+      font-size: var(--text-sm);
+      line-height: var(--leading-sm);
+      letter-spacing: var(--tracking-sm);
+      color: var(--text-secondary);
       align-items: center;
     }
     .panel-meta-badge {
       background: var(--pill-bg);
-      padding: 0.1rem 0.4rem;
+      padding: 0.1rem 0.45rem;
       border-radius: 4px;
-      font-weight: 600;
-      text-transform: uppercase;
-      font-size: 0.65rem;
+      font-family: var(--font-sm);
+      font-weight: var(--weight-nav);
+      letter-spacing: var(--tracking-sm);
+      font-size: var(--text-sm);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .panel-header-actions {
       display: flex;
@@ -357,14 +423,17 @@
       background: var(--surface-hover);
       border: 1px solid var(--border);
       color: var(--text);
-      font-size: 0.75rem;
+      font-family: var(--font-nav);
+      font-size: var(--text-nav);
+      line-height: var(--leading-nav);
+      letter-spacing: var(--tracking-nav);
       cursor: pointer;
       padding: 0.35rem 0.65rem;
       border-radius: 6px;
       display: flex;
       align-items: center;
       gap: 0.3rem;
-      font-weight: 500;
+      font-weight: var(--weight-nav);
       transition: all 0.15s;
     }
     .panel-btn:hover {
@@ -375,11 +444,12 @@
       background: transparent;
       border: none;
       color: var(--text-muted);
-      font-size: 1.25rem;
+      font-family: var(--font-nav);
+      font-size: var(--text-lg);
       cursor: pointer;
       padding: 0.2rem 0.5rem;
       border-radius: 4px;
-      line-height: 1;
+      line-height: var(--leading-kpi);
     }
     .close-btn:hover {
       background: rgba(239, 68, 68, 0.15);
@@ -389,28 +459,37 @@
       flex: 1;
       padding: 1.25rem 1.5rem;
       overflow-y: auto;
-      font-size: 0.88rem;
+      font-family: var(--font-sans);
+      font-size: var(--text-base);
+      line-height: var(--leading-base);
+      letter-spacing: var(--tracking-base);
       background: var(--code-bg);
       color: var(--text);
     }
 
     pre.code-view {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      font-size: 0.82rem;
-      line-height: 1.6;
+      font-family: var(--font-mono);
+      font-size: var(--text-mono);
+      font-weight: var(--weight-mono);
+      line-height: var(--leading-mono);
+      letter-spacing: var(--tracking-mono);
       white-space: pre;
       tab-size: 2;
       overflow-x: auto;
     }
     .markdown-view {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      line-height: 1.7;
+      font-family: var(--font-sans);
+      font-size: var(--text-base);
+      font-weight: var(--weight-body);
+      line-height: var(--leading-base);
+      letter-spacing: var(--tracking-base);
+      word-spacing: var(--word-spacing-base);
       color: var(--text);
-      max-width: 900px;
+      max-width: var(--measure-ch);
     }
-    .markdown-view h1 { font-size: 1.6rem; color: var(--accent); margin: 1.5rem 0 0.8rem 0; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; }
-    .markdown-view h2 { font-size: 1.3rem; color: var(--accent-alt); margin: 1.25rem 0 0.6rem 0; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.3rem; }
-    .markdown-view h3 { font-size: 1.1rem; color: var(--text); margin: 1rem 0 0.4rem 0; }
+    .markdown-view h1 { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--weight-display); line-height: var(--leading-2xl); letter-spacing: var(--tracking-2xl); color: var(--accent); margin: 1.5rem 0 0.8rem 0; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; }
+    .markdown-view h2 { font-family: var(--font-heading); font-size: var(--text-xl); font-weight: var(--weight-heading); line-height: var(--leading-lg); letter-spacing: var(--tracking-lg); color: var(--accent-alt); margin: 1.25rem 0 0.6rem 0; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.3rem; }
+    .markdown-view h3 { font-family: var(--font-heading); font-size: var(--text-lg); font-weight: var(--weight-heading); line-height: var(--leading-lg); letter-spacing: var(--tracking-lg); color: var(--text); margin: 1rem 0 0.4rem 0; }
     .markdown-view p { margin-bottom: 0.9rem; }
     .markdown-view ul, .markdown-view ol { margin: 0.5rem 0 1rem 1.5rem; }
     .markdown-view li { margin-bottom: 0.3rem; }
@@ -423,11 +502,13 @@
       font-style: italic;
     }
     .markdown-view code {
-      font-family: ui-monospace, Menlo, Monaco, Consolas, monospace;
+      font-family: var(--font-mono);
       background: var(--pill-bg);
       padding: 0.15rem 0.4rem;
       border-radius: 4px;
-      font-size: 0.82rem;
+      font-size: var(--text-mono);
+      font-weight: var(--weight-mono);
+      letter-spacing: var(--tracking-mono);
       color: var(--accent);
     }
     .markdown-view pre {
@@ -450,42 +531,23 @@
   <!-- Top Header Navigation -->
   <header>
     <div class="header-left">
-      <div class="logo-badge">
-        <span>Polymath Dev-Console</span>
-        <span class="version">2026 Sovereign</span>
+      <div class="logo-badge" style="display:flex; align-items:center; gap:0.6rem;">
+        <span id="portal-brand-name" style="font-family:var(--font-display); font-size:var(--text-lg); font-weight:var(--weight-display); color:var(--text); letter-spacing:var(--tracking-lg);">IDP</span>
+        <select id="project-switcher" class="ed-select" aria-label="Switch active project" style="max-width:210px; font-family:var(--font-nav); font-size:var(--text-sm); font-weight:var(--weight-nav);"></select>
       </div>
       <div class="tabs-scroll-wrapper">
-        <button class="nav-scroll-btn" id="tabs-scroll-left" title="Scroll tabs left">‹</button>
-        <div class="tabs" id="main-nav-tabs">
-          <button class="tab-btn active" data-tab="walkthrough">
-            <span>🗺️</span> Platform Map & Walkthrough
-          </button>
-          <button class="tab-btn" data-tab="deps">
-            <span>📦</span> Dependency Stack & Ecosystem
-          </button>
-          <button class="tab-btn" data-tab="drift">
-            <span>⚠️</span> Incompatibilities & Drift
-          </button>
-          <button class="tab-btn" data-tab="matrix">
-            <span>🏛️</span> Deterministic AI SDLC Matrix
-          </button>
-          <button class="tab-btn" data-tab="docs">
-            <span>📚</span> Docs & Code Index
-          </button>
-          <button class="tab-btn" data-tab="dag">
-            <span>📐</span> Architecture Tiers DAG
-          </button>
-          <button class="tab-btn" data-tab="erd">
-            <span>🗄️</span> Code ERD & Identity
-          </button>
-          <button class="tab-btn" data-tab="permissions">
-            <span>🛡️</span> Permissions Graph
-          </button>
-          <button class="tab-btn" data-tab="web-state">
-            <span>🌐</span> Web State Crawl
-          </button>
+        <div class="tabs" id="main-nav-tabs" role="tablist" aria-label="Portal sections">
+          <button type="button" role="tab" class="tab-btn active" data-tab="walkthrough">Platform Map</button>
+          <button type="button" role="tab" class="tab-btn" data-tab="deps">Dependencies</button>
+          <button type="button" role="tab" class="tab-btn" data-tab="drift">Drift</button>
+          <button type="button" role="tab" class="tab-btn" data-tab="matrix">SDLC</button>
+          <button type="button" role="tab" class="tab-btn" data-tab="docs">Docs</button>
+          <button type="button" role="tab" class="tab-btn" data-tab="dag">Tiers</button>
+          <button type="button" role="tab" class="tab-btn" data-tab="erd">Anatomy</button>
+          <button type="button" role="tab" class="tab-btn" data-tab="permissions">Permissions</button>
+          <button type="button" role="tab" class="tab-btn" data-tab="web-state">Web State</button>
+          <button type="button" role="tab" class="tab-btn" data-tab="intel">Code Intel</button>
         </div>
-        <button class="nav-scroll-btn" id="tabs-scroll-right" title="Scroll tabs right">›</button>
       </div>
     </div>
     <div class="header-right">
@@ -508,10 +570,12 @@
       <div class="tab-view-container" id="view-erd" style="display: none;"></div>
       <div class="tab-view-container" id="view-permissions" style="display: none;"></div>
       <div class="tab-view-container" id="view-web-state" style="display: none;"></div>
+      <div class="tab-view-container" id="view-intel" style="display: none;"></div>
     </div>
 
     <!-- Universal Slide-out Side Panel -->
-    <div class="side-panel" id="side-panel">
+    <div class="side-panel" id="side-panel" role="dialog" aria-modal="false" aria-labelledby="panel-title">
+      <div class="side-panel-resize" id="side-panel-resize" role="separator" aria-orientation="vertical" aria-label="Resize side panel" tabindex="0"></div>
       <div class="panel-header">
         <div class="panel-header-left">
           <div class="panel-header-title" id="panel-title">File Preview</div>
@@ -534,6 +598,8 @@
     </div>
   </div>
 
+  <button type="button" id="scroll-top-btn" class="ed-scroll-top" aria-label="Scroll to top">↑ Top</button>
+
   <!-- Native ES Module Bootstrap -->
   <script type="module">
     import { Shell } from './components/shell.js';
@@ -547,6 +613,9 @@
     import { ErdView } from './views/erdView.js';
     import { PermissionsView } from './views/permissionsView.js';
     import { WebStateView } from './views/webStateView.js';
+    import { IntelView } from './views/intelView.js';
+    import { initAuditPin } from './components/auditPin.js';
+    import { initTypeLab } from './components/typeLab.js';
 
     // Initialize Universal Side Panel
     const sidePanel = new SidePanel();
@@ -591,20 +660,24 @@
         case 'web-state':
           WebStateView.render(sidePanel);
           break;
+        case 'intel':
+          IntelView.render(sidePanel);
+          break;
       }
     }
 
-    // Initialize Shell with 9 Tabs
+    // Initialize Shell with 10 Tabs
     const tabs = [
-      { id: 'walkthrough', label: 'Platform Map & Walkthrough' },
-      { id: 'deps', label: 'Dependency Stack & Ecosystem' },
-      { id: 'drift', label: 'Incompatibilities & Drift' },
-      { id: 'matrix', label: 'Deterministic AI SDLC Matrix' },
-      { id: 'docs', label: 'Docs & Code Index' },
-      { id: 'dag', label: 'Architecture Tiers DAG' },
-      { id: 'erd', label: 'Code ERD & Identity' },
-      { id: 'permissions', label: 'Permissions Graph' },
-      { id: 'web-state', label: 'Web State Crawl' }
+      { id: 'walkthrough', label: 'Platform Map' },
+      { id: 'deps', label: 'Dependencies' },
+      { id: 'drift', label: 'Drift' },
+      { id: 'matrix', label: 'SDLC' },
+      { id: 'docs', label: 'Docs' },
+      { id: 'dag', label: 'Tiers' },
+      { id: 'erd', label: 'Anatomy' },
+      { id: 'permissions', label: 'Permissions' },
+      { id: 'web-state', label: 'Web State' },
+      { id: 'intel', label: 'Code Intel' }
     ];
 
     const shell = new Shell({
@@ -613,8 +686,76 @@
       onThemeChange: () => {}
     });
 
-    // Mount initial default tab
-    mountTab('walkthrough');
+    // Mount initial tab from URL hash (e.g. #deps/upgrades or #drift)
+    function activateFromHash(allowedTabs = null) {
+      const rawHash = (window.location.hash || '').replace(/^#/, '');
+      const [tabId] = rawHash.split('/');
+      const validIds = new Set(tabs.map((t) => t.id).filter((id) => !allowedTabs || allowedTabs.has(id)));
+      const fallbackTab = validIds.has('walkthrough') ? 'walkthrough' : 'deps';
+      const targetTab = validIds.has(tabId) ? tabId : fallbackTab;
+      const btn = document.querySelector(`.tab-btn[data-tab="${targetTab}"]`);
+      if (btn && targetTab !== shell.activeTab) {
+        btn.click();
+      } else {
+        mountTab(targetTab);
+      }
+    }
+
+    async function syncPortalHeaderAndTabs() {
+      try {
+        const [cfgRes, projRes] = await Promise.all([
+          fetch('/api/portal/config'),
+          fetch('/api/projects'),
+        ]);
+        const cfg = cfgRes.ok ? await cfgRes.json() : null;
+        const proj = projRes.ok ? await projRes.json() : null;
+        const brandEl = document.getElementById('portal-brand-name');
+        if (brandEl) {
+          brandEl.textContent = 'IDP';
+          brandEl.title = cfg?.name ? `IDP — ${cfg.name}` : 'IDP';
+        }
+        if (cfg?.name) {
+          document.title = `${cfg.name} — IDP`;
+        }
+        const allowedTabs = new Set(Array.isArray(cfg?.tabs) && cfg.tabs.length > 0 ? cfg.tabs : ['deps']);
+        allowedTabs.add('deps');
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const tid = btn.getAttribute('data-tab');
+          btn.style.display = allowedTabs.has(tid) ? '' : 'none';
+        });
+        const sel = document.getElementById('project-switcher');
+        if (sel && Array.isArray(proj?.projects)) {
+          sel.innerHTML = proj.projects
+            .map((p) => `<option value="${p.id}" ${p.active ? 'selected' : ''}>${p.name}</option>`)
+            .join('');
+          sel.onchange = async () => {
+            const res = await fetch('/api/projects/select', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ id: sel.value }),
+            });
+            if (!res.ok) return;
+            // Full reload guarantees every tab, cache, Notes drawer, and allowed-tab bar updates immediately.
+            const nextData = await res.json().catch(() => null);
+            const nextAllowed = Array.isArray(nextData?.tabs) ? nextData.tabs : [];
+            const rawHash = (window.location.hash || '').replace(/^#/, '').split('/')[0];
+            if (rawHash && nextAllowed.length > 0 && !nextAllowed.includes(rawHash)) {
+              window.location.hash = nextAllowed.includes('deps') ? '#deps' : `#${nextAllowed[0]}`;
+            }
+            window.location.reload();
+          };
+        }
+        return allowedTabs;
+      } catch {
+        return new Set(tabs.map((t) => t.id));
+      }
+    }
+
+    const initialAllowed = await syncPortalHeaderAndTabs();
+    activateFromHash(initialAllowed);
+    window.addEventListener('hashchange', () => activateFromHash(initialAllowed));
+    initAuditPin();
+    initTypeLab(sidePanel);
   </script>
 </body>
 </html>

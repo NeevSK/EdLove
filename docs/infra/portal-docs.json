@@ -1,0 +1,409 @@
+{
+  "title": "Repository Knowledge Base & Architecture Library",
+  "description": "Organized knowledge architecture for engineers and autonomous agents: from essential onboarding reading tracks and formal ADRs to Product Catalogs (PJC) and full repository file search.",
+  "scanPaths": [
+    {
+      "dir": "docs",
+      "extensions": [
+        ".md",
+        ".c4"
+      ]
+    },
+    {
+      "dir": "apps/sanctuary-api/docs",
+      "extensions": [
+        ".md"
+      ]
+    },
+    {
+      "dir": "packages/core/src/flows",
+      "extensions": [
+        ".ts",
+        ".tsx",
+        ".yaml"
+      ]
+    },
+    {
+      "dir": "packages/core/src/routing",
+      "extensions": [
+        ".ts"
+      ]
+    },
+    {
+      "dir": ".agents/skills",
+      "extensions": [
+        ".md"
+      ]
+    },
+    {
+      "dir": "scripts",
+      "extensions": [
+        ".ts",
+        ".mjs",
+        ".js"
+      ]
+    }
+  ],
+  "rootFiles": [
+    "AGENTS.md",
+    ".spectral.yaml",
+    "mise.toml",
+    "package.json"
+  ],
+  "categories": [
+    {
+      "match": "prefix",
+      "value": "packages/core/src/flows/pjc/",
+      "category": "PJC YAML Catalogs (Layer 1 Intent)",
+      "order": 1,
+      "type": "yaml"
+    },
+    {
+      "match": "prefixAndAny",
+      "value": "packages/core/src/flows/",
+      "includes": [
+        ".flow.ts",
+        "navigator",
+        "navigationPolicy",
+        "hierarchyQuery"
+      ],
+      "category": "Flows & Navigation Physics (Layer 2 Substrate)",
+      "order": 2,
+      "type": "code"
+    },
+    {
+      "match": "prefix",
+      "value": "packages/core/src/routing/",
+      "category": "Routing Engine & Route Catalog",
+      "order": 3,
+      "type": "code"
+    },
+    {
+      "match": "prefix",
+      "value": "docs/architecture/model/",
+      "category": "LikeC4 Architecture Model",
+      "order": 4,
+      "type": "model"
+    },
+    {
+      "match": "prefix",
+      "value": "docs/architecture/",
+      "category": "Core Architecture Docs",
+      "order": 5,
+      "type": "doc"
+    },
+    {
+      "match": "prefix",
+      "value": "docs/decisions/",
+      "category": "Architecture Decision Records (ADRs)",
+      "order": 6,
+      "type": "doc"
+    },
+    {
+      "match": "prefix",
+      "value": "apps/sanctuary-api/docs/",
+      "category": "Sanctuary API Architecture & Docs",
+      "order": 7,
+      "type": "doc"
+    },
+    {
+      "match": "prefix",
+      "value": "docs/current_progress/",
+      "category": "Current Progress & Cutover Ledgers",
+      "order": 8,
+      "type": "doc"
+    },
+    {
+      "match": "anyPrefix",
+      "values": [
+        "docs/specs/",
+        "docs/rfc/",
+        "openspec/"
+      ],
+      "category": "Specifications & OpenSpec RFCs",
+      "order": 9,
+      "type": "spec"
+    },
+    {
+      "match": "prefixAndSuffix",
+      "value": ".agents/skills/",
+      "suffix": "SKILL.md",
+      "category": "Agent Skills & Playbooks",
+      "order": 10,
+      "type": "skill"
+    },
+    {
+      "match": "prefixAndExt",
+      "value": "scripts/",
+      "exts": [
+        ".ts",
+        ".mjs",
+        ".js"
+      ],
+      "category": "Verification & Harmonization Scripts",
+      "order": 11,
+      "type": "script"
+    },
+    {
+      "match": "exact",
+      "values": [
+        "AGENTS.md",
+        ".spectral.yaml",
+        "mise.toml",
+        "package.json"
+      ],
+      "category": "Root Platform Standards",
+      "order": 12,
+      "type": "standard"
+    },
+    {
+      "match": "prefix",
+      "value": "docs/",
+      "category": "General Documentation",
+      "order": 13,
+      "type": "doc"
+    }
+  ],
+  "defaultCategory": {
+    "category": "Domain & Package Docs",
+    "order": 14,
+    "type": "doc"
+  },
+  "labels": {
+    "curatedTab": "Curated Reading Tracks",
+    "adrCategory": "Architecture Decision Records (ADRs)",
+    "pjcCategory": "PJC YAML Catalogs (Layer 1 Intent)",
+    "skillsCategory": "Agent Skills & Playbooks",
+    "adrPlaceholder": "Filter ADRs by title, date, or topic...",
+    "skillPlaceholder": "Filter skills by keyword..."
+  },
+  "tracks": [
+    {
+      "id": "core-architecture",
+      "title": "Track 1: Core Platform Architecture (Start Here)",
+      "badge": "MUST READ",
+      "badgeVariant": "verified",
+      "description": "The foundational architectural doctrine of the Polymath Platform. Every engineer and AI agent must absorb these before modifying code.",
+      "docs": [
+        {
+          "title": "AGENTS.md — Platform Guardrails & Prime Directives",
+          "path": "AGENTS.md",
+          "badge": "PRIME DIRECTIVE",
+          "badgeVariant": "verified",
+          "desc": "The active reasoning invariant, Cognitive Handshake, Convivial Limit, 2026 Taxonomy, and Deletion Veto."
+        },
+        {
+          "title": "Architecture Mental Model",
+          "path": "docs/architecture/2026-11-12-architecture-mental-model.md",
+          "badge": "SYSTEM MODEL",
+          "badgeVariant": "installed",
+          "desc": "Comprehensive systems model: why each layer exists, design tradeoffs, modules vs. layers, and unverified risks."
+        },
+        {
+          "title": "Platform Map — The 6 Macro Layers",
+          "path": "docs/architecture/platform-map.md",
+          "badge": "MACRO MAP",
+          "badgeVariant": "installed",
+          "desc": "Channels, Places, Business Domains, Platform Services, Runtime & Substrate. The Single Fact Ownership rule."
+        },
+        {
+          "title": "Client Runtime Foundation Plan",
+          "path": "docs/architecture/2026-11-12-client-runtime-foundation-plan.md",
+          "badge": "CLIENT RUNTIME",
+          "badgeVariant": "analyzed",
+          "desc": "The complete client picture from Zod contracts through transport, retry, offline outbox, and feedback."
+        },
+        {
+          "title": "Domain Design Method & Subdomain Cards",
+          "path": "docs/architecture/domain-design-method.md",
+          "badge": "DOMAIN DESIGN",
+          "badgeVariant": "installed",
+          "desc": "How domain models are authored: namespace = <domain>.<subdomain>, procedure = capability, subdomain card before code."
+        }
+      ]
+    },
+    {
+      "id": "security-identity",
+      "title": "Track 2: Authority, Security & Canonical Identity",
+      "badge": "GOVERNANCE",
+      "badgeVariant": "installed",
+      "description": "How identity, authentication bonds, Cedar policy-as-code, and privacy boundaries protect user dignity.",
+      "docs": [
+        {
+          "title": "Authority Model & Civic Roles",
+          "path": "docs/architecture/authority-model.md",
+          "badge": "CEDAR POLICIES",
+          "badgeVariant": "verified",
+          "desc": "Principal-action-resource bonds, Cedar policy engine, and the 6 Civic Roles (Teacher, Learner, Guardian, Principal, Founder, Operator)."
+        },
+        {
+          "title": "Canonical UUIDv8 Account Cutover Ledger",
+          "path": "docs/current_progress/2026-10-25-canonical-uuidv8-account-cutover.md",
+          "badge": "DATABASE CUTOVER",
+          "badgeVariant": "verified",
+          "desc": "Database transactional account creation, public.users.id, and public.get_my_id() domain queries."
+        },
+        {
+          "title": "Data Governance, Privacy & Records",
+          "path": "docs/architecture/data-governance-and-records.md",
+          "badge": "DATA ETHICS",
+          "badgeVariant": "analyzed",
+          "desc": "Strict personal data protection, soft delete policies, audit trails, and data export standards."
+        },
+        {
+          "title": "Security & AI Agent Threat Model",
+          "path": "docs/architecture/security-and-ai-threat-model.md",
+          "badge": "THREAT MODEL",
+          "badgeVariant": "danger",
+          "desc": "Threat modeling across autonomous agents, trust boundaries, LLM action constraints, and injection risks."
+        }
+      ]
+    },
+    {
+      "id": "ui-mobile-web",
+      "title": "Track 3: Mobile & Web UI Systems",
+      "badge": "UI / UX",
+      "badgeVariant": "analyzed",
+      "description": "Design doctrines, world theme tokens, React Native New Architecture Fabric/TurboModules, and Vite web SPA.",
+      "docs": [
+        {
+          "title": "UI Component System Rebuild Plan",
+          "path": "docs/architecture/2026-10-29-ui-component-system-rebuild-plan.md",
+          "badge": "WORLD TOKENS",
+          "badgeVariant": "verified",
+          "desc": "The 11 World Theme Recipes, CSS variables (var(--w-*)), and NativeWind tokens. Phase styling retirement."
+        },
+        {
+          "title": "Web Stack Decision Record (ADR)",
+          "path": "docs/decisions/2026-11-12-web-stack-astro-vite.md",
+          "badge": "WEB ADR",
+          "badgeVariant": "installed",
+          "desc": "Why Gurudevi Web is Vite + React 19 + TanStack Router (spa/) and Gurudevi Public is Astro."
+        },
+        {
+          "title": "Navigation Mental Model & Flow Navigator",
+          "path": "docs/architecture/2026-11-13-navigation-mental-model.md",
+          "badge": "NAVIGATION",
+          "badgeVariant": "installed",
+          "desc": "Separation of Places (routes), Journeys (flows), Workbench Tasks, and presentation physics."
+        },
+        {
+          "title": "Living Mascot & Tutii Companion Architecture",
+          "path": "docs/architecture/2026-11-17-tutii-living-mascot-system-architecture-and-best-practices.md",
+          "badge": "MASCOT / MOTION",
+          "badgeVariant": "analyzed",
+          "desc": "Tactile companion system with Rive/Lottie animations, calm states, and responsive student empathy."
+        }
+      ]
+    },
+    {
+      "id": "api-verification",
+      "title": "Track 4: API Contracts, SDLC & Anti-Drift Verification",
+      "badge": "VERIFICATION",
+      "badgeVariant": "verified",
+      "description": "oRPC v2 procedure endpoints, Cedar policy admission, LikeC4 models, and the 2-Layer Harmonization Sentinel.",
+      "docs": [
+        {
+          "title": "Sanctuary API Domain & Channel Model",
+          "path": "apps/sanctuary-api/docs/architecture/api-domain-and-channel-model.md",
+          "badge": "API CONTRACTS",
+          "badgeVariant": "verified",
+          "desc": "Horizontal API foundations, /api/v1 oRPC v2 typed commands and queries, and zero-legacy procedures."
+        },
+        {
+          "title": "Two-Layer Harmonization & Tool Registry",
+          "path": "docs/architecture/2026-11-18-two-layer-harmonization-and-tool-registry.md",
+          "badge": "HARMONIZATION",
+          "badgeVariant": "installed",
+          "desc": "Reconciling Layer 1 Intent (PJC YAML) with Layer 2 Substrate Reality (FeatureJTBDGraph and routes)."
+        },
+        {
+          "title": "LikeC4 Architecture Model",
+          "path": "docs/architecture/model/gurudevi.c4",
+          "badge": "C4 TOPOLOGY",
+          "badgeVariant": "installed",
+          "desc": "Formal C4 model topology covering all containers, components, relationships, and deployment boundaries."
+        },
+        {
+          "title": "Master Statechart Tooling Matrix",
+          "path": "docs/architecture/2026-11-18-master-statechart-tooling-matrix.md",
+          "badge": "STATECHART SDLC",
+          "badgeVariant": "analyzed",
+          "desc": "The 12-layer verification matrix comparing commercial agent tools against monorepo requirements."
+        }
+      ]
+    }
+  ],
+  "catalogs": [
+    {
+      "name": "pjc.catalog.yaml",
+      "path": "packages/core/src/flows/pjc/pjc.catalog.yaml",
+      "domain": "Ecosystem Root",
+      "actor": "All Roles",
+      "desc": "Root catalog mapping all 10 domain feature graphs, admission guards, and presentation rules."
+    },
+    {
+      "name": "classroom.teaching_loop.yaml",
+      "path": "packages/core/src/flows/pjc/classroom.teaching_loop.yaml",
+      "domain": "Classroom / Learning",
+      "actor": "Teacher / Section Head",
+      "desc": "Daily teacher attendance roll call, quick student notes, and live classroom pulse."
+    },
+    {
+      "name": "admin.school_connection.yaml",
+      "path": "packages/core/src/flows/pjc/admin.school_connection.yaml",
+      "domain": "Institution Operations",
+      "actor": "Principal / School Founder",
+      "desc": "School institution connection, invite code generation, and first-desk provisioning."
+    },
+    {
+      "name": "self.learner_growth.yaml",
+      "path": "packages/core/src/flows/pjc/self.learner_growth.yaml",
+      "domain": "Wellbeing & Growth",
+      "actor": "Student / Learner",
+      "desc": "Mindful breathing, reflection journals, personal study sessions, and habit tracking."
+    },
+    {
+      "name": "platform.founder_cockpit.yaml",
+      "path": "packages/core/src/flows/pjc/platform.founder_cockpit.yaml",
+      "domain": "Platform Governance",
+      "actor": "Founder / Operator",
+      "desc": "Governance metrics, audit events, tenant oversight, and sovereignty controls."
+    },
+    {
+      "name": "admin.school_operations.yaml",
+      "path": "packages/core/src/flows/pjc/admin.school_operations.yaml",
+      "domain": "Institution Operations",
+      "actor": "Administrator",
+      "desc": "Staff directory, classroom rosters, timetable scheduling, and term setup."
+    },
+    {
+      "name": "ai.assistant.yaml",
+      "path": "packages/core/src/flows/pjc/ai.assistant.yaml",
+      "domain": "AI Companion",
+      "actor": "All Users",
+      "desc": "Bounded agent dialogue, tool execution, and contextual student coaching."
+    },
+    {
+      "name": "api.foundation.yaml",
+      "path": "packages/core/src/flows/pjc/api.foundation.yaml",
+      "domain": "API Infrastructure",
+      "actor": "Developer / Service",
+      "desc": "RPC contracts, rate limiting, telemetry sink, and error envelopes."
+    },
+    {
+      "name": "classroom.teacher_first_workspace.yaml",
+      "path": "packages/core/src/flows/pjc/classroom.teacher_first_workspace.yaml",
+      "domain": "Classroom",
+      "actor": "Teacher",
+      "desc": "First-time teacher onboarding into their digital desk and classroom floor."
+    },
+    {
+      "name": "school.founder_invitation.yaml",
+      "path": "packages/core/src/flows/pjc/school.founder_invitation.yaml",
+      "domain": "School Network",
+      "actor": "School Founder",
+      "desc": "Decentralized institutional mesh invitation and teacher pairing."
+    }
+  ]
+}

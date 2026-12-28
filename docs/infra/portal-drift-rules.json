@@ -1,0 +1,77 @@
+{
+  "bannedDialectChecks": [
+    { "dialect": "Worklets runOnJS/runOnUI", "status": "VETO_ENFORCED", "rule": "Must use scheduleOnRN / scheduleOnUI from react-native-worklets" },
+    { "dialect": "RNGH PanGestureHandler", "status": "VETO_ENFORCED", "rule": "Must use Gesture.Pan() with GestureDetector" },
+    { "dialect": "React {reactMajor} forwardRef", "status": "VETO_ENFORCED", "rule": "Pass ref directly as standard prop" },
+    { "dialect": "RN {rn} findNodeHandle", "status": "VETO_ENFORCED", "rule": "Strictly forbidden in Fabric New Architecture" },
+    { "dialect": "RN {rn} Alert.alert", "status": "VETO_ENFORCED", "rule": "Must use dialog primitives or Sonner" }
+  ],
+  "curatedDepProfiles": {
+    "react-native-reanimated": {
+      "versionFromManifest": "react-native-reanimated",
+      "engine": "New Architecture Fabric Compliant",
+      "coDependency": "react-native-worklets",
+      "category": "Motion, Canvas & Graphics",
+      "role": "Declarative layout animations, shared value transitions, UI-thread worklets",
+      "bannedPattern": "useAnimatedGestureHandler / runOnJS / runOnUI",
+      "mandatoryStandard": "<GestureDetector> + scheduleOnRN / scheduleOnUI from react-native-worklets",
+      "whyLegacyFails": "Legacy handlers/APIs deprecated in Reanimated 4.",
+      "compilerSafety": "Prefer .get()/.set() over .value."
+    },
+    "react-native-gesture-handler": {
+      "versionFromManifest": "react-native-gesture-handler",
+      "engine": "Fabric / TurboModules Compliant",
+      "coDependency": "react-native-reanimated",
+      "category": "Motion, Canvas & Graphics",
+      "role": "Declarative multi-touch gesture recognition",
+      "bannedPattern": "<PanGestureHandler onGestureEvent={...}>",
+      "mandatoryStandard": "<GestureDetector gesture={Gesture.Pan().onUpdate(...)}>",
+      "whyLegacyFails": "Legacy wrappers bypass Fabric UI-thread state.",
+      "compilerSafety": "Use chainable Gesture builder APIs."
+    },
+    "react-native-mmkv": {
+      "versionFromManifest": "react-native-mmkv",
+      "engine": "Nitro Modules C++ Direct JSI",
+      "coDependency": "react-native-nitro-modules",
+      "category": "Data, Local-First Sync & Storage",
+      "role": "Synchronous key-value storage",
+      "bannedPattern": "await AsyncStorage.getItem(k)",
+      "mandatoryStandard": "storage.getString(k) via react-native-nitro-modules",
+      "whyLegacyFails": "Async storage causes layout flashes on hydration.",
+      "compilerSafety": "Synchronous C++ memory mapping."
+    },
+    "react-native": {
+      "versionFromManifest": "react-native",
+      "engine": "Bridgeless New Architecture",
+      "coDependency": "react",
+      "category": "Core Engine & Frameworks",
+      "role": "Mobile native runtime core",
+      "bannedPattern": "findNodeHandle / Alert.alert / InteractionManager",
+      "mandatoryStandard": "TurboModuleRegistry / direct refs / Sonner or dialogs",
+      "whyLegacyFails": "Legacy bridge removed in modern React Native.",
+      "compilerSafety": "Bridgeless runtime model."
+    },
+    "expo": {
+      "versionFromManifest": "expo",
+      "engine": "New Architecture Default (CNG)",
+      "coDependency": "react-native",
+      "category": "Core Engine & Frameworks",
+      "role": "Native autolinking & build system",
+      "bannedPattern": "Expo Go legacy development",
+      "mandatoryStandard": "npx expo prebuild / Development Client",
+      "whyLegacyFails": "Modern Expo enforces New Architecture.",
+      "compilerSafety": "CNG config plugins."
+    },
+    "@expo/ui": {
+      "versionFromManifest": "@expo/ui",
+      "engine": "SwiftUI & Jetpack Compose",
+      "coDependency": "expo",
+      "category": "UI Kit & Styling Tokens",
+      "role": "Native sheets, pickers, switches, sliders",
+      "bannedPattern": "@gorhom/bottom-sheet / built-in Picker/Switch",
+      "mandatoryStandard": "@expo/ui Host, Column, Row, BottomSheet",
+      "whyLegacyFails": "JS sheets desync from native insets.",
+      "compilerSafety": "Native grouped UI trees."
+    }
+  }
+}

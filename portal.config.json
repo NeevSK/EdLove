@@ -1,0 +1,91 @@
+{
+  "name": "Gurudevi Sovereign Platform",
+  "port": 4242,
+  "ledgerPath": "docs/infra/deps-decisions.json",
+  "githubRepo": "NeevSK/EdLove",
+  "adapters": ["pnpm-node", "expo-rn", "dart-flutter"],
+  "expoManifestPaths": ["apps/gurudevi-mobile/package.json"],
+  "flutterManifestPaths": ["apps/gurudevi-flutter/pubspec.yaml"],
+  "toolCategories": ["rust", "runtime", "cloud"],
+  "apps": [
+    {
+      "id": "gurudevi-mobile",
+      "name": "Gurudevi Mobile",
+      "path": "apps/gurudevi-mobile/package.json",
+      "ecosystem": "npm",
+      "desc": "Flagship iOS/Android (Expo / React Native New Architecture)"
+    },
+    {
+      "id": "gurudevi-web",
+      "name": "Gurudevi Web",
+      "path": "apps/gurudevi-web/package.json",
+      "ecosystem": "npm",
+      "desc": "Sanctuary Web App (Vite + React + TanStack Router)"
+    },
+    {
+      "id": "sanctuary-api",
+      "name": "Sanctuary API",
+      "path": "apps/sanctuary-api/package.json",
+      "ecosystem": "npm",
+      "desc": "Core Backend Gateway (Hono + oRPC)"
+    },
+    {
+      "id": "gurudevi-public",
+      "name": "Gurudevi Public",
+      "path": "apps/gurudevi-public/package.json",
+      "ecosystem": "npm",
+      "desc": "Public Marketing & Docs Site (Astro)"
+    },
+    {
+      "id": "gurudevi-flutter",
+      "name": "Gurudevi Flutter",
+      "path": "apps/gurudevi-flutter/pubspec.yaml",
+      "ecosystem": "pub",
+      "desc": "Flutter / Dart Client (PowerSync + Drift + Riverpod)"
+    },
+    {
+      "id": "root",
+      "name": "Root Monorepo",
+      "path": "package.json",
+      "ecosystem": "npm",
+      "desc": "Monorepo Toolchain, CI & Verification Gates"
+    }
+  ],
+  "ciTargets": [
+    ".devcontainer/Dockerfile",
+    ".devcontainer/devcontainer.json",
+    "dagger.ts",
+    "scripts/setup-wsl-native.sh",
+    ".github/ISSUE_TEMPLATE/security_advisory.yml"
+  ],
+  "verifySteps": [
+    { "label": "Sync toolchain SSoT", "cmd": "node", "args": ["scripts/sync-toolchain.mjs"] },
+    { "label": "Harmonize ecosystem cohorts", "cmd": "node", "args": ["scripts/harmonize-dependencies.mjs", "--write"] },
+    { "label": "Install lockfile", "cmd": "pnpm", "args": ["install", "--no-frozen-lockfile"] },
+    { "label": "Sync LikeC4 model versions", "cmd": "node", "args": ["scripts/audit-c4-versions.mjs", "--fix"] },
+    { "label": "Verify cohort harmony", "cmd": "node", "args": ["scripts/harmonize-dependencies.mjs", "--check"] },
+    { "label": "Verify toolchain drift", "cmd": "node", "args": ["scripts/sync-toolchain.mjs", "--check"] },
+    { "label": "Verify LikeC4 freshness", "cmd": "node", "args": ["scripts/audit-c4-versions.mjs"] }
+  ],
+  "enrichers": {
+    "ontology": {
+      "enabled": true,
+      "yamlPath": "docs/architecture/ontology/instances/deps-map.yaml",
+      "jsonPath": "docs/architecture/ontology/generated/deps-map.json"
+    },
+    "rnTerrain": {
+      "enabled": true,
+      "profilesPath": "reports/rn-terrain-profiles.json"
+    },
+    "antigravityBrains": {
+      "enabled": true
+    }
+  },
+  "data": {
+    "architecture": "docs/infra/portal-architecture.json",
+    "docs": "docs/infra/portal-docs.json",
+    "sdlc": "docs/infra/portal-sdlc.json",
+    "driftRules": "docs/infra/portal-drift-rules.json"
+  },
+  "tabs": ["walkthrough", "matrix", "dag", "deps", "drift", "permissions", "erd", "intel", "docs", "web-state"]
+}

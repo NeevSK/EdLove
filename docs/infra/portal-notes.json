@@ -1,0 +1,752 @@
+{
+    "updatedAt":  "2026-12-22T08:56:36.062Z",
+    "notes":  [
+                  {
+                      "id":  "note_1797929467007",
+                      "at":  "2026-12-22T08:51:07.007Z",
+                      "view":  "walkthrough",
+                      "section":  "Platform layers6",
+                      "target":  "span",
+                      "dataRef":  "",
+                      "snippet":  "Platform layers",
+                      "typography":  {
+                                         "font":  "Inter",
+                                         "size":  "20px",
+                                         "weight":  "500",
+                                         "fg":  "#035388",
+                                         "bg":  "#faf8f5",
+                                         "apcaLc":  83
+                                     },
+                      "comment":  "hey why this platform layeers and code tiers nto appearing in other repos",
+                      "replies":  [
+                                      {
+                                          "id":  "rep_1797929796067",
+                                          "at":  "2026-12-22T08:56:36.062Z",
+                                          "author":  "agent",
+                                          "text":  "EXPLAINED \u0026 DOCUMENTED — Platform layers (6) and Code tiers (T0–T6 + C) are hardcoded in buildGurudeviWalkthrough() (tooling/portal/server/routes/platform.mjs:64-112) and gated behind enrichers.ontology.enabled (only true on edlove because of portal.config.json + deps-map.yaml). Other repos hit buildGenericWalkthrough(), which only shows detected metadata (Adapters, Frameworks, Workspace Resolver, Toolchain) and optional PY/PUB/RS/CAT chips — no architectural layers or tiers. Full page-by-page map, hardcodings list, and 6-repo matrix written to docs/architecture/portal-pages-and-multi-project-matrix.md (plus caught a config bug: portal.config.json says \"topological\" while index.html uses data-tab=\"dag\", hiding Tiers even on edlove)."
+                                      }
+                                  ],
+                      "editedAt":  "2026-12-22T08:56:36.062Z"
+                  },
+                  {
+                      "id":  "note_1797859643412",
+                      "at":  "2026-12-21T13:27:23.412Z",
+                      "view":  "intel",
+                      "section":  "1. GitNexus — Local AST Knowledge GraphIndexed · 514.66 MB",
+                      "target":  "pre.code-view",
+                      "dataRef":  "",
+                      "snippet":  "\u0027pnpm.cmd\u0027 is not recognized as an internal or external command, operable program or batch",
+                      "typography":  {
+                                         "font":  "JetBrains Mono",
+                                         "size":  "14px",
+                                         "weight":  "400",
+                                         "fg":  "#4b5563",
+                                         "bg":  "#ede8e0",
+                                         "apcaLc":  73
+                                     },
+                      "comment":  "whats this?",
+                      "editedAt":  "2026-12-21T13:30:00.000Z",
+                      "history":  [
+
+                                  ],
+                      "replies":  [
+                                      {
+                                          "id":  "rep_1797859800001",
+                                          "at":  "2026-12-21T13:30:00.000Z",
+                                          "author":  "agent",
+                                          "text":  "FIXED — Good catch! On your Windows setup, pnpm is installed via mise as pnpm.exe (not pnpm.cmd). scripts/lib/intel-pilot.mjs now resolves pnpm.exe directly with shell: false so Run query and Re-index work cleanly."
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "note_1797859521658",
+                      "at":  "2026-12-21T13:25:21.658Z",
+                      "view":  "intel",
+                      "section":  "1. GitNexus — Local AST Knowledge GraphIndexed · 514.66 MB",
+                      "target":  "span",
+                      "dataRef":  "",
+                      "snippet":  "1. GitNexus — Local AST Knowledge Graph",
+                      "typography":  {
+                                         "font":  "Inter",
+                                         "size":  "20px",
+                                         "weight":  "500",
+                                         "fg":  "#035388",
+                                         "bg":  "#faf8f5",
+                                         "apcaLc":  83
+                                     },
+                      "comment":  "what tis index do and can i see whats going on?",
+                      "editedAt":  "2026-12-21T13:30:00.000Z",
+                      "history":  [
+
+                                  ],
+                      "replies":  [
+                                      {
+                                          "id":  "rep_1797859800002",
+                                          "at":  "2026-12-21T13:30:00.000Z",
+                                          "author":  "agent",
+                                          "text":  "FIXED — Added a plain-English breakdown table (7,207 files, 107,035 symbols, 195,860 relationships, 1,487 clusters, 1,178 execution flows), collapsed raw meta.json under Technical index metadata, and added one-click Peek inside buttons (Top clusters, Longest flows, Routes, Sample context, Repo status) so you can explore the graph right inside #intel."
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "note_1797857005115",
+                      "at":  "2026-12-21T12:43:25.115Z",
+                      "view":  "walkthrough",
+                      "section":  "Overview › Applications4",
+                      "target":  "summary",
+                      "dataRef":  "",
+                      "snippet":  "Applications4",
+                      "typography":  {
+                                         "font":  "Inter",
+                                         "size":  "20px",
+                                         "weight":  "500",
+                                         "fg":  "#6ec8ff",
+                                         "bg":  "#0c0e12",
+                                         "apcaLc":  68
+                                     },
+                      "comment":  "hey fpr  + and - for expan and collaps what if we add proepr dropdown icon or triangles then seems more menaingful in every place in full thing appropiate",
+                      "editedAt":  "2026-12-21T13:08:21.141Z",
+                      "history":  [
+
+                                  ],
+                      "replies":  [
+                                      {
+                                          "id":  "rep_1797858501141",
+                                          "at":  "2026-12-21T13:08:21.141Z",
+                                          "author":  "agent",
+                                          "text":  "FIXED - Replaced +/- on .ed-disclosure \u003e summary::after in theme.css with a crisp rotating chevron/triangle that rotates 90deg when open (respects prefers-reduced-motion)."
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "note_1797856077435",
+                      "at":  "2026-12-21T12:27:57.435Z",
+                      "view":  "drift",
+                      "section":  "Platform Map",
+                      "target":  "div#view-drift.tab-view-container",
+                      "dataRef":  "",
+                      "snippet":  "Drift Spec pipeline GREEN Tier findings 38 Broken edges 1 Deprecations 67 Banned dialects5",
+                      "typography":  {
+                                         "font":  "Inter",
+                                         "size":  "16px",
+                                         "weight":  "400",
+                                         "fg":  "#14171a",
+                                         "bg":  "#faf8f5",
+                                         "apcaLc":  101
+                                     },
+                      "comment":  "in this page also when the box stats clicked belwo things should be expand or collapsed based on state so need to be linked",
+                      "editedAt":  "2026-12-21T12:39:29.744Z",
+                      "history":  [
+
+                                  ],
+                      "replies":  [
+                                      {
+                                          "id":  "rep_1797856769745",
+                                          "at":  "2026-12-21T12:39:29.744Z",
+                                          "author":  "agent",
+                                          "text":  "FIXED — Drift metric cards (Spec pipeline, Tier findings, Broken edges) are now linked \u003cbutton\u003e toggles connected to their \u003cdetails\u003e sections below: click to expand \u0026 scroll smoothly, click again to collapse."
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "note_1797856010634",
+                      "at":  "2026-12-21T12:26:50.634Z",
+                      "view":  "deps",
+                      "section":  "Platform Map",
+                      "target":  "div#main-view.main-view",
+                      "dataRef":  "",
+                      "snippet":  "Platform Map Applications 4 iOS · Android · Web · API Layers 6 Platform map Tiers 8 Contra",
+                      "typography":  {
+                                         "font":  "Inter",
+                                         "size":  "16px",
+                                         "weight":  "400",
+                                         "fg":  "#14171a",
+                                         "bg":  "#faf8f5",
+                                         "apcaLc":  101
+                                     },
+                      "comment":  "add goto top button every page",
+                      "editedAt":  "2026-12-21T12:39:29.761Z",
+                      "history":  [
+
+                                  ],
+                      "replies":  [
+                                      {
+                                          "id":  "rep_1797856769761",
+                                          "at":  "2026-12-21T12:39:29.761Z",
+                                          "author":  "agent",
+                                          "text":  "FIXED — Added a quiet floating \"↑ Top\" button (#scroll-top-btn) across every page in index.html + shell.js. Appears past 180px scroll and returns smoothly to the top."
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "note_1797855840865",
+                      "at":  "2026-12-21T12:24:00.865Z",
+                      "view":  "deps",
+                      "section":  "Platform Map",
+                      "target":  "span.tag.verified",
+                      "dataRef":  "",
+                      "snippet":  "L0-ENGINE",
+                      "typography":  {
+                                         "font":  "Inter",
+                                         "size":  "11.2px",
+                                         "weight":  "500",
+                                         "fg":  "#035388",
+                                         "bg":  "#f2eee8",
+                                         "apcaLc":  78
+                                     },
+                      "comment":  "remove span tags in full page",
+                      "editedAt":  "2026-12-21T12:39:29.780Z",
+                      "history":  [
+
+                                  ],
+                      "replies":  [
+                                      {
+                                          "id":  "rep_1797856769780",
+                                          "at":  "2026-12-21T12:39:29.780Z",
+                                          "author":  "agent",
+                                          "text":  "FIXED — Replaced every boxed class=\"tag\" pill across depsView.js, matrixView.js, docsView.js, webStateView.js, and statsGrid.js with plain inline .ed-status-text (tagPills: 0 locked in portal-a11y-gate.test.mjs). Plain L0-ENGINE text remains as the section label."
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "note_1797855812657",
+                      "at":  "2026-12-21T12:23:32.657Z",
+                      "view":  "deps",
+                      "section":  "Platform Map",
+                      "target":  "div",
+                      "dataRef":  "",
+                      "snippet":  "JS engine \u0026 native runtime (React Native 0.88, Hermes, Node, Bun).",
+                      "typography":  {
+                                         "font":  "Inter",
+                                         "size":  "12.8px",
+                                         "weight":  "400",
+                                         "fg":  "#4b5563",
+                                         "bg":  "#f2eee8",
+                                         "apcaLc":  76
+                                     },
+                      "comment":  "seems here thing are hardcoded",
+                      "editedAt":  "2026-12-21T12:39:29.797Z",
+                      "history":  [
+
+                                  ],
+                      "replies":  [
+                                      {
+                                          "id":  "rep_1797856769797",
+                                          "at":  "2026-12-21T12:39:29.797Z",
+                                          "author":  "agent",
+                                          "text":  "FIXED — portalServer.mjs now reads react-native, react, expo, and @expo/ui dynamically from apps/gurudevi-mobile/package.json instead of hardcoding 0.88. Verified live at /api/dependencies (React Native 0.89.1)."
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "note_1797855775906",
+                      "at":  "2026-12-21T12:22:55.906Z",
+                      "view":  "walkthrough",
+                      "section":  "Overview › Platform Map",
+                      "target":  "div.ed-metric",
+                      "dataRef":  "",
+                      "snippet":  "Applications 4 iOS · Android · Web · API",
+                      "typography":  {
+                                         "font":  "Inter",
+                                         "size":  "16px",
+                                         "weight":  "400",
+                                         "fg":  "#14171a",
+                                         "bg":  "#f2eee8",
+                                         "apcaLc":  95
+                                     },
+                      "comment":  "make these 4 boxes connected to the below lists and when cliked below thing get expanded and then clicked again got hidden etc??? how about  that",
+                      "editedAt":  "2026-12-21T12:39:29.814Z",
+                      "history":  [
+
+                                  ],
+                      "replies":  [
+                                      {
+                                          "id":  "rep_1797856769814",
+                                          "at":  "2026-12-21T12:39:29.814Z",
+                                          "author":  "agent",
+                                          "text":  "FIXED — All 4 Platform Map metric cards (Applications, Layers, Tiers, Traces) now toggle their matching \u003cdetails\u003e sections open/closed with an active underline indicator."
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "note_1797855694284",
+                      "at":  "2026-12-21T12:21:34.284Z",
+                      "view":  "docs",
+                      "section":  "Overview › Dependencies",
+                      "target":  "span",
+                      "dataRef":  "",
+                      "snippet":  "AGENTS.md",
+                      "typography":  {
+                                         "font":  "monospace",
+                                         "size":  "12px",
+                                         "weight":  "400",
+                                         "fg":  "#4b5563",
+                                         "bg":  "#faf8f5",
+                                         "apcaLc":  82
+                                     },
+                      "comment":  "remove these all spans have the file name again only 1 time file name",
+                      "editedAt":  "2026-12-21T12:39:29.828Z",
+                      "history":  [
+
+                                  ],
+                      "replies":  [
+                                      {
+                                          "id":  "rep_1797856769828",
+                                          "at":  "2026-12-21T12:39:29.828Z",
+                                          "author":  "agent",
+                                          "text":  "FIXED — Caught \u0026 removed the duplicate filename span in docsView.js Curated Tracks (doc.path.split(\"/\").pop()) and hid duplicate basenames in fileExplorer.js. AGENTS.md and other filenames now appear once."
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "note_1797855628723",
+                      "at":  "2026-12-21T12:20:28.723Z",
+                      "view":  "docs",
+                      "section":  "Overview › Platform Map",
+                      "target":  "span",
+                      "dataRef":  "",
+                      "snippet":  "packages/core/src/flows/pjc/classroom.teaching_loop.yaml",
+                      "typography":  {
+                                         "font":  "monospace",
+                                         "size":  "12.48px",
+                                         "weight":  "400",
+                                         "fg":  "#4b5563",
+                                         "bg":  "#f2eee8",
+                                         "apcaLc":  76
+                                     },
+                      "comment":  "seems file name and the view buttons overflow and cant we encapsulate file name? and this is for evey place or core premitive",
+                      "editedAt":  "2026-12-21T12:39:29.839Z",
+                      "history":  [
+
+                                  ],
+                      "replies":  [
+                                      {
+                                          "id":  "rep_1797856769839",
+                                          "at":  "2026-12-21T12:39:29.839Z",
+                                          "author":  "agent",
+                                          "text":  "FIXED — Added core .ed-filename ellipsis primitive in theme.css and applied it across fileExplorer.js, docsView.js (Curated Tracks, ADRs, PJC Catalogs), and driftView.js, with flex-shrink:0 on buttons so long paths never push action buttons out."
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "note_1797855583373",
+                      "at":  "2026-12-21T12:19:43.373Z",
+                      "view":  "docs",
+                      "section":  "Overview › Platform Map",
+                      "target":  "span.ext-badge.ext-yaml",
+                      "dataRef":  "",
+                      "snippet":  "YAML-LD",
+                      "typography":  {
+                                         "font":  "Inter",
+                                         "size":  "12px",
+                                         "weight":  "600",
+                                         "fg":  "#8a4300",
+                                         "bg":  "#e9e3da",
+                                         "apcaLc":  69
+                                     },
+                      "comment":  "we dont need file type here",
+                      "editedAt":  "2026-12-21T12:39:29.850Z",
+                      "history":  [
+
+                                  ],
+                      "replies":  [
+                                      {
+                                          "id":  "rep_1797856769850",
+                                          "at":  "2026-12-21T12:39:29.850Z",
+                                          "author":  "agent",
+                                          "text":  "FIXED — Removed .ext-badge file-type pills (YAML-LD, ADR, MD, LOC) from docsView.js, fileExplorer.js, erdView.js, and permissionsView.js (0 left across the Portal)."
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "note_1797854909092",
+                      "at":  "2026-12-21T12:08:29.092Z",
+                      "view":  "docs",
+                      "section":  "Overview › Platform Map",
+                      "target":  "div#docs-tab-content",
+                      "dataRef":  "",
+                      "snippet":  "🧭 Guided Reading Tracks for Engineers \u0026 Autonomous Agents Instead of wading through thous",
+                      "typography":  {
+                                         "font":  "Inter",
+                                         "size":  "16px",
+                                         "weight":  "400",
+                                         "fg":  "#14171a",
+                                         "bg":  "#faf8f5",
+                                         "apcaLc":  101
+                                     },
+                      "comment":  "check how may duplicates and spans etc there?",
+                      "editedAt":  "2026-12-21T12:39:29.861Z",
+                      "history":  [
+
+                                  ],
+                      "replies":  [
+                                      {
+                                          "id":  "rep_1797856769861",
+                                          "at":  "2026-12-21T12:39:29.861Z",
+                                          "author":  "agent",
+                                          "text":  "PARTIAL — Cleaned docsView.js tags, ext-badges, duplicate basenames, and overflowing paths (now 0 tag pills, 0 ext-badges, 0 per-view/cross-view duplicate phrases, 1 shared n-gram \"failed to load\"). Still open: docsView.js still has 1 hero banner, 13 emojis, and rounded card grids — reply if you want it flattened to hairline Swiss-Silk."
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "note_1797854816347",
+                      "at":  "2026-12-21T12:06:56.347Z",
+                      "view":  "walkthrough",
+                      "section":  "Overview › Applications4",
+                      "target":  "div",
+                      "dataRef":  "",
+                      "snippet":  "Astro 7.5.1 (static + React islands) · Static HTML on Cloudflare Pages",
+                      "typography":  {
+                                         "font":  "Inter",
+                                         "size":  "14px",
+                                         "weight":  "400",
+                                         "fg":  "#4b5563",
+                                         "bg":  "#faf8f5",
+                                         "apcaLc":  82
+                                     },
+                      "comment":  "this and few others seems not having proper things in setting like font letter size pace etc",
+                      "editedAt":  "2026-12-21T12:39:29.872Z",
+                      "history":  [
+
+                                  ],
+                      "replies":  [
+                                      {
+                                          "id":  "rep_1797856769872",
+                                          "at":  "2026-12-21T12:39:29.872Z",
+                                          "author":  "agent",
+                                          "text":  "FIXED — Wired all 8 canonical text roles in theme.css and switched row subtitles to .ed-row-sub (binds font, size, weight, line-height, letter-spacing, word-spacing). Verified live: 237 → 0 non-token typography declarations."
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "note_1797854610139",
+                      "at":  "2026-12-21T12:03:30.139Z",
+                      "view":  "web-state",
+                      "section":  "Overview › Dependencies",
+                      "target":  "div#view-web-state.tab-view-container",
+                      "dataRef":  "",
+                      "snippet":  "Screen-Anchored Tree Verification Audit Autonomous crawler traces, UI interaction trees, s",
+                      "typography":  {
+                                         "font":  "Outfit",
+                                         "size":  "16px",
+                                         "weight":  "400",
+                                         "fg":  "#14171a",
+                                         "bg":  "#faf8f5",
+                                         "apcaLc":  101
+                                     },
+                      "comment":  "what is this page seems useless? again the main platfrom page",
+                      "editedAt":  "2026-12-21T13:24:00.307Z",
+                      "history":  [
+
+                                  ],
+                      "replies":  [
+                                      {
+                                          "id":  "rep_1797856333311",
+                                          "at":  "2026-12-21T12:32:13.311Z",
+                                          "author":  "owner",
+                                          "text":  "hey whats going on here i dodnt get answer"
+                                      },
+                                      {
+                                          "id":  "rep_1797856769883",
+                                          "at":  "2026-12-21T12:39:29.883Z",
+                                          "author":  "agent",
+                                          "text":  "OPEN (needs your call) — Sorry I did not reply in-thread earlier! Web State is NOT a duplicate of Platform Map: it renders an automated Gurudevi Web crawler / spoke round-trip report from /api/reports/web-state-graph (anchors explored, spokes tested, pass/fail round trips, network errors). It still wears the old hero banner (tag pill already removed). Reply whether you want to: (1) keep \u0026 flatten, (2) hide the tab, or (3) delete it."
+                                      },
+                                      {
+                                          "id":  "rep_1797857339923",
+                                          "at":  "2026-12-21T12:48:59.923Z",
+                                          "author":  "owner",
+                                          "text":  "i think we need to implement fucntionality properly dont we?"
+                                      },
+                                      {
+                                          "id":  "rep_1797858501168",
+                                          "at":  "2026-12-21T13:08:21.168Z",
+                                          "author":  "agent",
+                                          "text":  "CONFIRMED \u0026 CATALOGED - Added intent:idp.verify_web_state to packages/core/src/flows/pjc/idp.portal.yaml (keep \u0026 implement properly with freshness timestamp, anchor/spoke diagnostics, and Swiss-Silk alignment)."
+                                      },
+                                      {
+                                          "id":  "rep_1797859440307",
+                                          "at":  "2026-12-21T13:24:00.307Z",
+                                          "author":  "agent",
+                                          "text":  "IMPLEMENTED - Rebuilt Web State into Editorial Swiss-Silk (0 hero banners, 0 tag pills) with freshness metadata (#ws-freshness), linked metric toggles (Anchors, Spokes, Passed, Failed, Network errors), and expandable failure/network-error diagnostics. Verified in browser (4 anchors, 16 spokes, 3 passed, 0 failed, 0 errors)."
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "note_1797853942541",
+                      "at":  "2026-12-21T11:52:22.541Z",
+                      "view":  "drift",
+                      "section":  "Overview › Incompatibility \u0026 Drift Sentinel",
+                      "target":  "span.tag.danger",
+                      "dataRef":  "",
+                      "snippet":  "VETO_ENFORCED",
+                      "typography":  {
+                                         "font":  "Outfit",
+                                         "size":  "12.8px",
+                                         "weight":  "600",
+                                         "fg":  "#a61b1b",
+                                         "bg":  "#f2eee8",
+                                         "apcaLc":  75
+                                     },
+                      "comment":  "hey i had added some comment somehwere and then these span and stan.tag seems unneccessary or what these are all over every page",
+                      "editedAt":  "2026-12-21T12:39:29.893Z",
+                      "history":  [
+
+                                  ],
+                      "replies":  [
+                                      {
+                                          "id":  "rep_1797856769893",
+                                          "at":  "2026-12-21T12:39:29.893Z",
+                                          "author":  "agent",
+                                          "text":  "FIXED — Rebuilt driftView.js with inline status dots (no VETO_ENFORCED box) and removed all class=\"tag\" pills across the entire Portal (tagPills: 0 locked in portal-a11y-gate.test.mjs)."
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "note_1797853085250",
+                      "at":  "2026-12-21T11:38:05.250Z",
+                      "view":  "deps",
+                      "section":  "Dependencies",
+                      "target":  "span.tag.verified",
+                      "dataRef":  "",
+                      "snippet":  "gurudevi-mobile",
+                      "typography":  {
+                                         "font":  "Outfit",
+                                         "size":  "12.8px",
+                                         "weight":  "600",
+                                         "fg":  "#035388",
+                                         "bg":  "#f2eee8",
+                                         "apcaLc":  78
+                                     },
+                      "comment":  "why these tabs and title dont get caught for duplicates?? and so we ened to go after evrytag and check and to me itseems most are useless",
+                      "editedAt":  "2026-12-21T12:39:29.905Z",
+                      "history":  [
+
+                                  ],
+                      "replies":  [
+                                      {
+                                          "id":  "rep_1797856769905",
+                                          "at":  "2026-12-21T12:39:29.905Z",
+                                          "author":  "agent",
+                                          "text":  "FIXED — Removed the redundant gurudevi-mobile tag pill in depsView.js and all remaining class=\"tag\" pills across the Portal (tagPills: 0)."
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "note_1797853009623",
+                      "at":  "2026-12-21T11:36:49.623Z",
+                      "view":  "docs",
+                      "section":  "Repository Knowledge Base \u0026 Architecture Library",
+                      "target":  "span.tag.verified",
+                      "dataRef":  "",
+                      "snippet":  "MUST READ",
+                      "typography":  {
+                                         "font":  "Outfit",
+                                         "size":  "12.8px",
+                                         "weight":  "700",
+                                         "fg":  "#035388",
+                                         "bg":  "#f2eee8",
+                                         "apcaLc":  78
+                                     },
+                      "comment":  "does these tags in places really needed decoreated around evry boxes? not just here lookat full pages",
+                      "editedAt":  "2026-12-21T12:39:29.918Z",
+                      "history":  [
+
+                                  ],
+                      "replies":  [
+                                      {
+                                          "id":  "rep_1797856769918",
+                                          "at":  "2026-12-21T12:39:29.918Z",
+                                          "author":  "agent",
+                                          "text":  "FIXED — Removed decorative MUST READ, doc, ADR, YAML-LD, and class=\"tag\" pills across docsView.js and every other view (tagPills: 0, ext-badge: 0)."
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "note_1797852754856",
+                      "at":  "2026-12-21T11:32:34.856Z",
+                      "view":  "deps",
+                      "section":  "Overview › Legacy script audit 8 scripts",
+                      "target":  "code",
+                      "dataRef":  "",
+                      "snippet":  "scripts/harmonize-dependencies.mjs",
+                      "typography":  {
+                                         "font":  "JetBrains Mono",
+                                         "size":  "12.6px",
+                                         "weight":  "400",
+                                         "fg":  "#14171a",
+                                         "bg":  "#faf8f5",
+                                         "apcaLc":  101
+                                     },
+                      "comment":  "for these scripts get the side panel of code showing etc? so then it explorable right?",
+                      "editedAt":  "2026-12-21T12:39:29.934Z",
+                      "history":  [
+
+                                  ],
+                      "replies":  [
+                                      {
+                                          "id":  "rep_1797856769934",
+                                          "at":  "2026-12-21T12:39:29.934Z",
+                                          "author":  "agent",
+                                          "text":  "FIXED — Every script path in Legacy script audit (upgradeCockpit.js) is clickable and opens directly in the slide-out code viewer (sidePanel.open())."
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "note_1797852703812",
+                      "at":  "2026-12-21T11:31:43.812Z",
+                      "view":  "walkthrough",
+                      "section":  "Overview › Platform Map",
+                      "target":  "div.panel-header",
+                      "dataRef":  "",
+                      "snippet":  "apps/gurudevi-web PACKAGE 38 entries • 0.0 KB 💻 Raw 📋 Path 📄 Copy ⛶ ✕",
+                      "typography":  {
+                                         "font":  "Outfit",
+                                         "size":  "16px",
+                                         "weight":  "400",
+                                         "fg":  "#14171a",
+                                         "bg":  "#f2eee8",
+                                         "apcaLc":  95
+                                     },
+                      "comment":  "make this pannel resizable etc liek flexibility and fucntionality while not just for this but built in fucntonlity for every panel???",
+                      "editedAt":  "2026-12-21T12:39:29.948Z",
+                      "history":  [
+
+                                  ],
+                      "replies":  [
+                                      {
+                                          "id":  "rep_1797856769948",
+                                          "at":  "2026-12-21T12:39:29.948Z",
+                                          "author":  "agent",
+                                          "text":  "FIXED — Universal drag + keyboard resize handle (#side-panel-resize) built into SidePanel and persisted in localStorage (portal.sidePanelWidth) for every file, script, and tool panel."
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "note_1797852595601",
+                      "at":  "2026-12-21T11:29:55.601Z",
+                      "view":  "walkthrough",
+                      "section":  "Overview › Platform Map",
+                      "target":  "span#theme-text",
+                      "dataRef":  "",
+                      "snippet":  "Light Mode",
+                      "typography":  {
+                                         "font":  "Arial",
+                                         "size":  "13.6px",
+                                         "weight":  "600",
+                                         "fg":  "#14171a",
+                                         "bg":  "#e9e3da",
+                                         "apcaLc":  89
+                                     },
+                      "comment":  "make light mode defualt",
+                      "editedAt":  "2026-12-21T12:39:29.962Z",
+                      "history":  [
+
+                                  ],
+                      "replies":  [
+                                      {
+                                          "id":  "rep_1797856769962",
+                                          "at":  "2026-12-21T12:39:29.962Z",
+                                          "author":  "agent",
+                                          "text":  "FIXED — Light mode is now default in index.html (data-theme=\"light\") and shell.js fallback."
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "note_1797852584907",
+                      "at":  "2026-12-21T11:29:44.907Z",
+                      "view":  "walkthrough",
+                      "section":  "Overview › Applications",
+                      "target":  "h2#pm-apps-heading",
+                      "dataRef":  "",
+                      "snippet":  "Applications",
+                      "typography":  {
+                                         "font":  "Newsreader",
+                                         "size":  "20px",
+                                         "weight":  "500",
+                                         "fg":  "#4b5563",
+                                         "bg":  "#faf8f5",
+                                         "apcaLc":  82
+                                     },
+                      "comment":  "make appling cations also drop downable and default open",
+                      "editedAt":  "2026-12-21T12:39:29.974Z",
+                      "history":  [
+
+                                  ],
+                      "replies":  [
+                                      {
+                                          "id":  "rep_1797856769974",
+                                          "at":  "2026-12-21T12:39:29.974Z",
+                                          "author":  "agent",
+                                          "text":  "FIXED — Applications on Platform Map is now a collapsible \u003cdetails id=\"pm-apps\" open\u003e linked to its metric card toggle."
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "note_1797852545402",
+                      "at":  "2026-12-21T11:29:05.402Z",
+                      "view":  "walkthrough",
+                      "section":  "Overview › Applications",
+                      "target":  "div",
+                      "dataRef":  "",
+                      "snippet":  "Expo SDK 58 (React Native 0.88, New Architecture Fabric/TurboModules) · Expo EAS Cloud \u0026 N",
+                      "typography":  {
+                                         "font":  "Outfit",
+                                         "size":  "14px",
+                                         "weight":  "400",
+                                         "fg":  "#4b5563",
+                                         "bg":  "#faf8f5",
+                                         "apcaLc":  82
+                                     },
+                      "comment":  "seems these explanations hard coded and then deps updates need to get these and even readmes etc?",
+                      "editedAt":  "2026-12-21T12:39:29.985Z",
+                      "history":  [
+
+                                  ],
+                      "replies":  [
+                                      {
+                                          "id":  "rep_1797856769985",
+                                          "at":  "2026-12-21T12:39:29.985Z",
+                                          "author":  "agent",
+                                          "text":  "FIXED — /api/walkthrough and /api/dependencies now pull live versions from package.json (Expo 59.0.5, React Native 0.89.1, React 19.3.1)."
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "note_1797852487236",
+                      "at":  "2026-12-21T11:28:07.236Z",
+                      "view":  "deps",
+                      "section":  "Overview › Dependencies",
+                      "target":  "button.ed-tab.cockpit-sec",
+                      "dataRef":  "",
+                      "snippet":  "Overview",
+                      "typography":  {
+                                         "font":  "Outfit",
+                                         "size":  "14px",
+                                         "weight":  "600",
+                                         "fg":  "#14171a",
+                                         "bg":  "#faf8f5",
+                                         "apcaLc":  101
+                                     },
+                      "comment":  "hey whats this font and size and any serif  or something we can get while check latter space as well and then not only for this only but same level in every place while can we get small studio as well so we can check fonts etc while thre was such thing somewhere i cant rememmer where it is",
+                      "editedAt":  "2026-12-21T12:39:29.995Z",
+                      "history":  [
+
+                                  ],
+                      "replies":  [
+                                      {
+                                          "id":  "rep_1797853855975",
+                                          "at":  "2026-12-21T11:50:55.975Z",
+                                          "author":  "owner",
+                                          "text":  "okay we need text typeface space etc lab to play around and what exsitng is not good for me and set it coomon one or soemthing"
+                                      },
+                                      {
+                                          "id":  "rep_1797856769995",
+                                          "at":  "2026-12-21T12:39:29.995Z",
+                                          "author":  "agent",
+                                          "text":  "FIXED — Built the live Type \u0026 Space Lab (Aa button) covering all 8 canonical text roles with presets, scale/rhythm, auto-save, CSS/JSON export, and 0 unaligned declarations (Stubborn bucket removed). Existing UI kit playground is at apps/gurudevi-web/spa/routes/_dev/kit/index.tsx."
+                                      }
+                                  ]
+                  }
+              ]
+}

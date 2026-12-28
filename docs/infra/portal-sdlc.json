@@ -1,0 +1,316 @@
+{
+  "title": "The 2026 Deterministic AI SDLC: From Stochastic Hallucination to Statechart-Bounded Engineering",
+  "description": "Traditional AI coding fails at scale because LLMs act as unconstrained token predictors—silently deleting working code, hallucinating APIs, and jumping across illegal states. The Polymath AI SDLC binds autonomous agents within formal intent catalogs, deterministic statecharts, and substrate ratchets.",
+  "roles": [
+    "ALL",
+    "Architect",
+    "Product / Intent",
+    "Autonomous Agent",
+    "Core Dev",
+    "QA Engineer",
+    "CI Sentinel"
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "stepNumber": 1,
+      "name": "Intent & Formal Spec",
+      "subtitle": "What should be built",
+      "role": "Product / Architect",
+      "tools": [
+        "pjc/*.yaml",
+        "OpenSpec RFCs"
+      ],
+      "artifacts": [
+        "packages/core/src/flows/pjc/pjc.catalog.yaml",
+        "package.json"
+      ],
+      "summary": "Before any code is generated, business intent, user journeys, and admission policies are formally authored in W3C YAML-LD Product & Journey Catalogs (PJC) and OpenSpec delta proposals.",
+      "invariantRule": "Code without formal intent catalog is rejected. All features trace back to a declared JTBD intent."
+    },
+    {
+      "id": "stage-2",
+      "stepNumber": 2,
+      "name": "Model & Boundaries",
+      "subtitle": "Where the boundaries are",
+      "role": "Systems Architect / Security",
+      "tools": [
+        "LikeC4 Model",
+        "Cedar Policies",
+        "Spectral"
+      ],
+      "artifacts": [
+        "docs/architecture/model/gurudevi.c4",
+        ".spectral.yaml",
+        "docs/architecture/authority-model.md"
+      ],
+      "summary": "System topology is verified via LikeC4 architecture-as-code models. Security boundaries, civic roles, and principal-action-resource permissions are declared in Cedar policy-as-code.",
+      "invariantRule": "Single Fact Ownership: Tabs are places, not domains. Spectral gates enforce RFC 7807 error envelopes and kebab-case URLs."
+    },
+    {
+      "id": "stage-3",
+      "stepNumber": 3,
+      "name": "Constrained Agent Action",
+      "subtitle": "How AI writes code safely",
+      "role": "Autonomous Agent / LLM",
+      "tools": [
+        "@statelyai/agent",
+        "Cognitive Handshake",
+        "The Deletion Veto"
+      ],
+      "artifacts": [
+        "AGENTS.md",
+        "packages/core/src/flows/navigator.ts",
+        "packages/core/src/flows/navigationPolicy.ts"
+      ],
+      "summary": "Agents are bound within deterministic statecharts (@statelyai/agent) and must output the 3-line Bounding Triad before code diffs. Working behavior and fallbacks are protected by the absolute Deletion Veto.",
+      "invariantRule": "No unconstrained token generation. The model cannot invent illegal transition states or silently delete existing routes/tests."
+    },
+    {
+      "id": "stage-4",
+      "stepNumber": 4,
+      "name": "Model-Based Verification",
+      "subtitle": "Exhaustive path proof",
+      "role": "QA / Verification Engineer",
+      "tools": [
+        "@xstate/graph",
+        "Playwright Crawler",
+        "TypeScript Strict Gate"
+      ],
+      "artifacts": [
+        "package.json",
+        "scripts/audit-flow-dag.mjs",
+        "reports/web-state-graph.json"
+      ],
+      "summary": "Zero manual brittle path test authoring. @xstate/graph traverses statechart machines to generate 100% of execution permutations, which are exercised by headless crawlers against real DOM/Native surfaces.",
+      "invariantRule": "Every screen must be reachable and verified through verified spoke round-trips with zero broken links."
+    },
+    {
+      "id": "stage-5",
+      "stepNumber": 5,
+      "name": "Continuous Sentinel & Ratchets",
+      "subtitle": "Zero substrate degradation",
+      "role": "CI Sentinel / Maintainer",
+      "tools": [
+        "Deprecation Radar",
+        "API Conformance",
+        "Banned Dialect Gate"
+      ],
+      "artifacts": [
+        "reports/live-deprecations.json",
+        "scripts/audit-pjc-bidirectional-coverage.mjs"
+      ],
+      "summary": "7,733 harvested package deprecations and banned dialect vetoes (runOnJS, PanGestureHandler, forwardRef, findNodeHandle) run on every commit. Unannotated deprecated symbols trigger an instant gate veto.",
+      "invariantRule": "Substrate ratchets only move forward. Legacy imports and deprecated dialect counts may never increase."
+    }
+  ],
+  "pillars": [
+    {
+      "number": 1,
+      "title": "The Bounding Triad",
+      "subtitle": "Active Reasoning Invariant",
+      "badge": "COGNITIVE",
+      "badgeVariant": "verified",
+      "desc": "Passive reading decays. Before proposing any code or diff, the agent CPU must output the 3-line Bounding Triad: (1) Surface & Mode, (2) Grounded Substrate (files/types inspected), (3) Active Seam & Constraints."
+    },
+    {
+      "number": 2,
+      "title": "Statechart Loops",
+      "subtitle": "Deterministic FSM Boundaries",
+      "badge": "FINITE STATE",
+      "badgeVariant": "installed",
+      "desc": "Autonomous loops are bound by XState/Stately statecharts (@statelyai/agent). The model cannot invent execution states; it can only propose typed events validated by the state machine."
+    },
+    {
+      "number": 3,
+      "title": "The Deletion Veto",
+      "subtitle": "Permanent Behavior Protection",
+      "badge": "SAFETY VETO",
+      "badgeVariant": "verified",
+      "desc": "Working behavior, routes, fallbacks, or tests must NEVER be silently deleted. Refactoring moves are permitted only when type-checks and test baselines hold identically with explicit confirmation."
+    },
+    {
+      "number": 4,
+      "title": "Spec-First Intent",
+      "subtitle": "OpenSpec & PJC Graph Truth",
+      "badge": "SPEC-FIRST",
+      "badgeVariant": "installed",
+      "desc": "Specs precede code. Intent is declared in W3C YAML-LD Product & Journey Catalogs and OpenSpec deltas. Two-layer reconcilers continuously measure code reality against declared intent."
+    },
+    {
+      "number": 5,
+      "title": "Substrate Radar",
+      "subtitle": "Zero-Tolerance Deprecation Veto",
+      "badge": "RADAR GATE",
+      "badgeVariant": "danger",
+      "desc": "7,733 harvested package deprecations enforced at CI. Banned legacy dialects (runOnJS, PanGestureHandler, forwardRef, findNodeHandle) trigger instant pull request and commit vetoes."
+    },
+    {
+      "number": 6,
+      "title": "Model-Based QA",
+      "subtitle": "Combinatorial Graph Traversal",
+      "badge": "PROOF",
+      "badgeVariant": "verified",
+      "desc": "QA writes zero manual brittle path tests. @xstate/graph traverses statecharts to generate 100% of execution paths, verified by autonomous Playwright crawlers on real render trees."
+    }
+  ],
+  "realityChecks": [
+    {
+      "tool": "Stately Agent (@statelyai/agent@1.1.6)",
+      "status": "Installed Substrate",
+      "tagClass": "installed",
+      "claim": "Constrains LLM loops within deterministic XState machines. The model cannot hallucinate transitions.",
+      "reality": "Prevents illegal state jumps, but does zero validation of event payload semantics or physical screen presentation. Without coupling to physical routes (NAVIGATION_POLICY), the UX remains disconnected from reality."
+    },
+    {
+      "tool": "Formal Spec Skills (TLA+ / TLC / pstack)",
+      "status": "Analyzed & Bounded",
+      "tagClass": "analyzed",
+      "claim": "Mathematical proof of zero deadlocks before writing code; finds unreachable screens and emits Mermaid counterexamples.",
+      "reality": "Indispensable for distributed consistency (e.g. SQLite outbox WAL transactions and auth handshakes). Too rigid and brittle for fluid mobile gesture physics, spring animations, and bottom sheet detents."
+    },
+    {
+      "tool": "Model-Based Testing (@xstate/graph@3.0.4)",
+      "status": "Installed Substrate",
+      "tagClass": "installed",
+      "claim": "QA writes zero manual path tests; graph traverser tests 100% of statechart permutations and clicks automatically.",
+      "reality": "The graph traverser generates path combinations, but cannot generate assertions out of thin air. It requires concrete Vitest/Playwright test harnesses wired to real DOM/Native elements."
+    },
+    {
+      "tool": "Agentic Browser Automation (agent-browser / Playwright)",
+      "status": "Active Substrate",
+      "tagClass": "verified",
+      "claim": "Automated agent explores websites end-to-end and validates user workflows visually.",
+      "reality": "Prone to state drift when authentication sessions expire or animations run asynchronously. Requires deterministic test fixtures, mock data seeding, and explicit ready-state checks."
+    },
+    {
+      "tool": "Static Linters & Oxlint",
+      "status": "Installed Substrate",
+      "tagClass": "installed",
+      "claim": "Instant sub-millisecond linting replaces traditional ESLint across monorepos.",
+      "reality": "Catches syntax and standard code smells instantly, but cannot comprehend architectural tier violations, domain boundaries, or semantic deprecations across monorepo packages."
+    }
+  ],
+  "rows": [
+    {
+      "layer": "Stage 1: Intent Spec",
+      "tool": "pjc/*.yaml",
+      "status": "Substrate",
+      "tagClass": "verified",
+      "file": "packages/core/src/flows/pjc/pjc.catalog.yaml",
+      "path": "packages/core/src/flows/pjc/pjc.catalog.yaml",
+      "role": "Product / Architect",
+      "seam": "W3C YAML-LD graph catalog with mandatory purpose and presentation. Validated via scripts/pjc.ts check."
+    },
+    {
+      "layer": "Stage 1: Intent Spec",
+      "tool": "OpenSpec",
+      "status": "mise pnpm",
+      "tagClass": "installed",
+      "file": "package.json (@fission-ai/openspec@2.0.0)",
+      "path": "package.json",
+      "role": "Product / Agent",
+      "seam": "Authoritative delta change proposal engine. Specs authored in openspec/ before committing permanent YAML."
+    },
+    {
+      "layer": "Stage 2: Model & Boundary",
+      "tool": "LikeC4 Model",
+      "status": "Substrate",
+      "tagClass": "verified",
+      "file": "docs/architecture/model/gurudevi.c4",
+      "path": "docs/architecture/model/gurudevi.c4",
+      "role": "Architect",
+      "seam": "Living C4 topology validated via likec4 validate. Ingested into ScoutService for agent repo navigation."
+    },
+    {
+      "layer": "Stage 2: Model & Boundary",
+      "tool": "Cedar Policies & Authz",
+      "status": "Substrate",
+      "tagClass": "verified",
+      "file": "docs/architecture/authority-model.md",
+      "path": "docs/architecture/authority-model.md",
+      "role": "Architect / Security",
+      "seam": "Policy-as-code evaluating principal, action, and resource bonds. Enforces the 6 Civic Roles."
+    },
+    {
+      "layer": "Stage 2: API Contract Gate",
+      "tool": "Spectral Ruleset",
+      "status": "Substrate",
+      "tagClass": "verified",
+      "file": ".spectral.yaml",
+      "path": ".spectral.yaml",
+      "role": "Core Dev",
+      "seam": "Enforces kebab-case URLs, operation descriptions, and standardized RFC 7807 error responses across all RPCs."
+    },
+    {
+      "layer": "Stage 3: Agent Action",
+      "tool": "@statelyai/agent",
+      "status": "mise pnpm",
+      "tagClass": "installed",
+      "file": "package.json (@statelyai/agent@1.1.6)",
+      "path": "package.json",
+      "role": "Autonomous Agent",
+      "seam": "Constrains LLM actions within deterministic statecharts; model cannot invent illegal transition states."
+    },
+    {
+      "layer": "Stage 3: Agent Action",
+      "tool": "The Cognitive Handshake",
+      "status": "Substrate",
+      "tagClass": "verified",
+      "file": "AGENTS.md",
+      "path": "AGENTS.md",
+      "role": "Autonomous Agent",
+      "seam": "Requires 3-line Bounding Triad (Surface, Substrate, Seam) before emitting code diffs."
+    },
+    {
+      "layer": "Stage 3: Physical Routes",
+      "tool": "Flow Navigator & Policies",
+      "status": "Substrate",
+      "tagClass": "verified",
+      "file": "packages/core/src/flows/navigator.ts",
+      "path": "packages/core/src/flows/navigator.ts",
+      "role": "Core Dev",
+      "seam": "Pure function resolving (flowId, stepId, context) -> ResolvedStep with concrete routes and NavOps."
+    },
+    {
+      "layer": "Stage 4: Model-Based QA",
+      "tool": "@xstate/graph",
+      "status": "mise pnpm",
+      "tagClass": "installed",
+      "file": "package.json (@xstate/graph@3.0.4)",
+      "path": "package.json",
+      "role": "QA Engineer",
+      "seam": "Graph traverser generating 100% of combinatorial execution paths from state machines for automated suites."
+    },
+    {
+      "layer": "Stage 4: Flow DAG Audit",
+      "tool": "Flow DAG Sentinel",
+      "status": "Substrate",
+      "tagClass": "verified",
+      "file": "scripts/audit-flow-dag.mjs",
+      "path": "scripts/audit-flow-dag.mjs",
+      "role": "QA Engineer",
+      "seam": "Detects unrendered steps and dead-ends by verifying live routes satisfy all FeatureJTBDGraph nodes."
+    },
+    {
+      "layer": "Stage 5: Anti-Drift Sentinel",
+      "tool": "Live Deprecations Radar",
+      "status": "Substrate",
+      "tagClass": "verified",
+      "file": "reports/live-deprecations.json",
+      "path": "reports/live-deprecations.json",
+      "role": "CI Sentinel",
+      "seam": "7,733 harvested package deprecations. Banned dialects (runOnJS, PanGestureHandler, forwardRef) vetoed."
+    },
+    {
+      "layer": "Stage 5: Governing Standard",
+      "tool": "Two-Layer Harmonization Spec",
+      "status": "Substrate",
+      "tagClass": "verified",
+      "file": "docs/architecture/2026-11-18-two-layer-harmonization-and-tool-registry.md",
+      "path": "docs/architecture/2026-11-18-two-layer-harmonization-and-tool-registry.md",
+      "role": "Architect",
+      "seam": "Canonical doctrine explaining Intent vs. Reality drift and mandatory reconciliation mechanisms."
+    }
+  ]
+}
