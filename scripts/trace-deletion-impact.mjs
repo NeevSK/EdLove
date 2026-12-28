@@ -1,49 +1,71 @@
 #!/usr/bin/env node
-import { execSync } from 'node:child_process';
+/**
+ * scripts/trace-deletion-impact.mjs
+ *
+ * Real AST-backed deletion safety check (replaces legacy `git grep` heuristic).
+ * Backed by GitNexus (Tree-sitter AST graph) + fallow (`dead-code --trace`).
+ * Keeps the CLI & @repo/platform-mcp `trace_deletion_impact` contract intact.
+ *
+ * Usage:
+ *   node scripts/trace-deletion-impact.mjs <symbol> [--file <path>] [--json]
+ */
 
-const symbol = process.argv[2];
+import { runUseCase } from './lib/intel-usecases.mjs';
+
+const args = process.argv.slice(2);
+const asJson = args.includes('--json');
+const fileFlagIdx = args.indexOf('--file');
+const fileArg = fileFlagIdx !== -1 ? args[fileFlagIdx + 1] || '' : '';
+const positional = args.filter((a, i) => !a.startsWith('--') && !(fileFlagIdx !== -1 && i === fileFlagIdx + 1));
+const symbol = positional[0];
+
 if (!symbol) {
-  console.error('Usage: node trace-deletion-impact.mjs <symbol>');
+  console.error('Usage: node scripts/trace-deletion-impact.mjs <symbol> [--file <path>] [--json]');
   process.exit(1);
 }
 
-console.log(`💀 Tracing deletion impact for: "${symbol}"`);
+const result = await runUseCase({
+  rootDir: process.cwd(),
+  useCase: 'before_delete',
+  params: { symbol, file: fileArg },
+});
 
-try {
-  // We use a simple grep to find the symbol usage
-  // We exclude the definition itself if it's an export
-  const output = execSync(
-    `git grep -n "${symbol}" -- ":(exclude)node_modules" ":(exclude)dist" ":(exclude)build"`,
-    { encoding: 'utf8' },
-  );
+if (asJson) {
+  console.log(JSON.stringify(result, null, 2));
+  process.exit(0);
+}
 
-  const lines = output.split('\n').filter(Boolean);
-  const consumers = {};
+const imp = result.gitnexus?.impact;
+const impacted = imp?.impactedCount ?? 0;
+const risk = imp?.risk || 'UNKNOWN';
+const fallowData = result.fallow?.data;
 
-  lines.forEach((line) => {
-    const [file, lineNo, ...content] = line.split(':');
-    const domain = file.split('/')[0] === 'packages' ? file.split('/')[1] : file.split('/')[0];
+console.log(`# AST Deletion Safety Check: "${symbol}"`);
+console.log(`Engines: GitNexus (Tree-sitter AST) + fallow (dead-code --trace)\n`);
+console.log(`- **Resolved file**: \`${result.file || 'unresolved (try --file <path>)'}\``);
+console.log(`- **Deletion Risk (GitNexus)**: ${risk} (${impacted} impacted symbol(s))`);
 
-    if (!consumers[domain]) consumers[domain] = [];
-    consumers[domain].push({ file, lineNo, content: content.join(':').trim() });
-  });
+if (impacted > 0) {
+  for (const [depth, items] of Object.entries(imp?.byDepth || {}).sort((a, b) => Number(a[0]) - Number(b[0]))) {
+    console.log(`\n### Depth ${depth} consumers (${items.length})`);
+    for (const it of items.slice(0, 20)) {
+      console.log(`- \`${it.name}\` in \`${it.filePath}\` (${it.relationType || 'CALLS'})`);
+    }
+    if (items.length > 20) console.log(`- ...and ${items.length - 20} more.`);
+  }
+} else if (result.gitnexus?.context?.status === 'ambiguous') {
+  console.log('\nSymbol is ambiguous across multiple files — pass `--file <path>` before deleting:');
+  for (const c of (result.gitnexus.context.candidates || []).slice(0, 12)) {
+    console.log(`- \`${c.filePath}\`:${c.line ?? '?'}`);
+  }
+} else {
+  console.log('\nNo upstream AST callers found in GitNexus index. Verify cross-language / dynamic imports before deleting.');
+}
 
-  console.log(
-    `\nFound ${lines.length} total occurrences across ${Object.keys(consumers).length} domains.\n`,
-  );
-
-  Object.entries(consumers).forEach(([domain, usages]) => {
-    console.log(`## Domain: ${domain} (${usages.length} hits)`);
-    usages.slice(0, 3).forEach((u) => {
-      console.log(
-        `  - ${u.file}:${u.lineNo} -> ${u.content.slice(0, 50)}${u.content.length > 50 ? '...' : ''}`,
-      );
-    });
-    if (usages.length > 3) console.log(`  ... and ${usages.length - 3} more.`);
-  });
-
-  const riskLevel = lines.length > 20 ? 'EXTREME' : lines.length > 5 ? 'MODERATE' : 'LOW';
-  console.log(`\n⚠️ Deletion Risk Assessment: ${riskLevel}`);
-} catch (_e) {
-  console.log(`✅ Symbol "${symbol}" appears to be unused. Safe to delete!`);
+if (fallowData) {
+  console.log('\n### fallow dead-code --trace');
+  console.log(JSON.stringify(fallowData, null, 2).slice(0, 2000));
+} else if (result.fallow?.raw) {
+  console.log('\n### fallow dead-code --trace');
+  console.log(result.fallow.raw.slice(0, 1500));
 }

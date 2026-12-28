@@ -1,0 +1,5 @@
+# GitNexus ignore rules (.gitignore syntax with negation support).
+# Include unit tests so impact / blast-radius checks report affected test files too.
+!__tests__/
+!*.test.ts
+!*.test.tsx

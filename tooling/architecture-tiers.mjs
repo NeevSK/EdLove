@@ -7,47 +7,17 @@
  * `home` is where the file should move so its folder states its tier.
  */
 
-export const TIERS = {
-  T0: { rank: 0, key: 'TIER_0_SCHEMA', name: 'Tier 0: Contracts', icon: '📜' },
-  T1: { rank: 1, key: 'TIER_1_PORT', name: 'Tier 1: Ports', icon: '🔌' },
-  T2: { rank: 2, key: 'TIER_2_LOGIC', name: 'Tier 2: Domain', icon: '⚙️' },
-  T3: { rank: 3, key: 'TIER_3_ADAPTER', name: 'Tier 3: Adapters', icon: '💾' },
-  C: { rank: 3.5, key: 'TIER_C_COMPOSITION', name: 'Composition root', icon: '🧩' },
-  T4: { rank: 4, key: 'TIER_4_STORE', name: 'Tier 4: State', icon: '📦' },
-  T5: { rank: 5, key: 'TIER_5_HOOK', name: 'Tier 5: Application hooks', icon: '🪝' },
-  // Flow / Coordinator archetype (canonical archetypes doc, Tier 5): orchestrates stores, ports and
-  // logic across steps (guest activation, account switching, snapshot refresh). Not React.
-  F: { rank: 5, key: 'TIER_5_COORDINATOR', name: 'Tier 5: Coordinators', icon: '🧭' },
-  T6: { rank: 6, key: 'TIER_6_UI', name: 'Tier 6: Presentation', icon: '🎨' },
-  UNPLACED: { rank: -1, key: 'UNPLACED', name: 'No tier', icon: '❓' },
-};
+import { getCodeTierStandard } from '../scripts/lib/ontology-deps.mjs';
+
+const ontologyTierStd = getCodeTierStandard();
+
+export const TIERS = ontologyTierStd.TIERS;
 
 /** Which tiers each tier may import at runtime. `import type` of Tier 0 is allowed everywhere. */
-export const ALLOWED = {
-  T0: ['T0'],
-  T1: ['T0'],
-  T2: ['T0', 'T2'],
-  T3: ['T0', 'T1', 'T2', 'T3'],
-  C: ['T0', 'T1', 'T2', 'T3', 'C'],
-  T4: ['T0', 'T1', 'T2', 'C'],
-  // Hooks may use the composition root's bindings directly (owner decision, 2026-11-12): a Tier 4
-  // module is for real query or state logic, not for forwarding calls.
-  T5: ['T0', 'T2', 'T4', 'C', 'F', 'T5'],
-  F: ['T0', 'T1', 'T2', 'T4', 'C', 'F'],
-  T6: ['T0', 'T5', 'T6'],
-};
+export const ALLOWED = ontologyTierStd.ALLOWED;
 
 /** Outside packages a tier may not use: the bedrock and the domain stay free of I/O and React. */
-export const FORBIDDEN_PACKAGES = {
-  T0: [/^react/, /^expo/, /^zustand/, /^xstate/, /supabase/, /powersync/, /mmkv/, /drizzle/],
-  T1: [/^react/, /^expo/, /^zustand/, /^xstate/, /supabase/, /powersync/, /mmkv/, /drizzle/],
-  T2: [/^react/, /^expo/, /^zustand/, /^xstate/, /supabase/, /powersync/, /mmkv/, /drizzle/],
-  T3: [/^react($|-dom)/],
-  T4: [/supabase/, /powersync/, /mmkv/, /drizzle/],
-  T5: [/supabase/, /powersync/, /mmkv/, /drizzle/],
-  F: [/^react/, /supabase/, /powersync/, /mmkv/, /drizzle/],
-  T6: [/supabase/, /powersync/, /mmkv/, /drizzle/, /^zustand/],
-};
+export const FORBIDDEN_PACKAGES = ontologyTierStd.FORBIDDEN_PACKAGES;
 
 /**
  * A vendor's React binding over an adapter (PowerSync's useQuery, a live Supabase channel): the
@@ -56,7 +26,7 @@ export const FORBIDDEN_PACKAGES = {
 export const REACT_BINDING = /\.react\.tsx?$/;
 
 /** Untrusted input is decoded once, at the boundary (adapters); tiers above receive typed data. */
-export const PARSE_ALLOWED_IN = ['T0', 'T3', 'C'];
+export const PARSE_ALLOWED_IN = ontologyTierStd.PARSE_ALLOWED_IN;
 
 /** Ordered: first match wins. Paths are repo-relative. */
 export const FOLDER_RULES = [

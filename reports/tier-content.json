@@ -2844,7 +2844,7 @@
    "package": "packages/admin",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 306,
+   "lines": 308,
    "counts": {
     "types": 5,
     "consts": 1,
@@ -4933,7 +4933,7 @@
    "package": "packages/ai",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 956,
+   "lines": 957,
    "counts": {
     "types": 11,
     "consts": 0,
@@ -4941,7 +4941,7 @@
     "ambient": 6,
     "schemas": 0,
     "functions": 5,
-    "functionLines": 853,
+    "functionLines": 854,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -9115,7 +9115,7 @@
    "package": "packages/classroom",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 397,
+   "lines": 399,
    "counts": {
     "types": 5,
     "consts": 1,
@@ -9172,7 +9172,7 @@
    "package": "packages/classroom",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 488,
+   "lines": 490,
    "counts": {
     "types": 6,
     "consts": 1,
@@ -9246,7 +9246,7 @@
    "package": "packages/classroom",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 328,
+   "lines": 330,
    "counts": {
     "types": 6,
     "consts": 2,
@@ -9295,7 +9295,7 @@
    "package": "packages/classroom",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 464,
+   "lines": 466,
    "counts": {
     "types": 5,
     "consts": 1,
@@ -9364,7 +9364,7 @@
    "package": "packages/classroom",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 199,
+   "lines": 201,
    "counts": {
     "types": 4,
     "consts": 0,
@@ -9407,7 +9407,7 @@
    "package": "packages/classroom",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 335,
+   "lines": 337,
    "counts": {
     "types": 6,
     "consts": 1,
@@ -11500,7 +11500,7 @@
    "package": "packages/core",
    "folderTier": "T3",
    "shape": "runtime",
-   "lines": 530,
+   "lines": 531,
    "counts": {
     "types": 3,
     "consts": 6,
@@ -12646,7 +12646,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 2,
+    "prod": 1,
     "tests": 1
    },
    "imports": [
@@ -13478,6 +13478,52 @@
    "outside": []
   },
   {
+   "file": "packages/core/src/adapters/resendEmail.adapter.ts",
+   "package": "packages/core",
+   "folderTier": "T3",
+   "shape": "runtime",
+   "lines": 166,
+   "counts": {
+    "types": 1,
+    "consts": 0,
+    "constructs": 0,
+    "ambient": 1,
+    "schemas": 0,
+    "functions": 0,
+    "functionLines": 0,
+    "classes": 1,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "ResendEmailAdapterOptions",
+    "ResendEmailAdapter"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 1,
+    "tests": 1
+   },
+   "imports": [
+    {
+     "to": "packages/core/src/logic/ports/email.port.ts",
+     "typeOnly": true,
+     "toShape": "contract",
+     "toTier": "T1"
+    },
+    {
+     "to": "packages/core/src/types/API.ts",
+     "typeOnly": false,
+     "toShape": "contract",
+     "toTier": "T0"
+    }
+   ],
+   "outside": []
+  },
+  {
    "file": "packages/core/src/adapters/storage/cloudinary.adapter.ts",
    "package": "packages/core",
    "folderTier": "T3",
@@ -13859,7 +13905,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 1,
+    "prod": 0,
     "tests": 1
    },
    "imports": [
@@ -14621,7 +14667,7 @@
    "package": "packages/core",
    "folderTier": "T3",
    "shape": "runtime",
-   "lines": 320,
+   "lines": 323,
    "counts": {
     "types": 0,
     "consts": 0,
@@ -14854,7 +14900,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 2,
+    "prod": 1,
     "tests": 1
    },
    "imports": [
@@ -14945,7 +14991,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 1,
+    "prod": 0,
     "tests": 0
    },
    "imports": [
@@ -14984,7 +15030,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 2,
+    "prod": 1,
     "tests": 4
    },
    "imports": [
@@ -16029,7 +16075,7 @@
    "package": "packages/core",
    "folderTier": "RETIRED",
    "shape": "runtime",
-   "lines": 405,
+   "lines": 408,
    "counts": {
     "types": 5,
     "consts": 2,
@@ -22764,7 +22810,7 @@
    "package": "packages/core",
    "folderTier": "RETIRED",
    "shape": "contract+logic",
-   "lines": 131,
+   "lines": 132,
    "counts": {
     "types": 4,
     "consts": 0,
@@ -23737,7 +23783,7 @@
    "package": "packages/core",
    "folderTier": "RETIRED",
    "shape": "contract+logic",
-   "lines": 126,
+   "lines": 129,
    "counts": {
     "types": 4,
     "consts": 1,
@@ -26171,7 +26217,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 17,
+    "prod": 18,
     "tests": 5
    },
    "imports": [
@@ -26766,7 +26812,7 @@
    "package": "packages/core",
    "folderTier": "C",
    "shape": "runtime",
-   "lines": 56,
+   "lines": 61,
    "counts": {
     "types": 1,
     "consts": 1,
@@ -27681,7 +27727,7 @@
    "package": "packages/core",
    "folderTier": "T2",
    "shape": "runtime",
-   "lines": 98,
+   "lines": 99,
    "counts": {
     "types": 0,
     "consts": 0,
@@ -27750,7 +27796,7 @@
    "package": "packages/core",
    "folderTier": "C",
    "shape": "runtime",
-   "lines": 55,
+   "lines": 54,
    "counts": {
     "types": 0,
     "consts": 0,
@@ -27805,7 +27851,7 @@
    "package": "packages/core",
    "folderTier": "C",
    "shape": "runtime",
-   "lines": 112,
+   "lines": 113,
    "counts": {
     "types": 0,
     "consts": 0,
@@ -27861,7 +27907,7 @@
    "package": "packages/core",
    "folderTier": "T2",
    "shape": "runtime",
-   "lines": 52,
+   "lines": 53,
    "counts": {
     "types": 0,
     "consts": 0,
@@ -28900,7 +28946,7 @@
     }
    ],
    "importers": {
-    "prod": 8,
+    "prod": 9,
     "tests": 1
    },
    "imports": [
@@ -30121,7 +30167,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 3,
+    "prod": 2,
     "tests": 5
    },
    "imports": [
@@ -31413,7 +31459,7 @@
    "package": "packages/core",
    "folderTier": "T5",
    "shape": "runtime",
-   "lines": 65,
+   "lines": 66,
    "counts": {
     "types": 0,
     "consts": 0,
@@ -31636,7 +31682,7 @@
    "package": "packages/core",
    "folderTier": "T2",
    "shape": "barrel",
-   "lines": 418,
+   "lines": 400,
    "counts": {
     "types": 0,
     "consts": 0,
@@ -31649,16 +31695,28 @@
     "errorClasses": 0,
     "mutable": 0,
     "sideEffects": 0,
-    "reexports": 133,
+    "reexports": 127,
     "jsx": false
    },
    "exports": [],
    "unions": [],
    "importers": {
-    "prod": 9,
+    "prod": 10,
     "tests": 1
    },
    "imports": [
+    {
+     "to": "packages/core/src/adapters/resendEmail.adapter.ts",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": "T3"
+    },
+    {
+     "to": "packages/core/src/logic/ports/email.port.ts",
+     "typeOnly": true,
+     "toShape": "contract",
+     "toTier": "T1"
+    },
     {
      "to": "packages/core/src/accounts/accountTransition.coordinator.ts",
      "typeOnly": false,
@@ -31979,18 +32037,6 @@
     },
     {
      "to": "packages/core/src/adapters/feature-rollout/growthBookFeatureRollout.adapter.ts",
-     "typeOnly": false,
-     "toShape": "runtime",
-     "toTier": "T3"
-    },
-    {
-     "to": "packages/core/src/adapters/powersync/forms.adapter.ts",
-     "typeOnly": false,
-     "toShape": "runtime",
-     "toTier": "T3"
-    },
-    {
-     "to": "packages/core/src/adapters/supabase/forms.adapter.ts",
      "typeOnly": false,
      "toShape": "runtime",
      "toTier": "T3"
@@ -32412,8 +32458,7 @@
    ],
    "outside": [
     "uuid",
-    "zod",
-    "@intuitui-labs/form-builder-engine"
+    "zod"
    ]
   },
   {
@@ -34578,7 +34623,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 63,
+    "prod": 65,
     "tests": 28
    },
    "imports": [
@@ -34681,6 +34726,49 @@
      "typeOnly": false,
      "toShape": "runtime",
      "toTier": "T3"
+    }
+   ],
+   "outside": []
+  },
+  {
+   "file": "packages/core/src/lib/sync/assetUploadHandler.ts",
+   "package": "packages/core",
+   "folderTier": "T2",
+   "shape": "contract+logic",
+   "lines": 79,
+   "counts": {
+    "types": 4,
+    "consts": 0,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 1,
+    "functionLines": 36,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "AssetUploadIntent",
+    "LocalAssetBlobStore",
+    "PresignedUploadGrant",
+    "AssetUploadTransport",
+    "createAssetUploadReplayHandler"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 1,
+    "tests": 0
+   },
+   "imports": [
+    {
+     "to": "packages/core/src/logic/files/filePolicy.ts",
+     "typeOnly": true,
+     "toShape": "contract+logic",
+     "toTier": "T2"
     }
    ],
    "outside": []
@@ -35168,7 +35256,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 26,
+    "prod": 27,
     "tests": 18
    },
    "imports": [
@@ -36033,7 +36121,7 @@
    "package": "packages/core",
    "folderTier": "T3",
    "shape": "contract+logic",
-   "lines": 213,
+   "lines": 216,
    "counts": {
     "types": 1,
     "consts": 0,
@@ -36152,7 +36240,7 @@
    "package": "packages/core",
    "folderTier": "T2",
    "shape": "contract+logic",
-   "lines": 63,
+   "lines": 64,
    "counts": {
     "types": 3,
     "consts": 2,
@@ -36333,7 +36421,7 @@
    "package": "packages/core",
    "folderTier": "T2",
    "shape": "contract+logic",
-   "lines": 85,
+   "lines": 93,
    "counts": {
     "types": 4,
     "consts": 0,
@@ -36341,7 +36429,7 @@
     "ambient": 0,
     "schemas": 0,
     "functions": 1,
-    "functionLines": 52,
+    "functionLines": 60,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -36397,7 +36485,7 @@
     "ambient": 0,
     "schemas": 0,
     "functions": 4,
-    "functionLines": 178,
+    "functionLines": 176,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -36422,11 +36510,11 @@
     },
     {
      "name": "AppEntryPath",
-     "union": "'/self'|'/workspace'"
+     "union": "'/community'|'/library'|'/profile'|'/self'|'/workspace'"
     }
    ],
    "importers": {
-    "prod": 4,
+    "prod": 5,
     "tests": 7
    },
    "imports": [
@@ -36770,7 +36858,7 @@
    "package": "packages/core",
    "folderTier": "T2",
    "shape": "contract+logic",
-   "lines": 377,
+   "lines": 380,
    "counts": {
     "types": 3,
     "consts": 6,
@@ -36778,7 +36866,7 @@
     "ambient": 0,
     "schemas": 0,
     "functions": 11,
-    "functionLines": 243,
+    "functionLines": 245,
     "classes": 0,
     "errorClasses": 8,
     "mutable": 0,
@@ -37247,7 +37335,7 @@
    "package": "packages/core",
    "folderTier": "T2",
    "shape": "contract",
-   "lines": 18,
+   "lines": 19,
    "counts": {
     "types": 1,
     "consts": 0,
@@ -37286,12 +37374,6 @@
     },
     {
      "to": "packages/core/src/logic/events/runtimeBridge.ts",
-     "typeOnly": false,
-     "toShape": "runtime",
-     "toTier": "T2"
-    },
-    {
-     "to": "packages/core/src/logic/events/schemas.ts",
      "typeOnly": false,
      "toShape": "runtime",
      "toTier": "T2"
@@ -37453,7 +37535,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 2,
+    "prod": 1,
     "tests": 0
    },
    "imports": [
@@ -37667,7 +37749,7 @@
     }
    ],
    "importers": {
-    "prod": 4,
+    "prod": 8,
     "tests": 0
    },
    "imports": [],
@@ -37678,7 +37760,7 @@
    "package": "packages/core",
    "folderTier": "T2",
    "shape": "contract+logic",
-   "lines": 216,
+   "lines": 234,
    "counts": {
     "types": 6,
     "consts": 4,
@@ -37713,7 +37795,7 @@
    "unions": [
     {
      "name": "FilePurpose",
-     "union": "'attachment'|'avatar'|'scan'|'submission'|'wallpaper'"
+     "union": "'attachment'|'avatar'|'h5p_package'|'library_resource'|'scan'|'submission'|'wallpaper'"
     },
     {
      "name": "FileRefusal",
@@ -37721,7 +37803,7 @@
     }
    ],
    "importers": {
-    "prod": 12,
+    "prod": 16,
     "tests": 1
    },
    "imports": [
@@ -38066,8 +38148,8 @@
    "exports": [],
    "unions": [],
    "importers": {
-    "prod": 114,
-    "tests": 17
+    "prod": 116,
+    "tests": 18
    },
    "imports": [
     {
@@ -41016,6 +41098,66 @@
    "outside": []
   },
   {
+   "file": "packages/core/src/logic/places/landingPolicy.ts",
+   "package": "packages/core",
+   "folderTier": "T2",
+   "shape": "contract+logic",
+   "lines": 145,
+   "counts": {
+    "types": 7,
+    "consts": 2,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 3,
+    "functionLines": 81,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "PrimaryPlace",
+    "PrimaryPlaceRoute",
+    "LastVisitedPlaceRecord",
+    "LandingContextRuleInput",
+    "LandingContextRule",
+    "LandingPolicyConfig",
+    "DEFAULT_LANDING_POLICY",
+    "isPrimaryPlace",
+    "primaryPlaceFromPathname",
+    "LandingResolution",
+    "resolveAppLandingRoute"
+   ],
+   "unions": [
+    {
+     "name": "PrimaryPlace",
+     "union": "'community'|'library'|'profile'|'self'|'workspace'"
+    }
+   ],
+   "importers": {
+    "prod": 3,
+    "tests": 1
+   },
+   "imports": [
+    {
+     "to": "packages/core/src/logic/auth/bootstrapRoutes.ts",
+     "typeOnly": true,
+     "toShape": "contract+logic",
+     "toTier": "T2"
+    },
+    {
+     "to": "packages/core/src/logic/places/placeRoutes.ts",
+     "typeOnly": false,
+     "toShape": "contract",
+     "toTier": "T2"
+    }
+   ],
+   "outside": []
+  },
+  {
    "file": "packages/core/src/logic/places/placeRoutes.ts",
    "package": "packages/core",
    "folderTier": "T2",
@@ -41043,7 +41185,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 1,
+    "prod": 3,
     "tests": 1
    },
    "imports": [
@@ -41100,7 +41242,7 @@
     }
    ],
    "importers": {
-    "prod": 3,
+    "prod": 4,
     "tests": 1
    },
    "imports": [
@@ -41518,6 +41660,41 @@
    "outside": []
   },
   {
+   "file": "packages/core/src/logic/ports/email.port.ts",
+   "package": "packages/core",
+   "folderTier": "T1",
+   "shape": "contract",
+   "lines": 59,
+   "counts": {
+    "types": 4,
+    "consts": 0,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 0,
+    "functionLines": 0,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "EmailAttachment",
+    "SendEmailRequest",
+    "SendEmailResponse",
+    "IEmailPort"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 2,
+    "tests": 0
+   },
+   "imports": [],
+   "outside": []
+  },
+  {
    "file": "packages/core/src/logic/ports/entitlement.port.ts",
    "package": "packages/core",
    "folderTier": "T1",
@@ -41564,7 +41741,7 @@
     }
    ],
    "importers": {
-    "prod": 11,
+    "prod": 12,
     "tests": 0
    },
    "imports": [],
@@ -42293,7 +42470,7 @@
    "package": "packages/core",
    "folderTier": "T1",
    "shape": "contract",
-   "lines": 31,
+   "lines": 43,
    "counts": {
     "types": 2,
     "consts": 0,
@@ -43279,7 +43456,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 28,
+    "prod": 29,
     "tests": 1
    },
    "imports": [],
@@ -46877,7 +47054,7 @@
    "package": "packages/core",
    "folderTier": "T3",
    "shape": "runtime",
-   "lines": 93,
+   "lines": 101,
    "counts": {
     "types": 0,
     "consts": 0,
@@ -46885,7 +47062,7 @@
     "ambient": 1,
     "schemas": 0,
     "functions": 2,
-    "functionLines": 71,
+    "functionLines": 82,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 1,
@@ -46928,24 +47105,6 @@
     },
     {
      "to": "packages/core/src/adapters/native/SimulatorDeviceIdentityAdapter.ts",
-     "typeOnly": false,
-     "toShape": "runtime",
-     "toTier": "T3"
-    },
-    {
-     "to": "packages/core/src/adapters/WebCryptoAdapter.ts",
-     "typeOnly": false,
-     "toShape": "runtime",
-     "toTier": "T3"
-    },
-    {
-     "to": "packages/core/src/adapters/WebNetworkAdapter.ts",
-     "typeOnly": false,
-     "toShape": "runtime",
-     "toTier": "T3"
-    },
-    {
-     "to": "packages/core/src/adapters/web/BrowserStorageAdapter.ts",
      "typeOnly": false,
      "toShape": "runtime",
      "toTier": "T3"
@@ -48377,7 +48536,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 26,
+    "prod": 27,
     "tests": 5
    },
    "imports": [
@@ -49000,7 +49159,7 @@
     }
    ],
    "importers": {
-    "prod": 12,
+    "prod": 13,
     "tests": 2
    },
    "imports": [
@@ -49721,7 +49880,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 1,
+    "prod": 2,
     "tests": 2
    },
    "imports": [
@@ -49999,7 +50158,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 18,
+    "prod": 19,
     "tests": 15
    },
    "imports": [
@@ -50327,8 +50486,8 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 39,
-    "tests": 27
+    "prod": 41,
+    "tests": 28
    },
    "imports": [
     {
@@ -51365,8 +51524,8 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 52,
-    "tests": 0
+    "prod": 53,
+    "tests": 1
    },
    "imports": [
     {
@@ -55197,7 +55356,7 @@
    "package": "packages/core",
    "folderTier": "T2",
    "shape": "runtime",
-   "lines": 35,
+   "lines": 37,
    "counts": {
     "types": 0,
     "consts": 0,
@@ -61984,8 +62143,8 @@
    "exports": [],
    "unions": [],
    "importers": {
-    "prod": 0,
-    "tests": 0
+    "prod": 1,
+    "tests": 1
    },
    "imports": [
     {
@@ -62001,6 +62160,47 @@
      "toTier": null
     }
    ],
+   "outside": []
+  },
+  {
+   "file": "packages/library/src/content/cachePolicy.ts",
+   "package": "packages/library",
+   "folderTier": null,
+   "shape": "runtime",
+   "lines": 75,
+   "counts": {
+    "types": 3,
+    "consts": 3,
+    "constructs": 0,
+    "ambient": 1,
+    "schemas": 0,
+    "functions": 1,
+    "functionLines": 44,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "CacheEvictionStrategy",
+    "AssetCachePolicy",
+    "DEFAULT_ASSET_CACHE_POLICY",
+    "CachedAssetMeta",
+    "selectEvictions"
+   ],
+   "unions": [
+    {
+     "name": "CacheEvictionStrategy",
+     "union": "'lru'|'manual'"
+    }
+   ],
+   "importers": {
+    "prod": 1,
+    "tests": 1
+   },
+   "imports": [],
    "outside": []
   },
   {
@@ -62053,11 +62253,88 @@
    "outside": []
   },
   {
-   "file": "packages/library/src/content/index.ts",
+   "file": "packages/library/src/content/import/importDocx.ts",
+   "package": "packages/library",
+   "folderTier": null,
+   "shape": "runtime",
+   "lines": 66,
+   "counts": {
+    "types": 2,
+    "consts": 0,
+    "constructs": 1,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 2,
+    "functionLines": 35,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "ImportDocxOptions",
+    "ImportDocxResult",
+    "importDocxToMarkdown"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 1,
+    "tests": 0
+   },
+   "imports": [],
+   "outside": [
+    "rehype-parse",
+    "rehype-remark",
+    "remark-gfm",
+    "remark-stringify",
+    "unified"
+   ]
+  },
+  {
+   "file": "packages/library/src/content/import/importPptx.ts",
+   "package": "packages/library",
+   "folderTier": null,
+   "shape": "contract+logic",
+   "lines": 153,
+   "counts": {
+    "types": 3,
+    "consts": 0,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 5,
+    "functionLines": 134,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "ImportPptxOptions",
+    "ExtractedSlide",
+    "ImportPptxResult",
+    "importPptxToSlidesMarkdown"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 1,
+    "tests": 1
+   },
+   "imports": [],
+   "outside": [
+    "fflate"
+   ]
+  },
+  {
+   "file": "packages/library/src/content/import/index.ts",
    "package": "packages/library",
    "folderTier": null,
    "shape": "barrel",
-   "lines": 23,
+   "lines": 12,
    "counts": {
     "types": 0,
     "consts": 0,
@@ -62070,16 +62347,65 @@
     "errorClasses": 0,
     "mutable": 0,
     "sideEffects": 0,
-    "reexports": 3,
+    "reexports": 2,
     "jsx": false
    },
    "exports": [],
    "unions": [],
    "importers": {
-    "prod": 0,
+    "prod": 2,
     "tests": 0
    },
    "imports": [
+    {
+     "to": "packages/library/src/content/import/importDocx.ts",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    },
+    {
+     "to": "packages/library/src/content/import/importPptx.ts",
+     "typeOnly": false,
+     "toShape": "contract+logic",
+     "toTier": null
+    }
+   ],
+   "outside": []
+  },
+  {
+   "file": "packages/library/src/content/index.ts",
+   "package": "packages/library",
+   "folderTier": null,
+   "shape": "barrel",
+   "lines": 30,
+   "counts": {
+    "types": 0,
+    "consts": 0,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 0,
+    "functionLines": 0,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 4,
+    "jsx": false
+   },
+   "exports": [],
+   "unions": [],
+   "importers": {
+    "prod": 2,
+    "tests": 0
+   },
+   "imports": [
+    {
+     "to": "packages/library/src/content/cachePolicy.ts",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    },
     {
      "to": "packages/library/src/content/downloadPlan.ts",
      "typeOnly": false,
@@ -62765,7 +63091,7 @@
    "exports": [],
    "unions": [],
    "importers": {
-    "prod": 0,
+    "prod": 3,
     "tests": 0
    },
    "imports": [
@@ -67777,7 +68103,7 @@
    "package": "packages/scanner-kit",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 263,
+   "lines": 265,
    "counts": {
     "types": 2,
     "consts": 1,
@@ -67854,7 +68180,7 @@
    "package": "packages/scanner-kit",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 374,
+   "lines": 376,
    "counts": {
     "types": 3,
     "consts": 1,
@@ -74408,7 +74734,7 @@
    "package": "packages/self",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 518,
+   "lines": 520,
    "counts": {
     "types": 4,
     "consts": 1,
@@ -74524,7 +74850,7 @@
    "package": "packages/self",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 257,
+   "lines": 259,
    "counts": {
     "types": 5,
     "consts": 1,
@@ -76479,7 +76805,7 @@
     }
    ],
    "importers": {
-    "prod": 5,
+    "prod": 6,
     "tests": 0
    },
    "imports": [
@@ -78014,7 +78340,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 34,
+    "prod": 37,
     "tests": 3
    },
    "imports": [
@@ -83244,7 +83570,7 @@
    "package": "packages/ui",
    "folderTier": "T6",
    "shape": "runtime",
-   "lines": 213,
+   "lines": 218,
    "counts": {
     "types": 1,
     "consts": 1,
@@ -83252,7 +83578,7 @@
     "ambient": 0,
     "schemas": 0,
     "functions": 1,
-    "functionLines": 178,
+    "functionLines": 183,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -83899,7 +84225,7 @@
    "package": "packages/ui",
    "folderTier": "T6",
    "shape": "barrel",
-   "lines": 241,
+   "lines": 245,
    "counts": {
     "types": 0,
     "consts": 0,
@@ -83912,13 +84238,13 @@
     "errorClasses": 0,
     "mutable": 0,
     "sideEffects": 0,
-    "reexports": 97,
+    "reexports": 98,
     "jsx": false
    },
    "exports": [],
    "unions": [],
    "importers": {
-    "prod": 135,
+    "prod": 137,
     "tests": 8
    },
    "imports": [
@@ -84500,6 +84826,12 @@
     },
     {
      "to": "packages/ui/src/components/native/Radar/Radar.tsx",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": "T6"
+    },
+    {
+     "to": "packages/ui/src/components/native/Transition/SharedTransitionBoundary.tsx",
      "typeOnly": false,
      "toShape": "runtime",
      "toTier": "T6"
@@ -89651,7 +89983,7 @@
    "package": "packages/ui",
    "folderTier": "T6",
    "shape": "runtime",
-   "lines": 61,
+   "lines": 84,
    "counts": {
     "types": 1,
     "consts": 0,
@@ -89659,7 +89991,7 @@
     "ambient": 0,
     "schemas": 0,
     "functions": 2,
-    "functionLines": 50,
+    "functionLines": 67,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -89675,7 +90007,7 @@
    "unions": [],
    "importers": {
     "prod": 15,
-    "tests": 1
+    "tests": 2
    },
    "imports": [
     {
@@ -90797,6 +91129,41 @@
    "outside": [
     "react",
     "react-native"
+   ]
+  },
+  {
+   "file": "packages/ui/src/components/native/Transition/SharedTransitionBoundary.tsx",
+   "package": "packages/ui",
+   "folderTier": "T6",
+   "shape": "runtime",
+   "lines": 25,
+   "counts": {
+    "types": 1,
+    "consts": 0,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 1,
+    "functionLines": 10,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": true
+   },
+   "exports": [
+    "SharedTransitionBoundaryProps",
+    "SharedTransitionBoundary"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 1,
+    "tests": 1
+   },
+   "imports": [],
+   "outside": [
+    "react-native-reanimated"
    ]
   },
   {
@@ -94796,7 +95163,7 @@
    "package": "packages/ui",
    "folderTier": "T6",
    "shape": "runtime",
-   "lines": 288,
+   "lines": 292,
    "counts": {
     "types": 0,
     "consts": 0,
@@ -94804,7 +95171,7 @@
     "ambient": 0,
     "schemas": 0,
     "functions": 2,
-    "functionLines": 272,
+    "functionLines": 276,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -97116,7 +97483,7 @@
     }
    ],
    "outside": [
-    "@react-native-community/slider",
+    "@expo/ui",
     "react",
     "react-native-css"
    ]
@@ -98724,7 +99091,7 @@
    "package": "packages/ui",
    "folderTier": "T6",
    "shape": "runtime",
-   "lines": 81,
+   "lines": 86,
    "counts": {
     "types": 1,
     "consts": 0,
@@ -98732,7 +99099,7 @@
     "ambient": 0,
     "schemas": 0,
     "functions": 1,
-    "functionLines": 69,
+    "functionLines": 74,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -99154,7 +99521,7 @@
    "package": "packages/ui",
    "folderTier": "T6",
    "shape": "barrel",
-   "lines": 178,
+   "lines": 179,
    "counts": {
     "types": 0,
     "consts": 0,
@@ -99167,13 +99534,13 @@
     "errorClasses": 0,
     "mutable": 0,
     "sideEffects": 0,
-    "reexports": 76,
+    "reexports": 77,
     "jsx": false
    },
    "exports": [],
    "unions": [],
    "importers": {
-    "prod": 49,
+    "prod": 54,
     "tests": 26
    },
    "imports": [
@@ -99341,6 +99708,12 @@
     },
     {
      "to": "packages/ui/src/components/web/Media/FileCard.tsx",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": "T6"
+    },
+    {
+     "to": "packages/ui/src/components/web/Media/H5pView.tsx",
      "typeOnly": false,
      "toShape": "runtime",
      "toTier": "T6"
@@ -100020,7 +100393,7 @@
    "package": "packages/ui",
    "folderTier": "T6",
    "shape": "runtime",
-   "lines": 51,
+   "lines": 54,
    "counts": {
     "types": 1,
     "consts": 1,
@@ -100028,7 +100401,7 @@
     "ambient": 0,
     "schemas": 0,
     "functions": 2,
-    "functionLines": 26,
+    "functionLines": 27,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -100043,7 +100416,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 4,
+    "prod": 5,
     "tests": 0
    },
    "imports": [
@@ -100302,6 +100675,52 @@
     },
     {
      "to": "packages/ui/src/components/web/Status/Status.tsx",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": "T6"
+    }
+   ],
+   "outside": []
+  },
+  {
+   "file": "packages/ui/src/components/web/Media/H5pView.tsx",
+   "package": "packages/ui",
+   "folderTier": "T6",
+   "shape": "runtime",
+   "lines": 33,
+   "counts": {
+    "types": 1,
+    "consts": 0,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 1,
+    "functionLines": 27,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 1,
+    "reexports": 0,
+    "jsx": true
+   },
+   "exports": [
+    "H5pViewProps",
+    "H5pView"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 1,
+    "tests": 0
+   },
+   "imports": [
+    {
+     "to": "packages/ui/src/theme/contracts.ts",
+     "typeOnly": true,
+     "toShape": "contract",
+     "toTier": "T6"
+    },
+    {
+     "to": "packages/ui/src/components/web/Media/adapters.tsx",
      "typeOnly": false,
      "toShape": "runtime",
      "toTier": "T6"
@@ -106838,7 +107257,7 @@
    "package": "packages/ui",
    "folderTier": "T6",
    "shape": "runtime",
-   "lines": 352,
+   "lines": 354,
    "counts": {
     "types": 4,
     "consts": 1,
@@ -106936,7 +107355,7 @@
    "package": "packages/ui",
    "folderTier": "T6",
    "shape": "runtime",
-   "lines": 414,
+   "lines": 415,
    "counts": {
     "types": 3,
     "consts": 1,
@@ -107007,7 +107426,7 @@
    "exports": [],
    "unions": [],
    "importers": {
-    "prod": 183,
+    "prod": 182,
     "tests": 8
    },
    "imports": [
@@ -108621,7 +109040,7 @@
    "package": "packages/ui",
    "folderTier": "T6",
    "shape": "runtime",
-   "lines": 357,
+   "lines": 358,
    "counts": {
     "types": 2,
     "consts": 1,
@@ -109229,7 +109648,7 @@
    "package": "packages/ui",
    "folderTier": "T6",
    "shape": "contract+logic",
-   "lines": 724,
+   "lines": 780,
    "counts": {
     "types": 0,
     "consts": 2,
@@ -109237,7 +109656,7 @@
     "ambient": 0,
     "schemas": 0,
     "functions": 26,
-    "functionLines": 706,
+    "functionLines": 758,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -109267,7 +109686,9 @@
      "toTier": "T6"
     }
    ],
-   "outside": []
+   "outside": [
+    "@intuitui-labs/a11y-gate"
+   ]
   },
   {
    "file": "packages/ui/src/theme/color.ts",
@@ -109315,9 +109736,9 @@
    "package": "packages/ui",
    "folderTier": "T6",
    "shape": "contract",
-   "lines": 1799,
+   "lines": 1819,
    "counts": {
-    "types": 158,
+    "types": 160,
     "consts": 1,
     "constructs": 0,
     "ambient": 0,
@@ -109356,6 +109777,8 @@
     "DocumentAdapterProps",
     "DocumentKind",
     "DocumentContract",
+    "H5pAdapterProps",
+    "H5pContract",
     "ScaleContract",
     "AnswerMark",
     "ChoiceQuestionContract",
@@ -109579,7 +110002,7 @@
     }
    ],
    "importers": {
-    "prod": 168,
+    "prod": 169,
     "tests": 6
    },
    "imports": [
@@ -109627,7 +110050,7 @@
    "package": "packages/ui",
    "folderTier": "T6",
    "shape": "runtime",
-   "lines": 592,
+   "lines": 612,
    "counts": {
     "types": 1,
     "consts": 4,
@@ -109635,7 +110058,7 @@
     "ambient": 0,
     "schemas": 0,
     "functions": 12,
-    "functionLines": 492,
+    "functionLines": 510,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 1,
@@ -109688,7 +110111,9 @@
      "toTier": "T6"
     }
    ],
-   "outside": []
+   "outside": [
+    "@intuitui-labs/a11y-gate"
+   ]
   },
   {
    "file": "packages/ui/src/theme/faces.ts",
@@ -109817,7 +110242,7 @@
    "exports": [],
    "unions": [],
    "importers": {
-    "prod": 41,
+    "prod": 47,
     "tests": 10
    },
    "imports": [
@@ -109925,7 +110350,7 @@
    "package": "packages/ui",
    "folderTier": "T6",
    "shape": "runtime",
-   "lines": 2867,
+   "lines": 2870,
    "counts": {
     "types": 0,
     "consts": 2,
@@ -110269,7 +110694,7 @@
    "exports": [],
    "unions": [],
    "importers": {
-    "prod": 47,
+    "prod": 48,
     "tests": 13
    },
    "imports": [
@@ -110389,7 +110814,7 @@
    "package": "packages/ui",
    "folderTier": "T6",
    "shape": "runtime",
-   "lines": 269,
+   "lines": 275,
    "counts": {
     "types": 2,
     "consts": 5,
@@ -110397,7 +110822,7 @@
     "ambient": 0,
     "schemas": 0,
     "functions": 18,
-    "functionLines": 209,
+    "functionLines": 215,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 3,
@@ -110474,7 +110899,7 @@
    "unions": [],
    "importers": {
     "prod": 99,
-    "tests": 2
+    "tests": 3
    },
    "imports": [
     {
@@ -110663,7 +111088,7 @@
    "unions": [],
    "importers": {
     "prod": 6,
-    "tests": 21
+    "tests": 22
    },
    "imports": [
     {
@@ -112256,7 +112681,7 @@
    "package": "packages/ui",
    "folderTier": "T6",
    "shape": "contract",
-   "lines": 638,
+   "lines": 640,
    "counts": {
     "types": 60,
     "consts": 0,
@@ -112414,7 +112839,7 @@
    ],
    "importers": {
     "prod": 68,
-    "tests": 6
+    "tests": 7
    },
    "imports": [],
    "outside": []
@@ -112749,7 +113174,7 @@
    "unions": [],
    "importers": {
     "prod": 15,
-    "tests": 22
+    "tests": 23
    },
    "imports": [
     {
@@ -113481,29 +113906,30 @@
    "package": "packages/ui",
    "folderTier": "T6",
    "shape": "runtime",
-   "lines": 222,
+   "lines": 340,
    "counts": {
     "types": 1,
     "consts": 1,
     "constructs": 0,
     "ambient": 0,
     "schemas": 0,
-    "functions": 0,
-    "functionLines": 0,
+    "functions": 1,
+    "functionLines": 39,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
     "sideEffects": 1,
-    "reexports": 3,
+    "reexports": 4,
     "jsx": false
    },
    "exports": [
     "tokens",
+    "resolveTypography",
     "Tokens"
    ],
    "unions": [],
    "importers": {
-    "prod": 45,
+    "prod": 44,
     "tests": 1
    },
    "imports": [
@@ -113526,7 +113952,9 @@
      "toTier": "T6"
     }
    ],
-   "outside": []
+   "outside": [
+    "@intuitui-labs/a11y-gate"
+   ]
   },
   {
    "file": "packages/ui/src/tokens/motion.ts",
@@ -120029,16 +120457,16 @@
    "file": "apps/edlove-web/lib/a11y.ts",
    "package": "apps/edlove-web",
    "folderTier": null,
-   "shape": "runtime",
-   "lines": 58,
+   "shape": "contract+logic",
+   "lines": 121,
    "counts": {
     "types": 0,
-    "consts": 0,
+    "consts": 1,
     "constructs": 0,
     "ambient": 0,
     "schemas": 0,
-    "functions": 1,
-    "functionLines": 22,
+    "functions": 3,
+    "functionLines": 59,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -120047,12 +120475,15 @@
     "jsx": false
    },
    "exports": [
+    "DUAL_STANDARD_DOCTRINE",
+    "blendHexWithAlpha",
+    "evaluateCompositedContrast",
     "meetsDualStandardContrast"
    ],
    "unions": [],
    "importers": {
     "prod": 0,
-    "tests": 1
+    "tests": 5
    },
    "imports": [],
    "outside": [
@@ -120218,7 +120649,7 @@
    "package": "apps/edlove-web",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 322,
+   "lines": 349,
    "counts": {
     "types": 0,
     "consts": 13,
@@ -120254,15 +120685,24 @@
     "prod": 0,
     "tests": 0
    },
-   "imports": [],
-   "outside": []
+   "imports": [
+    {
+     "to": "apps/edlove-web/src/tokens/index.ts",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    }
+   ],
+   "outside": [
+    "@intuitui-labs/a11y-gate"
+   ]
   },
   {
    "file": "apps/edlove-web/src/content.config.ts",
    "package": "apps/edlove-web",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 179,
+   "lines": 180,
    "counts": {
     "types": 0,
     "consts": 2,
@@ -120351,14 +120791,56 @@
    "outside": []
   },
   {
+   "file": "apps/edlove-web/src/lib/emdash.ts",
+   "package": "apps/edlove-web",
+   "folderTier": null,
+   "shape": "runtime",
+   "lines": 108,
+   "counts": {
+    "types": 3,
+    "consts": 0,
+    "constructs": 1,
+    "ambient": 2,
+    "schemas": 0,
+    "functions": 0,
+    "functionLines": 0,
+    "classes": 1,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "ConstellationArm",
+    "EmDashConfig",
+    "EmDashArticle",
+    "emdash"
+   ],
+   "unions": [
+    {
+     "name": "ConstellationArm",
+     "union": "'care'|'foundation'|'research'|'tech'"
+    }
+   ],
+   "importers": {
+    "prod": 0,
+    "tests": 0
+   },
+   "imports": [],
+   "outside": [
+    "astro:content"
+   ]
+  },
+  {
    "file": "apps/edlove-web/src/lib/site.ts",
    "package": "apps/edlove-web",
    "folderTier": null,
    "shape": "contract",
-   "lines": 44,
+   "lines": 109,
    "counts": {
-    "types": 0,
-    "consts": 6,
+    "types": 1,
+    "consts": 8,
     "constructs": 0,
     "ambient": 0,
     "schemas": 0,
@@ -120377,6 +120859,9 @@
     "SITE_TITLE",
     "SITE_DESCRIPTION",
     "SITE_KEYWORDS",
+    "CONSTELLATION",
+    "NavLink",
+    "MAIN_NAV_LINKS",
     "ORGANIZATION",
     "absoluteUrl",
     "canonicalUrl",
@@ -120591,7 +121076,7 @@
    "package": "apps/edlove-web",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 42,
+   "lines": 53,
    "counts": {
     "types": 0,
     "consts": 0,
@@ -120599,7 +121084,7 @@
     "ambient": 0,
     "schemas": 0,
     "functions": 1,
-    "functionLines": 41,
+    "functionLines": 52,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -120630,7 +121115,7 @@
    "package": "apps/edlove-web",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 33,
+   "lines": 50,
    "counts": {
     "types": 0,
     "consts": 0,
@@ -120638,7 +121123,7 @@
     "ambient": 0,
     "schemas": 0,
     "functions": 1,
-    "functionLines": 32,
+    "functionLines": 49,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -120663,6 +121148,41 @@
     }
    ],
    "outside": []
+  },
+  {
+   "file": "apps/edlove-web/src/tokens/index.ts",
+   "package": "apps/edlove-web",
+   "folderTier": null,
+   "shape": "runtime",
+   "lines": 189,
+   "counts": {
+    "types": 0,
+    "consts": 2,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 0,
+    "functionLines": 0,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 1,
+    "reexports": 1,
+    "jsx": false
+   },
+   "exports": [
+    "DUAL_STANDARD_DOCTRINE",
+    "edloveTokens"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 1,
+    "tests": 0
+   },
+   "imports": [],
+   "outside": [
+    "@intuitui-labs/a11y-gate"
+   ]
   },
   {
    "file": "apps/edlove-web/src/types/index.ts",
@@ -121389,7 +121909,7 @@
    "package": "apps/gurudevi-mobile",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 15,
+   "lines": 22,
    "counts": {
     "types": 0,
     "consts": 0,
@@ -121397,7 +121917,7 @@
     "ambient": 0,
     "schemas": 0,
     "functions": 1,
-    "functionLines": 11,
+    "functionLines": 17,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -121419,6 +121939,12 @@
      "typeOnly": false,
      "toShape": "runtime",
      "toTier": "T6"
+    },
+    {
+     "to": "apps/gurudevi-mobile/src/navigation/sheetScreen.ts",
+     "typeOnly": false,
+     "toShape": "contract",
+     "toTier": null
     }
    ],
    "outside": [
@@ -121471,6 +121997,48 @@
    "outside": []
   },
   {
+   "file": "apps/gurudevi-mobile/app/(tabs)/community/_layout.tsx",
+   "package": "apps/gurudevi-mobile",
+   "folderTier": null,
+   "shape": "runtime",
+   "lines": 19,
+   "counts": {
+    "types": 0,
+    "consts": 1,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 1,
+    "functionLines": 13,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 1,
+    "jsx": true
+   },
+   "exports": [
+    "unstable_settings",
+    "CommunityLayout"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 0,
+    "tests": 0
+   },
+   "imports": [
+    {
+     "to": "packages/ui/src/components/ErrorBoundary.tsx",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": "T6"
+    }
+   ],
+   "outside": [
+    "expo-router"
+   ]
+  },
+  {
    "file": "apps/gurudevi-mobile/app/(tabs)/library/index.tsx",
    "package": "apps/gurudevi-mobile",
    "folderTier": null,
@@ -121514,6 +122082,48 @@
     }
    ],
    "outside": []
+  },
+  {
+   "file": "apps/gurudevi-mobile/app/(tabs)/library/_layout.tsx",
+   "package": "apps/gurudevi-mobile",
+   "folderTier": null,
+   "shape": "runtime",
+   "lines": 19,
+   "counts": {
+    "types": 0,
+    "consts": 1,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 1,
+    "functionLines": 13,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 1,
+    "jsx": true
+   },
+   "exports": [
+    "unstable_settings",
+    "LibraryLayout"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 0,
+    "tests": 0
+   },
+   "imports": [
+    {
+     "to": "packages/ui/src/components/ErrorBoundary.tsx",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": "T6"
+    }
+   ],
+   "outside": [
+    "expo-router"
+   ]
   },
   {
    "file": "apps/gurudevi-mobile/app/(tabs)/notifications.tsx",
@@ -121604,6 +122214,48 @@
     }
    ],
    "outside": []
+  },
+  {
+   "file": "apps/gurudevi-mobile/app/(tabs)/profile/_layout.tsx",
+   "package": "apps/gurudevi-mobile",
+   "folderTier": null,
+   "shape": "runtime",
+   "lines": 19,
+   "counts": {
+    "types": 0,
+    "consts": 1,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 1,
+    "functionLines": 13,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 1,
+    "jsx": true
+   },
+   "exports": [
+    "unstable_settings",
+    "ProfileLayout"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 0,
+    "tests": 0
+   },
+   "imports": [
+    {
+     "to": "packages/ui/src/components/ErrorBoundary.tsx",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": "T6"
+    }
+   ],
+   "outside": [
+    "expo-router"
+   ]
   },
   {
    "file": "apps/gurudevi-mobile/app/(tabs)/self/index.tsx",
@@ -122101,7 +122753,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 0,
+    "prod": 1,
     "tests": 1
    },
    "imports": [
@@ -122349,7 +123001,7 @@
    "package": "apps/gurudevi-mobile",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 38,
+   "lines": 71,
    "counts": {
     "types": 0,
     "consts": 1,
@@ -122357,7 +123009,7 @@
     "ambient": 0,
     "schemas": 0,
     "functions": 1,
-    "functionLines": 26,
+    "functionLines": 54,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -122376,6 +123028,12 @@
    },
    "imports": [
     {
+     "to": "packages/core/src/flows/navigationPolicy.ts",
+     "typeOnly": false,
+     "toShape": "contract",
+     "toTier": "T2"
+    },
+    {
      "to": "packages/ui/src/components/ErrorBoundary.tsx",
      "typeOnly": false,
      "toShape": "runtime",
@@ -122386,10 +123044,24 @@
      "typeOnly": false,
      "toShape": "barrel",
      "toTier": "T6"
+    },
+    {
+     "to": "apps/gurudevi-mobile/src/navigation/sheetScreen.ts",
+     "typeOnly": false,
+     "toShape": "contract",
+     "toTier": null
+    },
+    {
+     "to": "apps/gurudevi-mobile/app/(tabs)/workspace/index.tsx",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
     }
    ],
    "outside": [
-    "expo-router"
+    "expo-router",
+    "react-native",
+    "react-native-screens"
    ]
   },
   {
@@ -122397,7 +123069,7 @@
    "package": "apps/gurudevi-mobile",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 769,
+   "lines": 740,
    "counts": {
     "types": 0,
     "consts": 3,
@@ -122405,7 +123077,7 @@
     "ambient": 1,
     "schemas": 0,
     "functions": 3,
-    "functionLines": 674,
+    "functionLines": 644,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -122568,25 +123240,19 @@
      "toTier": "T6"
     },
     {
-     "to": "packages/ui/src/primitives.ts",
-     "typeOnly": false,
-     "toShape": "barrel",
-     "toTier": "T6"
-    },
-    {
      "to": "packages/ui/src/theme/native/index.ts",
      "typeOnly": false,
      "toShape": "barrel",
      "toTier": "T6"
     },
     {
-     "to": "packages/ui/src/tokens/index.ts",
+     "to": "apps/gurudevi-mobile/src/boot/useSnapshotRefresh.ts",
      "typeOnly": false,
      "toShape": "runtime",
-     "toTier": "T6"
+     "toTier": null
     },
     {
-     "to": "apps/gurudevi-mobile/src/boot/useSnapshotRefresh.ts",
+     "to": "apps/gurudevi-mobile/src/entry/lastVisitedPlace.ts",
      "typeOnly": false,
      "toShape": "runtime",
      "toTier": null
@@ -122678,6 +123344,7 @@
    ],
    "outside": [
     "expo-router",
+    "react-native-screens",
     "react-i18next",
     "react",
     "react-native",
@@ -123219,7 +123886,7 @@
    "package": "apps/gurudevi-mobile",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 363,
+   "lines": 370,
    "counts": {
     "types": 1,
     "consts": 1,
@@ -123227,7 +123894,7 @@
     "ambient": 0,
     "schemas": 0,
     "functions": 1,
-    "functionLines": 268,
+    "functionLines": 272,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -123334,7 +124001,7 @@
      "toTier": null
     },
     {
-     "to": "apps/gurudevi-mobile/src/entry/bootstrapRouteState.ts",
+     "to": "apps/gurudevi-mobile/src/entry/BootstrapSessionProvider.tsx",
      "typeOnly": false,
      "toShape": "runtime",
      "toTier": null
@@ -123746,7 +124413,7 @@
    "package": "apps/gurudevi-mobile",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 58,
+   "lines": 64,
    "counts": {
     "types": 0,
     "consts": 0,
@@ -123754,7 +124421,7 @@
     "ambient": 0,
     "schemas": 0,
     "functions": 2,
-    "functionLines": 48,
+    "functionLines": 50,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -123790,7 +124457,13 @@
      "toTier": "T6"
     },
     {
-     "to": "apps/gurudevi-mobile/src/entry/bootstrapRouteState.ts",
+     "to": "apps/gurudevi-mobile/src/entry/BootstrapSessionProvider.tsx",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    },
+    {
+     "to": "apps/gurudevi-mobile/src/entry/firstValueRoute.ts",
      "typeOnly": false,
      "toShape": "runtime",
      "toTier": null
@@ -123962,7 +124635,7 @@
    "package": "apps/gurudevi-mobile",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 21,
+   "lines": 19,
    "counts": {
     "types": 0,
     "consts": 0,
@@ -124014,50 +124687,7 @@
     "react-native-worklets",
     "react-native-reanimated",
     "react-native-get-random-values",
-    "@azure/core-asynciterator-polyfill",
-    "@repo/ui",
     "expo-router"
-   ]
-  },
-  {
-   "file": "apps/gurudevi-mobile/modules/runtime-pressure/index.ts",
-   "package": "apps/gurudevi-mobile",
-   "folderTier": null,
-   "shape": "runtime",
-   "lines": 28,
-   "counts": {
-    "types": 3,
-    "consts": 1,
-    "constructs": 1,
-    "ambient": 0,
-    "schemas": 0,
-    "functions": 0,
-    "functionLines": 0,
-    "classes": 0,
-    "errorClasses": 0,
-    "mutable": 0,
-    "sideEffects": 0,
-    "reexports": 0,
-    "jsx": false
-   },
-   "exports": [
-    "NativePressure",
-    "RuntimePressureSnapshot",
-    "runtimePressure"
-   ],
-   "unions": [
-    {
-     "name": "NativePressure",
-     "union": "'constrained'|'normal'|'severe'|'unknown'"
-    }
-   ],
-   "importers": {
-    "prod": 1,
-    "tests": 0
-   },
-   "imports": [],
-   "outside": [
-    "expo-modules-core"
    ]
   },
   {
@@ -124474,12 +125104,12 @@
    "package": "apps/gurudevi-mobile",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 70,
+   "lines": 82,
    "counts": {
     "types": 0,
     "consts": 2,
     "constructs": 0,
-    "ambient": 1,
+    "ambient": 2,
     "schemas": 0,
     "functions": 1,
     "functionLines": 41,
@@ -124495,7 +125125,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 2,
+    "prod": 1,
     "tests": 2
    },
    "imports": [
@@ -124706,94 +125336,6 @@
    "outside": []
   },
   {
-   "file": "apps/gurudevi-mobile/src/boot/runtimeGovernorTelemetry.ts",
-   "package": "apps/gurudevi-mobile",
-   "folderTier": null,
-   "shape": "runtime",
-   "lines": 111,
-   "counts": {
-    "types": 0,
-    "consts": 1,
-    "constructs": 0,
-    "ambient": 2,
-    "schemas": 0,
-    "functions": 5,
-    "functionLines": 106,
-    "classes": 0,
-    "errorClasses": 0,
-    "mutable": 4,
-    "sideEffects": 0,
-    "reexports": 0,
-    "jsx": false
-   },
-   "exports": [
-    "recordRuntimeAdmission",
-    "recordRuntimeConditionsChanged",
-    "recordOptionalWorkFinished"
-   ],
-   "unions": [],
-   "importers": {
-    "prod": 0,
-    "tests": 4
-   },
-   "imports": [
-    {
-     "to": "apps/gurudevi-mobile/src/boot/startupTelemetry.ts",
-     "typeOnly": false,
-     "toShape": "runtime",
-     "toTier": null
-    },
-    {
-     "to": "apps/gurudevi-mobile/src/telemetry/devTelemetryCatcher.ts",
-     "typeOnly": false,
-     "toShape": "runtime",
-     "toTier": null
-    }
-   ],
-   "outside": [
-    "expo-observe"
-   ]
-  },
-  {
-   "file": "apps/gurudevi-mobile/src/boot/runtimePressureRecovery.ts",
-   "package": "apps/gurudevi-mobile",
-   "folderTier": null,
-   "shape": "contract+logic",
-   "lines": 45,
-   "counts": {
-    "types": 0,
-    "consts": 1,
-    "constructs": 0,
-    "ambient": 0,
-    "schemas": 0,
-    "functions": 2,
-    "functionLines": 43,
-    "classes": 0,
-    "errorClasses": 0,
-    "mutable": 0,
-    "sideEffects": 0,
-    "reexports": 0,
-    "jsx": false
-   },
-   "exports": [
-    "createRuntimePressureRecovery"
-   ],
-   "unions": [],
-   "importers": {
-    "prod": 0,
-    "tests": 1
-   },
-   "imports": [
-    {
-     "to": "apps/gurudevi-mobile/modules/runtime-pressure/index.ts",
-     "typeOnly": true,
-     "toShape": "runtime",
-     "toTier": null
-    }
-   ],
-   "outside": []
-  },
-  {
    "file": "apps/gurudevi-mobile/src/boot/sessionRouteReadiness.ts",
    "package": "apps/gurudevi-mobile",
    "folderTier": null,
@@ -124831,7 +125373,7 @@
    "package": "apps/gurudevi-mobile",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 176,
+   "lines": 179,
    "counts": {
     "types": 3,
     "consts": 1,
@@ -124839,7 +125381,7 @@
     "ambient": 0,
     "schemas": 0,
     "functions": 7,
-    "functionLines": 149,
+    "functionLines": 151,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 1,
@@ -124898,7 +125440,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 7,
+    "prod": 6,
     "tests": 11
    },
    "imports": [
@@ -125308,19 +125850,68 @@
    ]
   },
   {
+   "file": "apps/gurudevi-mobile/src/components/navigation/ContainedColumnModal.tsx",
+   "package": "apps/gurudevi-mobile",
+   "folderTier": null,
+   "shape": "runtime",
+   "lines": 50,
+   "counts": {
+    "types": 1,
+    "consts": 0,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 1,
+    "functionLines": 35,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": true
+   },
+   "exports": [
+    "ContainedColumnModalProps",
+    "ContainedColumnModal"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 0,
+    "tests": 0
+   },
+   "imports": [
+    {
+     "to": "packages/ui/src/components/native/index.ts",
+     "typeOnly": false,
+     "toShape": "barrel",
+     "toTier": "T6"
+    },
+    {
+     "to": "packages/ui/src/theme/native/index.ts",
+     "typeOnly": false,
+     "toShape": "barrel",
+     "toTier": "T6"
+    }
+   ],
+   "outside": [
+    "react-native",
+    "react-native-screens"
+   ]
+  },
+  {
    "file": "apps/gurudevi-mobile/src/components/navigation/NativeShellTabs.tsx",
    "package": "apps/gurudevi-mobile",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 96,
+   "lines": 127,
    "counts": {
     "types": 2,
     "consts": 1,
     "constructs": 0,
     "ambient": 0,
     "schemas": 0,
-    "functions": 1,
-    "functionLines": 64,
+    "functions": 2,
+    "functionLines": 93,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -125339,6 +125930,12 @@
     "tests": 0
    },
    "imports": [
+    {
+     "to": "packages/ui/src/components/native/index.ts",
+     "typeOnly": false,
+     "toShape": "barrel",
+     "toTier": "T6"
+    },
     {
      "to": "packages/ui/src/theme/index.ts",
      "typeOnly": false,
@@ -125552,8 +126149,8 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 1,
-    "tests": 1
+    "prod": 2,
+    "tests": 2
    },
    "imports": [
     {
@@ -126107,7 +126704,7 @@
    "package": "apps/gurudevi-mobile",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 79,
+   "lines": 85,
    "counts": {
     "types": 0,
     "consts": 0,
@@ -126115,7 +126712,7 @@
     "ambient": 0,
     "schemas": 0,
     "functions": 1,
-    "functionLines": 60,
+    "functionLines": 64,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -126166,7 +126763,8 @@
    "outside": [
     "react-native",
     "react-native-keyboard-controller",
-    "react-native-safe-area-context"
+    "react-native-safe-area-context",
+    "react-native-screens"
    ]
   },
   {
@@ -126327,7 +126925,7 @@
    "package": "apps/gurudevi-mobile",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 99,
+   "lines": 102,
    "counts": {
     "types": 0,
     "consts": 0,
@@ -126335,7 +126933,7 @@
     "ambient": 0,
     "schemas": 0,
     "functions": 2,
-    "functionLines": 80,
+    "functionLines": 82,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -126369,7 +126967,8 @@
    "outside": [
     "react-native",
     "react-native-keyboard-controller",
-    "react-native-safe-area-context"
+    "react-native-safe-area-context",
+    "react-native-screens"
    ]
   },
   {
@@ -126690,6 +127289,74 @@
    "outside": []
   },
   {
+   "file": "apps/gurudevi-mobile/src/entry/AppLockOverlay.tsx",
+   "package": "apps/gurudevi-mobile",
+   "folderTier": null,
+   "shape": "runtime",
+   "lines": 131,
+   "counts": {
+    "types": 1,
+    "consts": 1,
+    "constructs": 0,
+    "ambient": 2,
+    "schemas": 0,
+    "functions": 1,
+    "functionLines": 112,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": true
+   },
+   "exports": [
+    "AppLockConfig",
+    "DEFAULT_APP_LOCK_CONFIG",
+    "AppLockOverlay"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 1,
+    "tests": 1
+   },
+   "imports": [
+    {
+     "to": "packages/core/src/logic/index.ts",
+     "typeOnly": false,
+     "toShape": "barrel",
+     "toTier": "T2"
+    },
+    {
+     "to": "packages/core/src/store/useAuthStore.ts",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": "T4"
+    },
+    {
+     "to": "packages/ui/src/components/AccountPinModal.tsx",
+     "typeOnly": true,
+     "toShape": "runtime",
+     "toTier": "T6"
+    },
+    {
+     "to": "apps/gurudevi-mobile/src/components/pin/AccountPinDialog.tsx",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    },
+    {
+     "to": "apps/gurudevi-mobile/src/entry/BootstrapSessionProvider.tsx",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    }
+   ],
+   "outside": [
+    "react",
+    "react-native"
+   ]
+  },
+  {
    "file": "apps/gurudevi-mobile/src/entry/authCallbackUrl.ts",
    "package": "apps/gurudevi-mobile",
    "folderTier": null,
@@ -126786,15 +127453,15 @@
    "package": "apps/gurudevi-mobile",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 233,
+   "lines": 356,
    "counts": {
     "types": 2,
     "consts": 0,
     "constructs": 0,
-    "ambient": 1,
+    "ambient": 2,
     "schemas": 0,
-    "functions": 3,
-    "functionLines": 185,
+    "functions": 5,
+    "functionLines": 289,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -126809,12 +127476,30 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 3,
+    "prod": 2,
     "tests": 5
    },
    "imports": [
     {
-     "to": "packages/core/src/hooks/useEntitlementQuery.ts",
+     "to": "packages/core/src/index.ts",
+     "typeOnly": false,
+     "toShape": "barrel",
+     "toTier": "T2"
+    },
+    {
+     "to": "packages/core/src/logic/ports/entitlement.port.ts",
+     "typeOnly": true,
+     "toShape": "contract",
+     "toTier": "T1"
+    },
+    {
+     "to": "packages/core/src/logic/places/landingPolicy.ts",
+     "typeOnly": false,
+     "toShape": "contract+logic",
+     "toTier": "T2"
+    },
+    {
+     "to": "packages/core/src/offline/useOfflineStatus.ts",
      "typeOnly": false,
      "toShape": "runtime",
      "toTier": "T5"
@@ -126850,6 +127535,12 @@
      "toTier": "T3"
     },
     {
+     "to": "packages/core/src/store/queries/entitlementQuery.ts",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": "T4"
+    },
+    {
      "to": "packages/core/src/store/scopeSession.ts",
      "typeOnly": false,
      "toShape": "runtime",
@@ -126868,14 +127559,109 @@
      "toTier": null
     },
     {
-     "to": "apps/gurudevi-mobile/src/entry/firstValueRoute.ts",
+     "to": "apps/gurudevi-mobile/src/entry/lastVisitedPlace.ts",
      "typeOnly": false,
      "toShape": "runtime",
      "toTier": null
     }
    ],
    "outside": [
+    "@tanstack/react-query",
     "react"
+   ]
+  },
+  {
+   "file": "apps/gurudevi-mobile/src/entry/BootstrapSessionProvider.tsx",
+   "package": "apps/gurudevi-mobile",
+   "folderTier": null,
+   "shape": "runtime",
+   "lines": 51,
+   "counts": {
+    "types": 0,
+    "consts": 0,
+    "constructs": 2,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 3,
+    "functionLines": 40,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": true
+   },
+   "exports": [
+    "BootstrapSessionContext",
+    "BootstrapSessionProvider",
+    "useBootstrapSession",
+    "useRefreshLocalGuest"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 5,
+    "tests": 1
+   },
+   "imports": [
+    {
+     "to": "apps/gurudevi-mobile/src/entry/bootstrapRouteState.ts",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    }
+   ],
+   "outside": [
+    "expo-router",
+    "react"
+   ]
+  },
+  {
+   "file": "apps/gurudevi-mobile/src/entry/ColdPushIntentBridge.tsx",
+   "package": "apps/gurudevi-mobile",
+   "folderTier": null,
+   "shape": "runtime",
+   "lines": 75,
+   "counts": {
+    "types": 0,
+    "consts": 0,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 3,
+    "functionLines": 72,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "ColdPushIntentBridge"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 1,
+    "tests": 0
+   },
+   "imports": [
+    {
+     "to": "packages/core/src/logic/index.ts",
+     "typeOnly": false,
+     "toShape": "barrel",
+     "toTier": "T2"
+    },
+    {
+     "to": "packages/core/src/routing/internalHref.ts",
+     "typeOnly": false,
+     "toShape": "contract+logic",
+     "toTier": "T2"
+    }
+   ],
+   "outside": [
+    "expo-notifications",
+    "react",
+    "react-native"
    ]
   },
   {
@@ -126883,15 +127669,15 @@
    "package": "apps/gurudevi-mobile",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 31,
+   "lines": 82,
    "counts": {
-    "types": 1,
+    "types": 2,
     "consts": 1,
     "constructs": 1,
     "ambient": 0,
     "schemas": 0,
     "functions": 2,
-    "functionLines": 15,
+    "functionLines": 36,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -126901,6 +127687,7 @@
    },
    "exports": [
     "EntryAccess",
+    "EntryAccessOptions",
     "EntryAccessProvider",
     "useEntryAccess",
     "entryAccessFor"
@@ -127025,15 +127812,15 @@
    "package": "apps/gurudevi-mobile",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 301,
+   "lines": 335,
    "counts": {
     "types": 0,
     "consts": 1,
     "constructs": 1,
-    "ambient": 1,
+    "ambient": 4,
     "schemas": 0,
     "functions": 5,
-    "functionLines": 204,
+    "functionLines": 236,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -127135,12 +127922,6 @@
      "toTier": null
     },
     {
-     "to": "apps/gurudevi-mobile/src/boot/OptionalStartupServices.tsx",
-     "typeOnly": false,
-     "toShape": "runtime",
-     "toTier": null
-    },
-    {
      "to": "apps/gurudevi-mobile/src/boot/startupTelemetry.ts",
      "typeOnly": false,
      "toShape": "runtime",
@@ -127171,7 +127952,25 @@
      "toTier": null
     },
     {
+     "to": "apps/gurudevi-mobile/src/entry/AppLockOverlay.tsx",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    },
+    {
      "to": "apps/gurudevi-mobile/src/entry/AuthQueryCacheBoundary.tsx",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    },
+    {
+     "to": "apps/gurudevi-mobile/src/entry/BootstrapSessionProvider.tsx",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    },
+    {
+     "to": "apps/gurudevi-mobile/src/entry/ColdPushIntentBridge.tsx",
      "typeOnly": false,
      "toShape": "runtime",
      "toTier": null
@@ -127259,7 +128058,7 @@
    "package": "apps/gurudevi-mobile",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 170,
+   "lines": 207,
    "counts": {
     "types": 1,
     "consts": 0,
@@ -127267,7 +128066,7 @@
     "ambient": 0,
     "schemas": 0,
     "functions": 2,
-    "functionLines": 122,
+    "functionLines": 148,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -127289,6 +128088,12 @@
      "typeOnly": false,
      "toShape": "barrel",
      "toTier": "T2"
+    },
+    {
+     "to": "packages/core/src/lib/storage.adapter.ts",
+     "typeOnly": false,
+     "toShape": "contract",
+     "toTier": "T3"
     },
     {
      "to": "packages/core/src/native/index.ts",
@@ -127349,7 +128154,7 @@
    "package": "apps/gurudevi-mobile",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 27,
+   "lines": 14,
    "counts": {
     "types": 0,
     "consts": 0,
@@ -127357,7 +128162,7 @@
     "ambient": 0,
     "schemas": 0,
     "functions": 1,
-    "functionLines": 26,
+    "functionLines": 9,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -127370,10 +128175,23 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 1,
+    "prod": 2,
     "tests": 1
    },
-   "imports": [],
+   "imports": [
+    {
+     "to": "packages/core/src/logic/places/landingPolicy.ts",
+     "typeOnly": false,
+     "toShape": "contract+logic",
+     "toTier": "T2"
+    },
+    {
+     "to": "packages/core/src/logic/places/placeRoutes.ts",
+     "typeOnly": false,
+     "toShape": "contract",
+     "toTier": "T2"
+    }
+   ],
    "outside": []
   },
   {
@@ -127521,6 +128339,68 @@
    ]
   },
   {
+   "file": "apps/gurudevi-mobile/src/entry/lastVisitedPlace.ts",
+   "package": "apps/gurudevi-mobile",
+   "folderTier": null,
+   "shape": "runtime",
+   "lines": 79,
+   "counts": {
+    "types": 0,
+    "consts": 1,
+    "constructs": 0,
+    "ambient": 1,
+    "schemas": 0,
+    "functions": 4,
+    "functionLines": 70,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "readLastVisitedPlace",
+    "writeLastVisitedPlace",
+    "useTrackLastVisitedPlace"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 2,
+    "tests": 0
+   },
+   "imports": [
+    {
+     "to": "packages/core/src/lib/storage.adapter.ts",
+     "typeOnly": false,
+     "toShape": "contract",
+     "toTier": "T3"
+    },
+    {
+     "to": "packages/core/src/logic/places/landingPolicy.ts",
+     "typeOnly": false,
+     "toShape": "contract+logic",
+     "toTier": "T2"
+    },
+    {
+     "to": "packages/core/src/store/scopeSession.ts",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": "T4"
+    },
+    {
+     "to": "packages/core/src/store/useAuthStore.ts",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": "T4"
+    }
+   ],
+   "outside": [
+    "expo-router",
+    "react"
+   ]
+  },
+  {
    "file": "apps/gurudevi-mobile/src/entry/PasswordRecoveryBoundary.tsx",
    "package": "apps/gurudevi-mobile",
    "folderTier": null,
@@ -127572,15 +128452,15 @@
    "package": "apps/gurudevi-mobile",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 292,
+   "lines": 334,
    "counts": {
-    "types": 0,
+    "types": 1,
     "consts": 2,
     "constructs": 0,
     "ambient": 1,
     "schemas": 0,
-    "functions": 2,
-    "functionLines": 273,
+    "functions": 4,
+    "functionLines": 306,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -127652,6 +128532,12 @@
      "toTier": null
     },
     {
+     "to": "apps/gurudevi-mobile/src/entry/BootstrapSessionProvider.tsx",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    },
+    {
      "to": "apps/gurudevi-mobile/src/entry/bootstrapRouteState.ts",
      "typeOnly": false,
      "toShape": "runtime",
@@ -127677,6 +128563,12 @@
     },
     {
      "to": "apps/gurudevi-mobile/src/entry/entryAccess.tsx",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    },
+    {
+     "to": "apps/gurudevi-mobile/src/entry/firstValueRoute.ts",
      "typeOnly": false,
      "toShape": "runtime",
      "toTier": null
@@ -128064,15 +128956,15 @@
    "package": "apps/gurudevi-mobile",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 59,
+   "lines": 92,
    "counts": {
     "types": 0,
     "consts": 0,
     "constructs": 0,
     "ambient": 0,
     "schemas": 0,
-    "functions": 1,
-    "functionLines": 6,
+    "functions": 3,
+    "functionLines": 38,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -129281,7 +130173,7 @@
    "package": "apps/gurudevi-mobile",
    "folderTier": null,
    "shape": "contract+logic",
-   "lines": 184,
+   "lines": 195,
    "counts": {
     "types": 3,
     "consts": 1,
@@ -129289,7 +130181,7 @@
     "ambient": 0,
     "schemas": 0,
     "functions": 1,
-    "functionLines": 136,
+    "functionLines": 147,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -129455,15 +130347,15 @@
    "package": "apps/gurudevi-mobile",
    "folderTier": null,
    "shape": "contract+logic",
-   "lines": 148,
+   "lines": 158,
    "counts": {
     "types": 0,
-    "consts": 1,
+    "consts": 2,
     "constructs": 0,
     "ambient": 0,
     "schemas": 0,
     "functions": 3,
-    "functionLines": 95,
+    "functionLines": 83,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -129480,6 +130372,18 @@
     "tests": 2
    },
    "imports": [
+    {
+     "to": "packages/core/src/logic/places/workspaceCatalog.ts",
+     "typeOnly": false,
+     "toShape": "contract",
+     "toTier": "T2"
+    },
+    {
+     "to": "packages/core/src/logic/schemas/capacity.schema.ts",
+     "typeOnly": true,
+     "toShape": "contract",
+     "toTier": "T0"
+    },
     {
      "to": "packages/self/src/features/featureManifest.ts",
      "typeOnly": false,
@@ -129620,7 +130524,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 0,
+    "prod": 2,
     "tests": 0
    },
    "imports": [
@@ -129736,7 +130640,7 @@
    "package": "apps/gurudevi-mobile",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 126,
+   "lines": 127,
    "counts": {
     "types": 1,
     "consts": 0,
@@ -129841,6 +130745,7 @@
     }
    ],
    "outside": [
+    "@azure/core-asynciterator-polyfill",
     "@powersync/drizzle-driver",
     "@powersync/react",
     "@powersync/react-native",
@@ -130457,7 +131362,7 @@
    "package": "apps/gurudevi-mobile",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 1007,
+   "lines": 1020,
    "counts": {
     "types": 3,
     "consts": 1,
@@ -130465,7 +131370,7 @@
     "ambient": 0,
     "schemas": 0,
     "functions": 1,
-    "functionLines": 946,
+    "functionLines": 958,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -130566,6 +131471,7 @@
    ],
    "outside": [
     "expo-location",
+    "expo-router",
     "react",
     "react-native"
    ]
@@ -130575,7 +131481,7 @@
    "package": "apps/gurudevi-mobile",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 650,
+   "lines": 662,
    "counts": {
     "types": 1,
     "consts": 0,
@@ -130583,7 +131489,7 @@
     "ambient": 0,
     "schemas": 0,
     "functions": 2,
-    "functionLines": 497,
+    "functionLines": 509,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -130718,7 +131624,7 @@
    "package": "apps/gurudevi-mobile",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 63,
+   "lines": 51,
    "counts": {
     "types": 0,
     "consts": 0,
@@ -130726,7 +131632,7 @@
     "ambient": 0,
     "schemas": 0,
     "functions": 1,
-    "functionLines": 55,
+    "functionLines": 44,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -130763,7 +131669,6 @@
     }
    ],
    "outside": [
-    "@stripe/stripe-react-native",
     "react",
     "react-i18next"
    ]
@@ -131841,7 +132746,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 2,
+    "prod": 1,
     "tests": 1
    },
    "imports": [
@@ -132507,15 +133412,15 @@
    "package": "apps/gurudevi-mobile",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 47,
+   "lines": 103,
    "counts": {
     "types": 0,
-    "consts": 19,
-    "constructs": 0,
+    "consts": 5,
+    "constructs": 18,
     "ambient": 0,
     "schemas": 0,
-    "functions": 8,
-    "functionLines": 8,
+    "functions": 11,
+    "functionLines": 44,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -132526,6 +133431,7 @@
    "exports": [
     "useSharedValue",
     "useAnimatedStyle",
+    "useDerivedValue",
     "withTiming",
     "withDelay",
     "withSequence",
@@ -132543,12 +133449,17 @@
     "SlideInDown",
     "SlideInUp",
     "SlideInLeft",
+    "SlideInRight",
     "SlideOutDown",
     "SlideOutUp",
     "SlideOutLeft",
+    "SlideOutRight",
     "ZoomIn",
     "ZoomOut",
-    "Layout"
+    "Layout",
+    "LinearTransition",
+    "SharedTransitionBoundary",
+    "SharedTransition"
    ],
    "unions": [],
    "importers": {
@@ -135278,6 +136189,12 @@
    },
    "imports": [
     {
+     "to": "apps/gurudevi-web/lib/surface-urls.ts",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    },
+    {
      "to": "packages/ui/src/components/web/index.ts",
      "typeOnly": false,
      "toShape": "barrel",
@@ -135296,9 +136213,7 @@
      "toTier": null
     }
    ],
-   "outside": [
-    "@tanstack/react-router"
-   ]
+   "outside": []
   },
   {
    "file": "apps/gurudevi-web/app/(sanctuary)/auth/AuthProvider.tsx",
@@ -135467,7 +136382,7 @@
    "package": "apps/gurudevi-web",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 275,
+   "lines": 289,
    "counts": {
     "types": 2,
     "consts": 0,
@@ -135475,7 +136390,7 @@
     "ambient": 7,
     "schemas": 0,
     "functions": 2,
-    "functionLines": 267,
+    "functionLines": 281,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -135715,7 +136630,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 7,
+    "prod": 8,
     "tests": 1
    },
    "imports": [
@@ -136005,7 +136920,7 @@
    "package": "apps/gurudevi-web",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 723,
+   "lines": 729,
    "counts": {
     "types": 2,
     "consts": 1,
@@ -136013,7 +136928,7 @@
     "ambient": 2,
     "schemas": 0,
     "functions": 3,
-    "functionLines": 695,
+    "functionLines": 701,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -136573,7 +137488,7 @@
    "package": "apps/gurudevi-web",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 335,
+   "lines": 701,
    "counts": {
     "types": 3,
     "consts": 1,
@@ -136581,7 +137496,7 @@
     "ambient": 0,
     "schemas": 0,
     "functions": 1,
-    "functionLines": 207,
+    "functionLines": 234,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -136595,7 +137510,7 @@
    "unions": [
     {
      "name": "CommandSection",
-     "union": "'Academic'|'Account'|'Navigation'|'Tools'"
+     "union": "'Academic'|'Account'|'Admin'|'Navigation'|'Tools'"
     }
    ],
    "importers": {
@@ -140575,15 +141490,15 @@
    "package": "apps/gurudevi-web",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 229,
+   "lines": 417,
    "counts": {
     "types": 2,
     "consts": 1,
     "constructs": 0,
-    "ambient": 0,
+    "ambient": 2,
     "schemas": 0,
     "functions": 1,
-    "functionLines": 215,
+    "functionLines": 397,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -140604,10 +141519,46 @@
    },
    "imports": [
     {
+     "to": "apps/gurudevi-web/lib/media/useAssetOutbox.ts",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    },
+    {
+     "to": "apps/gurudevi-web/lib/media/useDocumentOcr.ts",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    },
+    {
+     "to": "apps/gurudevi-web/lib/library/localLibraryStore.ts",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    },
+    {
      "to": "packages/core/src/api/orpcClient.ts",
      "typeOnly": false,
      "toShape": "runtime",
      "toTier": "RETIRED"
+    },
+    {
+     "to": "packages/library/src/content/import/index.ts",
+     "typeOnly": false,
+     "toShape": "barrel",
+     "toTier": null
+    },
+    {
+     "to": "packages/library/src/h5p/index.ts",
+     "typeOnly": false,
+     "toShape": "barrel",
+     "toTier": null
+    },
+    {
+     "to": "packages/ui/src/components/web/index.ts",
+     "typeOnly": false,
+     "toShape": "barrel",
+     "toTier": "T6"
     }
    ],
    "outside": [
@@ -140671,15 +141622,15 @@
    "package": "apps/gurudevi-web",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 948,
+   "lines": 1588,
    "counts": {
-    "types": 1,
-    "consts": 2,
-    "constructs": 2,
-    "ambient": 5,
+    "types": 2,
+    "consts": 6,
+    "constructs": 1,
+    "ambient": 19,
     "schemas": 0,
-    "functions": 2,
-    "functionLines": 848,
+    "functions": 4,
+    "functionLines": 1349,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -140688,8 +141639,13 @@
     "jsx": true
    },
    "exports": [
+    "libraryResourceEmoji",
+    "CANONICAL_COMMONS_RESOURCES",
     "EXPLORE_LIBRARY_RESOURCES",
+    "CANONICAL_COLLECTIONS",
     "EXPLORE_COLLECTIONS",
+    "WebShelfDef",
+    "WEB_SHELF_DEFS",
     "LibraryFloorMode",
     "LibraryFloor"
    ],
@@ -140700,7 +141656,7 @@
     }
    ],
    "importers": {
-    "prod": 1,
+    "prod": 2,
     "tests": 0
    },
    "imports": [
@@ -140729,9 +141685,33 @@
      "toTier": "T6"
     },
     {
+     "to": "apps/gurudevi-web/lib/library/localLibraryStore.ts",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    },
+    {
+     "to": "apps/gurudevi-web/lib/media/useAssetOutbox.ts",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    },
+    {
+     "to": "packages/core/src/logic/files/fileKind.ts",
+     "typeOnly": false,
+     "toShape": "contract",
+     "toTier": "T2"
+    },
+    {
      "to": "apps/gurudevi-web/lib/canvas/useLibraryCanvas.ts",
      "typeOnly": false,
      "toShape": "runtime",
+     "toTier": null
+    },
+    {
+     "to": "apps/gurudevi-web/lib/navigation/useNavigator.ts",
+     "typeOnly": false,
+     "toShape": "contract+logic",
      "toTier": null
     },
     {
@@ -140789,15 +141769,15 @@
    "package": "apps/gurudevi-web",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 122,
+   "lines": 142,
    "counts": {
     "types": 2,
-    "consts": 1,
+    "consts": 2,
     "constructs": 0,
     "ambient": 4,
     "schemas": 0,
     "functions": 8,
-    "functionLines": 112,
+    "functionLines": 122,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -140822,7 +141802,7 @@
     }
    ],
    "importers": {
-    "prod": 1,
+    "prod": 2,
     "tests": 1
    },
    "imports": [],
@@ -140903,15 +141883,15 @@
    "package": "apps/gurudevi-web",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 530,
+   "lines": 756,
    "counts": {
     "types": 4,
     "consts": 1,
     "constructs": 0,
-    "ambient": 6,
+    "ambient": 7,
     "schemas": 0,
     "functions": 1,
-    "functionLines": 483,
+    "functionLines": 700,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -140937,10 +141917,52 @@
    },
    "imports": [
     {
+     "to": "apps/gurudevi-web/lib/library/localLibraryStore.ts",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    },
+    {
+     "to": "apps/gurudevi-web/lib/media/PdfJsAdapter.tsx",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    },
+    {
+     "to": "apps/gurudevi-web/lib/media/useDocumentOcr.ts",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    },
+    {
+     "to": "apps/gurudevi-web/lib/media/usePackDownloader.ts",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    },
+    {
+     "to": "apps/gurudevi-web/lib/storage/assetIndexedDb.ts",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    },
+    {
      "to": "packages/core/src/api/sandboxDataset.ts",
      "typeOnly": false,
      "toShape": "contract+logic",
      "toTier": "RETIRED"
+    },
+    {
+     "to": "packages/core/src/logic/files/fileKind.ts",
+     "typeOnly": false,
+     "toShape": "contract",
+     "toTier": "T2"
+    },
+    {
+     "to": "apps/gurudevi-web/app/(sanctuary)/library/LibraryFloor.tsx",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
     },
     {
      "to": "packages/core/src/api/library.ts",
@@ -141627,7 +142649,7 @@
    "package": "apps/gurudevi-web",
    "folderTier": null,
    "shape": "contract",
-   "lines": 56,
+   "lines": 67,
    "counts": {
     "types": 5,
     "consts": 4,
@@ -143550,7 +144572,7 @@
    "package": "apps/gurudevi-web",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 731,
+   "lines": 762,
    "counts": {
     "types": 1,
     "consts": 2,
@@ -143558,7 +144580,7 @@
     "ambient": 9,
     "schemas": 0,
     "functions": 3,
-    "functionLines": 616,
+    "functionLines": 635,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -143573,7 +144595,7 @@
    "unions": [
     {
      "name": "SelfPractice",
-     "union": "'breath'|'journal'"
+     "union": "'breath'|'decisions'|'goals'|'gratitude'|'journal'|'joy'|'mood'|'prep'|'pulse'|'rhythm'|'seeds'|'sleep'"
     }
    ],
    "importers": {
@@ -143887,15 +144909,15 @@
    "package": "apps/gurudevi-web",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 817,
+   "lines": 1242,
    "counts": {
-    "types": 1,
+    "types": 2,
     "consts": 0,
     "constructs": 0,
-    "ambient": 19,
+    "ambient": 26,
     "schemas": 0,
-    "functions": 1,
-    "functionLines": 793,
+    "functions": 6,
+    "functionLines": 1215,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -143920,7 +144942,7 @@
     },
     {
      "to": "packages/ui/src/theme/index.ts",
-     "typeOnly": true,
+     "typeOnly": false,
      "toShape": "barrel",
      "toTier": "T6"
     },
@@ -143929,6 +144951,12 @@
      "typeOnly": false,
      "toShape": "barrel",
      "toTier": "T6"
+    },
+    {
+     "to": "packages/core/src/api/v1/contract.ts",
+     "typeOnly": true,
+     "toShape": "runtime",
+     "toTier": "T2"
     },
     {
      "to": "packages/core/src/verger/index.ts",
@@ -143944,6 +144972,12 @@
     },
     {
      "to": "apps/gurudevi-web/lib/runtime/webFidelity.ts",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    },
+    {
+     "to": "apps/gurudevi-web/lib/sanctuary/signOut.ts",
      "typeOnly": false,
      "toShape": "runtime",
      "toTier": null
@@ -143975,6 +145009,7 @@
    ],
    "outside": [
     "@tanstack/react-router",
+    "@tanstack/react-query",
     "react"
    ]
   },
@@ -144033,7 +145068,7 @@
    "package": "apps/gurudevi-web",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 265,
+   "lines": 269,
    "counts": {
     "types": 2,
     "consts": 0,
@@ -144041,7 +145076,7 @@
     "ambient": 7,
     "schemas": 0,
     "functions": 1,
-    "functionLines": 246,
+    "functionLines": 250,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -144061,7 +145096,7 @@
    ],
    "importers": {
     "prod": 1,
-    "tests": 0
+    "tests": 1
    },
    "imports": [
     {
@@ -144213,15 +145248,15 @@
    "package": "apps/gurudevi-web",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 276,
+   "lines": 420,
    "counts": {
     "types": 0,
     "consts": 0,
     "constructs": 0,
-    "ambient": 0,
+    "ambient": 1,
     "schemas": 0,
     "functions": 1,
-    "functionLines": 256,
+    "functionLines": 396,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -144245,10 +145280,34 @@
      "toTier": null
     },
     {
+     "to": "apps/gurudevi-web/lib/media/useAssetOutbox.ts",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    },
+    {
      "to": "apps/gurudevi-web/lib/i18n/index.ts",
      "typeOnly": false,
      "toShape": "barrel",
      "toTier": null
+    },
+    {
+     "to": "packages/library/src/content/import/index.ts",
+     "typeOnly": false,
+     "toShape": "barrel",
+     "toTier": null
+    },
+    {
+     "to": "packages/library/src/h5p/index.ts",
+     "typeOnly": true,
+     "toShape": "barrel",
+     "toTier": null
+    },
+    {
+     "to": "packages/ui/src/components/web/index.ts",
+     "typeOnly": false,
+     "toShape": "barrel",
+     "toTier": "T6"
     }
    ],
    "outside": [
@@ -145399,7 +146458,7 @@
    "package": "apps/gurudevi-web",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 1472,
+   "lines": 1475,
    "counts": {
     "types": 3,
     "consts": 2,
@@ -145407,7 +146466,7 @@
     "ambient": 11,
     "schemas": 0,
     "functions": 6,
-    "functionLines": 1392,
+    "functionLines": 1394,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -145571,6 +146630,12 @@
      "to": "apps/gurudevi-web/lib/domain/ports/school.port.ts",
      "typeOnly": true,
      "toShape": "contract",
+     "toTier": null
+    },
+    {
+     "to": "apps/gurudevi-web/lib/domain/adapters/school/school.adapter.ts",
+     "typeOnly": false,
+     "toShape": "runtime",
      "toTier": null
     },
     {
@@ -147065,7 +148130,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 5,
+    "prod": 6,
     "tests": 1
    },
    "imports": [
@@ -147208,7 +148273,7 @@
    "package": "apps/gurudevi-web",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 155,
+   "lines": 158,
    "counts": {
     "types": 5,
     "consts": 2,
@@ -148439,15 +149504,15 @@
    "package": "apps/gurudevi-web",
    "folderTier": null,
    "shape": "contract+logic",
-   "lines": 294,
+   "lines": 307,
    "counts": {
     "types": 2,
     "consts": 7,
     "constructs": 0,
     "ambient": 0,
     "schemas": 0,
-    "functions": 7,
-    "functionLines": 181,
+    "functions": 8,
+    "functionLines": 194,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -148463,6 +149528,7 @@
     "HostRoutingDecision",
     "isLocalPreviewHost",
     "extractSchoolSubdomain",
+    "classifyPagesDevHost",
     "classifyGurudeviHost",
     "isSanctuaryPath",
     "resolveHostRouting"
@@ -148505,7 +149571,7 @@
    "unions": [],
    "importers": {
     "prod": 17,
-    "tests": 2
+    "tests": 3
    },
    "imports": [
     {
@@ -148619,6 +149685,560 @@
    "outside": []
   },
   {
+   "file": "apps/gurudevi-web/lib/library/localLibraryStore.ts",
+   "package": "apps/gurudevi-web",
+   "folderTier": null,
+   "shape": "runtime",
+   "lines": 45,
+   "counts": {
+    "types": 1,
+    "consts": 1,
+    "constructs": 0,
+    "ambient": 4,
+    "schemas": 0,
+    "functions": 3,
+    "functionLines": 32,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "LocalLibraryItem",
+    "listLocalLibraryItems",
+    "getLocalLibraryItem",
+    "saveLocalLibraryItem"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 3,
+    "tests": 0
+   },
+   "imports": [
+    {
+     "to": "apps/gurudevi-web/app/(sanctuary)/library/libraryState.ts",
+     "typeOnly": true,
+     "toShape": "runtime",
+     "toTier": null
+    }
+   ],
+   "outside": []
+  },
+  {
+   "file": "apps/gurudevi-web/lib/media/DocxPreviewAdapter.tsx",
+   "package": "apps/gurudevi-web",
+   "folderTier": null,
+   "shape": "runtime",
+   "lines": 61,
+   "counts": {
+    "types": 0,
+    "consts": 0,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 1,
+    "functionLines": 57,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 1,
+    "reexports": 0,
+    "jsx": true
+   },
+   "exports": [
+    "DocxPreviewAdapter"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 1,
+    "tests": 0
+   },
+   "imports": [
+    {
+     "to": "packages/ui/src/theme/index.ts",
+     "typeOnly": true,
+     "toShape": "barrel",
+     "toTier": "T6"
+    }
+   ],
+   "outside": [
+    "react"
+   ]
+  },
+  {
+   "file": "apps/gurudevi-web/lib/media/H5pIframeHost.tsx",
+   "package": "apps/gurudevi-web",
+   "folderTier": null,
+   "shape": "runtime",
+   "lines": 99,
+   "counts": {
+    "types": 0,
+    "consts": 1,
+    "constructs": 0,
+    "ambient": 3,
+    "schemas": 0,
+    "functions": 1,
+    "functionLines": 84,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 1,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "H5pIframeHost"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 1,
+    "tests": 0
+   },
+   "imports": [
+    {
+     "to": "packages/library/src/h5p/index.ts",
+     "typeOnly": false,
+     "toShape": "barrel",
+     "toTier": null
+    },
+    {
+     "to": "packages/ui/src/theme/index.ts",
+     "typeOnly": true,
+     "toShape": "barrel",
+     "toTier": "T6"
+    }
+   ],
+   "outside": [
+    "react"
+   ]
+  },
+  {
+   "file": "apps/gurudevi-web/lib/media/MarpMarkdownAdapter.tsx",
+   "package": "apps/gurudevi-web",
+   "folderTier": null,
+   "shape": "runtime",
+   "lines": 138,
+   "counts": {
+    "types": 1,
+    "consts": 0,
+    "constructs": 1,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 3,
+    "functionLines": 111,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 1,
+    "reexports": 0,
+    "jsx": true
+   },
+   "exports": [
+    "MarpMarkdownAdapter",
+    "MarkdownFileAdapter"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 1,
+    "tests": 0
+   },
+   "imports": [
+    {
+     "to": "packages/library/src/content/body/index.ts",
+     "typeOnly": false,
+     "toShape": "barrel",
+     "toTier": null
+    },
+    {
+     "to": "packages/ui/src/components/web/index.ts",
+     "typeOnly": false,
+     "toShape": "barrel",
+     "toTier": "T6"
+    },
+    {
+     "to": "packages/ui/src/theme/index.ts",
+     "typeOnly": true,
+     "toShape": "barrel",
+     "toTier": "T6"
+    }
+   ],
+   "outside": [
+    "react",
+    "rehype-sanitize",
+    "rehype-stringify",
+    "remark-directive",
+    "remark-frontmatter",
+    "remark-gfm",
+    "remark-math",
+    "remark-parse",
+    "remark-rehype",
+    "unified"
+   ]
+  },
+  {
+   "file": "apps/gurudevi-web/lib/media/MilkdownEditorAdapter.tsx",
+   "package": "apps/gurudevi-web",
+   "folderTier": null,
+   "shape": "runtime",
+   "lines": 87,
+   "counts": {
+    "types": 0,
+    "consts": 0,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 1,
+    "functionLines": 83,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 1,
+    "reexports": 0,
+    "jsx": true
+   },
+   "exports": [
+    "MilkdownEditorAdapter"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 1,
+    "tests": 0
+   },
+   "imports": [
+    {
+     "to": "packages/ui/src/theme/index.ts",
+     "typeOnly": true,
+     "toShape": "barrel",
+     "toTier": "T6"
+    }
+   ],
+   "outside": [
+    "react"
+   ]
+  },
+  {
+   "file": "apps/gurudevi-web/lib/media/PdfJsAdapter.tsx",
+   "package": "apps/gurudevi-web",
+   "folderTier": null,
+   "shape": "runtime",
+   "lines": 146,
+   "counts": {
+    "types": 1,
+    "consts": 0,
+    "constructs": 0,
+    "ambient": 1,
+    "schemas": 0,
+    "functions": 1,
+    "functionLines": 133,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 1,
+    "reexports": 0,
+    "jsx": true
+   },
+   "exports": [
+    "PdfJsAdapterExtraProps",
+    "PdfJsAdapter"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 2,
+    "tests": 0
+   },
+   "imports": [
+    {
+     "to": "packages/ui/src/theme/index.ts",
+     "typeOnly": true,
+     "toShape": "barrel",
+     "toTier": "T6"
+    }
+   ],
+   "outside": [
+    "react"
+   ]
+  },
+  {
+   "file": "apps/gurudevi-web/lib/media/PptxPreviewAdapter.tsx",
+   "package": "apps/gurudevi-web",
+   "folderTier": null,
+   "shape": "runtime",
+   "lines": 58,
+   "counts": {
+    "types": 0,
+    "consts": 0,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 1,
+    "functionLines": 54,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 1,
+    "reexports": 0,
+    "jsx": true
+   },
+   "exports": [
+    "PptxPreviewAdapter"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 1,
+    "tests": 0
+   },
+   "imports": [
+    {
+     "to": "packages/ui/src/theme/index.ts",
+     "typeOnly": true,
+     "toShape": "barrel",
+     "toTier": "T6"
+    }
+   ],
+   "outside": [
+    "react"
+   ]
+  },
+  {
+   "file": "apps/gurudevi-web/lib/media/useAssetOutbox.ts",
+   "package": "apps/gurudevi-web",
+   "folderTier": null,
+   "shape": "runtime",
+   "lines": 110,
+   "counts": {
+    "types": 2,
+    "consts": 0,
+    "constructs": 0,
+    "ambient": 2,
+    "schemas": 0,
+    "functions": 1,
+    "functionLines": 90,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 1,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "EnqueueAssetResult",
+    "EnqueueAssetError",
+    "useAssetOutbox"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 3,
+    "tests": 0
+   },
+   "imports": [
+    {
+     "to": "packages/core/src/lib/sync/assetUploadHandler.ts",
+     "typeOnly": true,
+     "toShape": "contract+logic",
+     "toTier": "T2"
+    },
+    {
+     "to": "packages/core/src/lib/sync/mutationQueue.store.ts",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": "T4"
+    },
+    {
+     "to": "packages/core/src/logic/files/filePolicy.ts",
+     "typeOnly": false,
+     "toShape": "contract+logic",
+     "toTier": "T2"
+    },
+    {
+     "to": "apps/gurudevi-web/lib/storage/assetIndexedDb.ts",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    }
+   ],
+   "outside": [
+    "react"
+   ]
+  },
+  {
+   "file": "apps/gurudevi-web/lib/media/useDocumentOcr.ts",
+   "package": "apps/gurudevi-web",
+   "folderTier": null,
+   "shape": "runtime",
+   "lines": 178,
+   "counts": {
+    "types": 2,
+    "consts": 1,
+    "constructs": 0,
+    "ambient": 7,
+    "schemas": 0,
+    "functions": 3,
+    "functionLines": 165,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 1,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "OcrLanguage",
+    "DocumentOcrResult",
+    "useDocumentOcr"
+   ],
+   "unions": [
+    {
+     "name": "OcrLanguage",
+     "union": "'eng'|'sin'|'tam'"
+    }
+   ],
+   "importers": {
+    "prod": 2,
+    "tests": 0
+   },
+   "imports": [
+    {
+     "to": "packages/core/src/logic/files/fileKind.ts",
+     "typeOnly": false,
+     "toShape": "contract",
+     "toTier": "T2"
+    }
+   ],
+   "outside": [
+    "react"
+   ]
+  },
+  {
+   "file": "apps/gurudevi-web/lib/media/usePackDownloader.ts",
+   "package": "apps/gurudevi-web",
+   "folderTier": null,
+   "shape": "runtime",
+   "lines": 120,
+   "counts": {
+    "types": 1,
+    "consts": 0,
+    "constructs": 0,
+    "ambient": 1,
+    "schemas": 0,
+    "functions": 1,
+    "functionLines": 104,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 1,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "OfflineDownloadStatus",
+    "usePackDownloader"
+   ],
+   "unions": [
+    {
+     "name": "OfflineDownloadStatus",
+     "union": "'cached'|'checking'|'downloading'|'error'|'remote'"
+    }
+   ],
+   "importers": {
+    "prod": 1,
+    "tests": 0
+   },
+   "imports": [
+    {
+     "to": "packages/library/src/content/index.ts",
+     "typeOnly": false,
+     "toShape": "barrel",
+     "toTier": null
+    },
+    {
+     "to": "apps/gurudevi-web/lib/storage/assetIndexedDb.ts",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    }
+   ],
+   "outside": [
+    "react"
+   ]
+  },
+  {
+   "file": "apps/gurudevi-web/lib/media/WebMediaAdapters.tsx",
+   "package": "apps/gurudevi-web",
+   "folderTier": null,
+   "shape": "runtime",
+   "lines": 31,
+   "counts": {
+    "types": 0,
+    "consts": 1,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 0,
+    "functionLines": 0,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 1,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "WEB_MEDIA_ADAPTERS"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 1,
+    "tests": 0
+   },
+   "imports": [
+    {
+     "to": "packages/ui/src/components/web/index.ts",
+     "typeOnly": true,
+     "toShape": "barrel",
+     "toTier": "T6"
+    },
+    {
+     "to": "apps/gurudevi-web/lib/media/DocxPreviewAdapter.tsx",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    },
+    {
+     "to": "apps/gurudevi-web/lib/media/H5pIframeHost.tsx",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    },
+    {
+     "to": "apps/gurudevi-web/lib/media/MarpMarkdownAdapter.tsx",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    },
+    {
+     "to": "apps/gurudevi-web/lib/media/MilkdownEditorAdapter.tsx",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    },
+    {
+     "to": "apps/gurudevi-web/lib/media/PdfJsAdapter.tsx",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    },
+    {
+     "to": "apps/gurudevi-web/lib/media/PptxPreviewAdapter.tsx",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    }
+   ],
+   "outside": []
+  },
+  {
    "file": "apps/gurudevi-web/lib/navigation/useFlowNavigator.ts",
    "package": "apps/gurudevi-web",
    "folderTier": null,
@@ -148711,7 +150331,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 7,
+    "prod": 8,
     "tests": 1
    },
    "imports": [
@@ -149111,7 +150731,7 @@
    "package": "apps/gurudevi-web",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 40,
+   "lines": 41,
    "counts": {
     "types": 0,
     "consts": 3,
@@ -149119,7 +150739,7 @@
     "ambient": 4,
     "schemas": 0,
     "functions": 3,
-    "functionLines": 31,
+    "functionLines": 32,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -150121,7 +151741,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 4,
+    "prod": 5,
     "tests": 2
    },
    "imports": [
@@ -150424,6 +152044,55 @@
    "outside": []
   },
   {
+   "file": "apps/gurudevi-web/lib/storage/assetIndexedDb.ts",
+   "package": "apps/gurudevi-web",
+   "folderTier": null,
+   "shape": "runtime",
+   "lines": 140,
+   "counts": {
+    "types": 2,
+    "consts": 4,
+    "constructs": 0,
+    "ambient": 3,
+    "schemas": 0,
+    "functions": 11,
+    "functionLines": 118,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "PendingUploadRecord",
+    "CachedPackRecord",
+    "hashBlobSha256",
+    "putPendingUpload",
+    "getPendingUpload",
+    "removePendingUpload",
+    "getCachedPackEntry",
+    "getCachedBlobBySha256",
+    "listCachedPackMeta",
+    "putCachedPackEntry",
+    "removeCachedPackEntry"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 3,
+    "tests": 0
+   },
+   "imports": [
+    {
+     "to": "packages/library/src/content/index.ts",
+     "typeOnly": false,
+     "toShape": "barrel",
+     "toTier": null
+    }
+   ],
+   "outside": []
+  },
+  {
    "file": "apps/gurudevi-web/lib/storage/wallpaperIndexedDb.ts",
    "package": "apps/gurudevi-web",
    "folderTier": null,
@@ -150499,7 +152168,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 20,
+    "prod": 21,
     "tests": 16
    },
    "imports": [
@@ -150678,7 +152347,7 @@
    "package": "apps/gurudevi-web",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 127,
+   "lines": 147,
    "counts": {
     "types": 2,
     "consts": 1,
@@ -150686,7 +152355,7 @@
     "ambient": 5,
     "schemas": 0,
     "functions": 2,
-    "functionLines": 87,
+    "functionLines": 106,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -150708,7 +152377,7 @@
     }
    ],
    "importers": {
-    "prod": 15,
+    "prod": 16,
     "tests": 1
    },
    "imports": [
@@ -152678,6 +154347,60 @@
    ]
   },
   {
+   "file": "apps/gurudevi-web/spa/routes/_account/auth/confirm.tsx",
+   "package": "apps/gurudevi-web",
+   "folderTier": null,
+   "shape": "runtime",
+   "lines": 79,
+   "counts": {
+    "types": 1,
+    "consts": 1,
+    "constructs": 1,
+    "ambient": 1,
+    "schemas": 0,
+    "functions": 0,
+    "functionLines": 0,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "EmailOtpType",
+    "Route"
+   ],
+   "unions": [
+    {
+     "name": "EmailOtpType",
+     "union": "'email'|'email_change'|'invite'|'magiclink'|'recovery'|'signup'"
+    }
+   ],
+   "importers": {
+    "prod": 0,
+    "tests": 0
+   },
+   "imports": [
+    {
+     "to": "apps/gurudevi-web/app/(sanctuary)/auth/routeSafety.ts",
+     "typeOnly": false,
+     "toShape": "contract",
+     "toTier": null
+    },
+    {
+     "to": "apps/gurudevi-web/lib/supabase/browser.ts",
+     "typeOnly": false,
+     "toShape": "contract",
+     "toTier": null
+    }
+   ],
+   "outside": [
+    "@tanstack/react-router",
+    "zod"
+   ]
+  },
+  {
    "file": "apps/gurudevi-web/spa/routes/_account/onboarding.tsx",
    "package": "apps/gurudevi-web",
    "folderTier": null,
@@ -154079,7 +155802,7 @@
    "package": "apps/gurudevi-web",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 29,
+   "lines": 45,
    "counts": {
     "types": 0,
     "consts": 0,
@@ -154127,7 +155850,7 @@
    "package": "apps/gurudevi-web",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 21,
+   "lines": 23,
    "counts": {
     "types": 0,
     "consts": 0,
@@ -155124,7 +156847,7 @@
    "package": "apps/gurudevi-web",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 86,
+   "lines": 90,
    "counts": {
     "types": 0,
     "consts": 0,
@@ -155132,7 +156855,7 @@
     "ambient": 0,
     "schemas": 0,
     "functions": 4,
-    "functionLines": 68,
+    "functionLines": 70,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -155149,6 +156872,18 @@
     "tests": 0
    },
    "imports": [
+    {
+     "to": "apps/gurudevi-web/lib/media/WebMediaAdapters.tsx",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": null
+    },
+    {
+     "to": "packages/ui/src/components/web/index.ts",
+     "typeOnly": false,
+     "toShape": "barrel",
+     "toTier": "T6"
+    },
     {
      "to": "apps/gurudevi-web/spa/surface/navigation.tsx",
      "typeOnly": false,
@@ -156209,7 +157944,7 @@
    "unions": [],
    "importers": {
     "prod": 0,
-    "tests": 13
+    "tests": 14
    },
    "imports": [
     {
@@ -156229,12 +157964,12 @@
    "package": "apps/gurudevi-web",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 157,
+   "lines": 179,
    "counts": {
     "types": 0,
     "consts": 0,
     "constructs": 0,
-    "ambient": 20,
+    "ambient": 27,
     "schemas": 0,
     "functions": 1,
     "functionLines": 51,
@@ -156488,7 +158223,7 @@
    "package": "apps/sanctuary-api",
    "folderTier": null,
    "shape": "contract",
-   "lines": 109,
+   "lines": 143,
    "counts": {
     "types": 1,
     "consts": 0,
@@ -156510,8 +158245,8 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 5,
-    "tests": 4
+    "prod": 6,
+    "tests": 5
    },
    "imports": [],
    "outside": [
@@ -157047,6 +158782,212 @@
      "typeOnly": false,
      "toShape": "contract+logic",
      "toTier": null
+    }
+   ],
+   "outside": []
+  },
+  {
+   "file": "apps/sanctuary-api/src/files/accessPolicy.ts",
+   "package": "apps/sanctuary-api",
+   "folderTier": null,
+   "shape": "contract",
+   "lines": 42,
+   "counts": {
+    "types": 3,
+    "consts": 0,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 1,
+    "functionLines": 30,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "AssetVisibility",
+    "AssetAccessDecision",
+    "AssetAccessPolicyConfig",
+    "resolveAssetAccessPolicy"
+   ],
+   "unions": [
+    {
+     "name": "AssetVisibility",
+     "union": "'institution'|'private'|'public'"
+    }
+   ],
+   "importers": {
+    "prod": 1,
+    "tests": 1
+   },
+   "imports": [
+    {
+     "to": "packages/core/src/logic/files/filePolicy.ts",
+     "typeOnly": true,
+     "toShape": "contract+logic",
+     "toTier": "T2"
+    }
+   ],
+   "outside": []
+  },
+  {
+   "file": "apps/sanctuary-api/src/files/files.ts",
+   "package": "apps/sanctuary-api",
+   "folderTier": null,
+   "shape": "contract+logic",
+   "lines": 128,
+   "counts": {
+    "types": 1,
+    "consts": 1,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 1,
+    "functions": 4,
+    "functionLines": 103,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "CreateUploadGrantInput",
+    "CreateUploadGrantInput",
+    "contentAddressedKey",
+    "createUploadGrant",
+    "confirmAssetUpload",
+    "resolveAssetDownload"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 0,
+    "tests": 1
+   },
+   "imports": [
+    {
+     "to": "packages/core/src/logic/files/filePolicy.ts",
+     "typeOnly": false,
+     "toShape": "contract+logic",
+     "toTier": "T2"
+    },
+    {
+     "to": "apps/sanctuary-api/src/files/accessPolicy.ts",
+     "typeOnly": false,
+     "toShape": "contract",
+     "toTier": null
+    },
+    {
+     "to": "apps/sanctuary-api/src/files/storagePort.ts",
+     "typeOnly": true,
+     "toShape": "runtime",
+     "toTier": null
+    },
+    {
+     "to": "apps/sanctuary-api/src/files/storageRoutingPolicy.ts",
+     "typeOnly": false,
+     "toShape": "contract+logic",
+     "toTier": null
+    }
+   ],
+   "outside": [
+    "zod"
+   ]
+  },
+  {
+   "file": "apps/sanctuary-api/src/files/storagePort.ts",
+   "package": "apps/sanctuary-api",
+   "folderTier": null,
+   "shape": "runtime",
+   "lines": 229,
+   "counts": {
+    "types": 4,
+    "consts": 0,
+    "constructs": 0,
+    "ambient": 2,
+    "schemas": 0,
+    "functions": 6,
+    "functionLines": 196,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "PresignedUploadResult",
+    "PresignedDownloadResult",
+    "ObjectHeadResult",
+    "ObjectStoragePort",
+    "createR2StorageAdapter",
+    "createSupabaseSignedStorageAdapter",
+    "createConfiguredObjectStorage"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 1,
+    "tests": 1
+   },
+   "imports": [
+    {
+     "to": "apps/sanctuary-api/src/config.ts",
+     "typeOnly": true,
+     "toShape": "contract",
+     "toTier": null
+    }
+   ],
+   "outside": [
+    "node:crypto"
+   ]
+  },
+  {
+   "file": "apps/sanctuary-api/src/files/storageRoutingPolicy.ts",
+   "package": "apps/sanctuary-api",
+   "folderTier": null,
+   "shape": "contract+logic",
+   "lines": 51,
+   "counts": {
+    "types": 2,
+    "consts": 1,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 2,
+    "functionLines": 31,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "StorageLane",
+    "StorageRoutingPolicy",
+    "DEFAULT_STORAGE_ROUTING_POLICY",
+    "resolveStorageLane",
+    "resolveRoutedObjectTarget"
+   ],
+   "unions": [
+    {
+     "name": "StorageLane",
+     "union": "'documents'|'images'|'link_only'|'media'"
+    }
+   ],
+   "importers": {
+    "prod": 1,
+    "tests": 1
+   },
+   "imports": [
+    {
+     "to": "packages/core/src/logic/files/fileKind.ts",
+     "typeOnly": false,
+     "toShape": "contract",
+     "toTier": "T2"
     }
    ],
    "outside": []
@@ -158819,6 +160760,14 @@
     ]
    },
    {
+    "union": "'community'|'library'|'profile'|'self'|'workspace'",
+    "where": [
+     "packages/core/src/logic/places/landingPolicy.ts#PrimaryPlace",
+     "packages/core/src/types/aiContext.ts#AIContextDomain",
+     "apps/gurudevi-mobile/src/components/shell/roomActions.ts#Room"
+    ]
+   },
+   {
     "union": "'active_bond'|'active_entity'|'add_on'|'individual'",
     "where": [
      "packages/core/src/logic/ports/entitlement.port.ts#EntitlementScope",
@@ -158830,13 +160779,6 @@
     "where": [
      "packages/core/src/logic/workspace/tabOrder.ts#TabOrderPlatform",
      "packages/core/src/routing/routeMatch.ts#RoutePlatform"
-    ]
-   },
-   {
-    "union": "'community'|'library'|'profile'|'self'|'workspace'",
-    "where": [
-     "packages/core/src/types/aiContext.ts#AIContextDomain",
-     "apps/gurudevi-mobile/src/components/shell/roomActions.ts#Room"
     ]
    },
    {

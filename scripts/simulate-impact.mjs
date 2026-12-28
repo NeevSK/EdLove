@@ -1,114 +1,78 @@
-import { execSync } from 'node:child_process';
+#!/usr/bin/env node
+/**
+ * scripts/simulate-impact.mjs
+ *
+ * Real AST-backed impact simulation (replaces legacy `git grep` heuristic).
+ * Backed by GitNexus (Tree-sitter AST graph) + fallow (file inspect & impact closure).
+ * Keeps the CLI & @repo/platform-mcp `sovereign_discovery` `simulate` contract intact.
+ *
+ * Usage:
+ *   node scripts/simulate-impact.mjs <symbol> [--file <path>] [--json]
+ */
 
-const symbol = process.argv[2];
-if (!symbol) {
-  console.error('Usage: node simulate-impact.mjs <symbol>');
+import { runUseCase } from './lib/intel-usecases.mjs';
+
+const args = process.argv.slice(2);
+const asJson = args.includes('--json');
+const fileFlagIdx = args.indexOf('--file');
+const fileArg = fileFlagIdx !== -1 ? args[fileFlagIdx + 1] || '' : '';
+const positional = args.filter((a, i) => !a.startsWith('--') && !(fileFlagIdx !== -1 && i === fileFlagIdx + 1));
+const symbol = positional[0];
+
+if (!symbol && !fileArg) {
+  console.error('Usage: node scripts/simulate-impact.mjs <symbol> [--file <path>] [--json]');
   process.exit(1);
 }
 
-function runGrep(sym) {
-  try {
-    return execSync(`git grep -n "${sym}" -- ":(exclude)node_modules" ":(exclude)dist"`, {
-      encoding: 'utf-8',
-      maxBuffer: 10 * 1024 * 1024,
-    });
-  } catch (_e) {
-    return '';
-  }
-}
+const result = await runUseCase({
+  rootDir: process.cwd(),
+  useCase: 'before_edit',
+  params: { symbol, file: fileArg },
+});
 
-console.log(`# Sovereign Impact Simulation: "${symbol}"`);
-
-const grepOutput = runGrep(symbol);
-const lines = grepOutput.split('\n').filter(Boolean);
-
-if (lines.length === 0) {
-  console.log(
-    `\n✅ **Zero Impact Detected.** The symbol "${symbol}" is not used in the scanned codebase.`,
-  );
+if (asJson) {
+  console.log(JSON.stringify(result, null, 2));
   process.exit(0);
 }
 
-const consumers = {};
-const affectedPackages = new Set();
+const sym = result.gitnexus?.context?.symbol;
+const imp = result.gitnexus?.impact;
+const risk = imp?.risk || 'UNKNOWN';
+const impactedCount = imp?.impactedCount ?? 0;
+const directCount = imp?.summary?.direct ?? 0;
+const modules = (imp?.affected_modules || []).map((m) => `${m.name} (${m.hits})`).join(', ') || 'none';
+const fallowClosure =
+  result.fallow?.data?.evidence?.impact_closure?.data?.affected_not_shown ||
+  result.fallow?.data?.impact_closure?.data?.affected_not_shown ||
+  [];
 
-lines.forEach((line) => {
-  const parts = line.split(':');
-  const file = parts[0];
-  const lineNo = parts[1];
-  const content = parts.slice(2).join(':').trim();
+console.log(`# AST Impact Simulation: "${symbol || fileArg}"`);
+console.log(`Engines: GitNexus (Tree-sitter AST) + fallow (type-aware inspect)\n`);
 
-  // Definition vs Usage heuristic
-  if (
-    content.includes(`export const ${symbol}`) ||
-    content.includes(`export function ${symbol}`) ||
-    content.includes(`interface ${symbol}`)
-  ) {
-    return; // Skip the definition
-  }
-
-  // Identify package
-  const pkgMatch = file.match(/(?:^|\.|[\\/])(packages|apps)[\\/]([^\\/]+)/);
-  const pkg = pkgMatch ? pkgMatch[2] : 'root';
-  affectedPackages.add(pkg);
-
-  if (!consumers[pkg]) consumers[pkg] = [];
-  consumers[pkg].push({ file, lineNo, content });
-});
-
-const totalUsages = Object.values(consumers).flat().length;
-
-// Risk Calculation
-let risk = 'LOW';
-if (totalUsages > 10) risk = 'MODERATE';
-if (totalUsages > 30) risk = 'HIGH';
-if (affectedPackages.size > 3) risk = 'SYSTEMIC (EXTREME)';
-
-console.log(`\n## ☢️ Blast Radius: ${risk}`);
-console.log(`- **Total References Found**: ${totalUsages}`);
-console.log(`- **Affected Domains**: ${affectedPackages.size}`);
-
-console.log('\n### 📈 Impacted Domains');
-Object.entries(consumers).forEach(([pkg, usages]) => {
-  console.log(`- **${pkg}**: ${usages.length} references`);
-});
-
-// Mermaid Visualization
-console.log('\n```mermaid');
-console.log('graph LR');
-console.log(`  Source["💎 ${symbol}"]:::source`);
-console.log('  classDef source fill:#f3e5f5,stroke:#4a148c,stroke-width:4px;');
-console.log('  classDef consumer fill:#e3f2fd,stroke:#1565c0,stroke-width:1px;');
-
-affectedPackages.forEach((pkg) => {
-  console.log(`  Source --> ${pkg.replace(/[^a-zA-Z0-9]/g, '_')}["📦 ${pkg}"]:::consumer`);
-});
-console.log('```');
-
-console.log('\n## 🔮 Strategic Remediation Scenarios');
-if (totalUsages > 30 || affectedPackages.size > 3) {
-  console.log('### Scenario A: Tactical Patch (❌ DISCOURAGED)');
-  console.log(`- **Action**: Direct modification of "${symbol}".`);
-  console.log(
-    `- **Risk**: High probability of breaking ${affectedPackages.size} domains. Requires massive regression testing.`,
-  );
-
-  console.log('\n### Scenario B: Sovereign Refactor (✅ RECOMMENDED)');
-  console.log(
-    `- **Action**: Create a versioned or scoped alias for the change, or move to a shared bridge package.`,
-  );
-  console.log('- **Benefit**: Zero ripple effect. Allows incremental migration of consumers.');
-} else {
-  console.log(
-    `- **Action**: Direct modification is safe but verify the ${totalUsages} references listed above.`,
-  );
+if (sym) {
+  console.log(`- **Definition**: \`${sym.filePath}\`:${sym.startLine ?? '?'}${sym.endLine ? `-${sym.endLine}` : ''} (${sym.kind || 'Symbol'})`);
+} else if (result.file) {
+  console.log(`- **Target file**: \`${result.file}\``);
+}
+console.log(`- **Risk**: ${risk}`);
+console.log(`- **Impacted symbols (GitNexus)**: ${impactedCount} (${directCount} direct)`);
+console.log(`- **Affected modules**: ${modules}`);
+if (fallowClosure.length) {
+  console.log(`- **File-level consumers (fallow)**: ${fallowClosure.join(', ')}`);
 }
 
-console.log('\n## 🧐 Senior Dev Advice');
-if (totalUsages > 30 || affectedPackages.size > 3) {
-  console.log(
-    '- ⚠️ **SYSTEMIC CHANGE DETECTED.** This symbol is a "Project Pillar." Any change here will ripple across the entire platform. Full CI/CD validation and visual regression are mandatory.',
-  );
-} else {
-  console.log('- ✅ **LOCALIZED IMPACT.** Change is safe to proceed with standard unit testing.');
+const depths = Object.entries(imp?.byDepth || {}).sort((a, b) => Number(a[0]) - Number(b[0]));
+for (const [depth, items] of depths) {
+  console.log(`\n### Depth ${depth} (${items.length})`);
+  for (const it of items.slice(0, 20)) {
+    console.log(`- \`${it.name}\` in \`${it.filePath}\` (${it.relationType || 'CALLS'})`);
+  }
+  if (items.length > 20) console.log(`- ...and ${items.length - 20} more.`);
+}
+
+if (result.gitnexus?.context?.status === 'ambiguous') {
+  console.log('\n### Ambiguous Symbol — re-run with `--file <path>`:');
+  for (const c of (result.gitnexus.context.candidates || []).slice(0, 12)) {
+    console.log(`- \`${c.filePath}\`:${c.line ?? '?'} (${c.uid || c.kind || ''})`);
+  }
 }
