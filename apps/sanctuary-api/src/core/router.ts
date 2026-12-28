@@ -1,6 +1,6 @@
 import { implement, ORPCError } from '@orpc/server';
 import { appContract } from '@repo/core/api/v1/contract';
-import type { PoolClient } from 'pg';
+import type { DbClient as PoolClient } from './dbPort';
 import {
   checkHandleAvailable,
   createInviteCode,

@@ -1,5 +1,5 @@
 import { ORPCError } from '@orpc/server';
-import type { PoolClient } from 'pg';
+import type { DbClient as PoolClient } from '../core/dbPort';
 import type { RecordRef } from '../records/records';
 
 export type GrantAudience =

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { Pool, PoolClient } from 'pg';
+import type { DbClient as PoolClient, DbPool as Pool } from '../core/dbPort';
 import { z } from 'zod';
 import { getConsistentIdempotencyKey } from '@repo/core/sync/idempotency';
 

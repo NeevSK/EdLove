@@ -1,5 +1,5 @@
 import { ORPCError } from '@orpc/server';
-import type { PoolClient } from 'pg';
+import type { DbClient as PoolClient } from '../core/dbPort';
 
 export interface RecordRef {
   type: string;

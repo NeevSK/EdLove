@@ -15,7 +15,7 @@ import type {
   UpdateInstitutionResult,
 } from '@repo/core/api/v1/contract';
 import { randomUUID } from 'node:crypto';
-import type { PoolClient } from 'pg';
+import type { DbClient as PoolClient } from '../core/dbPort';
 
 export async function checkHandleAvailable(
   db: PoolClient,

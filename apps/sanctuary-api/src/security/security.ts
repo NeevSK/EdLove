@@ -16,7 +16,7 @@ import {
   type ModularPolicySet,
 } from '@repo/policies';
 import { createRemoteJWKSet, customFetch, errors, type FetchImplementation, jwtVerify } from 'jose';
-import type { Pool, PoolClient } from 'pg';
+import type { DbClient as PoolClient, DbPool as Pool } from '../core/dbPort';
 import { z } from 'zod';
 import type { AgentDelegation } from '../consent/grants';
 
