@@ -10,7 +10,7 @@ tags: [secrets, doppler, cli, daily-usage]
 
 # Doppler CLI Day-to-Day Usage Guide
 
-This guide covers the most common Doppler CLI commands and workflows you'll use in daily development for the Polymath Platform.
+This guide covers the most common Doppler CLI commands and workflows you'll use in daily development for the EdLove / Gurudevi Monorepo.
 
 ---
 
@@ -277,7 +277,7 @@ doppler configure set config staging
 
 ```bash
 # Root-level configuration
-cd /path/to/polymath-platform
+cd /path/to/edlove
 doppler setup  # Configure for entire workspace
 
 # Per-app configuration
@@ -442,5 +442,5 @@ If you encounter issues not covered here:
 ---
 
 **Last Updated**: 2026-08-09  
-**Project**: Polymath Platform  
+**Project**: EdLove / Gurudevi Monorepo  
 **Doppler Project**: gurudevi-mobile

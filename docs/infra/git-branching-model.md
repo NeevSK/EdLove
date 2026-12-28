@@ -10,7 +10,7 @@ tags: [git, workflow, branching, standards]
 
 # Git Branching Model & Promotion Rules
 
-To ensure stable, predictable deployments while facilitating rapid R&D and experimentation across the monorepo, `polymath-platform` adopts a pipeline-style branch promotion workflow. This system maps environments to branches with increasing levels of stability.
+To ensure stable, predictable deployments while facilitating rapid R&D and experimentation across the monorepo, `edlove` adopts a pipeline-style branch promotion workflow. This system maps environments to branches with increasing levels of stability.
 
 ---
 

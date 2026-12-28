@@ -65,9 +65,10 @@ the account:
 | `THIRD_CLASS` | None, or a platform or guest bond | Explorer; baseline reads and local-only work |
 
 **Owner decision (2026-11-06): it is stored explicitly on each bond**, set by the server when
-the bond is created, and never derived later, so it can't drift. Today it is still derived
-(`resolveBondCitizenship`), `bonds` has no column and `users.citizenship` still exists; the
-move is listed in the [Arrive journey](arrive-journey.md). A teacher at a school who also keeps a personal studio has
+the bond is created, and never derived later, so it can't drift. `public.bonds.citizenship`
+(`NOT NULL` via migration `20261106010000`) is the stored column; `resolveBondCitizenship`
+reads it directly with legacy compatibility fallback while `users.citizenship` is retired as a
+deprecated compatibility column. A teacher at a school who also keeps a personal studio has
 two bonds and two citizenships, and the active bond decides which applies. This follows the
 owner-approved plan of 2026-11-01, *Canonical Architecture: ReBAC Covenant, Semantic
 Citizenship in Bonds, and Omnichannel Doors*. That plan was written in an Antigravity

@@ -10,7 +10,7 @@ tags: [mobile, standards, linting]
 
 # Workspace Code Quality & Checking Tools
 
-This document outlines the active static analysis, validation, and linting tools configured across the `polymath-platform` monorepo.
+This document outlines the active static analysis, validation, and linting tools configured across the `edlove` monorepo.
 
 ---
 

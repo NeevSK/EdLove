@@ -1,5 +1,5 @@
 ---
-title: "AGENTS.md - Agent Guardrails for Polymath Platform"
+title: "AGENTS.md - Agent Guardrails for EdLove / Gurudevi Monorepo"
 status: "active"
 created: 2026-08-03
 updated: 2026-10-08
@@ -8,10 +8,10 @@ scribe: "Antigravity"
 tags: [AGENTS.md, quality, guardrails, architecture]
 ---
 
-# AGENTS.md - Agent Guardrails for Polymath Platform
+# AGENTS.md - Agent Guardrails for EdLove / Gurudevi Monorepo
 
 > **PRIME DIRECTIVE: WEB-FIRST & REPO-DOCS-FIRST FOR ALL MODERN ECOSYSTEM DECISIONS**  
-> Agent static training memory has a fixed cutoff and is blind to recent changes in Expo SDK 58, React Native 0.88+, Kotlin 2.x, Gradle 8.x, Skia v3, Effect v4, etc. **NEVER rely on internal memory or make guesses.** The model is a stateless reasoner (CPU), not a memory bank. Always inspect the physical substrate (source files, AST symbols, installed `node_modules` declarations) and perform live web searches (`search_web`) or registry queries.
+> Agent static training memory has a fixed cutoff and is blind to recent changes in Expo SDK 59+, React Native 0.89+, Kotlin 2.x, Gradle 8.x, Skia v3, Effect v4, etc. **NEVER rely on internal memory or make guesses.** The model is a stateless reasoner (CPU), not a memory bank. Always inspect the physical substrate (source files, AST symbols, installed `node_modules` declarations) and perform live web searches (`search_web`) or registry queries.
 > 0. **The Cognitive Handshake (Active Reasoning Invariant)**: Passive reading decays. Before proposing code or diffs, the agent MUST output the 3-line Bounding Triad: (1) Surface & Mode, (2) Grounded Substrate (files/types inspected), (3) Active Seam & Constraints.
 > 1. **Context Boundary Rules**: Monorepo packages are strictly divided into Domain Logic (`@repo/core`, `@repo/classroom`), UI Theme, Tokens and Kit (`@repo/ui/theme`, `@repo/ui/tokens`, `@repo/ui/components/native|web`), Native Apps (`apps/gurudevi-mobile`), and Browser Web (`apps/gurudevi-web`). Never cross these boundaries.
 > 2. **Verification Protocol**: Before declaring completion, verify your changes against the monorepo toolchain. Never submit unverified code.
@@ -23,7 +23,7 @@ tags: [AGENTS.md, quality, guardrails, architecture]
 >    - **Reanimated 4.8 / Worklets 0.14**: NEVER use `runOnJS` or `runOnUI` from either package: both are removed/deprecated. ALWAYS use `scheduleOnRN(fn, ...args)` and `scheduleOnUI(worklet, ...args)` from `react-native-worklets` with direct non-curried arguments. NEVER import `createWorkletRuntime`, `executeOnUIRuntimeSync` or `makeShareableCloneRecursive` from `react-native-reanimated` (use `react-native-worklets`). On shared values ALWAYS use `.get()` / `.set()` (React 19 compiler safe) over assigning `.value`. Default to CSS transitions and CSS pseudo-selectors (`:active`, `:active-deepest`, `:hover`, `:focus`) for interaction feedback without React state re-renders. Use `<SharedTransitionBoundary isActive={...}>` for cross-navigator Shared Element Transitions (enabled by default in 4.8.0, moving live native Fabric views). Pass `SharedValue` directly as child to `<Animated.Text>` for zero-rerender UI-thread typography. Use `.withTargetValues(...)` for layout animation overrides.
 >    - **RNGH 3.4**: NEVER use legacy `<PanGestureHandler>` or `useAnimatedGestureHandler`. ALWAYS use `Gesture.Pan()` with `<GestureDetector>`.
 >    - **React 19**: NEVER use `React.forwardRef` (pass `ref` directly as a standard prop). NEVER use `useFormState` (use `useActionState`).
->    - **React Native 0.88**: NEVER use `findNodeHandle`, `Alert.alert`, `useNativeDriver: false`, or `InteractionManager`.
+>    - **React Native 0.89+ (New Arch)**: NEVER use `findNodeHandle`, `Alert.alert`, `useNativeDriver: false`, or `InteractionManager`.
 >    - **Live Substrate Deprecations**: The verification gate enforces `reports/live-deprecations.json` (7,733 harvested deprecations) on all modified files. Zero unannotated deprecated symbols permitted.
 
 ---
@@ -34,7 +34,7 @@ tags: [AGENTS.md, quality, guardrails, architecture]
 
 | App | Purpose | Framework | **Build In** |
 | :--- | :--- | :--- | :--- |
-| **`apps/gurudevi-mobile`** | **Native iOS/Android** - flagship mobile | Expo 58 (RN 0.88, New Arch) | ✅ Mobile features |
+| **`apps/gurudevi-mobile`** | **Native iOS/Android** - flagship mobile | Expo 59 (RN 0.89, New Arch) | ✅ Mobile features |
 | **`apps/gurudevi-web`** | **Gurudevi web app** - `sanctuary.gurudevi.app` and `explore.gurudevi.app` | Vite + React + TanStack Router (`spa/`), static on Cloudflare Pages ([decision](docs/decisions/2026-11-12-web-stack-astro-vite.md)) | ✅ **Web app** |
 | **`apps/gurudevi-public`** | **Public site** - `gurudevi.app`: pages, journal, legal, SEO and agent files | Astro, static; React islands only where a page is interactive | ✅ **Public pages** |
 | `apps/sanctuary-api` | Sanctuary API | Node.js/Hono | ✅ Active |
@@ -143,6 +143,7 @@ Never treat the monorepo as an empty workspace or create ad-hoc "islands" (throw
    - Define the minimal, non-destructive modification that cleanly extends existing abstractions without violating the Deletion Veto.
 5. **Phase 5: Execute, Verify, and Codify:**
    - **Secrets via Doppler:** All external credentials (`EXA_API_KEY`, `CONTEXT7_API_KEY`, etc.) belong in Doppler (`gurudevi-mobile:dev`) and runtime injection-never committed or stored as plaintext in configuration files.
+   - **Infrastructure Registry:** Non-secret tool topology, `criticalConfigs`, `manualSteps`, and `provenance` live in [`docs/infra/index.yaml`](file:///c:/x/docs/infra/index.yaml) and `docs/infra/tools/*.yaml`. Never put plaintext secrets or personal email addresses in `docs/infra/`. Read only the relevant tool file and run `pnpm run infra:doctor` to verify zero drift or leakage.
    - **Compile & Verify:** Changes must compile cleanly (`tsc`, `pnpm build`) and pass anti-slop verification.
    - **Codification:** Capabilities and conventions must be documented in `AGENTS.md` and architecture ledgers to prevent cognitive drift across future sessions.
 
@@ -248,7 +249,7 @@ Versions live in [`scripts/lib/dependency-cohorts.mjs`](scripts/lib/dependency-c
 
 When the Active Radar detects an upstream release on a Tier 1 or Cohort dependency:
 1. **Upstream Investigation & Temporal Grounding:** Perform live research on release notes, C++ header changes, and breaking changes via the Temporal Grounded Search Ladder. Inspect `node_modules/<pkg>/.../*.d.ts` and GitHub releases tags. Never rely on training memory.
-2. **Peer Matrix & Blast Radius Simulation:** Verify that peer dependencies remain ABI-compatible (e.g. Worklets $\leftrightarrow$ Reanimated $\leftrightarrow$ Nitro $\leftrightarrow$ RN 0.88; ZenStack $\leftrightarrow$ Kysely $\leftrightarrow$ PowerSync $\leftrightarrow$ oRPC). Run `sovereign_discovery(action: "simulate")` to compute the monorepo blast radius.
+2. **Peer Matrix & Blast Radius Simulation:** Verify that peer dependencies remain ABI-compatible (e.g. Worklets $\leftrightarrow$ Reanimated $\leftrightarrow$ Nitro $\leftrightarrow$ RN 0.89; ZenStack $\leftrightarrow$ Kysely $\leftrightarrow$ PowerSync $\leftrightarrow$ oRPC). Run `sovereign_discovery(action: "simulate")` to compute the monorepo blast radius.
 3. **Integrative Seams & Native Proof:** Run `node scripts/audit-seams.mjs` to verify that cross-thread worklet execution, gesture recognizers, window insets, and lifecycle state machines exhibit zero regressions.
 4. **Cohort Harmonization & Invariant Gate:** Use `node scripts/harmonize-dependencies.mjs --write` to propagate the upgrade across all manifests in-place, lockfile sync (`pnpm install --lockfile-only`), and verify with `pnpm run deps:check` and `pnpm run check:anti-slop`.
 

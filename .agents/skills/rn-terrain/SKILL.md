@@ -51,7 +51,7 @@ Do not install or select packages blindly. Query the canonical capability regist
 | **`react-native-reanimated`** (v4.x) | Omitting `react-native-worklets` | Co-install `react-native-worklets@^0.14.0` | Worklet runtime extracted into standalone package. |
 | **`react-native-gesture-handler`** (v3.x / 3.5.0) | `<PanGestureHandler onGestureEvent={...}>` | `<GestureDetector gesture={Gesture.Pan().onUpdate(...)}>` | Legacy class wrappers bypass Fabric UI-thread state. |
 | **`react-native-mmkv`** (v4.x / 4.3.2) | Manual JSI binding / Async storage await | Synchronous `storage.getString(k)` + `react-native-nitro-modules` | Rewritten on Nitro Modules for zero-overhead C++ interop. |
-| **React Native Core** (0.88.0-rc.3) | `NativeModules.MyModule` (Bridge) | `TurboModuleRegistry.getEnforcing(...)` | Bridge is severed on New Architecture. |
+| **React Native Core** (0.89.1) | `NativeModules.MyModule` (Bridge) | `TurboModuleRegistry.getEnforcing(...)` | Bridge is severed on New Architecture. |
 
 ### Server & API Runtime (`apps/sanctuary-api`)
 | Library & Version | ❌ Banned Legacy Pattern (LLM Hallucination) | ✅ Mandatory Modern Standard | Why Legacy Fails |
@@ -66,13 +66,13 @@ Do not install or select packages blindly. Query the canonical capability regist
 
 ## 🛠️ Stack Archetypes & Sacred Version Pins
 
-When operating in this repository or modern Expo SDK 58+ projects, align to these sacred pins:
+When operating in this repository or modern Expo SDK 59+ projects, align to these live pins (source of truth: `package.json` / `apps/gurudevi-mobile/package.json`):
 
 ```yaml
 Mobile Runtime:
-  react: 19.3.0
-  react-native: 0.88.0 (New Architecture / Fabric / TurboModules)
-  expo: SDK 58
+  react: 19.3.1
+  react-native: 0.89.1 (New Architecture / Fabric / TurboModules)
+  expo: SDK 59 (59.0.5)
 
 Server / API Runtime:
   hono: 5.0.0-rc.1 (@hono/bun: ^1.0.0)
@@ -90,7 +90,7 @@ Platform Spine:
   @shopify/react-native-skia: 3.11.0 (Graphite/WebGPU fork)
 
 Toolchain:
-  package_manager: pnpm 12.15.0
+  package_manager: pnpm 12.30.1
   typescript: 7.1.0-beta
 ```
 

@@ -1,5 +1,5 @@
 ---
-title: "Polymath Platform Code Quality Workflow & Toolchain"
+title: "EdLove / Gurudevi Monorepo Code Quality Workflow & Toolchain"
 status: "active"
 created: 2026-06-20
 updated: 2026-06-20
@@ -8,9 +8,9 @@ scribe: "Cascade"
 tags: [code-quality, toolchain, ci-cd, linting, testing]
 ---
 
-# Polymath Platform Code Quality Workflow & Toolchain
+# EdLove / Gurudevi Monorepo Code Quality Workflow & Toolchain
 
-This document establishes the comprehensive code quality workflow and toolchain standards for the Polymath Platform monorepo.
+This document establishes the comprehensive code quality workflow and toolchain standards for the EdLove / Gurudevi Monorepo monorepo.
 
 ---
 

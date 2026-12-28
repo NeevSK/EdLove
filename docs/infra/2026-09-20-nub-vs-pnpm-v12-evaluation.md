@@ -12,7 +12,7 @@ tags: [toolchain, pnpm, nub, nodejs, architecture, infra]
 
 ## 1. Executive Summary
 
-This document captures the empirical analysis, stress tests, and strategic use cases for **Nub (`nub`)** in relation to the **pnpm v12** toolchain within the Polymath monorepo ecosystem.
+This document captures the empirical analysis, stress tests, and strategic use cases for **Nub (`nub`)** in relation to the **pnpm v12** toolchain within the EdLove / Gurudevi Monorepo ecosystem.
 
 ---
 
@@ -37,9 +37,9 @@ Nub is an **all-in-one Rust-powered Node.js toolchain**, not just a package mana
 
 ## 3. Where Nub Breaks in Monorepos (Empirical Stress Test Failures)
 
-When stress-tested against the Polymath monorepo configuration (`pnpm-workspace.yaml`, React Native hoisted singletons, patch files), the following critical issues occurred:
+When stress-tested against the EdLove / Gurudevi Monorepo configuration (`pnpm-workspace.yaml`, React Native hoisted singletons, patch files), the following critical issues occurred:
 
-| Breakage Point | Root Cause | Impact on Polymath Platform |
+| Breakage Point | Root Cause | Impact on EdLove / Gurudevi Monorepo |
 | :--- | :--- | :--- |
 | **`node_modules` Symlink Topology** | Nub deletes relative symlinks in `node_modules/.pnpm` and links directly to its own absolute global virtual store (`AppData\Local\nub/pm/store/v1`). | **Fatal for React Native & Metro**: Breaks Metro bundler package crawls and Android Gradle autolinking. |
 | **Lockfile Metadata Stripping** | `nub add` removes multi-platform engine binaries (`@pnpm/exe.*`) from `pnpm-lock.yaml`. | **Breaks Linux/Docker CI**: Containerized environments (`dagger.ts`, GitHub Actions) fail without self-contained pnpm runners. |

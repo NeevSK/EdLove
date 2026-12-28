@@ -10,7 +10,7 @@ tags: [mcp, developer-guidance, tooling]
 
 # Platform MCP: The Sovereign Control Plane
 
-The `@repo/platform-mcp` package acts as the centralized control plane for the `polymath-platform` monorepo. It exposes developer and agent tools that automate linting, type-checking, code healing, architectural boundaries validation, accessibility audits, and repository search.
+The `@repo/platform-mcp` package acts as the centralized control plane for the `edlove` monorepo. It exposes developer and agent tools that automate linting, type-checking, code healing, architectural boundaries validation, accessibility audits, and repository search.
 
 ---
 

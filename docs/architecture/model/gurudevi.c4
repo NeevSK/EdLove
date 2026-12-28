@@ -1,7 +1,8 @@
 // The Gurudevi system as a C4 model (LikeC4). One source for diagrams and for agents:
 // `pnpm exec likec4 validate docs/architecture/model` checks it; `likec4 mcp` serves it.
-// Versions and regions here were read or measured live on 2026-11-11; see
+// Versions and regions here were read or measured live on 2026-12-21 (Gurudevi-SG ap-southeast-1); see
 // apps/sanctuary-api/docs/current_progress/2026-11-02-foundation-follow-ups.md.
+// Check freshness anytime: `node scripts/audit-c4-versions.mjs` (or `--fix`).
 
 specification {
   element actor
@@ -23,7 +24,7 @@ model {
 
   gurudevi = system 'Gurudevi' {
     mobile = app 'Mobile app' {
-      technology 'Expo 58.0.23 · React Native 0.88.1 · React 19.3.1'
+      technology 'Expo 59.0.5 · React Native 0.89.1 · React 19.3.1'
       gate = service 'Feature gate (sanctuaryFeature)' {
         description 'Citizenship, then the Cedar snapshot, then entitlement, then the rollout flag'
       }
@@ -34,14 +35,20 @@ model {
         technology 'Ed25519, local-only tables'
       }
       deviceSecrets = store 'Device secrets' {
-        technology 'expo-secure-store 58.0.2, MMKV 4.3.2'
+        technology 'expo-secure-store 59.0.1, MMKV 4.3.2'
       }
     }
     web = app 'Web app' {
-      technology 'Vite 8.3.5 · React 19 · TanStack Router, hosted on Cloudflare Pages'
+      technology 'Vite 8.4.3 · React 19 · TanStack Router, hosted on Cloudflare Pages'
+    }
+    publicSite = app 'Public site (gurudevi-public)' {
+      technology 'Astro, static SEO and public portal (apps/gurudevi-public)'
+    }
+    edloveWeb = app 'EdLove site (edlove-web)' {
+      technology 'EdLove web surface (apps/edlove-web)'
     }
     api = service 'Sanctuary API v1' {
-      technology 'Node 24.22.2 · Hono 5.0.0-rc.1 · oRPC 2.0.0-beta.49 · pg 8.23.1, raw SQL'
+      technology 'Node 24.24.0 · Hono 5.0.2 · oRPC 2.0.0-beta.55 · pg 8.23.1, raw SQL'
       description 'Render runs the pre-v1 build until the next deploy'
     }
   }
@@ -51,13 +58,13 @@ model {
       technology 'GoTrue v2.197.0'
     }
     dataApi = service 'Table API and Realtime' {
-      technology 'PostgREST, Realtime; clients reach it with supabase-js 2.119.0'
+      technology 'PostgREST, Realtime; clients reach it with supabase-js 2.120.0'
     }
     pooler = service 'Connection pooler' {
       technology 'Supavisor'
     }
     postgres = store 'Postgres' {
-      technology 'Postgres 17.6, row-level security, pg_cron, pg_stat_statements'
+      technology 'Postgres 17.6 (ap-southeast-1 Singapore), row-level security, pg_cron, pg_stat_statements'
     }
   }
 

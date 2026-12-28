@@ -12,7 +12,7 @@ tags: [architecture, domains, ops, institutions, card]
 # Operations · Educational Institutions
 
 `ops.institutions` is the authoritative domain module for educational institutions, schools,
-academies, campuses, and institutes across the Polymath and Gurudevi Platform.
+academies, campuses, and institutes across the EdLove and Gurudevi platform.
 
 It governs both:
 1. **Institutional Schools**: Government, national, provincial, and registered schools existing in

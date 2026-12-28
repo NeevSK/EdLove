@@ -145,9 +145,9 @@ When the request is exploratory or broad, provide these artifacts implicitly in 
 - Rebuilding new components when a variant of an existing primitive is enough.
 - Making web and native look identical when they should feel related but platform-appropriate.
 
-## Polymath Platform Guidance
+## EdLove / Gurudevi Monorepo Guidance
 
-When working in `C:\Users\Naween\projects\polymath-platform`, read [references/polymath-platform.md](./references/polymath-platform.md).
+When working in `C:\x`, read [references/edlove-gurudevi.md](./references/edlove-gurudevi.md).
 Use it to align with the repo's shared doctrine, app dialects, shared UI package, and app-specific context files.
 
 When defining or extending a house design system, read [references/design-system-playbook.md](./references/design-system-playbook.md).

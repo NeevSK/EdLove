@@ -10,7 +10,7 @@ tags: [wsl3, wslc, containers, architecture, npu, gpu, virtiofs, monorepo, sop]
 
 # WSL 3.0 & Modern WSL Architecture: Capabilities, Integration Patterns & Engineering SOP
 
-> **Reference for current WSL capabilities, resource governance, WSL Containers (`wslc`), GPU support, and monorepo development patterns in the Polymath Platform.**
+> **Reference for current WSL capabilities, resource governance, WSL Containers (`wslc`), GPU support, and monorepo development patterns in the EdLove / Gurudevi Monorepo.**
 
 ## Accuracy Note — WSL 3.0.2 Host Check (2026-10-16)
 
@@ -40,7 +40,7 @@ The WSL package release line has reached **3.0.x**, while installed Linux distri
 
 ### Key Architectural Evolution
 
-| Domain | WSL 2 distro architecture | Current WSL package features | Impact on Polymath Monorepo |
+| Domain | WSL 2 distro architecture | Current WSL package features | Impact on EdLove / Gurudevi Monorepo |
 | :--- | :--- | :--- | :--- |
 | **Filesystem** | Linux distro files use the VHD's ext4 filesystem; Windows drives mount through DrvFs. | VirtioFS for Windows shares is experimental and disabled by default. | Keep repo, pnpm store, and Android toolchain under Linux ext4. Avoid claiming a generic 80% speedup without a benchmark. |
 | **Containers** | Historically required Docker/Podman tooling. | Built-in `wslc` is available on WSL 2.9.3+ and remains a preview feature. | Useful for optional isolated tasks; not required for the mobile build workflow. |
@@ -189,7 +189,7 @@ graph LR
     end
 
     subgraph "WSL 3.0 Linux ext4"
-        REPO["/home/nsk/projects/polymath-platform"]
+        REPO["/home/nsk/projects/edlove"]
         METRO["Metro Bundler (Port 8081)"]
         GRADLE["Gradle Daemon (12GB cap)"]
         CCACHE["ccache Native Store"]

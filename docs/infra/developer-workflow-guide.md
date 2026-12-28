@@ -10,7 +10,7 @@ tags: [workflow, development, git, quality-gates]
 
 # Developer Workflow Guide
 
-This document establishes the official development workflow and quality gate sequence for the Polymath Platform monorepo.
+This document establishes the official development workflow and quality gate sequence for the EdLove / Gurudevi Monorepo monorepo.
 
 ---
 

@@ -1,5 +1,5 @@
 ---
-title: "Polymath Platform & Gurudevi Public Opening Checklist"
+title: "EdLove & Gurudevi Public Opening Checklist"
 status: "active"
 created: 2026-10-11
 updated: 2026-10-14
@@ -8,7 +8,7 @@ scribe: "Antigravity"
 tags: [public-opening, open-source, security, release-gate, contributors, nextjs16, seo]
 ---
 
-# Polymath Platform & Gurudevi Public Opening Checklist
+# EdLove & Gurudevi Public Opening Checklist
 
 This is the active preflight ledger for opening the repository (`NeevSK/EdLove`) to the public on GitHub and accepting external contributions. It ensures high craft, zero data leakages, rigorous test evidence, and search engine discoverability.
 

@@ -1,4 +1,4 @@
-# Polymath Platform Design Reference
+# EdLove / Gurudevi Design Reference
 
 > **Active Ecosystem Reality (2026-11).**  
 > The shared design doctrine is the **World Engine** in `@repo/ui/theme` (11 concrete worlds, recipes, contracts; legacy `Theme.ts` is retired), accompanied by fixed dimensional scales in `@repo/ui/tokens`. Owned component primitives live in `@repo/ui/components/native` (Expo 58 / React Native 0.88 New Arch) and `@repo/ui/components/web` (Vite + React DOM). The web application is `apps/gurudevi-web` (SPA), while public marketing pages live in `apps/gurudevi-public` (Astro static). How to build concretely within this system: see `docs/architecture/ui-kit-guide.md` and `.agents/skills/ui-kit/SKILL.md`.

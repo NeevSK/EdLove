@@ -10,9 +10,9 @@ tags: [git, husky, quality-gates, developer-guidance]
 
 # Git Quality Gates & Verification Pipeline
 
-To maintain architectural integrity, type safety, and code consistency across the monorepo, `polymath-platform` enforces strict quality gates on commit and push operations.
+To maintain architectural integrity, type safety, and code consistency across the monorepo, `edlove` enforces strict quality gates on commit and push operations.
 
-These gates are managed via **Husky** hooks located in the [.husky/](file:///c:/Users/Naween/projects/polymath-platform/.husky) directory.
+These gates are managed via **Husky** hooks located in the [.husky/](file:///c:/Users/Naween/projects/edlove/.husky) directory.
 
 ---
 
@@ -20,12 +20,12 @@ These gates are managed via **Husky** hooks located in the [.husky/](file:///c:/
 
 Whenever you execute a `git commit`, the pre-commit hook runs to ensure the staged code is clean and error-free before saving it.
 
-*   **File**: [.husky/pre-commit](file:///c:/Users/Naween/projects/polymath-platform/.husky/pre-commit)
+*   **File**: [.husky/pre-commit](file:///c:/Users/Naween/projects/edlove/.husky/pre-commit)
 *   **Action**: Runs `lint-staged --concurrent false`.
-*   **Staged Configuration** ([.lintstagedrc.cjs](file:///c:/Users/Naween/projects/polymath-platform/.lintstagedrc.cjs)):
+*   **Staged Configuration** ([.lintstagedrc.cjs](file:///c:/Users/Naween/projects/edlove/.lintstagedrc.cjs)):
     1.  **Formatting & Style**: Calls `biome check --write` to automatically format files.
     2.  **Super-Fast Lint Enforcement**: Calls `oxlint --fix` for extremely fast, Rust-based lint checking. ESLint is temporarily disabled during pre-commit due to an ESLint v10 runtime compatibility crash.
-    3.  **Surgical Type-checking**: Calls [scripts/surgical-check.mjs](file:///c:/Users/Naween/projects/polymath-platform/scripts/surgical-check.mjs) which parses the list of modified files, determines which workspace packages they belong to, and executes `pnpm exec turbo run check-types` on *only* those affected packages. This keeps type checks extremely fast.
+    3.  **Surgical Type-checking**: Calls [scripts/surgical-check.mjs](file:///c:/Users/Naween/projects/edlove/scripts/surgical-check.mjs) which parses the list of modified files, determines which workspace packages they belong to, and executes `pnpm exec turbo run check-types` on *only* those affected packages. This keeps type checks extremely fast.
 
 ### Configuration Variables
 You can customize the pre-commit checks using the `AUDIT_MODE` environment variable:
@@ -46,8 +46,8 @@ $env:AUDIT_MODE="tsc"; git commit -m "feat: typecheck only commit"
 
 Before pushing code to a remote branch, it must pass a comprehensive quality audit to ensure the remote branch is never broken.
 
-*   **File**: [.husky/pre-push](file:///c:/Users/Naween/projects/polymath-platform/.husky/pre-push)
-*   **Action**: Executes [scripts/sovereign-audit.mjs](file:///c:/Users/Naween/projects/polymath-platform/scripts/sovereign-audit.mjs) with a suite of verification checks, and outputs results into `reports/push_audit.md`.
+*   **File**: [.husky/pre-push](file:///c:/Users/Naween/projects/edlove/.husky/pre-push)
+*   **Action**: Executes [scripts/sovereign-audit.mjs](file:///c:/Users/Naween/projects/edlove/scripts/sovereign-audit.mjs) with a suite of verification checks, and outputs results into `reports/push_audit.md`.
 
 ### Execution Modes
 The pre-push behavior is configured via the `PUSH_MODE` environment variable:
@@ -64,13 +64,13 @@ The pre-push behavior is configured via the `PUSH_MODE` environment variable:
 
 ## ⚙️ Monorepo Tuning & Troubleshooting (Node 24 Memory & Concurrency)
 
-When developing in `polymath-platform` under **Node.js 24+**, V8's revised garbage collection (GC) and RSS memory allocation schemes can cause parallel compilation tasks to exhaust virtual memory/commit limits. 
+When developing in `edlove` under **Node.js 24+**, V8's revised garbage collection (GC) and RSS memory allocation schemes can cause parallel compilation tasks to exhaust virtual memory/commit limits. 
 
 We have tuned the monorepo configuration with the following guidelines and overrides:
 
 ### 1. Concurrency Control (`--concurrency=1`)
 * **Problem**: Parallel execution of multiple TypeScript compilers (`tsc`) concurrently eats up host virtual memory, leading to crashes like `FATAL ERROR: Zone Allocation failed` or `Committing semi space failed. Allocation failed - JavaScript heap out of memory` at low heap sizes (around ~360MB).
-* **Workaround**: Global scripts like `check-types` and `lint` in the root [package.json](file:///c:/Users/Naween/projects/polymath-platform/package.json) are run with `--concurrency=1` to ensure sequential task execution.
+* **Workaround**: Global scripts like `check-types` and `lint` in the root [package.json](file:///c:/Users/Naween/projects/edlove/package.json) are run with `--concurrency=1` to ensure sequential task execution.
 * **Heap Limits**: Intensive compilers (like `@repo/ui` and `@intuitui-labs/lk-edu-geo`) run `tsc` with `node --max-old-space-size=4096` to provide a higher memory allocation ceiling.
 
 ### 2. Surgical Scope Optimization (`SURGICAL_PUSH_COMMIT`)
@@ -82,7 +82,7 @@ By default, the pre-push hook audits all modified files in changed packages comp
   ```
 
 ### 3. Turborepo Dependency Isolation (`--only`)
-* **Tradeoff**: In [scripts/surgical-push-check.mjs](file:///c:/Users/Naween/projects/polymath-platform/scripts/surgical-push-check.mjs), we run `turbo run check-types` with the `--only` flag. 
+* **Tradeoff**: In [scripts/surgical-push-check.mjs](file:///c:/Users/Naween/projects/edlove/scripts/surgical-push-check.mjs), we run `turbo run check-types` with the `--only` flag. 
 * **Effect**: This bypasses package dependency chains (like `dependsOn: ["^lint"]` defined in `turbo.json`), meaning we only run audits on the specific packages changed in our commit range. This prevents pre-existing, unchanged dependencies with unrelated lint issues from polluting our push verification results.
 
 ---
@@ -131,8 +131,8 @@ Adjusting gate behavior using environment variables involves several technical t
 
 Every commit message must follow the **Conventional Commits** specification to enable automatic changelog generation and structured release versioning.
 
-*   **File**: [.husky/commit-msg](file:///c:/Users/Naween/projects/polymath-platform/.husky/commit-msg)
-*   **Config**: [commitlint.config.cjs](file:///c:/Users/Naween/projects/polymath-platform/commitlint.config.cjs)
+*   **File**: [.husky/commit-msg](file:///c:/Users/Naween/projects/edlove/.husky/commit-msg)
+*   **Config**: [commitlint.config.cjs](file:///c:/Users/Naween/projects/edlove/commitlint.config.cjs)
 *   **Custom Tuning**: The `body-max-line-length` rule is set to `0` (disabled) to allow auto-generated commit bodies (such as staged changes summaries appended by custom hooks) to pass validation.
 *   **Pattern**: `<type>(<optional scope>): <description>`
 *   **Common Types**:

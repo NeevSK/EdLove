@@ -10,7 +10,7 @@ tags: [react, code-quality, linting, tooling]
 
 # React Doctor Integration Guide
 
-This document establishes the integration and usage guidelines for React Doctor in the Polymath Platform monorepo.
+This document establishes the integration and usage guidelines for React Doctor in the EdLove / Gurudevi Monorepo monorepo.
 
 ---
 
