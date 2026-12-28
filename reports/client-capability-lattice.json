@@ -1,0 +1,331 @@
+{
+  "generatedAt": "2026-12-28T11:45:17.665Z",
+  "clients": [
+    "mobile",
+    "web",
+    "public",
+    "api",
+    "shared"
+  ],
+  "lattice": {
+    "surface:public-sites": {
+      "public": {
+        "live": 106,
+        "stubs": 0,
+        "workbench": 0,
+        "missing": 0,
+        "migrated": 0
+      }
+    },
+    "place:school-public": {
+      "public": {
+        "live": 1,
+        "stubs": 0,
+        "workbench": 0,
+        "missing": 0,
+        "migrated": 0
+      },
+      "mobile": {
+        "live": 4,
+        "stubs": 0,
+        "workbench": 0,
+        "missing": 0,
+        "migrated": 0
+      },
+      "web": {
+        "live": 7,
+        "stubs": 0,
+        "workbench": 0,
+        "missing": 0,
+        "migrated": 2
+      }
+    },
+    "other": {
+      "mobile": {
+        "live": 238,
+        "stubs": 2,
+        "workbench": 0,
+        "missing": 27,
+        "migrated": 22
+      },
+      "web": {
+        "live": 259,
+        "stubs": 0,
+        "workbench": 6,
+        "missing": 45,
+        "migrated": 26
+      },
+      "shared": {
+        "live": 284,
+        "stubs": 0,
+        "workbench": 0,
+        "missing": 22,
+        "migrated": 21
+      }
+    },
+    "place:community": {
+      "mobile": {
+        "live": 1,
+        "stubs": 1,
+        "workbench": 0,
+        "missing": 4,
+        "migrated": 4
+      },
+      "web": {
+        "live": 27,
+        "stubs": 0,
+        "workbench": 0,
+        "missing": 1,
+        "migrated": 7
+      },
+      "shared": {
+        "live": 33,
+        "stubs": 0,
+        "workbench": 0,
+        "missing": 22,
+        "migrated": 8
+      }
+    },
+    "place:library": {
+      "mobile": {
+        "live": 1,
+        "stubs": 1,
+        "workbench": 0,
+        "missing": 5,
+        "migrated": 9
+      },
+      "web": {
+        "live": 28,
+        "stubs": 0,
+        "workbench": 0,
+        "missing": 1,
+        "migrated": 15
+      },
+      "shared": {
+        "live": 74,
+        "stubs": 0,
+        "workbench": 0,
+        "missing": 15,
+        "migrated": 1
+      }
+    },
+    "place:profile-settings": {
+      "mobile": {
+        "live": 1,
+        "stubs": 1,
+        "workbench": 0,
+        "missing": 3,
+        "migrated": 2
+      },
+      "web": {
+        "live": 15,
+        "stubs": 0,
+        "workbench": 0,
+        "missing": 2,
+        "migrated": 3
+      },
+      "shared": {
+        "live": 27,
+        "stubs": 0,
+        "workbench": 0,
+        "missing": 29,
+        "migrated": 4
+      }
+    },
+    "place:self": {
+      "mobile": {
+        "live": 5,
+        "stubs": 0,
+        "workbench": 0,
+        "missing": 1,
+        "migrated": 0
+      },
+      "web": {
+        "live": 65,
+        "stubs": 0,
+        "workbench": 0,
+        "missing": 10,
+        "migrated": 2
+      },
+      "shared": {
+        "live": 137,
+        "stubs": 0,
+        "workbench": 0,
+        "missing": 10,
+        "migrated": 10
+      }
+    },
+    "place:workspace": {
+      "mobile": {
+        "live": 11,
+        "stubs": 0,
+        "workbench": 0,
+        "missing": 10,
+        "migrated": 10
+      },
+      "web": {
+        "live": 76,
+        "stubs": 0,
+        "workbench": 0,
+        "missing": 4,
+        "migrated": 20
+      },
+      "shared": {
+        "live": 95,
+        "stubs": 0,
+        "workbench": 0,
+        "missing": 84,
+        "migrated": 12
+      }
+    },
+    "journey:auth-onboarding": {
+      "mobile": {
+        "live": 1,
+        "stubs": 0,
+        "workbench": 0,
+        "missing": 0,
+        "migrated": 1
+      },
+      "web": {
+        "live": 22,
+        "stubs": 0,
+        "workbench": 0,
+        "missing": 1,
+        "migrated": 3
+      },
+      "shared": {
+        "live": 8,
+        "stubs": 0,
+        "workbench": 0,
+        "missing": 0,
+        "migrated": 0
+      }
+    },
+    "place:leadership": {
+      "web": {
+        "live": 15,
+        "stubs": 0,
+        "workbench": 0,
+        "missing": 0,
+        "migrated": 5
+      },
+      "shared": {
+        "live": 100,
+        "stubs": 0,
+        "workbench": 0,
+        "missing": 60,
+        "migrated": 7
+      }
+    },
+    "layer:ui-kit": {
+      "web": {
+        "live": 0,
+        "stubs": 0,
+        "workbench": 18,
+        "missing": 1,
+        "migrated": 0
+      },
+      "shared": {
+        "live": 628,
+        "stubs": 0,
+        "workbench": 0,
+        "missing": 21,
+        "migrated": 4
+      }
+    },
+    "capability:notifications": {
+      "web": {
+        "live": 3,
+        "stubs": 0,
+        "workbench": 0,
+        "missing": 1,
+        "migrated": 1
+      }
+    },
+    "layer:data-adapters": {
+      "web": {
+        "live": 4,
+        "stubs": 0,
+        "workbench": 0,
+        "missing": 0,
+        "migrated": 0
+      },
+      "shared": {
+        "live": 51,
+        "stubs": 2,
+        "workbench": 0,
+        "missing": 6,
+        "migrated": 0
+      },
+      "api": {
+        "live": 0,
+        "stubs": 0,
+        "workbench": 0,
+        "missing": 0,
+        "migrated": 0
+      }
+    },
+    "layer:api": {
+      "api": {
+        "live": 32,
+        "stubs": 0,
+        "workbench": 0,
+        "missing": 0,
+        "migrated": 42
+      }
+    },
+    "layer:core": {
+      "shared": {
+        "live": 718,
+        "stubs": 0,
+        "workbench": 3,
+        "missing": 59,
+        "migrated": 30
+      }
+    }
+  },
+  "asymmetries": [
+    {
+      "bucket": "capability:notifications",
+      "flags": [
+        "web-only (3 live, 0 mobile)"
+      ]
+    },
+    {
+      "bucket": "place:community",
+      "flags": [
+        "mobile has 1 stub(s) while web has 27 live"
+      ]
+    },
+    {
+      "bucket": "place:leadership",
+      "flags": [
+        "web-only (15 live, 0 mobile)"
+      ]
+    },
+    {
+      "bucket": "place:library",
+      "flags": [
+        "mobile has 1 stub(s) while web has 28 live"
+      ]
+    },
+    {
+      "bucket": "place:profile-settings",
+      "flags": [
+        "mobile has 1 stub(s) while web has 15 live"
+      ]
+    },
+    {
+      "bucket": "place:self",
+      "flags": [
+        "web churn heavy (10 missing vs 1 mobile)"
+      ]
+    },
+    {
+      "bucket": "place:workspace",
+      "flags": [
+        "mobile churn heavy (10 missing vs 4 web)"
+      ]
+    }
+  ]
+}

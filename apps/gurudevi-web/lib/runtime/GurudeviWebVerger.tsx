@@ -19,6 +19,7 @@ import { VergerBrowser } from '@repo/verger-web/react';
 import { type ReactNode, useState } from 'react';
 import { useWebFidelity } from './webFidelity';
 import { browserNetworkSignals } from './browserNetwork';
+import { vergerTelemetrySink } from './telemetrySink';
 
 declare global {
   // Remote config may set these, as on mobile: `off` is the kill switch; the patch is untrusted.
@@ -114,6 +115,7 @@ export function GurudeviWebVerger({ children }: Readonly<{ children: ReactNode }
       release={process.env.NEXT_PUBLIC_GURUDEVI_RELEASE ?? 'web'}
       recordEvents={dev ? VERGER_LAB_RECORD_EVENTS : undefined}
       killed={killSwitchOn}
+      telemetrySink={vergerTelemetrySink}
     >
       <ScreenAnnouncer />
       {children}
