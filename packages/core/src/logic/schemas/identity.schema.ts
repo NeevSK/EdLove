@@ -32,7 +32,9 @@ export const BondSchema = z
       )
       .optional()
       .catch(undefined),
-    status: z.enum(['active', 'archived', 'pending']).default('active'),
+    status: z
+      .enum(['invited', 'active', 'suspended', 'ended', 'archived', 'revoked', 'pending'])
+      .default('active'),
     created_at: z.coerce
       .date()
       .transform((d) => d.toISOString())

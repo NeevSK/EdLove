@@ -14,10 +14,11 @@ function runQuery(sql) {
   try {
     const output = execFileSync(
       'npx.cmd',
-      ['supabase', 'db', 'query', '--linked', '-o', 'json', '-f', tempFile],
+      ['supabase', 'db', 'query', '--remote', '--read-only', '-o', 'json', '-f', tempFile],
       {
         cwd: APP_DIR,
         encoding: 'utf8',
+        maxBuffer: 50 * 1024 * 1024,
         shell: process.platform === 'win32',
         stdio: ['ignore', 'pipe', 'pipe'],
       }

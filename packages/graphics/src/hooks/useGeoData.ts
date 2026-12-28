@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 // This would typically come from an environment config
-const SUPABASE_URL = 'https://qzoawolfkuwiuyaoiybz.supabase.co';
+const SUPABASE_URL = 'https://ciuxikhybuglejyxwrec.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'your-publishable-key-here'; // Placeholder
 
 export interface GeoFeature {

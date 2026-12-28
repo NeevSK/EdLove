@@ -35,8 +35,10 @@ model User {
   public_profile Boolean? @default(true)
   profile_completed Boolean? @default(false)
   is_anonymous Boolean @default(false)
+  /// @deprecated Compatibility projection only; canonical authority & capacity live on Bond.
   capacity String?
-  citizenship String @default("THIRD_CLASS") // THIRD_CLASS, SECOND_CLASS, FIRST_CLASS; WANDERER is a legacy alias
+  /// @deprecated Compatibility projection only; canonical citizenship lives on Bond (THIRD_CLASS, SECOND_CLASS, FIRST_CLASS).
+  citizenship String @default("THIRD_CLASS")
   pricing_tier String @default("FREE") // FREE, PRO, INSTITUTIONAL
   is_thuthimal Boolean? @default(false)
   thuthimal_gifter String?
@@ -174,9 +176,10 @@ model Bond {
   id          String   @id @default(uuid())
   user_id     String
   entity_id   String   // 'GLOBAL' for platform, or specific School/Classroom ID
-  entity_type String   // 'PLATFORM', 'SCHOOL', 'CLASSROOM', 'COMMUNITY'
+  entity_type String   // 'PLATFORM', 'SCHOOL', 'CLASSROOM', 'COMMUNITY', 'GROUP', 'PERSONAL', 'PERSONAL_CLASSROOM'
   capacity    String   // 'admin', 'teacher', 'student', etc.
-  status      String   @default("active") // active, archived, revoked
+  citizenship String   @default("THIRD_CLASS") // FIRST_CLASS, SECOND_CLASS, THIRD_CLASS
+  status      String   @default("active") // invited, active, suspended, ended (legacy: archived, revoked)
   valid_from  DateTime @default(now())
   valid_until DateTime?
   metadata    Json?
@@ -186,11 +189,10 @@ model Bond {
   user        User     @relation(fields: [user_id], references: [id])
   selected_by UserPreferences? @relation("SelectedBond")
 
-  // Access Control: Platform Admins or the user themselves can manage their bonds
+  // Access Control: Server-owned Bond writes (revoked client insert/update/delete in 20261106010000); Platform Admins or owner may read
   @@allow('all', auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
   @@allow('read', auth() != null && user_id == auth().id)
-  @@allow('create', auth() != null && user_id == auth().id)
-  
+
   @@map("bonds")
 }
 
@@ -877,6 +879,8 @@ model School {
   created_at DateTime @default(now())
   created_by String?
   tenant_kind String   @default("customer")
+  school_kind String   @default("institutional")
+  status     String   @default("active")
   type       String?
   is_sample  Boolean? @default(false)
   census_id  String?
@@ -929,9 +933,9 @@ model School {
   school_invite_codes SchoolInviteCode[] @relation("SchoolInviteCodes")
   web_evidence_caches WebEvidenceCache[] @relation("WebEvidenceCaches")
 
-  // Permissions: Everyone authenticated can read basic info; users can manage their own creations
+  // Permissions: Everyone authenticated can read basic info; frozen legacy create bridge retained for schoolRepository.createSchool until /api/v1/institutions replaces all .from('schools') callers
   @@allow('read', auth() != null)
-  @@allow('create', auth() != null)
+  @@allow('create', auth() != null) // FROZEN_LEGACY_BRIDGE
   @@allow('update,delete', auth().id == created_by || auth().bonds?[entity_id == this.id && (capacity == 'principal' || capacity == 'section_head')] || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
 
   @@map("schools")

@@ -17,8 +17,8 @@ const localIds = fs
 
 const duplicates = localIds.filter((id, index) => localIds.indexOf(id) !== index);
 const output = execFileSync(
-  'npx.cmd',
-  ['supabase', 'migration', 'list', '--linked', '--output-format', 'json'],
+  'pnpm',
+  ['exec', 'supabase', 'migration', 'list', '--linked', '--output-format', 'json'],
   { cwd: appDir, encoding: 'utf8', shell: process.platform === 'win32' },
 ).trim();
 const parsed = JSON.parse(output);

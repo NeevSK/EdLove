@@ -62,6 +62,7 @@ export const SRI_LANKAN_SCHOOL_TYPES = {
     ta: '\u0BAA\u0BBF\u0BB0\u0BBF\u0BB5\u0BC7\u0BA9',
     description: 'Buddhist education institutions',
   },
+  /** @deprecated Not an institutional school census classification; retained for legacy compatibility until authority.ts migrates off personal_workspace. */
   personal_workspace: {
     key: 'personal_workspace',
     en: 'Personal Workspace',
@@ -71,6 +72,14 @@ export const SRI_LANKAN_SCHOOL_TYPES = {
   },
 } as const;
 
+/**
+ * Clean Sri Lankan school/institution census types excluding legacy `personal_workspace`
+ * (aligned with Reality CensusTypeCode).
+ */
+export const { personal_workspace: _legacyPersonalWorkspace, ...SRI_LANKAN_CENSUS_SCHOOL_TYPES } =
+  SRI_LANKAN_SCHOOL_TYPES;
+
+export type CensusSchoolType = keyof typeof SRI_LANKAN_CENSUS_SCHOOL_TYPES;
 export type SchoolType = keyof typeof SRI_LANKAN_SCHOOL_TYPES;
 
 /**

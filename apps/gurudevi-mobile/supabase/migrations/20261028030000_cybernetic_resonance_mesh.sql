@@ -295,9 +295,10 @@ CREATE POLICY "School members read rubric overrides"
   ON public.institution_rubric_overrides FOR SELECT
   USING (
     EXISTS (
-      SELECT 1 FROM public.school_members sm
+      SELECT 1 FROM public.school_memberships sm
       WHERE sm.school_id = institution_rubric_overrides.school_id
         AND sm.user_id = public.get_my_id()
+        AND sm.deleted_at IS NULL
     )
   );
 

@@ -78,7 +78,7 @@ function readSupabaseQuery(sql) {
   const tempFile = path.join(APP_DIR, '.temp_query.sql');
   fs.writeFileSync(tempFile, sql, 'utf8');
   try {
-    const output = execFileSync('npx.cmd', ['supabase', 'db', 'query', '--linked', '-o', 'json', '-f', tempFile], {
+    const output = execFileSync('pnpm', ['exec', 'supabase', 'db', 'query', '--linked', '-o', 'json', '-f', tempFile], {
       cwd: APP_DIR,
       encoding: 'utf8',
       shell: process.platform === 'win32',

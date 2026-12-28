@@ -13,8 +13,8 @@ function query(sql) {
   fs.writeFileSync(tempFile, sql, 'utf8');
   try {
     const output = execFileSync(
-      'npx.cmd',
-      ['supabase', 'db', 'query', '--linked', '-o', 'json', '-f', tempFile],
+      'pnpm',
+      ['exec', 'supabase', 'db', 'query', '--linked', '-o', 'json', '-f', tempFile],
       { cwd: appDir, encoding: 'utf8', shell: process.platform === 'win32' },
     ).trim();
     if (!output) return [];

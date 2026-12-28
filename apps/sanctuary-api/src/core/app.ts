@@ -1,4 +1,4 @@
-import { COMMON_ERROR_STATUS_MAP, ORPCError, RPCSerializer } from '@orpc/client';
+import { COMMON_ERROR_STATUSES, ORPCError, RPCSerializer } from '@orpc/client';
 import type { Router } from '@orpc/server';
 import { RPCHandler } from '@orpc/server/fetch';
 import {
@@ -81,7 +81,7 @@ function failure(path: string, code: FailureCode, requestId: string): Response {
   return new Response(
     JSON.stringify(native ? serializer.serialize(error.toJSON()) : error.toJSON()),
     {
-      status: COMMON_ERROR_STATUS_MAP[code],
+      status: COMMON_ERROR_STATUSES[code],
       headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
     },
   );
@@ -233,7 +233,7 @@ export function createApp(procedures: Router<APIContext> = router, options: AppO
       onError: (c) => failure(c.req.path, 'PAYLOAD_TOO_LARGE', c.get('requestId')),
     }),
   );
-  app.onError((c) => {
+  app.onError((_err, c) => {
     log({ event: 'api.request.failed', requestId: c.get('requestId'), category: 'unhandled_http' });
     return failure(c.req.path, 'INTERNAL_SERVER_ERROR', c.get('requestId'));
   });
@@ -279,7 +279,7 @@ export function createApp(procedures: Router<APIContext> = router, options: AppO
             : 'SERVICE_UNAVAILABLE';
         const nativeError = new ORPCError(code, { data: { requestId: c.get('requestId') } });
         return new Response(JSON.stringify(serializer.serialize(nativeError.toJSON())), {
-          status: COMMON_ERROR_STATUS_MAP[code],
+          status: COMMON_ERROR_STATUSES[code],
           headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
         });
       } finally {

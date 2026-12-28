@@ -1,5 +1,5 @@
 import {
-  COMMON_ERROR_STATUS_MAP,
+  COMMON_ERROR_STATUSES,
   createORPCClient,
   createSafeClient,
   ORPCError,
@@ -18,11 +18,11 @@ import type { AppContractClient, SafeAppContractClient } from './appContract';
 import { SOVEREIGN_ORPC_URL } from './base';
 import { authenticatedSovereignFetch, type SessionContinuity } from './clientRuntime';
 
-// Bridge ORPCError.prototype.status to COMMON_ERROR_STATUS_MAP for full backwards compatibility
+// Bridge ORPCError.prototype.status to COMMON_ERROR_STATUSES for full backwards compatibility
 if (!Object.getOwnPropertyDescriptor(ORPCError.prototype, 'status')) {
   Object.defineProperty(ORPCError.prototype, 'status', {
     get(this: any) {
-      return this._status ?? (COMMON_ERROR_STATUS_MAP as Record<string, number>)[this.code] ?? 500;
+      return this._status ?? (COMMON_ERROR_STATUSES as Record<string, number>)[this.code] ?? 500;
     },
     set(this: any, val: number) {
       this._status = val;

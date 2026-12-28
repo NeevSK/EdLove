@@ -1,9 +1,10 @@
 -- ==========================================
 -- Supabase Remote Database Schema Backup
--- Generated: 2026-08-10T17:10:01.039Z
+-- Generated: 2026-12-14T11:36:56.735Z
 -- ==========================================
 
 -- ─── Extensions ───
+CREATE EXTENSION IF NOT EXISTS "pg_cron" WITH SCHEMA public VERSION '1.6.4';
 CREATE EXTENSION IF NOT EXISTS "pg_stat_statements" WITH SCHEMA public VERSION '1.11';
 CREATE EXTENSION IF NOT EXISTS "pg_trgm" WITH SCHEMA public VERSION '1.6';
 CREATE EXTENSION IF NOT EXISTS "pgcrypto" WITH SCHEMA public VERSION '1.3';
@@ -166,18 +167,18 @@ CREATE OR REPLACE FUNCTION public._st_coveredby(geom1 geometry, geom2 geometry)
 AS '$libdir/postgis-3', $function$coveredby$function$
 ;
 
-CREATE OR REPLACE FUNCTION public._st_covers(geog1 geography, geog2 geography)
- RETURNS boolean
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT COST 10000
-AS '$libdir/postgis-3', $function$geography_covers$function$
-;
-
 CREATE OR REPLACE FUNCTION public._st_covers(geom1 geometry, geom2 geometry)
  RETURNS boolean
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 10000
 AS '$libdir/postgis-3', $function$covers$function$
+;
+
+CREATE OR REPLACE FUNCTION public._st_covers(geog1 geography, geog2 geography)
+ RETURNS boolean
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT COST 10000
+AS '$libdir/postgis-3', $function$geography_covers$function$
 ;
 
 CREATE OR REPLACE FUNCTION public._st_crosses(geom1 geometry, geom2 geometry)
@@ -208,18 +209,18 @@ CREATE OR REPLACE FUNCTION public._st_distancetree(geography, geography, double 
 AS '$libdir/postgis-3', $function$geography_distance_tree$function$
 ;
 
-CREATE OR REPLACE FUNCTION public._st_distanceuncached(geography, geography)
- RETURNS double precision
- LANGUAGE sql
- IMMUTABLE STRICT
-AS $function$SELECT public._ST_DistanceUnCached($1, $2, 0.0, true)$function$
-;
-
 CREATE OR REPLACE FUNCTION public._st_distanceuncached(geography, geography, double precision, boolean)
  RETURNS double precision
  LANGUAGE c
  IMMUTABLE STRICT COST 10000
 AS '$libdir/postgis-3', $function$geography_distance_uncached$function$
+;
+
+CREATE OR REPLACE FUNCTION public._st_distanceuncached(geography, geography)
+ RETURNS double precision
+ LANGUAGE sql
+ IMMUTABLE STRICT
+AS $function$SELECT public._ST_DistanceUnCached($1, $2, 0.0, true)$function$
 ;
 
 CREATE OR REPLACE FUNCTION public._st_distanceuncached(geography, geography, boolean)
@@ -229,18 +230,18 @@ CREATE OR REPLACE FUNCTION public._st_distanceuncached(geography, geography, boo
 AS $function$SELECT public._ST_DistanceUnCached($1, $2, 0.0, $3)$function$
 ;
 
-CREATE OR REPLACE FUNCTION public._st_dwithin(geom1 geometry, geom2 geometry, double precision)
- RETURNS boolean
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT COST 10000
-AS '$libdir/postgis-3', $function$LWGEOM_dwithin$function$
-;
-
 CREATE OR REPLACE FUNCTION public._st_dwithin(geog1 geography, geog2 geography, tolerance double precision, use_spheroid boolean DEFAULT true)
  RETURNS boolean
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 10000
 AS '$libdir/postgis-3', $function$geography_dwithin$function$
+;
+
+CREATE OR REPLACE FUNCTION public._st_dwithin(geom1 geometry, geom2 geometry, double precision)
+ RETURNS boolean
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT COST 10000
+AS '$libdir/postgis-3', $function$LWGEOM_dwithin$function$
 ;
 
 CREATE OR REPLACE FUNCTION public._st_dwithinuncached(geography, geography, double precision)
@@ -355,6 +356,59 @@ CREATE OR REPLACE FUNCTION public._st_within(geom1 geometry, geom2 geometry)
 AS $function$SELECT public._ST_Contains($2,$1)$function$
 ;
 
+CREATE OR REPLACE FUNCTION public.academic_lifecycle_is_assigned_teacher(p_grade_class_id uuid, p_subject_id uuid DEFAULT NULL::uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  SELECT public.get_my_id() IS NOT NULL AND EXISTS (
+    SELECT 1
+    FROM public.grade_class_teacher_assignments a
+    JOIN public.grade_classes c ON c.id = a.grade_class_id
+    WHERE a.grade_class_id = p_grade_class_id
+      AND a.teacher_id = public.get_my_id()
+      AND a.status = 'active'
+      AND a.effective_from <= now()
+      AND (a.effective_to IS NULL OR a.effective_to >= now())
+      AND (p_subject_id IS NULL OR a.subject_id IS NULL OR a.subject_id = p_subject_id)
+      AND public.academic_lifecycle_is_school_member(c.school_id)
+  );
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.academic_lifecycle_is_leader(p_school_id uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  SELECT public.get_my_id() IS NOT NULL AND (
+    public.has_capacity_in_school('principal', p_school_id)
+    OR public.has_capacity_in_school('section_head', p_school_id)
+    OR public.has_capacity_in_school('grade_head', p_school_id)
+    OR public.has_capacity('admin', 'GLOBAL')
+  );
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.academic_lifecycle_is_school_member(p_school_id uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  SELECT public.get_my_id() IS NOT NULL AND (
+    public.has_capacity_in_school('student', p_school_id)
+    OR public.has_capacity_in_school('teacher', p_school_id)
+    OR public.has_capacity_in_school('principal', p_school_id)
+    OR public.has_capacity_in_school('section_head', p_school_id)
+    OR public.has_capacity_in_school('grade_head', p_school_id)
+    OR public.has_capacity('admin', 'GLOBAL')
+  );
+$function$
+;
+
 CREATE OR REPLACE FUNCTION public.addauth(text)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -384,20 +438,6 @@ BEGIN
 	INSERT INTO temp_lock_have_table VALUES (getTransactionID(), lockid);
 
 	RETURN true::boolean;
-END;
-$function$
-;
-
-CREATE OR REPLACE FUNCTION public.addgeometrycolumn(schema_name character varying, table_name character varying, column_name character varying, new_srid integer, new_type character varying, new_dim integer, use_typmod boolean DEFAULT true)
- RETURNS text
- LANGUAGE plpgsql
- STABLE STRICT
-AS $function$
-DECLARE
-	ret  text;
-BEGIN
-	SELECT public.AddGeometryColumn('',$1,$2,$3,$4,$5,$6,$7) into ret;
-	RETURN ret;
 END;
 $function$
 ;
@@ -570,6 +610,142 @@ END;
 $function$
 ;
 
+CREATE OR REPLACE FUNCTION public.addgeometrycolumn(schema_name character varying, table_name character varying, column_name character varying, new_srid integer, new_type character varying, new_dim integer, use_typmod boolean DEFAULT true)
+ RETURNS text
+ LANGUAGE plpgsql
+ STABLE STRICT
+AS $function$
+DECLARE
+	ret  text;
+BEGIN
+	SELECT public.AddGeometryColumn('',$1,$2,$3,$4,$5,$6,$7) into ret;
+	RETURN ret;
+END;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.api_audit_append_only()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+begin
+  raise exception 'Audit records are append-only' using errcode = '42501';
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.api_audit_chain()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+ SET "TimeZone" TO 'UTC'
+AS $function$
+declare
+  head record;
+begin
+  perform pg_advisory_xact_lock(hashtextextended(tg_table_name || ':' || new.account_id::text, 0));
+  execute format(
+    'select chain_sequence, entry_hash from public.%I where account_id = $1 order by chain_sequence desc limit 1',
+    tg_table_name
+  ) into head using new.account_id;
+  new.recorded_at := clock_timestamp();
+  new.chain_sequence := coalesce(head.chain_sequence, 0) + 1;
+  new.previous_hash := head.entry_hash;
+  new.entry_hash := public.api_audit_hash(to_jsonb(new));
+  return new;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.api_audit_hash(entry jsonb)
+ RETURNS text
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO ''
+AS $function$ select encode(sha256(convert_to((entry - 'entry_hash')::text, 'UTF8')), 'hex') $function$
+;
+
+CREATE OR REPLACE FUNCTION public.api_audit_verify(audit_table regclass, account uuid)
+ RETURNS bigint
+ LANGUAGE plpgsql
+ SET search_path TO ''
+ SET "TimeZone" TO 'UTC'
+AS $function$
+declare
+  entry jsonb;
+  expected bigint := 0;
+  previous text := null;
+begin
+  for entry in execute format(
+    'select to_jsonb(t) from %s t where account_id = $1 order by chain_sequence', audit_table
+  ) using account
+  loop
+    expected := expected + 1;
+    if (entry ->> 'chain_sequence')::bigint <> expected
+      or (entry ->> 'previous_hash') is distinct from previous
+      or (entry ->> 'entry_hash') <> public.api_audit_hash(entry)
+    then
+      return expected;
+    end if;
+    previous := entry ->> 'entry_hash';
+  end loop;
+  return null;
+end $function$
+;
+
+CREATE OR REPLACE FUNCTION public.append_auth_operation_audit(p_account_id uuid, p_operation_id uuid, p_action text, p_result text)
+ RETURNS uuid
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE event_id uuid; event_action text;
+BEGIN
+ IF p_action NOT IN ('session_revocation','password_change','identity_unlink') OR p_action IS NULL OR
+   p_result NOT IN ('initiated','confirmed','unconfirmed') OR p_result IS NULL OR
+   p_operation_id IS NULL OR p_account_id IS NULL THEN
+  RAISE EXCEPTION 'Invalid auth operation audit request' USING ERRCODE='22023';
+ END IF;
+ IF NOT EXISTS(SELECT 1 FROM public.users WHERE id=p_account_id AND deleted_at IS NULL) THEN
+  RAISE EXCEPTION 'Audit account unavailable' USING ERRCODE='42501';
+ END IF;
+ event_action := 'AUTH_'||pg_catalog.upper(p_action)||CASE p_result
+   WHEN 'initiated' THEN '_STARTED' WHEN 'confirmed' THEN '_CONFIRMED' ELSE '_UNCONFIRMED' END;
+ PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(
+   p_account_id::text||':'||p_operation_id::text,0));
+ SELECT id INTO event_id FROM public.security_audit_logs
+  WHERE account_id=p_account_id AND event_source='server_observed'
+   AND action=event_action AND metadata->>'operation_id'=p_operation_id::text LIMIT 1;
+ IF event_id IS NOT NULL THEN RETURN event_id; END IF;
+ INSERT INTO public.security_audit_logs(account_id,action,event_source,metadata)
+  VALUES(p_account_id,event_action,'server_observed',pg_catalog.jsonb_build_object(
+   'operation_id',p_operation_id,'request_id',p_operation_id,'provider','supabase',
+   'credential_class',CASE p_action WHEN 'password_change' THEN 'password'
+     WHEN 'identity_unlink' THEN 'oauth_identity' ELSE 'session' END,
+   'surface','sanctuary_api','result',p_result,
+   'scope',CASE p_action WHEN 'session_revocation' THEN 'global' ELSE 'account' END,
+   'safe_failure_reason',CASE WHEN p_result='unconfirmed' THEN 'provider_acknowledgment_missing' ELSE NULL END))
+  RETURNING id INTO event_id;
+ RETURN event_id;
+END $function$
+;
+
+CREATE OR REPLACE FUNCTION public.append_auth_session_audit(p_account_id uuid, p_operation_id uuid, p_result text)
+ RETURNS uuid
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+ IF p_result NOT IN ('initiated','confirmed','unconfirmed') OR p_result IS NULL OR
+  p_account_id IS NULL OR p_operation_id IS NULL THEN
+  RAISE EXCEPTION 'Invalid auth session audit request' USING ERRCODE='22023';
+ END IF;
+ RETURN public.append_auth_operation_audit(p_account_id,p_operation_id,'session_revocation',p_result);
+END;
+$function$
+;
+
 CREATE OR REPLACE FUNCTION public.approve_school_join_request(p_request_id uuid, p_reviewer_id uuid DEFAULT auth.uid())
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -651,15 +827,15 @@ BEGIN
   IF FOUND THEN
     created_bond := existing_bond;
   ELSE
-    INSERT INTO public.bonds (user_id, entity_id, entity_type, capacity, metadata)
+    INSERT INTO public.bonds (user_id, entity_id, entity_type, capacity, metadata, citizenship)
     VALUES (
       request_row.user_id,
       request_row.school_id::text,
       'SCHOOL',
       lower(request_row.role),
-      jsonb_build_object('source', 'school_join_request', 'request_id', request_row.id)
-    )
-    RETURNING * INTO created_bond;
+      jsonb_build_object('source', 'school_join_request', 'request_id', request_row.id),
+      'FIRST_CLASS'
+    ) RETURNING * INTO created_bond;
   END IF;
 
   membership_id := public.ensure_official_school_membership(
@@ -692,14 +868,14 @@ END;
 $function$
 ;
 
-CREATE OR REPLACE FUNCTION public.approve_school_registry_claim(p_claim_id uuid, p_reviewer_id uuid DEFAULT auth.uid())
+CREATE OR REPLACE FUNCTION public.approve_school_registry_claim(p_claim_id uuid, p_reviewer_id uuid DEFAULT get_my_id())
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public', 'pg_temp'
 AS $function$
 DECLARE
-  caller UUID := auth.uid();
+  caller UUID := public.get_my_id();
   claim_row public.school_registry_claims%ROWTYPE;
   linked_school public.schools%ROWTYPE;
   reviewer_is_admin BOOLEAN;
@@ -796,11 +972,105 @@ END;
 $function$
 ;
 
-CREATE OR REPLACE FUNCTION public.array_to_halfvec(real[], integer, boolean)
- RETURNS halfvec
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/vector', $function$array_to_halfvec$function$
+CREATE OR REPLACE FUNCTION public.archive_old_partitions(retention_months integer DEFAULT 36)
+ RETURNS TABLE(partition_name text, status text)
+ LANGUAGE plpgsql
+AS $function$
+DECLARE
+  cutoff DATE := date_trunc('month', now() - interval '1 month' * retention_months);
+  r RECORD;
+BEGIN
+  FOR r IN
+    SELECT c.relname
+    FROM pg_class c
+    JOIN pg_inherits i ON c.oid = i.inhrelid
+    JOIN pg_class p ON i.inhparent = p.oid
+    WHERE p.relname IN ('sentinel_audit_logs', 'security_audit_logs', 'privacy_ledger_entries', 'student_longitudinal_events')
+      AND c.relname NOT LIKE '%_default'
+      AND c.relname ~ '^\w+_\d{4}_m\d{2}$'
+  LOOP
+    -- Extract date from partition name (e.g., sentinel_audit_logs_2024_m01 -> 2024-01-01)
+    DECLARE
+      partition_date TEXT := regexp_replace(r.relname, '^.*_(\d{4})_m(\d{2})$', '\1-\2-01');
+      partition_month DATE := partition_date::DATE;
+    BEGIN
+      IF partition_month < cutoff THEN
+        -- Detach partition
+        EXECUTE format('ALTER TABLE %I DETACH PARTITION %I CONCURRENTLY', 
+          (SELECT inhparent::regclass FROM pg_inherits WHERE inhrelid = r.relname)::TEXT,
+          r.relname);
+        
+        -- In production: COPY to S3/cold storage here
+        -- \copy r.relname TO 's3://gurudevi-archive/r.relname.csv' CSV HEADER;
+        
+        -- Drop partition
+        EXECUTE format('DROP TABLE %I', r.relname);
+        RETURN QUERY SELECT r.relname, 'archived_and_dropped';
+      ELSE
+        RETURN QUERY SELECT r.relname, 'retained';
+      END IF;
+    END;
+  END LOOP;
+END $function$
+;
+
+CREATE OR REPLACE FUNCTION public.archive_old_partitions_growth_ai()
+ RETURNS TABLE(partition_name text, status text)
+ LANGUAGE plpgsql
+AS $function$
+DECLARE
+  growth_cutoff DATE := date_trunc('month', now() - interval '24 months'); -- 2 years
+  ai_cutoff DATE := date_trunc('month', now() - interval '4 months'); -- ~120 days buffer for 90-day retention
+  r RECORD;
+BEGIN
+  -- Archive growth_events partitions older than 2 years
+  FOR r IN
+    SELECT c.relname
+    FROM pg_class c
+    JOIN pg_inherits i ON c.oid = i.inhrelid
+    JOIN pg_class p ON i.inhparent = p.oid
+    WHERE p.relname = 'growth_events'
+      AND c.relname NOT LIKE '%_default'
+      AND c.relname ~ '^growth_events_\d{4}_m\d{2}$'
+  LOOP
+    DECLARE
+      partition_month DATE := (regexp_replace(r.relname, '^growth_events_(\d{4})_m(\d{2})$', '\1-\2-01'))::DATE;
+    BEGIN
+      IF partition_month < growth_cutoff THEN
+        EXECUTE format('ALTER TABLE growth_events DETACH PARTITION %I CONCURRENTLY', r.relname);
+        -- \copy to cold storage here
+        EXECUTE format('DROP TABLE %I', r.relname);
+        RETURN QUERY SELECT r.relname, 'archived_and_dropped';
+      ELSE
+        RETURN QUERY SELECT r.relname, 'retained';
+      END IF;
+    END;
+  END LOOP;
+
+  -- Archive ai_messages partitions older than 4 months
+  FOR r IN
+    SELECT c.relname
+    FROM pg_class c
+    JOIN pg_inherits i ON c.oid = i.inhrelid
+    JOIN pg_class p ON i.inhparent = p.oid
+    WHERE p.relname = 'ai_messages'
+      AND c.relname NOT LIKE '%_default'
+      AND c.relname ~ '^ai_messages_\d{4}_m\d{2}$'
+  LOOP
+    DECLARE
+      partition_month DATE := (regexp_replace(r.relname, '^ai_messages_(\d{4})_m(\d{2})$', '\1-\2-01'))::DATE;
+    BEGIN
+      IF partition_month < ai_cutoff THEN
+        EXECUTE format('ALTER TABLE ai_messages DETACH PARTITION %I CONCURRENTLY', r.relname);
+        -- \copy to cold storage here
+        EXECUTE format('DROP TABLE %I', r.relname);
+        RETURN QUERY SELECT r.relname, 'archived_and_dropped';
+      ELSE
+        RETURN QUERY SELECT r.relname, 'retained';
+      END IF;
+    END;
+  END LOOP;
+END $function$
 ;
 
 CREATE OR REPLACE FUNCTION public.array_to_halfvec(double precision[], integer, boolean)
@@ -810,7 +1080,7 @@ CREATE OR REPLACE FUNCTION public.array_to_halfvec(double precision[], integer, 
 AS '$libdir/vector', $function$array_to_halfvec$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.array_to_halfvec(integer[], integer, boolean)
+CREATE OR REPLACE FUNCTION public.array_to_halfvec(real[], integer, boolean)
  RETURNS halfvec
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT
@@ -824,7 +1094,14 @@ CREATE OR REPLACE FUNCTION public.array_to_halfvec(numeric[], integer, boolean)
 AS '$libdir/vector', $function$array_to_halfvec$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.array_to_sparsevec(double precision[], integer, boolean)
+CREATE OR REPLACE FUNCTION public.array_to_halfvec(integer[], integer, boolean)
+ RETURNS halfvec
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT
+AS '$libdir/vector', $function$array_to_halfvec$function$
+;
+
+CREATE OR REPLACE FUNCTION public.array_to_sparsevec(integer[], integer, boolean)
  RETURNS sparsevec
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT
@@ -845,21 +1122,21 @@ CREATE OR REPLACE FUNCTION public.array_to_sparsevec(real[], integer, boolean)
 AS '$libdir/vector', $function$array_to_sparsevec$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.array_to_sparsevec(integer[], integer, boolean)
+CREATE OR REPLACE FUNCTION public.array_to_sparsevec(double precision[], integer, boolean)
  RETURNS sparsevec
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT
 AS '$libdir/vector', $function$array_to_sparsevec$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.array_to_vector(integer[], integer, boolean)
+CREATE OR REPLACE FUNCTION public.array_to_vector(numeric[], integer, boolean)
  RETURNS vector
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT
 AS '$libdir/vector', $function$array_to_vector$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.array_to_vector(real[], integer, boolean)
+CREATE OR REPLACE FUNCTION public.array_to_vector(integer[], integer, boolean)
  RETURNS vector
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT
@@ -873,7 +1150,7 @@ CREATE OR REPLACE FUNCTION public.array_to_vector(double precision[], integer, b
 AS '$libdir/vector', $function$array_to_vector$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.array_to_vector(numeric[], integer, boolean)
+CREATE OR REPLACE FUNCTION public.array_to_vector(real[], integer, boolean)
  RETURNS vector
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT
@@ -899,7 +1176,7 @@ BEGIN
     IF NEW.added_by IS NULL THEN
         NEW.added_by := COALESCE(
             NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid,
-            auth.uid()
+            public.get_my_id()
         );
     END IF;
 
@@ -923,7 +1200,7 @@ BEGIN
   ON CONFLICT (user_id, entity_id, capacity) DO NOTHING;
 
   INSERT INTO public.audit_log (action, actor_id, target_user_id, new_role, new_school_id, created_at)
-  VALUES ('capacity_assignment', auth.uid(), target_user_id, new_role, new_school_id, now());
+  VALUES ('capacity_assignment', public.get_my_id(), target_user_id, new_role, new_school_id, now());
 END;
 $function$
 ;
@@ -942,18 +1219,18 @@ CREATE OR REPLACE FUNCTION public.binary_quantize(vector)
 AS '$libdir/vector', $function$binary_quantize$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.box(geometry)
- RETURNS box
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT COST 50
-AS '$libdir/postgis-3', $function$LWGEOM_to_BOX$function$
-;
-
 CREATE OR REPLACE FUNCTION public.box(box3d)
  RETURNS box
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 50
 AS '$libdir/postgis-3', $function$BOX3D_to_BOX$function$
+;
+
+CREATE OR REPLACE FUNCTION public.box(geometry)
+ RETURNS box
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT COST 50
+AS '$libdir/postgis-3', $function$LWGEOM_to_BOX$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.box2d(box3d)
@@ -998,18 +1275,18 @@ CREATE OR REPLACE FUNCTION public.box2df_out(box2df)
 AS '$libdir/postgis-3', $function$box2df_out$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.box3d(geometry)
- RETURNS box3d
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT COST 50
-AS '$libdir/postgis-3', $function$LWGEOM_to_BOX3D$function$
-;
-
 CREATE OR REPLACE FUNCTION public.box3d(box2d)
  RETURNS box3d
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 50
 AS '$libdir/postgis-3', $function$BOX2D_to_BOX3D$function$
+;
+
+CREATE OR REPLACE FUNCTION public.box3d(geometry)
+ RETURNS box3d
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT COST 50
+AS '$libdir/postgis-3', $function$LWGEOM_to_BOX3D$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.box3d_in(cstring)
@@ -1033,6 +1310,37 @@ CREATE OR REPLACE FUNCTION public.box3dtobox(box3d)
 AS '$libdir/postgis-3', $function$BOX3D_to_BOX$function$
 ;
 
+CREATE OR REPLACE FUNCTION public.bump_school_mode_usage(p_school_id uuid, p_mode_key text, p_event text, p_capacity text, p_at timestamp with time zone DEFAULT now())
+ RETURNS void
+ LANGUAGE sql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  INSERT INTO public.school_mode_usage_daily (school_id, day, mode_key, event, capacity, count)
+  SELECT p_school_id, (p_at AT TIME ZONE COALESCE(s.timezone, 'Asia/Colombo'))::date, p_mode_key, p_event,
+         COALESCE(NULLIF(p_capacity, ''), 'unknown'), 1
+    FROM public.schools s
+   WHERE s.id = p_school_id AND s.usage_signal_opt_in
+  ON CONFLICT (school_id, day, mode_key, event, capacity)
+  DO UPDATE SET count = public.school_mode_usage_daily.count + 1;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.bump_user_workspace_layout_revision()
+ RETURNS trigger
+ LANGUAGE plpgsql
+AS $function$
+begin
+  if tg_op = 'UPDATE' then
+    new.revision := old.revision + 1;
+  else
+    new.revision := 1;
+  end if;
+  return new;
+end;
+$function$
+;
+
 CREATE OR REPLACE FUNCTION public.bytea(geometry)
  RETURNS bytea
  LANGUAGE c
@@ -1045,6 +1353,76 @@ CREATE OR REPLACE FUNCTION public.bytea(geography)
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT
 AS '$libdir/postgis-3', $function$LWGEOM_to_bytea$function$
+;
+
+CREATE OR REPLACE FUNCTION public.cancel_account_deletion_request()
+ RETURNS TABLE(status text, request_id uuid, requested_at timestamp with time zone, reason text)
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_auth_user_id UUID := auth.uid();
+  v_user_id UUID := public.get_my_id();
+  v_request public.account_deletion_requests%ROWTYPE;
+BEGIN
+  IF v_auth_user_id IS NULL THEN
+    RETURN QUERY SELECT 'blocked'::TEXT, NULL::UUID, NULL::TIMESTAMPTZ, 'authentication_required'::TEXT;
+    RETURN;
+  END IF;
+
+  IF v_user_id IS NULL THEN
+    RETURN QUERY SELECT 'blocked'::TEXT, NULL::UUID, NULL::TIMESTAMPTZ, 'account_not_ready'::TEXT;
+    RETURN;
+  END IF;
+
+  -- Lock row to serialize concurrent cancellations/modifications
+  SELECT r.*
+    INTO v_request
+  FROM public.account_deletion_requests AS r
+  WHERE r.user_id = v_user_id
+    AND r.status = 'pending_verification'
+  ORDER BY r.requested_at DESC
+  LIMIT 1
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RETURN QUERY SELECT 'blocked'::TEXT, NULL::UUID, NULL::TIMESTAMPTZ, 'no_pending_request'::TEXT;
+    RETURN;
+  END IF;
+
+  UPDATE public.account_deletion_requests
+  SET
+    status = 'cancelled',
+    cancelled_at = now(),
+    updated_at = now()
+  WHERE id = v_request.id
+  RETURNING * INTO v_request;
+
+  RETURN QUERY
+    SELECT v_request.status, v_request.id, v_request.requested_at, 'cancelled_by_user'::TEXT;
+END;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.canonical_account_access_token_hook(event jsonb)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE account_id uuid;
+BEGIN
+  SELECT account.id INTO STRICT account_id FROM public.auth_identities binding
+    JOIN public.users account ON account.id=binding.user_id
+    WHERE binding.provider='supabase' AND binding.provider_user_id=event->>'user_id'
+      AND account.deleted_at IS NULL;
+  RETURN pg_catalog.jsonb_set(event,'{claims}',
+    (event->'claims') || pg_catalog.jsonb_build_object('canonical_account_id',account_id::text));
+EXCEPTION WHEN no_data_found OR too_many_rows THEN
+  RAISE EXCEPTION 'CANONICAL_ACCOUNT_BINDING_REQUIRED' USING ERRCODE='28000';
+END;
+$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.capture_community_entity_version()
@@ -1068,7 +1446,7 @@ BEGIN
 
     actor_id := COALESCE(
         NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid,
-        auth.uid()
+        public.get_my_id()
     );
 
     IF TG_OP = 'INSERT' THEN
@@ -1136,7 +1514,7 @@ begin
             'created_at', target.created_at
         ),
         coalesce(target.created_at, now()),
-        auth.uid()
+        public.get_my_id()
     );
 
     return case when tg_op = 'DELETE' then old else new end;
@@ -1163,7 +1541,7 @@ BEGIN
 
     actor_id := COALESCE(
         NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid,
-        auth.uid()
+        public.get_my_id()
     );
 
     IF TG_OP = 'INSERT' THEN
@@ -1260,7 +1638,7 @@ BEGIN
         CASE WHEN snapshot ? 'id' THEN snapshot ->> 'id' ELSE md5(snapshot::text) END,
         LOWER(TG_OP), TG_TABLE_NAME, snapshot, occurred_value, NOW(), 
         occurred_value, CASE WHEN TG_OP = 'DELETE' THEN NOW() ELSE NULL END,
-        auth.uid()
+        public.get_my_id()
     );
 
     RETURN CASE WHEN TG_OP = 'DELETE' THEN OLD ELSE NEW END;
@@ -1342,7 +1720,7 @@ begin
         now(),
         coalesce(nullif(snapshot ->> 'created_at', '')::timestamptz, now()),
         case when operation_kind = 'delete' then now() else null end,
-        auth.uid()
+        public.get_my_id()
     );
 
     return case when tg_op = 'DELETE' then old else new end;
@@ -1406,7 +1784,7 @@ begin
         now(),
         occurred_value,
         case when tg_op = 'DELETE' then now() else null end,
-        auth.uid()
+        public.get_my_id()
     );
 
     return case when tg_op = 'DELETE' then old else new end;
@@ -1458,7 +1836,7 @@ begin
             'updated_at', target.updated_at
         ),
         coalesce(target.updated_at, target.created_at, now()),
-        auth.uid()
+        public.get_my_id()
     );
 
     return case when tg_op = 'DELETE' then old else new end;
@@ -1487,7 +1865,7 @@ BEGIN
         LOWER(TG_OP),
         target_row,
         now(),
-        auth.uid()
+        public.get_my_id()
     );
     RETURN CASE WHEN TG_OP = 'DELETE' THEN OLD ELSE NEW END;
 END;
@@ -1524,12 +1902,18 @@ BEGIN
       'updated_at', target.updated_at
     ),
     COALESCE(target.updated_at, target.created_at, now()),
-    COALESCE(public.get_my_id(), auth.uid())
+    COALESCE(public.get_my_id(), public.get_my_id())
   );
 
   RETURN CASE WHEN tg_op = 'DELETE' THEN old ELSE new END;
 END;
 $function$
+;
+
+CREATE OR REPLACE FUNCTION public.checkauth(text, text)
+ RETURNS integer
+ LANGUAGE sql
+AS $function$ SELECT CheckAuth('', $1, $2) $function$
 ;
 
 CREATE OR REPLACE FUNCTION public.checkauth(text, text, text)
@@ -1559,12 +1943,6 @@ BEGIN
 	RETURN 0;
 END;
 $function$
-;
-
-CREATE OR REPLACE FUNCTION public.checkauth(text, text)
- RETURNS integer
- LANGUAGE sql
-AS $function$ SELECT CheckAuth('', $1, $2) $function$
 ;
 
 CREATE OR REPLACE FUNCTION public.checkauthtrigger()
@@ -1632,15 +2010,15 @@ BEGIN
       is_active = CASE WHEN max_uses IS NOT NULL AND uses_count + 1 >= max_uses THEN false ELSE is_active END
   WHERE id = invite_row.id;
 
-  INSERT INTO public.bonds (user_id, entity_id, entity_type, capacity, metadata)
-  VALUES (
+  INSERT INTO public.bonds (user_id, entity_id, entity_type, capacity, metadata, citizenship)
+    VALUES (
     p_user_id,
     invite_row.school_id::text,
     'SCHOOL',
     requested_capacity,
-    jsonb_build_object('source', 'official_invite_code', 'invite_code_id', invite_row.id)
-  )
-  RETURNING * INTO created_bond;
+    jsonb_build_object('source', 'official_invite_code', 'invite_code_id', invite_row.id),
+      'FIRST_CLASS'
+    ) RETURNING * INTO created_bond;
 
   -- Keep school_id only as a compatibility projection. The bond is the
   -- authority for school scope and active perspective.
@@ -1721,6 +2099,42 @@ END;
 $function$
 ;
 
+CREATE OR REPLACE FUNCTION public.cleanup_web_evidence_cache()
+ RETURNS void
+ LANGUAGE plpgsql
+AS $function$
+BEGIN
+  DELETE FROM public.web_evidence_cache
+  WHERE expires_at < now();
+END;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.clear_invalid_selected_bond()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+  IF NEW.status <> 'active'
+    OR NEW.valid_from > now()
+    OR (NEW.valid_until IS NOT NULL AND NEW.valid_until <= now())
+    OR EXISTS (
+      SELECT 1
+      FROM public.user_preferences up
+      WHERE up.active_bond_id = NEW.id
+        AND up.user_id <> NEW.user_id
+    ) THEN
+    UPDATE public.user_preferences
+    SET active_bond_id = NULL, updated_at = now()
+    WHERE active_bond_id = NEW.id;
+  END IF;
+  RETURN NEW;
+END;
+$function$
+;
+
 CREATE OR REPLACE FUNCTION public.contains_2d(box2df, box2df)
  RETURNS boolean
  LANGUAGE c
@@ -1728,18 +2142,18 @@ CREATE OR REPLACE FUNCTION public.contains_2d(box2df, box2df)
 AS '$libdir/postgis-3', $function$gserialized_contains_box2df_box2df_2d$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.contains_2d(box2df, geometry)
- RETURNS boolean
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/postgis-3', $function$gserialized_contains_box2df_geom_2d$function$
-;
-
 CREATE OR REPLACE FUNCTION public.contains_2d(geometry, box2df)
  RETURNS boolean
  LANGUAGE sql
  IMMUTABLE PARALLEL SAFE STRICT COST 1
 AS $function$SELECT $2 OPERATOR(public.@) $1;$function$
+;
+
+CREATE OR REPLACE FUNCTION public.contains_2d(box2df, geometry)
+ RETURNS boolean
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT
+AS '$libdir/postgis-3', $function$gserialized_contains_box2df_geom_2d$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.cosine_distance(vector, vector)
@@ -1761,6 +2175,85 @@ CREATE OR REPLACE FUNCTION public.cosine_distance(sparsevec, sparsevec)
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT
 AS '$libdir/vector', $function$sparsevec_cosine_distance$function$
+;
+
+CREATE OR REPLACE FUNCTION public.create_next_month_partitions()
+ RETURNS void
+ LANGUAGE plpgsql
+AS $function$
+DECLARE
+ next_month_start date := date_trunc('month',now()+interval '1 month');
+ next_month_end date := next_month_start+interval '1 month';
+ partition_name text;
+BEGIN
+ partition_name := 'sentinel_audit_logs_'||to_char(next_month_start,'YYYY_"m"MM');
+ EXECUTE format('CREATE TABLE %I PARTITION OF sentinel_audit_logs FOR VALUES FROM (%L) TO (%L)',
+  partition_name,next_month_start,next_month_end);
+ EXECUTE format('CREATE INDEX %I ON %I (actor_id,created_at)',partition_name||'_actor_created_idx',partition_name);
+ EXECUTE format('CREATE INDEX %I ON %I (action,created_at)',partition_name||'_action_created_idx',partition_name);
+
+ partition_name := 'security_audit_logs_'||to_char(next_month_start,'YYYY_"m"MM');
+ EXECUTE format('CREATE TABLE %I PARTITION OF security_audit_logs FOR VALUES FROM (%L) TO (%L)',
+  partition_name,next_month_start,next_month_end);
+ EXECUTE format('REVOKE ALL ON TABLE %I FROM PUBLIC,anon,authenticated',partition_name);
+ EXECUTE format('CREATE INDEX %I ON %I (account_id,created_at)',partition_name||'_account_created_idx',partition_name);
+ EXECUTE format('CREATE INDEX %I ON %I (action,created_at)',partition_name||'_action_created_idx',partition_name);
+
+ partition_name := 'privacy_ledger_entries_'||to_char(next_month_start,'YYYY_"m"MM');
+ EXECUTE format('CREATE TABLE %I PARTITION OF privacy_ledger_entries FOR VALUES FROM (%L) TO (%L)',
+  partition_name,next_month_start,next_month_end);
+ EXECUTE format('CREATE INDEX %I ON %I (user_id,created_at)',partition_name||'_user_created_idx',partition_name);
+
+ partition_name := 'student_longitudinal_events_'||to_char(next_month_start,'YYYY_"m"MM');
+ EXECUTE format('CREATE TABLE %I PARTITION OF student_longitudinal_events FOR VALUES FROM (%L) TO (%L)',
+  partition_name,next_month_start,next_month_end);
+ EXECUTE format('CREATE INDEX %I ON %I (student_id,occurred_at DESC,recorded_at DESC)',partition_name||'_student_occurred_idx',partition_name);
+END $function$
+;
+
+CREATE OR REPLACE FUNCTION public.create_next_month_partitions_growth_ai()
+ RETURNS void
+ LANGUAGE plpgsql
+AS $function$
+DECLARE
+  next_month_start DATE := date_trunc('month', now() + interval '1 month');
+  next_month_end DATE := next_month_start + interval '1 month';
+  partition_name TEXT;
+  dimensions TEXT[] := ARRAY['bhumi', 'banyan', 'river', 'crystal', 'thuthimal', 'fire', 'decision', 'sanctuary'];
+  dim TEXT;
+BEGIN
+  -- growth_events: monthly range + list sub-partitions
+  partition_name := 'growth_events_' || to_char(next_month_start, 'YYYY_"m"MM');
+  EXECUTE format(
+    'CREATE TABLE %I PARTITION OF growth_events
+     FOR VALUES FROM (%L) TO (%L)
+     PARTITION BY LIST (dimension)',
+    partition_name, next_month_start, next_month_end
+  );
+  
+  FOREACH dim IN ARRAY dimensions LOOP
+    EXECUTE format(
+      'CREATE TABLE %I PARTITION OF %I FOR VALUES IN (%L)',
+      partition_name || '_' || dim, partition_name, dim
+    );
+    EXECUTE format(
+      'CREATE INDEX %I ON %I (user_id, created_at)',
+      partition_name || '_' || dim || '_user_created_idx', partition_name || '_' || dim
+    );
+  END LOOP;
+
+  -- ai_messages: monthly range
+  partition_name := 'ai_messages_' || to_char(next_month_start, 'YYYY_"m"MM');
+  EXECUTE format(
+    'CREATE TABLE %I PARTITION OF ai_messages
+     FOR VALUES FROM (%L) TO (%L)',
+    partition_name, next_month_start, next_month_end
+  );
+  EXECUTE format('CREATE INDEX %I ON %I (user_id, created_at)',
+    partition_name || '_user_created_idx', partition_name);
+  EXECUTE format('CREATE INDEX %I ON %I (thread_id, created_at)',
+    partition_name || '_thread_created_idx', partition_name);
+END $function$
 ;
 
 CREATE OR REPLACE FUNCTION public.create_school_founder_bond(p_school_id uuid, p_user_id uuid)
@@ -1795,9 +2288,10 @@ BEGIN
     RETURN jsonb_build_object('success', true, 'bond_id', existing_bond.id, 'already_exists', true);
   END IF;
 
-  INSERT INTO public.bonds (user_id, entity_id, entity_type, capacity, metadata)
-  VALUES (p_user_id, p_school_id::text, 'SCHOOL', 'principal', jsonb_build_object('source', 'official_school_creation'))
-  RETURNING * INTO created_bond;
+  INSERT INTO public.bonds (user_id, entity_id, entity_type, capacity, metadata, citizenship)
+    VALUES (p_user_id, p_school_id::text, 'SCHOOL', 'principal', jsonb_build_object('source', 'official_school_creation'),
+      'FIRST_CLASS'
+    ) RETURNING * INTO created_bond;
 
   UPDATE public.users
   SET citizenship = 'FIRST_CLASS', school_id = p_school_id::text, updated_at = now()
@@ -1823,7 +2317,7 @@ DECLARE
   created_code public.invite_codes%ROWTYPE;
   candidate TEXT;
 BEGIN
-  IF auth.uid() IS NULL OR auth.uid() <> p_created_by THEN
+  IF public.get_my_id() IS NULL OR public.get_my_id() <> p_created_by THEN
     RAISE EXCEPTION 'Authenticated user does not match invite creator';
   END IF;
 
@@ -1889,6 +2383,20 @@ END;
 $function$
 ;
 
+CREATE OR REPLACE FUNCTION public.current_viewer_school_scope()
+ RETURNS TABLE(school_id uuid, capacity text)
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  SELECT account.school_id, account.capacity
+  FROM public.users AS account
+  -- get_my_id() already excludes soft-deleted accounts where that column exists.
+  WHERE account.id = public.get_my_id()
+  LIMIT 1;
+$function$
+;
+
 CREATE OR REPLACE FUNCTION public.custom_access_token_hook(event jsonb)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -1933,21 +2441,17 @@ CREATE OR REPLACE FUNCTION public.delete_user_account()
  RETURNS void
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public', 'auth', 'pg_temp'
+ SET search_path TO ''
 AS $function$
-DECLARE
-  v_user_id uuid;
+DECLARE account_id uuid := public.get_my_id();
 BEGIN
-  -- Get the current user ID
-  v_user_id := auth.uid();
-  
-  IF v_user_id IS NULL THEN
-    RAISE EXCEPTION 'Not authenticated';
-  END IF;
-
-  -- Deleting from auth.users will trigger ON DELETE CASCADE to public.users
-  -- and other tables linked to public.users(id)
-  DELETE FROM auth.users WHERE id = v_user_id;
+  IF account_id IS NULL THEN RAISE EXCEPTION 'Authentication required' USING ERRCODE='28000'; END IF;
+  -- Credential removal no longer owns the lifetime of the domain account.
+  UPDATE public.users SET deleted_at=now() WHERE id=account_id;
+  DELETE FROM auth.users WHERE id IN (
+    SELECT provider_user_id::uuid FROM public.auth_identities
+    WHERE user_id=account_id AND provider='supabase'
+  );
 END;
 $function$
 ;
@@ -2070,13 +2574,6 @@ END;
 $function$
 ;
 
-CREATE OR REPLACE FUNCTION public.dropgeometrytable(schema_name character varying, table_name character varying)
- RETURNS text
- LANGUAGE sql
- STRICT
-AS $function$ SELECT public.DropGeometryTable('',$1,$2) $function$
-;
-
 CREATE OR REPLACE FUNCTION public.dropgeometrytable(table_name character varying)
  RETURNS text
  LANGUAGE sql
@@ -2112,6 +2609,13 @@ BEGIN
 
 END;
 $function$
+;
+
+CREATE OR REPLACE FUNCTION public.dropgeometrytable(schema_name character varying, table_name character varying)
+ RETURNS text
+ LANGUAGE sql
+ STRICT
+AS $function$ SELECT public.DropGeometryTable('',$1,$2) $function$
 ;
 
 CREATE OR REPLACE FUNCTION public.enablelongtransactions()
@@ -2168,6 +2672,23 @@ END;
 $function$
 ;
 
+CREATE OR REPLACE FUNCTION public.enforce_canonical_account_identity()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+BEGIN
+  IF TG_OP='UPDATE' AND NEW.id IS DISTINCT FROM OLD.id THEN
+    RAISE EXCEPTION 'CANONICAL_ACCOUNT_ID_IS_IMMUTABLE' USING ERRCODE='23514';
+  END IF;
+  IF NOT public.is_edlove_account_uuid_v8_profile_v1(NEW.id) THEN
+    RAISE EXCEPTION 'CANONICAL_ACCOUNT_ID_MUST_BE_EDLOVE_UUIDV8' USING ERRCODE='23514';
+  END IF;
+  RETURN NEW;
+END;
+$function$
+;
+
 CREATE OR REPLACE FUNCTION public.ensure_official_school_membership(p_user_id uuid, p_school_id uuid, p_role text)
  RETURNS uuid
  LANGUAGE plpgsql
@@ -2208,6 +2729,27 @@ CREATE OR REPLACE FUNCTION public.equals(geom1 geometry, geom2 geometry)
 AS '$libdir/postgis-3', $function$ST_Equals$function$
 ;
 
+CREATE OR REPLACE FUNCTION public.evict_web_evidence_cache_lru(max_bytes bigint DEFAULT 104857600)
+ RETURNS integer
+ LANGUAGE plpgsql
+AS $function$
+DECLARE
+  deleted_count int := 0;
+BEGIN
+  DELETE FROM public.web_evidence_cache
+  WHERE query_hash IN (
+    SELECT query_hash FROM public.web_evidence_cache
+    ORDER BY last_accessed_at ASC
+    LIMIT 10000
+  )
+  AND (SELECT pg_total_relation_size('public.web_evidence_cache')) > max_bytes;
+
+  GET DIAGNOSTICS deleted_count = ROW_COUNT;
+  RETURN deleted_count;
+END;
+$function$
+;
+
 CREATE OR REPLACE FUNCTION public.find_srid(character varying, character varying, character varying)
  RETURNS integer
  LANGUAGE plpgsql
@@ -2239,20 +2781,30 @@ CREATE OR REPLACE FUNCTION public.generate_mapping_share_token(p_topology_id uui
  RETURNS text
  LANGUAGE plpgsql
  SECURITY DEFINER
+ SET search_path TO 'public'
 AS $function$
-DECLARE
-    v_token TEXT;
-BEGIN
-    v_token := encode(gen_random_bytes(16), 'hex');
-    
-    UPDATE public.mapping_topologies
-    SET share_token = v_token,
-        updated_at = now()
-    WHERE id = p_topology_id 
-      AND owner_id = auth.uid();
-      
-    RETURN v_token;
-END;
+declare
+  v_token text;
+begin
+  if p_expires_days < 1 or p_expires_days > 30 then
+    raise exception 'p_expires_days must be between 1 and 30';
+  end if;
+
+  v_token := encode(gen_random_bytes(16), 'hex');
+
+  update public.mapping_topologies
+  set share_token = v_token,
+      share_token_expires_at = now() + make_interval(days => p_expires_days),
+      updated_at = now()
+  where id = p_topology_id
+    and owner_id = public.get_my_id();
+
+  if not found then
+    raise exception 'topology not found or not owned by caller';
+  end if;
+
+  return v_token;
+end;
 $function$
 ;
 
@@ -2262,11 +2814,11 @@ CREATE OR REPLACE FUNCTION public.geog_brin_inclusion_add_value(internal, intern
 AS '$libdir/postgis-3', $function$geog_brin_inclusion_add_value$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.geography(geometry)
+CREATE OR REPLACE FUNCTION public.geography(geography, integer, boolean)
  RETURNS geography
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/postgis-3', $function$geography_from_geometry$function$
+AS '$libdir/postgis-3', $function$geography_enforce_typmod$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.geography(bytea)
@@ -2276,11 +2828,11 @@ CREATE OR REPLACE FUNCTION public.geography(bytea)
 AS '$libdir/postgis-3', $function$geography_from_binary$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.geography(geography, integer, boolean)
+CREATE OR REPLACE FUNCTION public.geography(geometry)
  RETURNS geography
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/postgis-3', $function$geography_enforce_typmod$function$
+AS '$libdir/postgis-3', $function$geography_from_geometry$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.geography_analyze(internal)
@@ -2499,11 +3051,11 @@ CREATE OR REPLACE FUNCTION public.geom4d_brin_inclusion_add_value(internal, inte
 AS '$libdir/postgis-3', $function$geom4d_brin_inclusion_add_value$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.geometry(geography)
+CREATE OR REPLACE FUNCTION public.geometry(box2d)
  RETURNS geometry
  LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/postgis-3', $function$geometry_from_geography$function$
+ IMMUTABLE PARALLEL SAFE STRICT COST 50
+AS '$libdir/postgis-3', $function$BOX2D_to_LWGEOM$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.geometry(text)
@@ -2513,32 +3065,18 @@ CREATE OR REPLACE FUNCTION public.geometry(text)
 AS '$libdir/postgis-3', $function$parse_WKT_lwgeom$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.geometry(polygon)
- RETURNS geometry
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/postgis-3', $function$polygon_to_geometry$function$
-;
-
-CREATE OR REPLACE FUNCTION public.geometry(point)
- RETURNS geometry
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/postgis-3', $function$point_to_geometry$function$
-;
-
-CREATE OR REPLACE FUNCTION public.geometry(path)
- RETURNS geometry
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/postgis-3', $function$path_to_geometry$function$
-;
-
 CREATE OR REPLACE FUNCTION public.geometry(geometry, integer, boolean)
  RETURNS geometry
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT
 AS '$libdir/postgis-3', $function$geometry_enforce_typmod$function$
+;
+
+CREATE OR REPLACE FUNCTION public.geometry(geography)
+ RETURNS geometry
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT
+AS '$libdir/postgis-3', $function$geometry_from_geography$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.geometry(bytea)
@@ -2548,6 +3086,13 @@ CREATE OR REPLACE FUNCTION public.geometry(bytea)
 AS '$libdir/postgis-3', $function$LWGEOM_from_bytea$function$
 ;
 
+CREATE OR REPLACE FUNCTION public.geometry(polygon)
+ RETURNS geometry
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT
+AS '$libdir/postgis-3', $function$polygon_to_geometry$function$
+;
+
 CREATE OR REPLACE FUNCTION public.geometry(box3d)
  RETURNS geometry
  LANGUAGE c
@@ -2555,11 +3100,18 @@ CREATE OR REPLACE FUNCTION public.geometry(box3d)
 AS '$libdir/postgis-3', $function$BOX3D_to_LWGEOM$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.geometry(box2d)
+CREATE OR REPLACE FUNCTION public.geometry(path)
  RETURNS geometry
  LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT COST 50
-AS '$libdir/postgis-3', $function$BOX2D_to_LWGEOM$function$
+ IMMUTABLE PARALLEL SAFE STRICT
+AS '$libdir/postgis-3', $function$path_to_geometry$function$
+;
+
+CREATE OR REPLACE FUNCTION public.geometry(point)
+ RETURNS geometry
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT
+AS '$libdir/postgis-3', $function$point_to_geometry$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.geometry_above(geom1 geometry, geom2 geometry)
@@ -3080,14 +3632,14 @@ CREATE OR REPLACE FUNCTION public.geometry_within_nd(geometry, geometry)
 AS '$libdir/postgis-3', $function$gserialized_within$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.geometrytype(geometry)
+CREATE OR REPLACE FUNCTION public.geometrytype(geography)
  RETURNS text
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT
 AS '$libdir/postgis-3', $function$LWGEOM_getTYPE$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.geometrytype(geography)
+CREATE OR REPLACE FUNCTION public.geometrytype(geometry)
  RETURNS text
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT
@@ -3108,13 +3660,99 @@ CREATE OR REPLACE FUNCTION public.geomfromewkt(text)
 AS '$libdir/postgis-3', $function$parse_WKT_lwgeom$function$
 ;
 
+CREATE OR REPLACE FUNCTION public.get_account_deletion_request_status()
+ RETURNS TABLE(status text, request_id uuid, requested_at timestamp with time zone, scheduled_for timestamp with time zone, reason text)
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_auth_user_id UUID := auth.uid();
+  v_user_id UUID := public.get_my_id();
+BEGIN
+  IF v_auth_user_id IS NULL THEN
+    RETURN QUERY SELECT 'blocked'::TEXT, NULL::UUID, NULL::TIMESTAMPTZ, NULL::TIMESTAMPTZ, 'authentication_required'::TEXT;
+    RETURN;
+  END IF;
+
+  IF v_user_id IS NULL THEN
+    RETURN QUERY SELECT 'blocked'::TEXT, NULL::UUID, NULL::TIMESTAMPTZ, NULL::TIMESTAMPTZ, 'account_not_ready'::TEXT;
+    RETURN;
+  END IF;
+
+  RETURN QUERY
+    SELECT r.status, r.id, r.requested_at, r.scheduled_for, COALESCE(r.blocker_code, '')
+    FROM public.account_deletion_requests AS r
+    WHERE r.user_id = v_user_id
+    ORDER BY r.requested_at DESC
+    LIMIT 1;
+END;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.get_account_lifecycle_status()
+ RETURNS TABLE(status text, deactivated_at timestamp with time zone, request_id uuid, scheduled_for timestamp with time zone, reason text)
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_auth_user_id UUID := auth.uid();
+  v_user_id UUID := public.get_my_id();
+  v_is_anonymous BOOLEAN;
+  v_deleted_at TIMESTAMPTZ;
+  v_request public.account_deletion_requests%ROWTYPE;
+BEGIN
+  IF v_auth_user_id IS NULL THEN
+    RETURN QUERY SELECT 'blocked'::TEXT, NULL::TIMESTAMPTZ, NULL::UUID, NULL::TIMESTAMPTZ,
+      'authentication_required'::TEXT;
+    RETURN;
+  END IF;
+
+  IF v_user_id IS NULL THEN
+    RETURN QUERY SELECT 'blocked'::TEXT, NULL::TIMESTAMPTZ, NULL::UUID, NULL::TIMESTAMPTZ,
+      'account_not_ready'::TEXT;
+    RETURN;
+  END IF;
+
+  SELECT u.is_anonymous, u.deleted_at
+    INTO v_is_anonymous, v_deleted_at
+  FROM public.users AS u
+  WHERE u.id = v_user_id;
+
+  IF NOT FOUND OR v_is_anonymous THEN
+    RETURN QUERY SELECT 'blocked'::TEXT, NULL::TIMESTAMPTZ, NULL::UUID, NULL::TIMESTAMPTZ,
+      CASE WHEN NOT FOUND THEN 'account_not_ready' ELSE 'anonymous_account' END;
+    RETURN;
+  END IF;
+
+  SELECT r.*
+    INTO v_request
+  FROM public.account_deletion_requests AS r
+  WHERE r.user_id = v_user_id
+  ORDER BY r.requested_at DESC
+  LIMIT 1;
+
+  IF v_deleted_at IS NOT NULL THEN
+    RETURN QUERY SELECT 'deactivated'::TEXT, v_deleted_at, v_request.id, v_request.scheduled_for,
+      COALESCE(v_request.blocker_code, 'account_deletion_requested');
+  ELSIF FOUND THEN
+    RETURN QUERY SELECT v_request.status, NULL::TIMESTAMPTZ, v_request.id, v_request.scheduled_for,
+      COALESCE(v_request.blocker_code, '');
+  ELSE
+    RETURN QUERY SELECT 'active'::TEXT, NULL::TIMESTAMPTZ, NULL::UUID, NULL::TIMESTAMPTZ, ''::TEXT;
+  END IF;
+END;
+$function$
+;
+
 CREATE OR REPLACE FUNCTION public.get_auth_user_school_id()
  RETURNS uuid
  LANGUAGE sql
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-  SELECT school_id FROM public.users WHERE id = auth.uid();
+  SELECT school_id FROM public.users WHERE id = public.get_my_id();
 $function$
 ;
 
@@ -3188,7 +3826,7 @@ DECLARE
 BEGIN
     SELECT EXISTS (
         SELECT 1 FROM public.bonds 
-        WHERE user_id = auth.uid() AND capacity = 'admin'
+        WHERE user_id = public.get_my_id() AND capacity = 'admin'
     ) INTO caller_is_admin;
 
     IF NOT caller_is_admin THEN
@@ -3217,8 +3855,8 @@ CREATE OR REPLACE FUNCTION public.get_my_active_school_id()
  SET search_path TO 'public'
 AS $function$
   SELECT COALESCE(
-    (SELECT school_id FROM teacher_profiles WHERE user_id = auth.uid() AND deleted_at IS NULL),
-    (SELECT school_id FROM principal_profiles WHERE user_id = auth.uid() AND deleted_at IS NULL)
+    (SELECT school_id FROM teacher_profiles WHERE user_id = public.get_my_id() AND deleted_at IS NULL),
+    (SELECT school_id FROM principal_profiles WHERE user_id = public.get_my_id() AND deleted_at IS NULL)
   );
 $function$
 ;
@@ -3257,17 +3895,12 @@ CREATE OR REPLACE FUNCTION public.get_my_id()
  RETURNS uuid
  LANGUAGE sql
  STABLE SECURITY DEFINER
+ SET search_path TO ''
 AS $function$
-    -- First try the identity mapping table (preferred path for all users)
-    SELECT COALESCE(
-        (SELECT user_id FROM public.auth_identities
-         WHERE provider_user_id = auth.uid()::text
-         LIMIT 1),
-        -- Fallback: for brand-new users whose trigger hasn't committed yet,
-        -- or legacy users without an auth_identities row, return the Supabase auth UID directly.
-        -- This is safe because handle_new_user always uses auth.uid() as the public user ID.
-        auth.uid()
-    );
+  SELECT account.id FROM public.auth_identities AS identity
+  JOIN public.users AS account ON account.id = identity.user_id
+  WHERE identity.provider = 'supabase' AND identity.provider_user_id = auth.uid()::text
+    AND account.deleted_at IS NULL;
 $function$
 ;
 
@@ -3313,12 +3946,12 @@ DECLARE
     conv_id UUID;
 BEGIN
     -- Sort IDs to maintain unique pair constraint
-    IF auth.uid() < target_user_id THEN
-        uid1 := auth.uid();
+    IF public.get_my_id() < target_user_id THEN
+        uid1 := public.get_my_id();
         uid2 := target_user_id;
     ELSE
         uid1 := target_user_id;
-        uid2 := auth.uid();
+        uid2 := public.get_my_id();
     END IF;
 
     -- Try to find existing
@@ -3349,70 +3982,101 @@ AS $function$
 	$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.get_school_mapping_pulse(p_school_id uuid)
+CREATE OR REPLACE FUNCTION public.get_school_mapping_pulse(p_school_id uuid, p_view_date date DEFAULT CURRENT_DATE)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
+ SET search_path TO 'public'
 AS $function$
-DECLARE
-    v_school_name TEXT;
-    v_nodes JSONB;
-    v_links JSONB;
-BEGIN
-    -- Get school name
-    SELECT name INTO v_school_name FROM public.schools WHERE id = p_school_id;
-    
-    -- Construct nodes
-    -- 1. School (Root)
-    -- 2. Subjects (Mid-layer)
-    -- 3. Classrooms (Leaves)
-    WITH node_data AS (
-        SELECT id::text as node_id, name as label, 'topic' as type, 'School' as "group"
-        FROM public.schools 
-        WHERE id = p_school_id
-        
-        UNION ALL
-        
-        SELECT DISTINCT 'subj-' || subject as node_id, subject as label, 'topic' as type, 'Department' as "group"
-        FROM public.classrooms
-        WHERE school_id = p_school_id AND subject IS NOT NULL
-        
-        UNION ALL
-        
-        SELECT id::text as node_id, name as label, 'topic' as type, subject as "group"
-        FROM public.classrooms
-        WHERE school_id = p_school_id
-    )
-    SELECT jsonb_agg(jsonb_build_object('id', node_id, 'label', label, 'type', type, 'group', "group"))
-    INTO v_nodes
-    FROM node_data;
+declare
+  v_school_name text;
+  v_nodes jsonb;
+  v_links jsonb;
+begin
+  select name into v_school_name from public.schools where id = p_school_id;
 
-    -- Construct links
-    -- 1. School -> Subjects
-    -- 2. Subjects -> Classrooms
-    WITH link_data AS (
-        SELECT p_school_id::text as source, 'subj-' || subject as target, 'manages' as relationship
-        FROM public.classrooms
-        WHERE school_id = p_school_id AND subject IS NOT NULL
-        GROUP BY subject
-        
-        UNION ALL
-        
-        SELECT 'subj-' || subject as source, id::text as target, 'contains' as relationship
-        FROM public.classrooms
-        WHERE school_id = p_school_id AND subject IS NOT NULL
-    )
-    SELECT jsonb_agg(jsonb_build_object('source', source, 'target', target, 'relationship', relationship))
-    INTO v_links
-    FROM link_data;
+  with node_data as (
+    select id::text as node_id, name as label, 'school' as type, 'School' as "group"
+    from public.schools where id = p_school_id
+    union all
+    select distinct 'subj-' || subject, subject, 'topic', 'Department'
+    from public.classrooms
+    where school_id = p_school_id and subject is not null
+    union all
+    select id::text, name, 'topic', coalesce(subject, 'Classroom')
+    from public.classrooms where school_id = p_school_id
+  )
+  select jsonb_agg(jsonb_build_object('id', node_id, 'label', label, 'type', type, 'group', "group"))
+    into v_nodes
+  from node_data;
 
-    RETURN jsonb_build_object(
-        'nodes', COALESCE(v_nodes, '[]'::jsonb),
-        'links', COALESCE(v_links, '[]'::jsonb),
-        'context', jsonb_build_object('title', COALESCE(v_school_name, 'School') || ' Topology Pulse')
-    );
-END;
+  with link_data as (
+    select p_school_id::text as source, 'subj-' || subject as target, 'manages' as relationship
+    from public.classrooms
+    where school_id = p_school_id and subject is not null
+    group by subject
+    union all
+    select 'subj-' || subject, id::text, 'contains'
+    from public.classrooms
+    where school_id = p_school_id and subject is not null
+  )
+  select jsonb_agg(jsonb_build_object('source', source, 'target', target, 'relationship', relationship))
+    into v_links
+  from link_data;
+
+  return jsonb_build_object(
+    'nodes', coalesce(v_nodes, '[]'::jsonb),
+    'links', coalesce(v_links, '[]'::jsonb),
+    'context', jsonb_build_object(
+      'title', coalesce(v_school_name, 'School') || ' Topology Pulse',
+      'viewDate', p_view_date
+    )
+  );
+end;
 $function$
+;
+
+CREATE OR REPLACE FUNCTION public.get_spatial_schools(p_district_id text DEFAULT NULL::text, p_search text DEFAULT NULL::text, p_limit integer DEFAULT 100)
+ RETURNS TABLE(id text, census_no text, name text, type text, category text, district_id text, province_id text, latitude double precision, longitude double precision, coord_precision text, total_students integer, has_midday_meal boolean, theater_delta numeric, cari_score numeric)
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+AS $function$
+    BEGIN
+      RETURN QUERY
+      SELECT
+        s.id,
+        s.census_no,
+        s.name,
+        s.category as type,
+        s.type_code as category,
+        s.district_id,
+        s.province_id,
+        ST_Y(s.location::geometry) as latitude,
+        ST_X(s.location::geometry) as longitude,
+        COALESCE(s.coord_precision, 'tentative_postal_centroid') as coord_precision,
+        COALESCE(s.total_students, 250) as total_students,
+        COALESCE(s.has_midday_meal, false) as has_midday_meal,
+        CASE 
+          WHEN s.category = '1AB' THEN 24.5
+          WHEN s.category = '1C' THEN 18.2
+          WHEN s.category = 'Type 2' THEN 11.5
+          ELSE 6.8
+        END as theater_delta,
+        CASE
+          WHEN s.category = 'Type 3' THEN 74.2
+          WHEN s.category = 'Type 2' THEN 62.0
+          WHEN s.category = '1C' THEN 45.8
+          ELSE 28.5
+        END as cari_score
+      FROM public.edu_schools s
+      WHERE s.location IS NOT NULL
+        AND ST_X(s.location::geometry) != 0
+        AND (p_district_id IS NULL OR s.district_id = p_district_id)
+        AND (p_search IS NULL OR s.name ILIKE '%' || p_search || '%' OR s.census_no ILIKE '%' || p_search || '%')
+      ORDER BY s.name ASC
+      LIMIT p_limit;
+    END;
+    $function$
 ;
 
 CREATE OR REPLACE FUNCTION public.get_student_longitudinal_history(target_student_id uuid, access_purpose text DEFAULT 'audit'::text)
@@ -3421,7 +4085,7 @@ CREATE OR REPLACE FUNCTION public.get_student_longitudinal_history(target_studen
  SECURITY DEFINER
 AS $function$
 DECLARE
-    current_accessor_id uuid := auth.uid();
+    current_accessor_id uuid := public.get_my_id();
 BEGIN
     IF EXISTS (
         SELECT 1 FROM public.bonds b
@@ -3595,6 +4259,35 @@ CREATE OR REPLACE FUNCTION public.gtrgm_union(internal, internal)
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT
 AS '$libdir/pg_trgm', $function$gtrgm_union$function$
+;
+
+CREATE OR REPLACE FUNCTION public.guard_user_preferences_active_bond()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+  IF NEW.active_bond_id IS NULL THEN
+    RETURN NEW;
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1
+    FROM public.bonds b
+    WHERE b.id = NEW.active_bond_id
+      AND b.user_id = NEW.user_id
+      AND b.status = 'active'
+      AND b.valid_from <= now()
+      AND (b.valid_until IS NULL OR b.valid_until > now())
+  ) THEN
+    RAISE EXCEPTION 'active_bond_id must reference a currently valid active bond owned by this user'
+      USING ERRCODE = '23514';
+  END IF;
+
+  RETURN NEW;
+END;
+$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.halfvec(halfvec, integer, boolean)
@@ -4021,11 +4714,11 @@ CREATE OR REPLACE FUNCTION public.handle_user_row_defaults()
  RETURNS trigger
  LANGUAGE plpgsql
  SECURITY DEFINER
+ SET search_path TO 'public'
 AS $function$
 BEGIN
-    IF (NEW.tier_id IS NULL) THEN
-        NEW.tier_id := '8a45d2cf-0201-45d8-8ea9-e5a67fa24401';
-    END IF;
+    -- tier_id was dropped in 20260810150000_remove_legacy_pricing_tables.
+    -- Retain function as safe no-op / placeholder for future table defaults.
     RETURN NEW;
 END;
 $function$
@@ -4198,6 +4891,21 @@ CREATE OR REPLACE FUNCTION public.is_contained_2d(box2df, box2df)
 AS '$libdir/postgis-3', $function$gserialized_contains_box2df_box2df_2d$function$
 ;
 
+CREATE OR REPLACE FUNCTION public.is_edlove_account_uuid_v8_profile_v1(candidate uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ IMMUTABLE STRICT
+ SET search_path TO 'pg_catalog'
+AS $function$
+  SELECT
+    (get_byte(uuid_send(candidate), 6) >> 4) = 8
+    AND (get_byte(uuid_send(candidate), 6) & 15) = 1
+    AND get_byte(uuid_send(candidate), 7) = 1
+    AND (get_byte(uuid_send(candidate), 8) >> 6) = 2
+    AND ((get_byte(uuid_send(candidate), 8) & 63) IN (0, 1));
+$function$
+;
+
 CREATE OR REPLACE FUNCTION public.is_group_admin(p_group_id uuid)
  RETURNS boolean
  LANGUAGE sql
@@ -4289,11 +4997,11 @@ CREATE OR REPLACE FUNCTION public.jsonb(geometry)
 AS '$libdir/postgis-3', $function$geometry_to_jsonb$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.l1_distance(sparsevec, sparsevec)
+CREATE OR REPLACE FUNCTION public.l1_distance(vector, vector)
  RETURNS double precision
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/vector', $function$sparsevec_l1_distance$function$
+AS '$libdir/vector', $function$l1_distance$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.l1_distance(halfvec, halfvec)
@@ -4303,11 +5011,11 @@ CREATE OR REPLACE FUNCTION public.l1_distance(halfvec, halfvec)
 AS '$libdir/vector', $function$halfvec_l1_distance$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.l1_distance(vector, vector)
+CREATE OR REPLACE FUNCTION public.l1_distance(sparsevec, sparsevec)
  RETURNS double precision
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/vector', $function$l1_distance$function$
+AS '$libdir/vector', $function$sparsevec_l1_distance$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.l2_distance(sparsevec, sparsevec)
@@ -4345,18 +5053,18 @@ CREATE OR REPLACE FUNCTION public.l2_norm(sparsevec)
 AS '$libdir/vector', $function$sparsevec_l2_norm$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.l2_normalize(halfvec)
- RETURNS halfvec
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/vector', $function$halfvec_l2_normalize$function$
-;
-
 CREATE OR REPLACE FUNCTION public.l2_normalize(sparsevec)
  RETURNS sparsevec
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT
 AS '$libdir/vector', $function$sparsevec_l2_normalize$function$
+;
+
+CREATE OR REPLACE FUNCTION public.l2_normalize(halfvec)
+ RETURNS halfvec
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT
+AS '$libdir/vector', $function$halfvec_l2_normalize$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.l2_normalize(vector)
@@ -4444,33 +5152,15 @@ CREATE OR REPLACE FUNCTION public.list_my_auth_events(p_limit integer DEFAULT 50
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-    SELECT
-        sal.id,
-        sal.action,
-        sal.metadata,
-        sal.created_at,
-        sal.account_id,
-        sal.device_id,
-        dr.install_id,
-        dr.is_trusted,
-        dr.model_name,
-        dr.os_version,
-        dr.platform
-    FROM public.security_audit_logs sal
-    LEFT JOIN public.device_registry dr
-      ON dr.device_id = sal.device_id
-    WHERE sal.account_id = public.get_my_id()
-      AND sal.action LIKE 'AUTH_%'
-    ORDER BY sal.created_at DESC
-    LIMIT GREATEST(COALESCE(p_limit, 50), 1);
+ SELECT sal.id,sal.action,
+   coalesce(sal.metadata,'{}'::jsonb)||jsonb_build_object('event_source',sal.event_source),
+   sal.created_at,sal.account_id,sal.device_id,dr.install_id,dr.is_trusted,
+   dr.model_name,dr.os_version,dr.platform
+ FROM public.security_audit_logs sal
+ LEFT JOIN public.device_registry dr ON dr.device_id=sal.device_id
+ WHERE sal.account_id=public.get_my_id() AND sal.action LIKE 'AUTH_%'
+ ORDER BY sal.created_at DESC LIMIT greatest(coalesce(p_limit,50),1);
 $function$
-;
-
-CREATE OR REPLACE FUNCTION public.lockrow(text, text, text)
- RETURNS integer
- LANGUAGE sql
- STRICT
-AS $function$ SELECT LockRow(current_schema(), $1, $2, $3, now()::timestamp+'1:00'); $function$
 ;
 
 CREATE OR REPLACE FUNCTION public.lockrow(text, text, text, text)
@@ -4478,13 +5168,6 @@ CREATE OR REPLACE FUNCTION public.lockrow(text, text, text, text)
  LANGUAGE sql
  STRICT
 AS $function$ SELECT LockRow($1, $2, $3, $4, now()::timestamp+'1:00'); $function$
-;
-
-CREATE OR REPLACE FUNCTION public.lockrow(text, text, text, timestamp without time zone)
- RETURNS integer
- LANGUAGE sql
- STRICT
-AS $function$ SELECT LockRow(current_schema(), $1, $2, $3, $4); $function$
 ;
 
 CREATE OR REPLACE FUNCTION public.lockrow(text, text, text, text, timestamp without time zone)
@@ -4539,6 +5222,20 @@ END;
 $function$
 ;
 
+CREATE OR REPLACE FUNCTION public.lockrow(text, text, text, timestamp without time zone)
+ RETURNS integer
+ LANGUAGE sql
+ STRICT
+AS $function$ SELECT LockRow(current_schema(), $1, $2, $3, $4); $function$
+;
+
+CREATE OR REPLACE FUNCTION public.lockrow(text, text, text)
+ RETURNS integer
+ LANGUAGE sql
+ STRICT
+AS $function$ SELECT LockRow(current_schema(), $1, $2, $3, now()::timestamp+'1:00'); $function$
+;
+
 CREATE OR REPLACE FUNCTION public.log_collection_node_event()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -4548,7 +5245,7 @@ DECLARE
 BEGIN
     actor_id := COALESCE(
         NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid,
-        auth.uid()
+        public.get_my_id()
     );
 
     IF TG_OP = 'INSERT' THEN
@@ -4686,6 +5383,91 @@ BEGIN
   LIMIT match_count;
 END;
 $function$
+;
+
+CREATE OR REPLACE FUNCTION public.new_edlove_account_id()
+ RETURNS uuid
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+ SET lock_timeout TO '5s'
+AS $function$
+DECLARE
+  observed bigint;
+  stamp bigint;
+  origin smallint;
+  bytes bytea;
+  candidate uuid;
+BEGIN
+  INSERT INTO private.edlove_account_clock(singleton,last_issued_at_ms)
+    VALUES (true,0) ON CONFLICT (singleton) DO NOTHING;
+  SELECT last_issued_at_ms,mint_origin INTO STRICT stamp,origin
+    FROM private.edlove_account_clock WHERE singleton FOR UPDATE;
+  -- Sample after waiting for the issuer lock: contention is not clock drift.
+  observed := floor(extract(epoch FROM pg_catalog.clock_timestamp()) * 1000);
+  IF stamp-observed>30000 THEN
+    RAISE LOG 'EDLOVE_ACCOUNT_CLOCK_ROLLBACK_EXCEEDED';
+    RAISE EXCEPTION 'EDLOVE_ACCOUNT_CLOCK_ROLLBACK_EXCEEDED' USING ERRCODE='22008';
+  ELSIF stamp>observed THEN
+    RAISE WARNING 'EDLOVE_ACCOUNT_CLOCK_ROLLBACK_RETAINED';
+  ELSE
+    stamp := observed;
+  END IF;
+  UPDATE private.edlove_account_clock SET last_issued_at_ms=stamp WHERE singleton;
+  FOR attempt IN 1..5 LOOP
+    bytes := pg_catalog.uuid_send(pg_catalog.gen_random_uuid());
+    FOR i IN 0..5 LOOP
+      bytes := pg_catalog.set_byte(bytes, i, ((stamp >> ((5-i)*8)) & 255)::integer);
+    END LOOP;
+    bytes := pg_catalog.set_byte(bytes, 6, 129);
+    bytes := pg_catalog.set_byte(bytes, 7, 1);
+    bytes := pg_catalog.set_byte(bytes, 8, 128+origin);
+    candidate := pg_catalog.encode(bytes, 'hex')::uuid;
+    -- All default issuers hold this singleton lock through their insert/commit.
+    -- The primary key remains the final guard against privileged explicit IDs.
+    IF NOT EXISTS (SELECT 1 FROM public.users WHERE id=candidate) THEN RETURN candidate; END IF;
+    RAISE LOG 'EDLOVE_ACCOUNT_ID_COLLISION attempt=%', attempt;
+  END LOOP;
+  RAISE EXCEPTION 'EDLOVE_ACCOUNT_ENTROPY_COLLISION_EXHAUSTED' USING ERRCODE='54000';
+END;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.nightly_counter_recompute()
+ RETURNS TABLE(task text, details jsonb)
+ LANGUAGE plpgsql
+AS $function$
+BEGIN
+  -- community_groups.member_count
+  PERFORM recompute_community_group_members();
+  RETURN QUERY SELECT 'recompute_community_group_members', jsonb_build_object('status', 'completed');
+  
+  -- sanctuary_manifestos.endorsement_count
+  PERFORM recompute_manifesto_endorsements();
+  RETURN QUERY SELECT 'recompute_manifesto_endorsements', jsonb_build_object('status', 'completed');
+  
+  -- nodes counters
+  PERFORM recompute_nodes_counters();
+  RETURN QUERY SELECT 'recompute_nodes_counters', jsonb_build_object('status', 'completed');
+  
+  -- collections.used_by_count
+  PERFORM recompute_collections_used_by();
+  RETURN QUERY SELECT 'recompute_collections_used_by', jsonb_build_object('status', 'completed');
+  
+  -- Log drift status
+  RETURN QUERY SELECT 'drift_check_community_groups', (
+    SELECT jsonb_agg(to_jsonb(t)) FROM counter_drift_community_groups t
+  );
+  RETURN QUERY SELECT 'drift_check_sanctuary_manifestos', (
+    SELECT jsonb_agg(to_jsonb(t)) FROM counter_drift_sanctuary_manifestos t
+  );
+  RETURN QUERY SELECT 'drift_check_nodes', (
+    SELECT jsonb_agg(to_jsonb(t)) FROM counter_drift_nodes t
+  );
+  RETURN QUERY SELECT 'drift_check_collections', (
+    SELECT jsonb_agg(to_jsonb(t)) FROM counter_drift_collections t
+  );
+END $function$
 ;
 
 CREATE OR REPLACE FUNCTION public.nodes_search_vector_update()
@@ -4830,18 +5612,18 @@ CREATE OR REPLACE FUNCTION public.overlaps_geog(gidx, geography)
 AS '$libdir/postgis-3', $function$gserialized_gidx_geog_overlaps$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.overlaps_geog(gidx, gidx)
- RETURNS boolean
- LANGUAGE c
- IMMUTABLE STRICT
-AS '$libdir/postgis-3', $function$gserialized_gidx_gidx_overlaps$function$
-;
-
 CREATE OR REPLACE FUNCTION public.overlaps_geog(geography, gidx)
  RETURNS boolean
  LANGUAGE sql
  IMMUTABLE STRICT
 AS $function$SELECT $2 OPERATOR(public.&&) $1;$function$
+;
+
+CREATE OR REPLACE FUNCTION public.overlaps_geog(gidx, gidx)
+ RETURNS boolean
+ LANGUAGE c
+ IMMUTABLE STRICT
+AS '$libdir/postgis-3', $function$gserialized_gidx_gidx_overlaps$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.overlaps_nd(gidx, geometry)
@@ -4879,13 +5661,6 @@ CREATE OR REPLACE FUNCTION public.pgis_asflatgeobuf_finalfn(internal)
 AS '$libdir/postgis-3', $function$pgis_asflatgeobuf_finalfn$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.pgis_asflatgeobuf_transfn(internal, anyelement)
- RETURNS internal
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE COST 50
-AS '$libdir/postgis-3', $function$pgis_asflatgeobuf_transfn$function$
-;
-
 CREATE OR REPLACE FUNCTION public.pgis_asflatgeobuf_transfn(internal, anyelement, boolean)
  RETURNS internal
  LANGUAGE c
@@ -4900,6 +5675,13 @@ CREATE OR REPLACE FUNCTION public.pgis_asflatgeobuf_transfn(internal, anyelement
 AS '$libdir/postgis-3', $function$pgis_asflatgeobuf_transfn$function$
 ;
 
+CREATE OR REPLACE FUNCTION public.pgis_asflatgeobuf_transfn(internal, anyelement)
+ RETURNS internal
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE COST 50
+AS '$libdir/postgis-3', $function$pgis_asflatgeobuf_transfn$function$
+;
+
 CREATE OR REPLACE FUNCTION public.pgis_asgeobuf_finalfn(internal)
  RETURNS bytea
  LANGUAGE c
@@ -4907,14 +5689,14 @@ CREATE OR REPLACE FUNCTION public.pgis_asgeobuf_finalfn(internal)
 AS '$libdir/postgis-3', $function$pgis_asgeobuf_finalfn$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.pgis_asgeobuf_transfn(internal, anyelement)
+CREATE OR REPLACE FUNCTION public.pgis_asgeobuf_transfn(internal, anyelement, text)
  RETURNS internal
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE COST 50
 AS '$libdir/postgis-3', $function$pgis_asgeobuf_transfn$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.pgis_asgeobuf_transfn(internal, anyelement, text)
+CREATE OR REPLACE FUNCTION public.pgis_asgeobuf_transfn(internal, anyelement)
  RETURNS internal
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE COST 50
@@ -4949,28 +5731,7 @@ CREATE OR REPLACE FUNCTION public.pgis_asmvt_serialfn(internal)
 AS '$libdir/postgis-3', $function$pgis_asmvt_serialfn$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.pgis_asmvt_transfn(internal, anyelement, text, integer)
- RETURNS internal
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE COST 500
-AS '$libdir/postgis-3', $function$pgis_asmvt_transfn$function$
-;
-
 CREATE OR REPLACE FUNCTION public.pgis_asmvt_transfn(internal, anyelement)
- RETURNS internal
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE COST 500
-AS '$libdir/postgis-3', $function$pgis_asmvt_transfn$function$
-;
-
-CREATE OR REPLACE FUNCTION public.pgis_asmvt_transfn(internal, anyelement, text)
- RETURNS internal
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE COST 500
-AS '$libdir/postgis-3', $function$pgis_asmvt_transfn$function$
-;
-
-CREATE OR REPLACE FUNCTION public.pgis_asmvt_transfn(internal, anyelement, text, integer, text, text)
  RETURNS internal
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE COST 500
@@ -4984,14 +5745,35 @@ CREATE OR REPLACE FUNCTION public.pgis_asmvt_transfn(internal, anyelement, text,
 AS '$libdir/postgis-3', $function$pgis_asmvt_transfn$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.pgis_geometry_accum_transfn(internal, geometry, double precision)
+CREATE OR REPLACE FUNCTION public.pgis_asmvt_transfn(internal, anyelement, text)
+ RETURNS internal
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE COST 500
+AS '$libdir/postgis-3', $function$pgis_asmvt_transfn$function$
+;
+
+CREATE OR REPLACE FUNCTION public.pgis_asmvt_transfn(internal, anyelement, text, integer)
+ RETURNS internal
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE COST 500
+AS '$libdir/postgis-3', $function$pgis_asmvt_transfn$function$
+;
+
+CREATE OR REPLACE FUNCTION public.pgis_asmvt_transfn(internal, anyelement, text, integer, text, text)
+ RETURNS internal
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE COST 500
+AS '$libdir/postgis-3', $function$pgis_asmvt_transfn$function$
+;
+
+CREATE OR REPLACE FUNCTION public.pgis_geometry_accum_transfn(internal, geometry)
  RETURNS internal
  LANGUAGE c
  PARALLEL SAFE COST 50
 AS '$libdir/postgis-3', $function$pgis_geometry_accum_transfn$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.pgis_geometry_accum_transfn(internal, geometry)
+CREATE OR REPLACE FUNCTION public.pgis_geometry_accum_transfn(internal, geometry, double precision)
  RETURNS internal
  LANGUAGE c
  PARALLEL SAFE COST 50
@@ -5080,6 +5862,45 @@ CREATE OR REPLACE FUNCTION public.pgis_geometry_union_parallel_transfn(internal,
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE
 AS '$libdir/postgis-3', $function$pgis_geometry_union_parallel_transfn$function$
+;
+
+CREATE OR REPLACE FUNCTION public.plan_bridge_can_view_grade_class(p_grade_class_id uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  WITH me AS (SELECT public.plan_bridge_viewer_id() AS id)
+  SELECT (SELECT id FROM me) IS NOT NULL AND (
+    public.academic_lifecycle_is_assigned_teacher(p_grade_class_id, NULL)
+    OR EXISTS (SELECT 1 FROM public.grade_classes c
+               WHERE c.id = p_grade_class_id AND public.academic_lifecycle_is_leader(c.school_id))
+    OR EXISTS (
+      SELECT 1 FROM public.student_grade_class_enrollments e
+      LEFT JOIN public.student_guardian_relationships g
+        ON g.student_id = e.student_id
+        AND (
+          g.verification_status = 'verified'
+          OR (g.verification_status != 'revoked' AND NOT COALESCE((SELECT s.guardian_verification_required FROM public.schools s WHERE s.id = (SELECT gc.school_id FROM public.grade_classes gc WHERE gc.id = p_grade_class_id)), false))
+        )
+      WHERE e.grade_class_id = p_grade_class_id
+        AND e.status = 'active'
+        AND e.effective_from <= now()
+        AND (e.effective_to IS NULL OR e.effective_to >= now())
+        AND (e.student_id = (SELECT id FROM me) OR g.guardian_id = (SELECT id FROM me))
+    )
+  );
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.plan_bridge_viewer_id()
+ RETURNS uuid
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  SELECT COALESCE(public.get_my_id(), public.get_my_id());
+$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.point(geometry)
@@ -6002,6 +6823,265 @@ END;
 $function$
 ;
 
+CREATE OR REPLACE FUNCTION public.read_school_mode_usage(p_school_id uuid, p_from date, p_k integer DEFAULT 5)
+ RETURNS TABLE(day date, mode_key text, event text, capacity text, count integer)
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  SELECT u.day, u.mode_key, u.event, u.capacity,
+         CASE WHEN u.count >= GREATEST(COALESCE(p_k, 5), 5) THEN u.count END
+    FROM public.school_mode_usage_daily u
+   WHERE u.school_id = p_school_id AND u.day >= p_from
+   ORDER BY u.day, u.mode_key, u.event, u.capacity;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.recompute_collections_used_by()
+ RETURNS TABLE(collection_id uuid, title text, old_count integer, new_count integer, updated boolean)
+ LANGUAGE plpgsql
+AS $function$
+DECLARE
+  r RECORD;
+BEGIN
+  FOR r IN
+    SELECT c.id, c.name AS title, c.used_by_count, COUNT(cn.id) AS actual_count
+    FROM collections c
+    LEFT JOIN collection_nodes cn ON cn.collection_id = c.id
+    GROUP BY c.id, c.name, c.used_by_count
+    HAVING c.used_by_count != COUNT(cn.id)
+  LOOP
+    UPDATE collections
+    SET used_by_count = r.actual_count,
+        updated_at = now()
+    WHERE id = r.id;
+    
+    RETURN QUERY SELECT r.id, r.title, r.used_by_count, r.actual_count, TRUE;
+  END LOOP;
+  
+  IF NOT FOUND THEN
+    RETURN QUERY SELECT NULL::UUID, NULL::TEXT, 0, 0, FALSE;
+  END IF;
+END $function$
+;
+
+CREATE OR REPLACE FUNCTION public.recompute_community_group_members()
+ RETURNS TABLE(group_id uuid, group_name text, old_count integer, new_count integer, updated boolean)
+ LANGUAGE plpgsql
+AS $function$
+DECLARE
+  r RECORD;
+BEGIN
+  FOR r IN
+    SELECT g.id, g.name, g.member_count,
+           COUNT(m.id) FILTER (WHERE m.status = 'active') AS actual_count
+    FROM community_groups g
+    LEFT JOIN community_group_members m ON m.group_id = g.id
+    GROUP BY g.id, g.name, g.member_count
+    HAVING g.member_count != COUNT(m.id) FILTER (WHERE m.status = 'active')
+  LOOP
+    UPDATE community_groups
+    SET member_count = r.actual_count,
+        updated_at = now()
+    WHERE id = r.id;
+    
+    RETURN QUERY SELECT r.id, r.name, r.member_count, r.actual_count, TRUE;
+  END LOOP;
+  
+  IF NOT FOUND THEN
+    RETURN QUERY SELECT NULL::UUID, NULL::TEXT, 0, 0, FALSE;
+  END IF;
+END $function$
+;
+
+CREATE OR REPLACE FUNCTION public.recompute_manifesto_endorsements()
+ RETURNS TABLE(manifesto_id uuid, title text, old_count integer, new_count integer, updated boolean)
+ LANGUAGE plpgsql
+AS $function$
+DECLARE
+  r RECORD;
+BEGIN
+  FOR r IN
+    SELECT sm.id, sm.title, sm.endorsement_count, COUNT(me.id) AS actual_count
+    FROM sanctuary_manifestos sm
+    LEFT JOIN manifesto_endorsements me ON me.manifesto_id = sm.id
+    GROUP BY sm.id, sm.title, sm.endorsement_count
+    HAVING sm.endorsement_count != COUNT(me.id)
+  LOOP
+    UPDATE sanctuary_manifestos
+    SET endorsement_count = r.actual_count,
+        updated_at = now()
+    WHERE id = r.id;
+    
+    RETURN QUERY SELECT r.id, r.title, r.endorsement_count, r.actual_count, TRUE;
+  END LOOP;
+  
+  IF NOT FOUND THEN
+    RETURN QUERY SELECT NULL::UUID, NULL::TEXT, 0, 0, FALSE;
+  END IF;
+END $function$
+;
+
+CREATE OR REPLACE FUNCTION public.recompute_nodes_counters()
+ RETURNS TABLE(node_id uuid, title text, counter text, old_val bigint, new_val bigint, updated boolean)
+ LANGUAGE plpgsql
+AS $function$
+DECLARE
+  r RECORD;
+BEGIN
+  FOR r IN
+    SELECT
+      n.id,
+      COALESCE(n.title_en, n.title) AS title_en,
+      n.views,
+      COUNT(re.id) FILTER (WHERE re.engagement_type = 'view') AS actual_views,
+      n.uses_count,
+      COUNT(re.id) FILTER (WHERE re.engagement_type = 'use') AS actual_uses,
+      n.endorsements,
+      COUNT(re.id) FILTER (WHERE re.engagement_type = 'endorse') AS actual_endorsements,
+      n.bookmarks,
+      COUNT(re.id) FILTER (WHERE re.engagement_type = 'bookmark') AS actual_bookmarks
+    FROM nodes n
+    LEFT JOIN resource_engagements re ON re.resource_id = n.id
+    GROUP BY n.id, n.title_en, n.title, n.views, n.uses_count, n.endorsements, n.bookmarks
+    HAVING 
+      n.views != COUNT(re.id) FILTER (WHERE re.engagement_type = 'view')
+      OR n.uses_count != COUNT(re.id) FILTER (WHERE re.engagement_type = 'use')
+      OR n.endorsements != COUNT(re.id) FILTER (WHERE re.engagement_type = 'endorse')
+      OR n.bookmarks != COUNT(re.id) FILTER (WHERE re.engagement_type = 'bookmark')
+  LOOP
+    IF r.views != r.actual_views THEN
+      UPDATE nodes SET views = r.actual_views, updated_at = now() WHERE id = r.id;
+      RETURN QUERY SELECT r.id, r.title_en, 'views'::TEXT, r.views::BIGINT, r.actual_views::BIGINT, TRUE;
+    END IF;
+    
+    IF r.uses_count != r.actual_uses THEN
+      UPDATE nodes SET uses_count = r.actual_uses, updated_at = now() WHERE id = r.id;
+      RETURN QUERY SELECT r.id, r.title_en, 'uses_count'::TEXT, r.uses_count::BIGINT, r.actual_uses::BIGINT, TRUE;
+    END IF;
+    
+    IF r.endorsements != r.actual_endorsements THEN
+      UPDATE nodes SET endorsements = r.actual_endorsements, updated_at = now() WHERE id = r.id;
+      RETURN QUERY SELECT r.id, r.title_en, 'endorsements'::TEXT, r.endorsements::BIGINT, r.actual_endorsements::BIGINT, TRUE;
+    END IF;
+    
+    IF r.bookmarks != r.actual_bookmarks THEN
+      UPDATE nodes SET bookmarks = r.actual_bookmarks, updated_at = now() WHERE id = r.id;
+      RETURN QUERY SELECT r.id, r.title_en, 'bookmarks'::TEXT, r.bookmarks::BIGINT, r.actual_bookmarks::BIGINT, TRUE;
+    END IF;
+  END LOOP;
+  
+  IF NOT FOUND THEN
+    RETURN QUERY SELECT NULL::UUID, NULL::TEXT, NULL::TEXT, 0::BIGINT, 0::BIGINT, FALSE;
+  END IF;
+END $function$
+;
+
+CREATE OR REPLACE FUNCTION public.recompute_school_daily_attendance(target_school_id uuid, target_date date)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+AS $function$
+DECLARE
+  v_enrolled INT := 0;
+  v_present INT := 0;
+  v_absent INT := 0;
+  v_late INT := 0;
+  v_excused INT := 0;
+BEGIN
+  -- Count total active enrolled students in school
+  SELECT COUNT(DISTINCT cs.student_id) INTO v_enrolled
+  FROM public.classroom_students cs
+  JOIN public.classrooms c ON cs.classroom_id = c.id
+  WHERE c.school_id = target_school_id AND cs.status = 'active';
+
+  IF v_enrolled = 0 THEN
+    SELECT COUNT(DISTINCT se.student_id) INTO v_enrolled
+    FROM public.student_grade_class_enrollments se
+    WHERE se.school_id = target_school_id AND se.status = 'enrolled';
+  END IF;
+
+  -- Count attendance statuses for the date across classrooms belonging to this school
+  SELECT
+    COUNT(a.id) FILTER (WHERE a.status = 'present'),
+    COUNT(a.id) FILTER (WHERE a.status = 'absent'),
+    COUNT(a.id) FILTER (WHERE a.status = 'late'),
+    COUNT(a.id) FILTER (WHERE a.status = 'excused')
+  INTO v_present, v_absent, v_late, v_excused
+  FROM public.attendance a
+  JOIN public.classrooms c ON a.classroom_id = c.id
+  WHERE c.school_id = target_school_id AND a.date = target_date::text;
+
+  -- Upsert summary row
+  INSERT INTO public.school_daily_attendance_summary (
+    school_id,
+    date,
+    total_enrolled,
+    present_count,
+    absent_count,
+    late_count,
+    excused_count,
+    updated_at
+  )
+  VALUES (
+    target_school_id,
+    target_date,
+    v_enrolled,
+    v_present,
+    v_absent,
+    v_late,
+    v_excused,
+    now()
+  )
+  ON CONFLICT (school_id, date) DO UPDATE SET
+    total_enrolled = EXCLUDED.total_enrolled,
+    present_count = EXCLUDED.present_count,
+    absent_count = EXCLUDED.absent_count,
+    late_count = EXCLUDED.late_count,
+    excused_count = EXCLUDED.excused_count,
+    updated_at = now();
+END;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.record_school_gate_ping(p_census_no text, p_latitude double precision, p_longitude double precision, p_accuracy_meters double precision DEFAULT 5.0, p_user_role text DEFAULT 'educator_field_survey'::text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+AS $function$
+    DECLARE
+      v_school public.edu_schools%ROWTYPE;
+      v_delta DOUBLE PRECISION;
+    BEGIN
+      SELECT * INTO v_school FROM public.edu_schools WHERE census_no = p_census_no;
+      IF NOT FOUND THEN
+        RAISE EXCEPTION 'School not found with census %', p_census_no;
+      END IF;
+
+      v_delta := ST_Distance(
+        ST_SetSRID(ST_MakePoint(p_longitude, p_latitude), 4326)::geography,
+        v_school.location::geography
+      );
+
+      UPDATE public.edu_schools
+      SET
+        location = ST_SetSRID(ST_MakePoint(p_longitude, p_latitude), 4326),
+        coord_precision = 'ground_truthed',
+        ground_truthed_at = NOW(),
+        ground_truthed_by = 'Physical Gate Survey (±' || round(p_accuracy_meters::numeric, 0) || 'm)',
+        updated_at = NOW()
+      WHERE census_no = p_census_no;
+
+      RETURN jsonb_build_object(
+        'success', true,
+        'census_no', p_census_no,
+        'delta_meters', round(v_delta::numeric, 1),
+        'new_precision', 'ground_truthed'
+      );
+    END;
+    $function$
+;
+
 CREATE OR REPLACE FUNCTION public.refresh_collection_arrays_from_nodes()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -6088,6 +7168,99 @@ END;
 $function$
 ;
 
+CREATE OR REPLACE FUNCTION public.release_due_school_notices(p_now timestamp with time zone DEFAULT now())
+ RETURNS integer
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  due record;
+  released integer := 0;
+  r record;
+BEGIN
+  FOR due IN
+    SELECT id FROM public.announcements
+    WHERE status = 'scheduled' AND send_at <= p_now
+    ORDER BY send_at
+    LIMIT 200
+  LOOP
+    SELECT * INTO r FROM public.release_school_notice(due.id, NULL, p_now);
+    IF r.outcome = 'sent' THEN released := released + 1; END IF;
+  END LOOP;
+  RETURN released;
+END;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.release_school_notice(p_notice_id uuid, p_expected_version integer DEFAULT NULL::integer, p_now timestamp with time zone DEFAULT now())
+ RETURNS TABLE(outcome text, recipients integer)
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  n public.announcements%ROWTYPE;
+  inserted integer := 0;
+  total integer := 0;
+BEGIN
+  SELECT * INTO n FROM public.announcements WHERE id = p_notice_id FOR UPDATE;
+  IF NOT FOUND THEN
+    RETURN QUERY SELECT 'missing'::text, 0; RETURN;
+  END IF;
+  IF n.status = 'sent' THEN
+    RETURN QUERY SELECT 'already_sent'::text, COALESCE(n.recipient_count, 0); RETURN;
+  END IF;
+  IF n.status <> 'scheduled' THEN
+    RETURN QUERY SELECT ('not_scheduled:' || n.status)::text, 0; RETURN;
+  END IF;
+  IF p_expected_version IS NOT NULL AND p_expected_version <> n.schedule_version THEN
+    RETURN QUERY SELECT 'superseded'::text, 0; RETURN;
+  END IF;
+  IF n.send_at > p_now THEN
+    RETURN QUERY SELECT 'not_due'::text, 0; RETURN;
+  END IF;
+
+  WITH audience AS (
+    SELECT DISTINCT g.guardian_id AS user_id
+    FROM public.student_grade_class_enrollments e
+    JOIN public.grade_classes c ON c.id = e.grade_class_id AND c.school_id = n.school_id AND c.status = 'active'
+    JOIN public.schools s ON s.id = n.school_id
+    JOIN public.student_guardian_relationships g
+      ON g.student_id = e.student_id
+      AND (
+        g.verification_status = 'verified'
+        OR (g.verification_status != 'revoked' AND NOT COALESCE(s.guardian_verification_required, false))
+      )
+    WHERE e.status = 'active'
+      AND e.effective_from <= p_now
+      AND (e.effective_to IS NULL OR e.effective_to >= p_now)
+      AND (n.audience_scope = 'school' OR e.grade_class_id = n.grade_class_id)
+  ), written AS (
+    INSERT INTO public.notifications (user_id, type, title, body, metadata, reference_id, reference_type, idempotency_key)
+    SELECT a.user_id, 'school_circular', COALESCE(NULLIF(btrim(n.title), ''), 'School notice'), n.content,
+           jsonb_build_object('kind', 'school_notice', 'notice_id', n.id, 'school_id', n.school_id,
+                              'grade_class_id', n.grade_class_id, 'calendar_event_id', n.calendar_event_id),
+           n.id, 'announcement', 'notice:' || n.id || ':' || a.user_id
+    FROM audience a
+    ON CONFLICT (idempotency_key) DO NOTHING
+    RETURNING 1
+  )
+  SELECT count(*) INTO inserted FROM written;
+
+  SELECT count(*) INTO total FROM public.notifications WHERE reference_id = n.id AND idempotency_key LIKE 'notice:' || n.id || ':%';
+
+  UPDATE public.announcements
+     SET status = 'sent', sent_at = p_now, recipient_count = total, updated_at = p_now
+   WHERE id = n.id;
+  INSERT INTO public.school_notice_events (notice_id, school_id, actor_id, event, detail)
+  VALUES (n.id, n.school_id, NULL, 'released',
+          jsonb_build_object('recipients', total, 'inserted', inserted, 'version', n.schedule_version));
+  RETURN QUERY SELECT 'sent'::text, total;
+END;
+$function$
+;
+
 CREATE OR REPLACE FUNCTION public.report_broken_link(resource_id uuid)
  RETURNS void
  LANGUAGE plpgsql
@@ -6105,6 +7278,77 @@ END;
 $function$
 ;
 
+CREATE OR REPLACE FUNCTION public.request_account_deletion()
+ RETURNS TABLE(status text, request_id uuid, requested_at timestamp with time zone, reason text)
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_auth_user_id UUID := auth.uid();
+  v_user_id UUID := public.get_my_id();
+  v_is_anonymous BOOLEAN;
+  v_deleted_at TIMESTAMPTZ;
+  v_request public.account_deletion_requests%ROWTYPE;
+BEGIN
+  IF v_auth_user_id IS NULL THEN
+    RETURN QUERY SELECT 'blocked'::TEXT, NULL::UUID, NULL::TIMESTAMPTZ, 'authentication_required'::TEXT;
+    RETURN;
+  END IF;
+
+  IF v_user_id IS NULL THEN
+    RETURN QUERY SELECT 'blocked'::TEXT, NULL::UUID, NULL::TIMESTAMPTZ, 'account_not_ready'::TEXT;
+    RETURN;
+  END IF;
+
+  SELECT u.is_anonymous, u.deleted_at
+    INTO v_is_anonymous, v_deleted_at
+  FROM public.users AS u
+  WHERE u.id = v_user_id;
+
+  IF NOT FOUND THEN
+    RETURN QUERY SELECT 'blocked'::TEXT, NULL::UUID, NULL::TIMESTAMPTZ, 'account_not_ready'::TEXT;
+    RETURN;
+  END IF;
+
+  IF v_is_anonymous THEN
+    RETURN QUERY SELECT 'blocked'::TEXT, NULL::UUID, NULL::TIMESTAMPTZ, 'anonymous_account'::TEXT;
+    RETURN;
+  END IF;
+
+  IF v_deleted_at IS NOT NULL THEN
+    RETURN QUERY SELECT 'blocked'::TEXT, NULL::UUID, NULL::TIMESTAMPTZ, 'account_inactive'::TEXT;
+    RETURN;
+  END IF;
+
+  -- The partial unique index is the integrity backstop; the advisory lock makes
+  -- repeated taps from concurrent devices deterministic before the insert.
+  PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(v_user_id::TEXT, 0));
+
+  SELECT r.*
+    INTO v_request
+  FROM public.account_deletion_requests AS r
+  WHERE r.user_id = v_user_id
+    AND r.status IN ('pending_verification', 'scheduled')
+  ORDER BY r.requested_at DESC
+  LIMIT 1;
+
+  IF FOUND THEN
+    RETURN QUERY
+      SELECT v_request.status, v_request.id, v_request.requested_at, 'already_requested'::TEXT;
+    RETURN;
+  END IF;
+
+  INSERT INTO public.account_deletion_requests (user_id)
+  VALUES (v_user_id)
+  RETURNING * INTO v_request;
+
+  RETURN QUERY
+    SELECT v_request.status, v_request.id, v_request.requested_at, 'fresh_authentication_required'::TEXT;
+END;
+$function$
+;
+
 CREATE OR REPLACE FUNCTION public.revoke_school_bond(p_user_id uuid, p_school_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -6112,7 +7356,7 @@ CREATE OR REPLACE FUNCTION public.revoke_school_bond(p_user_id uuid, p_school_id
  SET search_path TO 'public', 'pg_temp'
 AS $function$
 DECLARE
-  caller UUID := auth.uid();
+  caller UUID := public.get_my_id();
   target_bond UUID;
   remaining_school UUID;
 BEGIN
@@ -6152,6 +7396,56 @@ BEGIN
   WHERE id = p_user_id;
 
   RETURN jsonb_build_object('success', true, 'remaining_school_id', remaining_school);
+END;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.schedule_verified_account_deletion(p_request_id uuid, p_retain_until timestamp with time zone)
+ RETURNS TABLE(status text, request_id uuid, scheduled_for timestamp with time zone)
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_request public.account_deletion_requests%ROWTYPE;
+BEGIN
+  IF p_retain_until <= now() THEN
+    RAISE EXCEPTION 'Account deletion retention deadline must be in the future.';
+  END IF;
+
+  SELECT r.*
+    INTO v_request
+  FROM public.account_deletion_requests AS r
+  WHERE r.id = p_request_id
+  FOR UPDATE;
+
+  IF NOT FOUND OR v_request.status <> 'pending_verification' THEN
+    RAISE EXCEPTION 'Only a pending deletion request may be scheduled.';
+  END IF;
+
+  -- This privileged function is intentionally not an MFA or custody decision.
+  -- Its caller must complete those checks before it invokes the transition.
+  UPDATE public.users
+  SET
+    deleted_at = now(),
+    deleted_by = v_request.user_id,
+    deletion_reason = 'account_deletion_requested'
+  WHERE id = v_request.user_id
+    AND deleted_at IS NULL;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Account is not active and cannot be soft-deactivated.';
+  END IF;
+
+  UPDATE public.account_deletion_requests
+  SET
+    status = 'scheduled',
+    verification_completed_at = now(),
+    scheduled_for = p_retain_until,
+    blocker_code = NULL
+  WHERE id = v_request.id;
+
+  RETURN QUERY SELECT 'scheduled'::TEXT, v_request.id, p_retain_until;
 END;
 $function$
 ;
@@ -6552,13 +7846,6 @@ CREATE OR REPLACE FUNCTION public.st_addpoint(geom1 geometry, geom2 geometry)
 AS '$libdir/postgis-3', $function$LWGEOM_addpoint$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_affine(geometry, double precision, double precision, double precision, double precision, double precision, double precision, double precision, double precision, double precision, double precision, double precision, double precision)
- RETURNS geometry
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT COST 50
-AS '$libdir/postgis-3', $function$LWGEOM_affine$function$
-;
-
 CREATE OR REPLACE FUNCTION public.st_affine(geometry, double precision, double precision, double precision, double precision, double precision, double precision)
  RETURNS geometry
  LANGUAGE sql
@@ -6566,11 +7853,11 @@ CREATE OR REPLACE FUNCTION public.st_affine(geometry, double precision, double p
 AS $function$SELECT public.ST_Affine($1,  $2, $3, 0,  $4, $5, 0,  0, 0, 1,  $6, $7, 0)$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_angle(pt1 geometry, pt2 geometry, pt3 geometry, pt4 geometry DEFAULT '0101000000000000000000F87F000000000000F87F'::geometry)
- RETURNS double precision
+CREATE OR REPLACE FUNCTION public.st_affine(geometry, double precision, double precision, double precision, double precision, double precision, double precision, double precision, double precision, double precision, double precision, double precision, double precision)
+ RETURNS geometry
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 50
-AS '$libdir/postgis-3', $function$LWGEOM_angle$function$
+AS '$libdir/postgis-3', $function$LWGEOM_affine$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.st_angle(line1 geometry, line2 geometry)
@@ -6578,6 +7865,13 @@ CREATE OR REPLACE FUNCTION public.st_angle(line1 geometry, line2 geometry)
  LANGUAGE sql
  IMMUTABLE PARALLEL SAFE STRICT COST 50
 AS $function$SELECT ST_Angle(St_StartPoint($1), ST_EndPoint($1), St_StartPoint($2), ST_EndPoint($2))$function$
+;
+
+CREATE OR REPLACE FUNCTION public.st_angle(pt1 geometry, pt2 geometry, pt3 geometry, pt4 geometry DEFAULT '0101000000000000000000F87F000000000000F87F'::geometry)
+ RETURNS double precision
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT COST 50
+AS '$libdir/postgis-3', $function$LWGEOM_angle$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.st_area(text)
@@ -6608,10 +7902,10 @@ CREATE OR REPLACE FUNCTION public.st_area2d(geometry)
 AS '$libdir/postgis-3', $function$ST_Area$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_asbinary(geography)
+CREATE OR REPLACE FUNCTION public.st_asbinary(geography, text)
  RETURNS bytea
  LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT COST 50
+ IMMUTABLE PARALLEL SAFE COST 50
 AS '$libdir/postgis-3', $function$LWGEOM_asBinary$function$
 ;
 
@@ -6622,10 +7916,10 @@ CREATE OR REPLACE FUNCTION public.st_asbinary(geometry, text)
 AS '$libdir/postgis-3', $function$LWGEOM_asBinary$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_asbinary(geography, text)
+CREATE OR REPLACE FUNCTION public.st_asbinary(geography)
  RETURNS bytea
  LANGUAGE c
- IMMUTABLE PARALLEL SAFE COST 50
+ IMMUTABLE PARALLEL SAFE STRICT COST 50
 AS '$libdir/postgis-3', $function$LWGEOM_asBinary$function$
 ;
 
@@ -6657,7 +7951,7 @@ CREATE OR REPLACE FUNCTION public.st_asewkb(geometry, text)
 AS '$libdir/postgis-3', $function$WKBFromLWGEOM$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_asewkt(geometry)
+CREATE OR REPLACE FUNCTION public.st_asewkt(geography, integer)
  RETURNS text
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 500
@@ -6678,32 +7972,18 @@ CREATE OR REPLACE FUNCTION public.st_asewkt(text)
 AS $function$ SELECT public.ST_AsEWKT($1::public.geometry);  $function$
 ;
 
+CREATE OR REPLACE FUNCTION public.st_asewkt(geometry)
+ RETURNS text
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT COST 500
+AS '$libdir/postgis-3', $function$LWGEOM_asEWKT$function$
+;
+
 CREATE OR REPLACE FUNCTION public.st_asewkt(geometry, integer)
  RETURNS text
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 500
 AS '$libdir/postgis-3', $function$LWGEOM_asEWKT$function$
-;
-
-CREATE OR REPLACE FUNCTION public.st_asewkt(geography, integer)
- RETURNS text
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT COST 500
-AS '$libdir/postgis-3', $function$LWGEOM_asEWKT$function$
-;
-
-CREATE OR REPLACE FUNCTION public.st_asgeojson(text)
- RETURNS text
- LANGUAGE sql
- IMMUTABLE PARALLEL SAFE STRICT COST 500
-AS $function$ SELECT public.ST_AsGeoJson($1::public.geometry, 9, 0);  $function$
-;
-
-CREATE OR REPLACE FUNCTION public.st_asgeojson(geog geography, maxdecimaldigits integer DEFAULT 9, options integer DEFAULT 0)
- RETURNS text
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT COST 500
-AS '$libdir/postgis-3', $function$geography_as_geojson$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.st_asgeojson(r record, geom_column text DEFAULT ''::text, maxdecimaldigits integer DEFAULT 9, pretty_bool boolean DEFAULT false)
@@ -6720,18 +8000,18 @@ CREATE OR REPLACE FUNCTION public.st_asgeojson(geom geometry, maxdecimaldigits i
 AS '$libdir/postgis-3', $function$LWGEOM_asGeoJson$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_asgml(version integer, geog geography, maxdecimaldigits integer DEFAULT 15, options integer DEFAULT 0, nprefix text DEFAULT 'gml'::text, id text DEFAULT ''::text)
+CREATE OR REPLACE FUNCTION public.st_asgeojson(geog geography, maxdecimaldigits integer DEFAULT 9, options integer DEFAULT 0)
  RETURNS text
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 500
-AS '$libdir/postgis-3', $function$geography_as_gml$function$
+AS '$libdir/postgis-3', $function$geography_as_geojson$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_asgml(version integer, geom geometry, maxdecimaldigits integer DEFAULT 15, options integer DEFAULT 0, nprefix text DEFAULT NULL::text, id text DEFAULT NULL::text)
+CREATE OR REPLACE FUNCTION public.st_asgeojson(text)
  RETURNS text
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE COST 500
-AS '$libdir/postgis-3', $function$LWGEOM_asGML$function$
+ LANGUAGE sql
+ IMMUTABLE PARALLEL SAFE STRICT COST 500
+AS $function$ SELECT public.ST_AsGeoJson($1::public.geometry, 9, 0);  $function$
 ;
 
 CREATE OR REPLACE FUNCTION public.st_asgml(geog geography, maxdecimaldigits integer DEFAULT 15, options integer DEFAULT 0, nprefix text DEFAULT 'gml'::text, id text DEFAULT ''::text)
@@ -6755,6 +8035,20 @@ CREATE OR REPLACE FUNCTION public.st_asgml(geom geometry, maxdecimaldigits integ
 AS '$libdir/postgis-3', $function$LWGEOM_asGML$function$
 ;
 
+CREATE OR REPLACE FUNCTION public.st_asgml(version integer, geog geography, maxdecimaldigits integer DEFAULT 15, options integer DEFAULT 0, nprefix text DEFAULT 'gml'::text, id text DEFAULT ''::text)
+ RETURNS text
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT COST 500
+AS '$libdir/postgis-3', $function$geography_as_gml$function$
+;
+
+CREATE OR REPLACE FUNCTION public.st_asgml(version integer, geom geometry, maxdecimaldigits integer DEFAULT 15, options integer DEFAULT 0, nprefix text DEFAULT NULL::text, id text DEFAULT NULL::text)
+ RETURNS text
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE COST 500
+AS '$libdir/postgis-3', $function$LWGEOM_asGML$function$
+;
+
 CREATE OR REPLACE FUNCTION public.st_ashexewkb(geometry, text)
  RETURNS text
  LANGUAGE c
@@ -6769,18 +8063,18 @@ CREATE OR REPLACE FUNCTION public.st_ashexewkb(geometry)
 AS '$libdir/postgis-3', $function$LWGEOM_asHEXEWKB$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_askml(text)
- RETURNS text
- LANGUAGE sql
- IMMUTABLE PARALLEL SAFE STRICT COST 500
-AS $function$ SELECT public.ST_AsKML($1::public.geometry, 15);  $function$
-;
-
 CREATE OR REPLACE FUNCTION public.st_askml(geom geometry, maxdecimaldigits integer DEFAULT 15, nprefix text DEFAULT ''::text)
  RETURNS text
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 500
 AS '$libdir/postgis-3', $function$LWGEOM_asKML$function$
+;
+
+CREATE OR REPLACE FUNCTION public.st_askml(text)
+ RETURNS text
+ LANGUAGE sql
+ IMMUTABLE PARALLEL SAFE STRICT COST 500
+AS $function$ SELECT public.ST_AsKML($1::public.geometry, 15);  $function$
 ;
 
 CREATE OR REPLACE FUNCTION public.st_askml(geog geography, maxdecimaldigits integer DEFAULT 15, nprefix text DEFAULT ''::text)
@@ -6811,6 +8105,13 @@ CREATE OR REPLACE FUNCTION public.st_asmvtgeom(geom geometry, bounds box2d, exte
 AS '$libdir/postgis-3', $function$ST_AsMVTGeom$function$
 ;
 
+CREATE OR REPLACE FUNCTION public.st_assvg(geog geography, rel integer DEFAULT 0, maxdecimaldigits integer DEFAULT 15)
+ RETURNS text
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT COST 500
+AS '$libdir/postgis-3', $function$geography_as_svg$function$
+;
+
 CREATE OR REPLACE FUNCTION public.st_assvg(geom geometry, rel integer DEFAULT 0, maxdecimaldigits integer DEFAULT 15)
  RETURNS text
  LANGUAGE c
@@ -6825,28 +8126,7 @@ CREATE OR REPLACE FUNCTION public.st_assvg(text)
 AS $function$ SELECT public.ST_AsSVG($1::public.geometry,0,15);  $function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_assvg(geog geography, rel integer DEFAULT 0, maxdecimaldigits integer DEFAULT 15)
- RETURNS text
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT COST 500
-AS '$libdir/postgis-3', $function$geography_as_svg$function$
-;
-
-CREATE OR REPLACE FUNCTION public.st_astext(text)
- RETURNS text
- LANGUAGE sql
- IMMUTABLE PARALLEL SAFE STRICT COST 500
-AS $function$ SELECT public.ST_AsText($1::public.geometry);  $function$
-;
-
 CREATE OR REPLACE FUNCTION public.st_astext(geography)
- RETURNS text
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT COST 500
-AS '$libdir/postgis-3', $function$LWGEOM_asText$function$
-;
-
-CREATE OR REPLACE FUNCTION public.st_astext(geometry)
  RETURNS text
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 500
@@ -6867,11 +8147,18 @@ CREATE OR REPLACE FUNCTION public.st_astext(geometry, integer)
 AS '$libdir/postgis-3', $function$LWGEOM_asText$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_astwkb(geom geometry[], ids bigint[], prec integer DEFAULT NULL::integer, prec_z integer DEFAULT NULL::integer, prec_m integer DEFAULT NULL::integer, with_sizes boolean DEFAULT NULL::boolean, with_boxes boolean DEFAULT NULL::boolean)
- RETURNS bytea
+CREATE OR REPLACE FUNCTION public.st_astext(text)
+ RETURNS text
+ LANGUAGE sql
+ IMMUTABLE PARALLEL SAFE STRICT COST 500
+AS $function$ SELECT public.ST_AsText($1::public.geometry);  $function$
+;
+
+CREATE OR REPLACE FUNCTION public.st_astext(geometry)
+ RETURNS text
  LANGUAGE c
- IMMUTABLE PARALLEL SAFE COST 50
-AS '$libdir/postgis-3', $function$TWKBFromLWGEOMArray$function$
+ IMMUTABLE PARALLEL SAFE STRICT COST 500
+AS '$libdir/postgis-3', $function$LWGEOM_asText$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.st_astwkb(geom geometry, prec integer DEFAULT NULL::integer, prec_z integer DEFAULT NULL::integer, prec_m integer DEFAULT NULL::integer, with_sizes boolean DEFAULT NULL::boolean, with_boxes boolean DEFAULT NULL::boolean)
@@ -6879,6 +8166,13 @@ CREATE OR REPLACE FUNCTION public.st_astwkb(geom geometry, prec integer DEFAULT 
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE COST 50
 AS '$libdir/postgis-3', $function$TWKBFromLWGEOM$function$
+;
+
+CREATE OR REPLACE FUNCTION public.st_astwkb(geom geometry[], ids bigint[], prec integer DEFAULT NULL::integer, prec_z integer DEFAULT NULL::integer, prec_m integer DEFAULT NULL::integer, with_sizes boolean DEFAULT NULL::boolean, with_boxes boolean DEFAULT NULL::boolean)
+ RETURNS bytea
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE COST 50
+AS '$libdir/postgis-3', $function$TWKBFromLWGEOMArray$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.st_asx3d(geom geometry, maxdecimaldigits integer DEFAULT 15, options integer DEFAULT 0)
@@ -6978,25 +8272,18 @@ CREATE OR REPLACE FUNCTION public.st_box2dfromgeohash(text, integer DEFAULT NULL
 AS '$libdir/postgis-3', $function$box2d_from_geohash$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_buffer(geography, double precision, integer)
+CREATE OR REPLACE FUNCTION public.st_buffer(text, double precision, text)
+ RETURNS geometry
+ LANGUAGE sql
+ IMMUTABLE PARALLEL SAFE STRICT
+AS $function$ SELECT public.ST_Buffer($1::public.geometry, $2, $3);  $function$
+;
+
+CREATE OR REPLACE FUNCTION public.st_buffer(geography, double precision, text)
  RETURNS geography
  LANGUAGE sql
  IMMUTABLE PARALLEL SAFE STRICT
 AS $function$SELECT public.geography(public.ST_Transform(public.ST_Buffer(public.ST_Transform(public.geometry($1), public._ST_BestSRID($1)), $2, $3), public.ST_SRID($1)))$function$
-;
-
-CREATE OR REPLACE FUNCTION public.st_buffer(geom geometry, radius double precision, quadsegs integer)
- RETURNS geometry
- LANGUAGE sql
- IMMUTABLE PARALLEL SAFE STRICT COST 10000
-AS $function$ SELECT public.ST_Buffer($1, $2, CAST('quad_segs='||CAST($3 AS text) as text)) $function$
-;
-
-CREATE OR REPLACE FUNCTION public.st_buffer(geom geometry, radius double precision, options text DEFAULT ''::text)
- RETURNS geometry
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT COST 10000
-AS '$libdir/postgis-3', $function$buffer$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.st_buffer(text, double precision)
@@ -7020,18 +8307,25 @@ CREATE OR REPLACE FUNCTION public.st_buffer(text, double precision, integer)
 AS $function$ SELECT public.ST_Buffer($1::public.geometry, $2, $3);  $function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_buffer(text, double precision, text)
- RETURNS geometry
- LANGUAGE sql
- IMMUTABLE PARALLEL SAFE STRICT
-AS $function$ SELECT public.ST_Buffer($1::public.geometry, $2, $3);  $function$
-;
-
-CREATE OR REPLACE FUNCTION public.st_buffer(geography, double precision, text)
+CREATE OR REPLACE FUNCTION public.st_buffer(geography, double precision, integer)
  RETURNS geography
  LANGUAGE sql
  IMMUTABLE PARALLEL SAFE STRICT
 AS $function$SELECT public.geography(public.ST_Transform(public.ST_Buffer(public.ST_Transform(public.geometry($1), public._ST_BestSRID($1)), $2, $3), public.ST_SRID($1)))$function$
+;
+
+CREATE OR REPLACE FUNCTION public.st_buffer(geom geometry, radius double precision, quadsegs integer)
+ RETURNS geometry
+ LANGUAGE sql
+ IMMUTABLE PARALLEL SAFE STRICT COST 10000
+AS $function$ SELECT public.ST_Buffer($1, $2, CAST('quad_segs='||CAST($3 AS text) as text)) $function$
+;
+
+CREATE OR REPLACE FUNCTION public.st_buffer(geom geometry, radius double precision, options text DEFAULT ''::text)
+ RETURNS geometry
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT COST 10000
+AS '$libdir/postgis-3', $function$buffer$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.st_buildarea(geometry)
@@ -7048,18 +8342,18 @@ CREATE OR REPLACE FUNCTION public.st_centroid(text)
 AS $function$ SELECT public.ST_Centroid($1::public.geometry);  $function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_centroid(geography, use_spheroid boolean DEFAULT true)
- RETURNS geography
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT COST 500
-AS '$libdir/postgis-3', $function$geography_centroid$function$
-;
-
 CREATE OR REPLACE FUNCTION public.st_centroid(geometry)
  RETURNS geometry
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 500
 AS '$libdir/postgis-3', $function$centroid$function$
+;
+
+CREATE OR REPLACE FUNCTION public.st_centroid(geography, use_spheroid boolean DEFAULT true)
+ RETURNS geography
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT COST 500
+AS '$libdir/postgis-3', $function$geography_centroid$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.st_chaikinsmoothing(geometry, integer DEFAULT 1, boolean DEFAULT false)
@@ -7160,13 +8454,6 @@ CREATE OR REPLACE FUNCTION public.st_collectionhomogenize(geometry)
 AS '$libdir/postgis-3', $function$ST_CollectionHomogenize$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_combinebbox(box3d, geometry)
- RETURNS box3d
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE COST 50
-AS '$libdir/postgis-3', $function$BOX3D_combine$function$
-;
-
 CREATE OR REPLACE FUNCTION public.st_combinebbox(box3d, box3d)
  RETURNS box3d
  LANGUAGE c
@@ -7179,6 +8466,13 @@ CREATE OR REPLACE FUNCTION public.st_combinebbox(box2d, geometry)
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE
 AS '$libdir/postgis-3', $function$BOX2D_combine$function$
+;
+
+CREATE OR REPLACE FUNCTION public.st_combinebbox(box3d, geometry)
+ RETURNS box3d
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE COST 50
+AS '$libdir/postgis-3', $function$BOX3D_combine$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.st_concavehull(param_geom geometry, param_pctconvex double precision, param_allow_holes boolean DEFAULT false)
@@ -7223,13 +8517,6 @@ CREATE OR REPLACE FUNCTION public.st_coveredby(text, text)
 AS $function$ SELECT public.ST_CoveredBy($1::public.geometry, $2::public.geometry);  $function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_coveredby(geog1 geography, geog2 geography)
- RETURNS boolean
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT COST 10000 SUPPORT postgis_index_supportfn
-AS '$libdir/postgis-3', $function$geography_coveredby$function$
-;
-
 CREATE OR REPLACE FUNCTION public.st_coveredby(geom1 geometry, geom2 geometry)
  RETURNS boolean
  LANGUAGE c
@@ -7237,11 +8524,11 @@ CREATE OR REPLACE FUNCTION public.st_coveredby(geom1 geometry, geom2 geometry)
 AS '$libdir/postgis-3', $function$coveredby$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_covers(geog1 geography, geog2 geography)
+CREATE OR REPLACE FUNCTION public.st_coveredby(geog1 geography, geog2 geography)
  RETURNS boolean
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 10000 SUPPORT postgis_index_supportfn
-AS '$libdir/postgis-3', $function$geography_covers$function$
+AS '$libdir/postgis-3', $function$geography_coveredby$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.st_covers(text, text)
@@ -7256,6 +8543,13 @@ CREATE OR REPLACE FUNCTION public.st_covers(geom1 geometry, geom2 geometry)
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 10000 SUPPORT postgis_index_supportfn
 AS '$libdir/postgis-3', $function$covers$function$
+;
+
+CREATE OR REPLACE FUNCTION public.st_covers(geog1 geography, geog2 geography)
+ RETURNS boolean
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT COST 10000 SUPPORT postgis_index_supportfn
+AS '$libdir/postgis-3', $function$geography_covers$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.st_cpawithin(geometry, geometry, double precision)
@@ -7314,13 +8608,6 @@ CREATE OR REPLACE FUNCTION public.st_disjoint(geom1 geometry, geom2 geometry)
 AS '$libdir/postgis-3', $function$disjoint$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_distance(geog1 geography, geog2 geography, use_spheroid boolean DEFAULT true)
- RETURNS double precision
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT COST 10000
-AS '$libdir/postgis-3', $function$geography_distance$function$
-;
-
 CREATE OR REPLACE FUNCTION public.st_distance(text, text)
  RETURNS double precision
  LANGUAGE sql
@@ -7335,18 +8622,18 @@ CREATE OR REPLACE FUNCTION public.st_distance(geom1 geometry, geom2 geometry)
 AS '$libdir/postgis-3', $function$ST_Distance$function$
 ;
 
+CREATE OR REPLACE FUNCTION public.st_distance(geog1 geography, geog2 geography, use_spheroid boolean DEFAULT true)
+ RETURNS double precision
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT COST 10000
+AS '$libdir/postgis-3', $function$geography_distance$function$
+;
+
 CREATE OR REPLACE FUNCTION public.st_distancecpa(geometry, geometry)
  RETURNS double precision
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 10000
 AS '$libdir/postgis-3', $function$ST_DistanceCPA$function$
-;
-
-CREATE OR REPLACE FUNCTION public.st_distancesphere(geom1 geometry, geom2 geometry)
- RETURNS double precision
- LANGUAGE sql
- IMMUTABLE PARALLEL SAFE STRICT
-AS $function$select public.ST_distance( public.geography($1), public.geography($2),false)$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.st_distancesphere(geom1 geometry, geom2 geometry, radius double precision)
@@ -7356,14 +8643,21 @@ CREATE OR REPLACE FUNCTION public.st_distancesphere(geom1 geometry, geom2 geomet
 AS '$libdir/postgis-3', $function$LWGEOM_distance_sphere$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_distancespheroid(geom1 geometry, geom2 geometry, spheroid)
+CREATE OR REPLACE FUNCTION public.st_distancesphere(geom1 geometry, geom2 geometry)
+ RETURNS double precision
+ LANGUAGE sql
+ IMMUTABLE PARALLEL SAFE STRICT
+AS $function$select public.ST_distance( public.geography($1), public.geography($2),false)$function$
+;
+
+CREATE OR REPLACE FUNCTION public.st_distancespheroid(geom1 geometry, geom2 geometry)
  RETURNS double precision
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 500
 AS '$libdir/postgis-3', $function$LWGEOM_distance_ellipsoid$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_distancespheroid(geom1 geometry, geom2 geometry)
+CREATE OR REPLACE FUNCTION public.st_distancespheroid(geom1 geometry, geom2 geometry, spheroid)
  RETURNS double precision
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 500
@@ -7398,11 +8692,11 @@ CREATE OR REPLACE FUNCTION public.st_dumpsegments(geometry)
 AS '$libdir/postgis-3', $function$LWGEOM_dumpsegments$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_dwithin(text, text, double precision)
+CREATE OR REPLACE FUNCTION public.st_dwithin(geog1 geography, geog2 geography, tolerance double precision, use_spheroid boolean DEFAULT true)
  RETURNS boolean
- LANGUAGE sql
- IMMUTABLE PARALLEL SAFE
-AS $function$ SELECT public.ST_DWithin($1::public.geometry, $2::public.geometry, $3);  $function$
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT COST 10000 SUPPORT postgis_index_supportfn
+AS '$libdir/postgis-3', $function$geography_dwithin$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.st_dwithin(geom1 geometry, geom2 geometry, double precision)
@@ -7412,11 +8706,11 @@ CREATE OR REPLACE FUNCTION public.st_dwithin(geom1 geometry, geom2 geometry, dou
 AS '$libdir/postgis-3', $function$LWGEOM_dwithin$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_dwithin(geog1 geography, geog2 geography, tolerance double precision, use_spheroid boolean DEFAULT true)
+CREATE OR REPLACE FUNCTION public.st_dwithin(text, text, double precision)
  RETURNS boolean
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT COST 10000 SUPPORT postgis_index_supportfn
-AS '$libdir/postgis-3', $function$geography_dwithin$function$
+ LANGUAGE sql
+ IMMUTABLE PARALLEL SAFE
+AS $function$ SELECT public.ST_DWithin($1::public.geometry, $2::public.geometry, $3);  $function$
 ;
 
 CREATE OR REPLACE FUNCTION public.st_endpoint(geometry)
@@ -7440,7 +8734,7 @@ CREATE OR REPLACE FUNCTION public.st_equals(geom1 geometry, geom2 geometry)
 AS '$libdir/postgis-3', $function$ST_Equals$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_estimatedextent(text, text)
+CREATE OR REPLACE FUNCTION public.st_estimatedextent(text, text, text, boolean)
  RETURNS box2d
  LANGUAGE c
  STABLE STRICT SECURITY DEFINER
@@ -7454,11 +8748,18 @@ CREATE OR REPLACE FUNCTION public.st_estimatedextent(text, text, text)
 AS '$libdir/postgis-3', $function$gserialized_estimated_extent$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_estimatedextent(text, text, text, boolean)
+CREATE OR REPLACE FUNCTION public.st_estimatedextent(text, text)
  RETURNS box2d
  LANGUAGE c
  STABLE STRICT SECURITY DEFINER
 AS '$libdir/postgis-3', $function$gserialized_estimated_extent$function$
+;
+
+CREATE OR REPLACE FUNCTION public.st_expand(box2d, double precision)
+ RETURNS box2d
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT
+AS '$libdir/postgis-3', $function$BOX2D_expand$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.st_expand(box3d, double precision)
@@ -7496,13 +8797,6 @@ CREATE OR REPLACE FUNCTION public.st_expand(geom geometry, dx double precision, 
 AS '$libdir/postgis-3', $function$LWGEOM_expand$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_expand(box2d, double precision)
- RETURNS box2d
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/postgis-3', $function$BOX2D_expand$function$
-;
-
 CREATE OR REPLACE FUNCTION public.st_exteriorring(geometry)
  RETURNS geometry
  LANGUAGE c
@@ -7517,24 +8811,6 @@ CREATE OR REPLACE FUNCTION public.st_filterbym(geometry, double precision, doubl
 AS '$libdir/postgis-3', $function$LWGEOM_FilterByM$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_findextent(text, text)
- RETURNS box2d
- LANGUAGE plpgsql
- STABLE PARALLEL SAFE STRICT
-AS $function$
-DECLARE
-	tablename alias for $1;
-	columnname alias for $2;
-	myrec RECORD;
-
-BEGIN
-	FOR myrec IN EXECUTE 'SELECT public.ST_Extent("' || columnname || '") As extent FROM "' || tablename || '"' LOOP
-		return myrec.extent;
-	END LOOP;
-END;
-$function$
-;
-
 CREATE OR REPLACE FUNCTION public.st_findextent(text, text, text)
  RETURNS box2d
  LANGUAGE plpgsql
@@ -7547,6 +8823,24 @@ DECLARE
 	myrec RECORD;
 BEGIN
 	FOR myrec IN EXECUTE 'SELECT public.ST_Extent("' || columnname || '") As extent FROM "' || schemaname || '"."' || tablename || '"' LOOP
+		return myrec.extent;
+	END LOOP;
+END;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.st_findextent(text, text)
+ RETURNS box2d
+ LANGUAGE plpgsql
+ STABLE PARALLEL SAFE STRICT
+AS $function$
+DECLARE
+	tablename alias for $1;
+	columnname alias for $2;
+	myrec RECORD;
+
+BEGIN
+	FOR myrec IN EXECUTE 'SELECT public.ST_Extent("' || columnname || '") As extent FROM "' || tablename || '"' LOOP
 		return myrec.extent;
 	END LOOP;
 END;
@@ -7665,17 +8959,17 @@ CREATE OR REPLACE FUNCTION public.st_fromflatgeobuftotable(text, text, bytea)
 AS '$libdir/postgis-3', $function$pgis_tablefromflatgeobuf$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_generatepoints(area geometry, npoints integer)
- RETURNS geometry
- LANGUAGE c
- PARALLEL SAFE STRICT COST 500
-AS '$libdir/postgis-3', $function$ST_GeneratePoints$function$
-;
-
 CREATE OR REPLACE FUNCTION public.st_generatepoints(area geometry, npoints integer, seed integer)
  RETURNS geometry
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 500
+AS '$libdir/postgis-3', $function$ST_GeneratePoints$function$
+;
+
+CREATE OR REPLACE FUNCTION public.st_generatepoints(area geometry, npoints integer)
+ RETURNS geometry
+ LANGUAGE c
+ PARALLEL SAFE STRICT COST 500
 AS '$libdir/postgis-3', $function$ST_GeneratePoints$function$
 ;
 
@@ -7700,13 +8994,6 @@ CREATE OR REPLACE FUNCTION public.st_geographyfromtext(text)
 AS '$libdir/postgis-3', $function$geography_from_text$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_geohash(geog geography, maxchars integer DEFAULT 0)
- RETURNS text
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT COST 500
-AS '$libdir/postgis-3', $function$ST_GeoHash$function$
-;
-
 CREATE OR REPLACE FUNCTION public.st_geohash(geom geometry, maxchars integer DEFAULT 0)
  RETURNS text
  LANGUAGE c
@@ -7714,16 +9001,11 @@ CREATE OR REPLACE FUNCTION public.st_geohash(geom geometry, maxchars integer DEF
 AS '$libdir/postgis-3', $function$ST_GeoHash$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_geomcollfromtext(text)
- RETURNS geometry
- LANGUAGE sql
+CREATE OR REPLACE FUNCTION public.st_geohash(geog geography, maxchars integer DEFAULT 0)
+ RETURNS text
+ LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 500
-AS $function$
-	SELECT CASE
-	WHEN public.geometrytype(public.ST_GeomFromText($1)) = 'GEOMETRYCOLLECTION'
-	THEN public.ST_GeomFromText($1)
-	ELSE NULL END
-	$function$
+AS '$libdir/postgis-3', $function$ST_GeoHash$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.st_geomcollfromtext(text, integer)
@@ -7738,14 +9020,14 @@ AS $function$
 	$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_geomcollfromwkb(bytea, integer)
+CREATE OR REPLACE FUNCTION public.st_geomcollfromtext(text)
  RETURNS geometry
  LANGUAGE sql
- IMMUTABLE PARALLEL SAFE STRICT COST 50
+ IMMUTABLE PARALLEL SAFE STRICT COST 500
 AS $function$
 	SELECT CASE
-	WHEN public.geometrytype(public.ST_GeomFromWKB($1, $2)) = 'GEOMETRYCOLLECTION'
-	THEN public.ST_GeomFromWKB($1, $2)
+	WHEN public.geometrytype(public.ST_GeomFromText($1)) = 'GEOMETRYCOLLECTION'
+	THEN public.ST_GeomFromText($1)
 	ELSE NULL END
 	$function$
 ;
@@ -7758,6 +9040,18 @@ AS $function$
 	SELECT CASE
 	WHEN public.geometrytype(public.ST_GeomFromWKB($1)) = 'GEOMETRYCOLLECTION'
 	THEN public.ST_GeomFromWKB($1)
+	ELSE NULL END
+	$function$
+;
+
+CREATE OR REPLACE FUNCTION public.st_geomcollfromwkb(bytea, integer)
+ RETURNS geometry
+ LANGUAGE sql
+ IMMUTABLE PARALLEL SAFE STRICT COST 50
+AS $function$
+	SELECT CASE
+	WHEN public.geometrytype(public.ST_GeomFromWKB($1, $2)) = 'GEOMETRYCOLLECTION'
+	THEN public.ST_GeomFromWKB($1, $2)
 	ELSE NULL END
 	$function$
 ;
@@ -7818,6 +9112,13 @@ CREATE OR REPLACE FUNCTION public.st_geomfromgeohash(text, integer DEFAULT NULL:
 AS $function$ SELECT CAST(public.ST_Box2dFromGeoHash($1, $2) AS geometry); $function$
 ;
 
+CREATE OR REPLACE FUNCTION public.st_geomfromgeojson(json)
+ RETURNS geometry
+ LANGUAGE sql
+ IMMUTABLE PARALLEL SAFE STRICT COST 500
+AS $function$SELECT public.ST_GeomFromGeoJson($1::text)$function$
+;
+
 CREATE OR REPLACE FUNCTION public.st_geomfromgeojson(text)
  RETURNS geometry
  LANGUAGE c
@@ -7826,13 +9127,6 @@ AS '$libdir/postgis-3', $function$geom_from_geojson$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.st_geomfromgeojson(jsonb)
- RETURNS geometry
- LANGUAGE sql
- IMMUTABLE PARALLEL SAFE STRICT COST 500
-AS $function$SELECT public.ST_GeomFromGeoJson($1::text)$function$
-;
-
-CREATE OR REPLACE FUNCTION public.st_geomfromgeojson(json)
  RETURNS geometry
  LANGUAGE sql
  IMMUTABLE PARALLEL SAFE STRICT COST 500
@@ -7867,14 +9161,14 @@ CREATE OR REPLACE FUNCTION public.st_geomfrommarc21(marc21xml text)
 AS '$libdir/postgis-3', $function$ST_GeomFromMARC21$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_geomfromtext(text, integer)
+CREATE OR REPLACE FUNCTION public.st_geomfromtext(text)
  RETURNS geometry
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 500
 AS '$libdir/postgis-3', $function$LWGEOM_from_text$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_geomfromtext(text)
+CREATE OR REPLACE FUNCTION public.st_geomfromtext(text, integer)
  RETURNS geometry
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 500
@@ -7888,18 +9182,18 @@ CREATE OR REPLACE FUNCTION public.st_geomfromtwkb(bytea)
 AS '$libdir/postgis-3', $function$LWGEOMFromTWKB$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_geomfromwkb(bytea, integer)
- RETURNS geometry
- LANGUAGE sql
- IMMUTABLE PARALLEL SAFE STRICT COST 50
-AS $function$SELECT public.ST_SetSRID(public.ST_GeomFromWKB($1), $2)$function$
-;
-
 CREATE OR REPLACE FUNCTION public.st_geomfromwkb(bytea)
  RETURNS geometry
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 50
 AS '$libdir/postgis-3', $function$LWGEOM_from_WKB$function$
+;
+
+CREATE OR REPLACE FUNCTION public.st_geomfromwkb(bytea, integer)
+ RETURNS geometry
+ LANGUAGE sql
+ IMMUTABLE PARALLEL SAFE STRICT COST 50
+AS $function$SELECT public.ST_SetSRID(public.ST_GeomFromWKB($1), $2)$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.st_gmltosql(text, integer)
@@ -7965,6 +9259,13 @@ CREATE OR REPLACE FUNCTION public.st_interpolatepoint(line geometry, point geome
 AS '$libdir/postgis-3', $function$ST_InterpolatePoint$function$
 ;
 
+CREATE OR REPLACE FUNCTION public.st_intersection(geography, geography)
+ RETURNS geography
+ LANGUAGE sql
+ IMMUTABLE PARALLEL SAFE STRICT
+AS $function$SELECT public.geography(public.ST_Transform(public.ST_Intersection(public.ST_Transform(public.geometry($1), public._ST_BestSRID($1, $2)), public.ST_Transform(public.geometry($2), public._ST_BestSRID($1, $2))), public.ST_SRID($1)))$function$
+;
+
 CREATE OR REPLACE FUNCTION public.st_intersection(geom1 geometry, geom2 geometry, gridsize double precision DEFAULT '-1'::integer)
  RETURNS geometry
  LANGUAGE c
@@ -7979,20 +9280,6 @@ CREATE OR REPLACE FUNCTION public.st_intersection(text, text)
 AS $function$ SELECT public.ST_Intersection($1::public.geometry, $2::public.geometry);  $function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_intersection(geography, geography)
- RETURNS geography
- LANGUAGE sql
- IMMUTABLE PARALLEL SAFE STRICT
-AS $function$SELECT public.geography(public.ST_Transform(public.ST_Intersection(public.ST_Transform(public.geometry($1), public._ST_BestSRID($1, $2)), public.ST_Transform(public.geometry($2), public._ST_BestSRID($1, $2))), public.ST_SRID($1)))$function$
-;
-
-CREATE OR REPLACE FUNCTION public.st_intersects(geom1 geometry, geom2 geometry)
- RETURNS boolean
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT COST 10000 SUPPORT postgis_index_supportfn
-AS '$libdir/postgis-3', $function$ST_Intersects$function$
-;
-
 CREATE OR REPLACE FUNCTION public.st_intersects(text, text)
  RETURNS boolean
  LANGUAGE sql
@@ -8005,6 +9292,13 @@ CREATE OR REPLACE FUNCTION public.st_intersects(geog1 geography, geog2 geography
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 10000 SUPPORT postgis_index_supportfn
 AS '$libdir/postgis-3', $function$geography_intersects$function$
+;
+
+CREATE OR REPLACE FUNCTION public.st_intersects(geom1 geometry, geom2 geometry)
+ RETURNS boolean
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT COST 10000 SUPPORT postgis_index_supportfn
+AS '$libdir/postgis-3', $function$ST_Intersects$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.st_isclosed(geometry)
@@ -8102,13 +9396,6 @@ CREATE OR REPLACE FUNCTION public.st_isvalidtrajectory(geometry)
 AS '$libdir/postgis-3', $function$ST_IsValidTrajectory$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_length(geog geography, use_spheroid boolean DEFAULT true)
- RETURNS double precision
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT COST 500
-AS '$libdir/postgis-3', $function$geography_length$function$
-;
-
 CREATE OR REPLACE FUNCTION public.st_length(text)
  RETURNS double precision
  LANGUAGE sql
@@ -8121,6 +9408,13 @@ CREATE OR REPLACE FUNCTION public.st_length(geometry)
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 50
 AS '$libdir/postgis-3', $function$LWGEOM_length2d_linestring$function$
+;
+
+CREATE OR REPLACE FUNCTION public.st_length(geog geography, use_spheroid boolean DEFAULT true)
+ RETURNS double precision
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT COST 500
+AS '$libdir/postgis-3', $function$geography_length$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.st_length2d(geometry)
@@ -8316,17 +9610,6 @@ CREATE OR REPLACE FUNCTION public.st_linefrommultipoint(geometry)
 AS '$libdir/postgis-3', $function$LWGEOM_line_from_mpoint$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_linefromtext(text, integer)
- RETURNS geometry
- LANGUAGE sql
- IMMUTABLE PARALLEL SAFE STRICT COST 500
-AS $function$
-	SELECT CASE WHEN public.geometrytype(public.ST_GeomFromText($1, $2)) = 'LINESTRING'
-	THEN public.ST_GeomFromText($1,$2)
-	ELSE NULL END
-	$function$
-;
-
 CREATE OR REPLACE FUNCTION public.st_linefromtext(text)
  RETURNS geometry
  LANGUAGE sql
@@ -8334,6 +9617,17 @@ CREATE OR REPLACE FUNCTION public.st_linefromtext(text)
 AS $function$
 	SELECT CASE WHEN public.geometrytype(public.ST_GeomFromText($1)) = 'LINESTRING'
 	THEN public.ST_GeomFromText($1)
+	ELSE NULL END
+	$function$
+;
+
+CREATE OR REPLACE FUNCTION public.st_linefromtext(text, integer)
+ RETURNS geometry
+ LANGUAGE sql
+ IMMUTABLE PARALLEL SAFE STRICT COST 500
+AS $function$
+	SELECT CASE WHEN public.geometrytype(public.ST_GeomFromText($1, $2)) = 'LINESTRING'
+	THEN public.ST_GeomFromText($1,$2)
 	ELSE NULL END
 	$function$
 ;
@@ -8395,17 +9689,6 @@ CREATE OR REPLACE FUNCTION public.st_linemerge(geometry, boolean)
 AS '$libdir/postgis-3', $function$linemerge$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_linestringfromwkb(bytea)
- RETURNS geometry
- LANGUAGE sql
- IMMUTABLE PARALLEL SAFE STRICT COST 50
-AS $function$
-	SELECT CASE WHEN public.geometrytype(public.ST_GeomFromWKB($1)) = 'LINESTRING'
-	THEN public.ST_GeomFromWKB($1)
-	ELSE NULL END
-	$function$
-;
-
 CREATE OR REPLACE FUNCTION public.st_linestringfromwkb(bytea, integer)
  RETURNS geometry
  LANGUAGE sql
@@ -8413,6 +9696,17 @@ CREATE OR REPLACE FUNCTION public.st_linestringfromwkb(bytea, integer)
 AS $function$
 	SELECT CASE WHEN public.geometrytype(public.ST_GeomFromWKB($1, $2)) = 'LINESTRING'
 	THEN public.ST_GeomFromWKB($1, $2)
+	ELSE NULL END
+	$function$
+;
+
+CREATE OR REPLACE FUNCTION public.st_linestringfromwkb(bytea)
+ RETURNS geometry
+ LANGUAGE sql
+ IMMUTABLE PARALLEL SAFE STRICT COST 50
+AS $function$
+	SELECT CASE WHEN public.geometrytype(public.ST_GeomFromWKB($1)) = 'LINESTRING'
+	THEN public.ST_GeomFromWKB($1)
 	ELSE NULL END
 	$function$
 ;
@@ -8501,14 +9795,14 @@ CREATE OR REPLACE FUNCTION public.st_makepoint(double precision, double precisio
 AS '$libdir/postgis-3', $function$LWGEOM_makepoint$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_makepoint(double precision, double precision)
+CREATE OR REPLACE FUNCTION public.st_makepoint(double precision, double precision, double precision)
  RETURNS geometry
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 50
 AS '$libdir/postgis-3', $function$LWGEOM_makepoint$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_makepoint(double precision, double precision, double precision)
+CREATE OR REPLACE FUNCTION public.st_makepoint(double precision, double precision)
  RETURNS geometry
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 50
@@ -8522,14 +9816,14 @@ CREATE OR REPLACE FUNCTION public.st_makepointm(double precision, double precisi
 AS '$libdir/postgis-3', $function$LWGEOM_makepoint3dm$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_makepolygon(geometry)
+CREATE OR REPLACE FUNCTION public.st_makepolygon(geometry, geometry[])
  RETURNS geometry
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 50
 AS '$libdir/postgis-3', $function$LWGEOM_makepoly$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_makepolygon(geometry, geometry[])
+CREATE OR REPLACE FUNCTION public.st_makepolygon(geometry)
  RETURNS geometry
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 50
@@ -8599,18 +9893,6 @@ CREATE OR REPLACE FUNCTION public.st_minimumclearanceline(geometry)
 AS '$libdir/postgis-3', $function$ST_MinimumClearanceLine$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_mlinefromtext(text, integer)
- RETURNS geometry
- LANGUAGE sql
- IMMUTABLE PARALLEL SAFE STRICT COST 500
-AS $function$
-	SELECT CASE
-	WHEN public.geometrytype(public.ST_GeomFromText($1, $2)) = 'MULTILINESTRING'
-	THEN public.ST_GeomFromText($1,$2)
-	ELSE NULL END
-	$function$
-;
-
 CREATE OR REPLACE FUNCTION public.st_mlinefromtext(text)
  RETURNS geometry
  LANGUAGE sql
@@ -8622,13 +9904,14 @@ AS $function$
 	$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_mlinefromwkb(bytea)
+CREATE OR REPLACE FUNCTION public.st_mlinefromtext(text, integer)
  RETURNS geometry
  LANGUAGE sql
- IMMUTABLE PARALLEL SAFE STRICT COST 50
+ IMMUTABLE PARALLEL SAFE STRICT COST 500
 AS $function$
-	SELECT CASE WHEN public.geometrytype(public.ST_GeomFromWKB($1)) = 'MULTILINESTRING'
-	THEN public.ST_GeomFromWKB($1)
+	SELECT CASE
+	WHEN public.geometrytype(public.ST_GeomFromText($1, $2)) = 'MULTILINESTRING'
+	THEN public.ST_GeomFromText($1,$2)
 	ELSE NULL END
 	$function$
 ;
@@ -8644,13 +9927,13 @@ AS $function$
 	$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_mpointfromtext(text)
+CREATE OR REPLACE FUNCTION public.st_mlinefromwkb(bytea)
  RETURNS geometry
  LANGUAGE sql
- IMMUTABLE PARALLEL SAFE STRICT COST 500
+ IMMUTABLE PARALLEL SAFE STRICT COST 50
 AS $function$
-	SELECT CASE WHEN public.geometrytype(public.ST_GeomFromText($1)) = 'MULTIPOINT'
-	THEN public.ST_GeomFromText($1)
+	SELECT CASE WHEN public.geometrytype(public.ST_GeomFromWKB($1)) = 'MULTILINESTRING'
+	THEN public.ST_GeomFromWKB($1)
 	ELSE NULL END
 	$function$
 ;
@@ -8666,13 +9949,13 @@ AS $function$
 	$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_mpointfromwkb(bytea, integer)
+CREATE OR REPLACE FUNCTION public.st_mpointfromtext(text)
  RETURNS geometry
  LANGUAGE sql
- IMMUTABLE PARALLEL SAFE STRICT COST 50
+ IMMUTABLE PARALLEL SAFE STRICT COST 500
 AS $function$
-	SELECT CASE WHEN public.geometrytype(public.ST_GeomFromWKB($1, $2)) = 'MULTIPOINT'
-	THEN public.ST_GeomFromWKB($1, $2)
+	SELECT CASE WHEN public.geometrytype(public.ST_GeomFromText($1)) = 'MULTIPOINT'
+	THEN public.ST_GeomFromText($1)
 	ELSE NULL END
 	$function$
 ;
@@ -8688,13 +9971,13 @@ AS $function$
 	$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_mpolyfromtext(text, integer)
+CREATE OR REPLACE FUNCTION public.st_mpointfromwkb(bytea, integer)
  RETURNS geometry
  LANGUAGE sql
- IMMUTABLE PARALLEL SAFE STRICT COST 500
+ IMMUTABLE PARALLEL SAFE STRICT COST 50
 AS $function$
-	SELECT CASE WHEN public.geometrytype(public.ST_GeomFromText($1, $2)) = 'MULTIPOLYGON'
-	THEN public.ST_GeomFromText($1,$2)
+	SELECT CASE WHEN public.geometrytype(public.ST_GeomFromWKB($1, $2)) = 'MULTIPOINT'
+	THEN public.ST_GeomFromWKB($1, $2)
 	ELSE NULL END
 	$function$
 ;
@@ -8710,13 +9993,13 @@ AS $function$
 	$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_mpolyfromwkb(bytea, integer)
+CREATE OR REPLACE FUNCTION public.st_mpolyfromtext(text, integer)
  RETURNS geometry
  LANGUAGE sql
- IMMUTABLE PARALLEL SAFE STRICT COST 50
+ IMMUTABLE PARALLEL SAFE STRICT COST 500
 AS $function$
-	SELECT CASE WHEN public.geometrytype(public.ST_GeomFromWKB($1, $2)) = 'MULTIPOLYGON'
-	THEN public.ST_GeomFromWKB($1, $2)
+	SELECT CASE WHEN public.geometrytype(public.ST_GeomFromText($1, $2)) = 'MULTIPOLYGON'
+	THEN public.ST_GeomFromText($1,$2)
 	ELSE NULL END
 	$function$
 ;
@@ -8728,6 +10011,17 @@ CREATE OR REPLACE FUNCTION public.st_mpolyfromwkb(bytea)
 AS $function$
 	SELECT CASE WHEN public.geometrytype(public.ST_GeomFromWKB($1)) = 'MULTIPOLYGON'
 	THEN public.ST_GeomFromWKB($1)
+	ELSE NULL END
+	$function$
+;
+
+CREATE OR REPLACE FUNCTION public.st_mpolyfromwkb(bytea, integer)
+ RETURNS geometry
+ LANGUAGE sql
+ IMMUTABLE PARALLEL SAFE STRICT COST 50
+AS $function$
+	SELECT CASE WHEN public.geometrytype(public.ST_GeomFromWKB($1, $2)) = 'MULTIPOLYGON'
+	THEN public.ST_GeomFromWKB($1, $2)
 	ELSE NULL END
 	$function$
 ;
@@ -9194,11 +10488,11 @@ CREATE OR REPLACE FUNCTION public.st_reduceprecision(geom geometry, gridsize dou
 AS '$libdir/postgis-3', $function$ST_ReducePrecision$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_relate(geom1 geometry, geom2 geometry, text)
- RETURNS boolean
+CREATE OR REPLACE FUNCTION public.st_relate(geom1 geometry, geom2 geometry)
+ RETURNS text
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 10000
-AS '$libdir/postgis-3', $function$relate_pattern$function$
+AS '$libdir/postgis-3', $function$relate_full$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.st_relate(geom1 geometry, geom2 geometry, integer)
@@ -9208,11 +10502,11 @@ CREATE OR REPLACE FUNCTION public.st_relate(geom1 geometry, geom2 geometry, inte
 AS '$libdir/postgis-3', $function$relate_full$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_relate(geom1 geometry, geom2 geometry)
- RETURNS text
+CREATE OR REPLACE FUNCTION public.st_relate(geom1 geometry, geom2 geometry, text)
+ RETURNS boolean
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 10000
-AS '$libdir/postgis-3', $function$relate_full$function$
+AS '$libdir/postgis-3', $function$relate_pattern$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.st_relatematch(text, text)
@@ -9243,18 +10537,18 @@ CREATE OR REPLACE FUNCTION public.st_reverse(geometry)
 AS '$libdir/postgis-3', $function$LWGEOM_reverse$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_rotate(geometry, double precision, geometry)
- RETURNS geometry
- LANGUAGE sql
- IMMUTABLE PARALLEL SAFE STRICT COST 50
-AS $function$SELECT public.ST_Affine($1,  cos($2), -sin($2), 0,  sin($2),  cos($2), 0, 0, 0, 1, public.ST_X($3) - cos($2) * public.ST_X($3) + sin($2) * public.ST_Y($3), public.ST_Y($3) - sin($2) * public.ST_X($3) - cos($2) * public.ST_Y($3), 0)$function$
-;
-
 CREATE OR REPLACE FUNCTION public.st_rotate(geometry, double precision, double precision, double precision)
  RETURNS geometry
  LANGUAGE sql
  IMMUTABLE PARALLEL SAFE STRICT COST 50
 AS $function$SELECT public.ST_Affine($1,  cos($2), -sin($2), 0,  sin($2),  cos($2), 0, 0, 0, 1,	$3 - cos($2) * $3 + sin($2) * $4, $4 - sin($2) * $3 - cos($2) * $4, 0)$function$
+;
+
+CREATE OR REPLACE FUNCTION public.st_rotate(geometry, double precision, geometry)
+ RETURNS geometry
+ LANGUAGE sql
+ IMMUTABLE PARALLEL SAFE STRICT COST 50
+AS $function$SELECT public.ST_Affine($1,  cos($2), -sin($2), 0,  sin($2),  cos($2), 0, 0, 0, 1, public.ST_X($3) - cos($2) * public.ST_X($3) + sin($2) * public.ST_Y($3), public.ST_Y($3) - sin($2) * public.ST_X($3) - cos($2) * public.ST_Y($3), 0)$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.st_rotate(geometry, double precision)
@@ -9299,18 +10593,18 @@ CREATE OR REPLACE FUNCTION public.st_scale(geometry, geometry, origin geometry)
 AS '$libdir/postgis-3', $function$ST_Scale$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_scale(geometry, double precision, double precision, double precision)
- RETURNS geometry
- LANGUAGE sql
- IMMUTABLE PARALLEL SAFE STRICT COST 50
-AS $function$SELECT public.ST_Scale($1, public.ST_MakePoint($2, $3, $4))$function$
-;
-
 CREATE OR REPLACE FUNCTION public.st_scale(geometry, double precision, double precision)
  RETURNS geometry
  LANGUAGE sql
  IMMUTABLE PARALLEL SAFE STRICT COST 50
 AS $function$SELECT public.ST_Scale($1, $2, $3, 1)$function$
+;
+
+CREATE OR REPLACE FUNCTION public.st_scale(geometry, double precision, double precision, double precision)
+ RETURNS geometry
+ LANGUAGE sql
+ IMMUTABLE PARALLEL SAFE STRICT COST 50
+AS $function$SELECT public.ST_Scale($1, public.ST_MakePoint($2, $3, $4))$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.st_scroll(geometry, geometry)
@@ -9383,14 +10677,14 @@ CREATE OR REPLACE FUNCTION public.st_shortestline(geom1 geometry, geom2 geometry
 AS '$libdir/postgis-3', $function$LWGEOM_shortestline2d$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_simplify(geometry, double precision)
+CREATE OR REPLACE FUNCTION public.st_simplify(geometry, double precision, boolean)
  RETURNS geometry
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 50
 AS '$libdir/postgis-3', $function$LWGEOM_simplify2d$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_simplify(geometry, double precision, boolean)
+CREATE OR REPLACE FUNCTION public.st_simplify(geometry, double precision)
  RETURNS geometry
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 50
@@ -9474,17 +10768,17 @@ CREATE OR REPLACE FUNCTION public.st_squaregrid(size double precision, bounds ge
 AS '$libdir/postgis-3', $function$ST_ShapeGrid$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_srid(geog geography)
- RETURNS integer
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT COST 50
-AS '$libdir/postgis-3', $function$LWGEOM_get_srid$function$
-;
-
 CREATE OR REPLACE FUNCTION public.st_srid(geom geometry)
  RETURNS integer
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT
+AS '$libdir/postgis-3', $function$LWGEOM_get_srid$function$
+;
+
+CREATE OR REPLACE FUNCTION public.st_srid(geog geography)
+ RETURNS integer
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT COST 50
 AS '$libdir/postgis-3', $function$LWGEOM_get_srid$function$
 ;
 
@@ -9550,6 +10844,14 @@ CREATE OR REPLACE FUNCTION public.st_touches(geom1 geometry, geom2 geometry)
 AS '$libdir/postgis-3', $function$touches$function$
 ;
 
+CREATE OR REPLACE FUNCTION public.st_transform(geom geometry, from_proj text, to_srid integer)
+ RETURNS geometry
+ LANGUAGE sql
+ IMMUTABLE PARALLEL SAFE STRICT COST 10000
+AS $function$SELECT public.postgis_transform_geometry($1, $2, proj4text, $3)
+	FROM spatial_ref_sys WHERE srid=$3;$function$
+;
+
 CREATE OR REPLACE FUNCTION public.st_transform(geometry, integer)
  RETURNS geometry
  LANGUAGE c
@@ -9565,14 +10867,6 @@ AS $function$SELECT public.postgis_transform_geometry($1, proj4text, $2, 0)
 	FROM spatial_ref_sys WHERE srid=public.ST_SRID($1);$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_transform(geom geometry, from_proj text, to_srid integer)
- RETURNS geometry
- LANGUAGE sql
- IMMUTABLE PARALLEL SAFE STRICT COST 10000
-AS $function$SELECT public.postgis_transform_geometry($1, $2, proj4text, $3)
-	FROM spatial_ref_sys WHERE srid=$3;$function$
-;
-
 CREATE OR REPLACE FUNCTION public.st_transform(geom geometry, from_proj text, to_proj text)
  RETURNS geometry
  LANGUAGE sql
@@ -9580,18 +10874,18 @@ CREATE OR REPLACE FUNCTION public.st_transform(geom geometry, from_proj text, to
 AS $function$SELECT public.postgis_transform_geometry($1, $2, $3, 0)$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_translate(geometry, double precision, double precision)
- RETURNS geometry
- LANGUAGE sql
- IMMUTABLE PARALLEL SAFE STRICT COST 50
-AS $function$SELECT public.ST_Translate($1, $2, $3, 0)$function$
-;
-
 CREATE OR REPLACE FUNCTION public.st_translate(geometry, double precision, double precision, double precision)
  RETURNS geometry
  LANGUAGE sql
  IMMUTABLE PARALLEL SAFE STRICT COST 50
 AS $function$SELECT public.ST_Affine($1, 1, 0, 0, 0, 1, 0, 0, 0, 1, $2, $3, $4)$function$
+;
+
+CREATE OR REPLACE FUNCTION public.st_translate(geometry, double precision, double precision)
+ RETURNS geometry
+ LANGUAGE sql
+ IMMUTABLE PARALLEL SAFE STRICT COST 50
+AS $function$SELECT public.ST_Translate($1, $2, $3, 0)$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.st_transscale(geometry, double precision, double precision, double precision, double precision)
@@ -9623,14 +10917,14 @@ CREATE OR REPLACE FUNCTION public.st_union(geometry[])
 AS '$libdir/postgis-3', $function$pgis_union_geometry_array$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_union(geom1 geometry, geom2 geometry, gridsize double precision)
+CREATE OR REPLACE FUNCTION public.st_union(geom1 geometry, geom2 geometry)
  RETURNS geometry
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 10000
 AS '$libdir/postgis-3', $function$ST_Union$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.st_union(geom1 geometry, geom2 geometry)
+CREATE OR REPLACE FUNCTION public.st_union(geom1 geometry, geom2 geometry, gridsize double precision)
  RETURNS geometry
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT COST 10000
@@ -9784,6 +11078,13 @@ CREATE OR REPLACE FUNCTION public.strict_word_similarity_op(text, text)
 AS '$libdir/pg_trgm', $function$strict_word_similarity_op$function$
 ;
 
+CREATE OR REPLACE FUNCTION public.subvector(vector, integer, integer)
+ RETURNS vector
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT
+AS '$libdir/vector', $function$subvector$function$
+;
+
 CREATE OR REPLACE FUNCTION public.subvector(halfvec, integer, integer)
  RETURNS halfvec
  LANGUAGE c
@@ -9791,11 +11092,72 @@ CREATE OR REPLACE FUNCTION public.subvector(halfvec, integer, integer)
 AS '$libdir/vector', $function$halfvec_subvector$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.subvector(vector, integer, integer)
- RETURNS vector
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/vector', $function$subvector$function$
+CREATE OR REPLACE FUNCTION public.sync_canonical_auth_account()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE account_id uuid; display_label text;
+BEGIN
+  -- 1. Try finding an existing binding for this provider_user_id
+  SELECT identity.user_id INTO account_id FROM public.auth_identities AS identity
+    WHERE identity.provider='supabase' AND identity.provider_user_id=NEW.id::text FOR UPDATE;
+
+  -- 2. If no binding exists, check if a canonical account exists with the same email
+  IF account_id IS NULL AND NULLIF(NEW.email, '') IS NOT NULL THEN
+    SELECT account.id INTO account_id FROM public.users AS account
+    WHERE account.email = NEW.email AND account.deleted_at IS NULL
+    LIMIT 1;
+
+    IF account_id IS NOT NULL THEN
+      INSERT INTO public.auth_identities (user_id, provider, provider_user_id)
+      VALUES (account_id, 'supabase', NEW.id::text)
+      ON CONFLICT (provider, provider_user_id) DO NOTHING;
+    END IF;
+  END IF;
+
+  display_label := COALESCE(NULLIF(NEW.raw_user_meta_data->>'display_name',''),
+    NULLIF(NEW.raw_user_meta_data->>'full_name',''),'Gurudevi User');
+
+  -- 3. If still no account, insert without explicit id so default new_edlove_account_id() generates UUIDv8
+  IF account_id IS NULL THEN
+    INSERT INTO public.users (email,phone,full_name,display_name,first_name,last_name,username,
+      avatar_url,is_anonymous,identity_state)
+    VALUES (NULLIF(NEW.email,''),NULLIF(to_jsonb(NEW)->>'phone',''),display_label,display_label,
+      NULLIF(NEW.raw_user_meta_data->>'first_name',''),NULLIF(NEW.raw_user_meta_data->>'last_name',''),
+      NULLIF(NEW.raw_user_meta_data->>'username',''),NEW.raw_user_meta_data->>'avatar_url',
+      COALESCE((to_jsonb(NEW)->>'is_anonymous')::boolean,false),'anonymous')
+    RETURNING id INTO account_id;
+
+    INSERT INTO public.auth_identities (user_id, provider, provider_user_id)
+    VALUES (account_id, 'supabase', NEW.id::text)
+    ON CONFLICT (provider, provider_user_id) DO NOTHING;
+  END IF;
+
+  -- 4. Sync profile attributes to the canonical user
+  UPDATE public.users AS account SET
+    email = COALESCE(NULLIF(NEW.email, ''), account.email),
+    phone = COALESCE(NULLIF(to_jsonb(NEW)->>'phone', ''), account.phone),
+    display_name = COALESCE(NULLIF(NEW.raw_user_meta_data->>'display_name', ''), account.display_name),
+    full_name = COALESCE(NULLIF(NEW.raw_user_meta_data->>'full_name', ''), account.full_name),
+    first_name = COALESCE(NULLIF(NEW.raw_user_meta_data->>'first_name', ''), account.first_name),
+    last_name = COALESCE(NULLIF(NEW.raw_user_meta_data->>'last_name', ''), account.last_name),
+    username = COALESCE(NULLIF(NEW.raw_user_meta_data->>'username', ''), account.username),
+    avatar_url = COALESCE(NEW.raw_user_meta_data->>'avatar_url', account.avatar_url),
+    is_anonymous = COALESCE((to_jsonb(NEW)->>'is_anonymous')::boolean, false),
+    identity_state = CASE WHEN COALESCE((to_jsonb(NEW)->>'is_anonymous')::boolean, false) THEN 'anonymous'
+      ELSE COALESCE(NULLIF(account.identity_state, 'anonymous'), 'onboarded') END,
+    updated_at = now()
+  WHERE account.id = account_id AND account.deleted_at IS NULL;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Canonical account is unavailable' USING ERRCODE = '28000';
+  END IF;
+
+  RETURN NEW;
+END;
+$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.sync_membership_for_official_school_bond()
@@ -9849,6 +11211,28 @@ CREATE OR REPLACE FUNCTION public.text(geometry)
 AS '$libdir/postgis-3', $function$LWGEOM_to_text$function$
 ;
 
+CREATE OR REPLACE FUNCTION public.touch_academic_lifecycle_updated_at()
+ RETURNS trigger
+ LANGUAGE plpgsql
+AS $function$
+BEGIN
+  NEW.updated_at = now();
+  RETURN NEW;
+END;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.touch_external_effect_intent_updated_at()
+ RETURNS trigger
+ LANGUAGE plpgsql
+AS $function$
+begin
+  new.updated_at := now();
+  return new;
+end;
+$function$
+;
+
 CREATE OR REPLACE FUNCTION public.touch_my_device_account(p_device_id uuid, p_account_id uuid DEFAULT NULL::uuid)
  RETURNS TABLE(device_id uuid, install_id text, is_trusted boolean, model_name text, os_version text, platform text, last_seen_at timestamp with time zone, last_accessed_at timestamp with time zone, linked_account_id uuid)
  LANGUAGE plpgsql
@@ -9899,6 +11283,28 @@ END;
 $function$
 ;
 
+CREATE OR REPLACE FUNCTION public.touch_omnichannel_authority_updated_at()
+ RETURNS trigger
+ LANGUAGE plpgsql
+AS $function$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.touch_operation_receipt_updated_at()
+ RETURNS trigger
+ LANGUAGE plpgsql
+AS $function$
+begin
+  new.updated_at := now();
+  return new;
+end;
+$function$
+;
+
 CREATE OR REPLACE FUNCTION public.touch_user_workspace_layout_updated_at()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -9906,6 +11312,17 @@ AS $function$
 begin
     new.updated_at := now();
     return new;
+end;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.touch_workspace_mutation_receipt_updated_at()
+ RETURNS trigger
+ LANGUAGE plpgsql
+AS $function$
+begin
+  new.updated_at := now();
+  return new;
 end;
 $function$
 ;
@@ -9994,6 +11411,20 @@ AS $function$
 BEGIN
     NEW.updated_at = now();
     RETURN NEW;
+END;
+$function$
+;
+
+CREATE OR REPLACE FUNCTION public.updategeometrysrid(character varying, character varying, integer)
+ RETURNS text
+ LANGUAGE plpgsql
+ STRICT
+AS $function$
+DECLARE
+	ret  text;
+BEGIN
+	SELECT public.UpdateGeometrySRID('','',$1,$2,$3) into ret;
+	RETURN ret;
 END;
 $function$
 ;
@@ -10105,20 +11536,6 @@ END;
 $function$
 ;
 
-CREATE OR REPLACE FUNCTION public.updategeometrysrid(character varying, character varying, integer)
- RETURNS text
- LANGUAGE plpgsql
- STRICT
-AS $function$
-DECLARE
-	ret  text;
-BEGIN
-	SELECT public.UpdateGeometrySRID('','',$1,$2,$3) into ret;
-	RETURN ret;
-END;
-$function$
-;
-
 CREATE OR REPLACE FUNCTION public.upsert_student_potential_analysis(p_student_id uuid, p_classroom_id uuid, p_cognitive_flow integer, p_emotional_resonance integer, p_social_weaving integer, p_creative_spark integer, p_practical_mastery integer, p_silver_lining text)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -10133,7 +11550,7 @@ BEGIN
         silver_lining
     )
     VALUES (
-        p_student_id, auth.uid(), p_classroom_id,
+        p_student_id, public.get_my_id(), p_classroom_id,
         p_cognitive_flow, p_emotional_resonance, p_social_weaving, p_creative_spark, p_practical_mastery,
         p_silver_lining
     )
@@ -10223,18 +11640,18 @@ CREATE OR REPLACE FUNCTION public.vector_concat(vector, vector)
 AS '$libdir/vector', $function$vector_concat$function$
 ;
 
-CREATE OR REPLACE FUNCTION public.vector_dims(vector)
- RETURNS integer
- LANGUAGE c
- IMMUTABLE PARALLEL SAFE STRICT
-AS '$libdir/vector', $function$vector_dims$function$
-;
-
 CREATE OR REPLACE FUNCTION public.vector_dims(halfvec)
  RETURNS integer
  LANGUAGE c
  IMMUTABLE PARALLEL SAFE STRICT
 AS '$libdir/vector', $function$halfvec_vector_dims$function$
+;
+
+CREATE OR REPLACE FUNCTION public.vector_dims(vector)
+ RETURNS integer
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT
+AS '$libdir/vector', $function$vector_dims$function$
 ;
 
 CREATE OR REPLACE FUNCTION public.vector_eq(vector, vector)
@@ -10413,6 +11830,22 @@ AS '$libdir/pg_trgm', $function$word_similarity_op$function$
 ;
 
 -- ─── Tables ───
+CREATE TABLE public."academic_cycle_leadership_assignments" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "school_id" uuid NOT NULL,
+    "academic_cycle_id" uuid NOT NULL,
+    "assignee_id" uuid NOT NULL,
+    "role" text NOT NULL,
+    "section_id" uuid,
+    "grade_level_id" uuid,
+    "effective_from" timestamp with time zone NOT NULL,
+    "effective_to" timestamp with time zone,
+    "status" text DEFAULT 'active'::text NOT NULL,
+    "created_by" uuid,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
 CREATE TABLE public."academic_cycles" (
     "id" uuid DEFAULT gen_random_uuid() NOT NULL,
     "school_id" uuid NOT NULL,
@@ -10420,7 +11853,63 @@ CREATE TABLE public."academic_cycles" (
     "start_date" date NOT NULL,
     "end_date" date NOT NULL,
     "is_current" boolean DEFAULT false,
-    "created_at" timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL
+    "created_at" timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL,
+    "starts_at" timestamp with time zone NOT NULL,
+    "ends_at" timestamp with time zone NOT NULL,
+    "status" text DEFAULT 'planned'::text NOT NULL,
+    "created_by" uuid,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."academic_grade_levels" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "section_id" uuid NOT NULL,
+    "school_id" uuid NOT NULL,
+    "grade_number" integer NOT NULL,
+    "label" text,
+    "created_by" uuid,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."academic_subjects" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "school_id" uuid NOT NULL,
+    "code" text NOT NULL,
+    "name" text NOT NULL,
+    "name_si" text,
+    "name_ta" text,
+    "is_active" boolean DEFAULT true NOT NULL,
+    "created_by" uuid,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."academic_terms" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "academic_cycle_id" uuid NOT NULL,
+    "name" text NOT NULL,
+    "term_kind" text DEFAULT 'term'::text NOT NULL,
+    "sequence" integer NOT NULL,
+    "starts_at" timestamp with time zone NOT NULL,
+    "ends_at" timestamp with time zone NOT NULL,
+    "created_by" uuid,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."account_deletion_requests" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "policy_version" text DEFAULT 'prelaunch-draft-2026-09-01'::text NOT NULL,
+    "status" text DEFAULT 'pending_verification'::text NOT NULL,
+    "requested_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "verification_completed_at" timestamp with time zone,
+    "scheduled_for" timestamp with time zone,
+    "cancelled_at" timestamp with time zone,
+    "completed_at" timestamp with time zone,
+    "blocker_code" text
 );
 
 CREATE TABLE public."accounts" (
@@ -10435,10 +11924,298 @@ CREATE TABLE public."accounts" (
     "updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 
+CREATE TABLE public."ad_reward_transactions" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "provider" text DEFAULT 'admob'::text NOT NULL,
+    "transaction_id" text NOT NULL,
+    "ad_unit_id" text,
+    "reward_amount" integer DEFAULT 10 NOT NULL,
+    "verified" boolean DEFAULT false NOT NULL,
+    "signature" text,
+    "metadata" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
 CREATE TABLE public."ai_messages" (
     "id" uuid DEFAULT gen_random_uuid() NOT NULL,
-    "thread_id" text NOT NULL,
     "user_id" uuid NOT NULL,
+    "thread_id" text NOT NULL,
+    "role" text NOT NULL,
+    "content" text NOT NULL,
+    "privacy_mode" text DEFAULT 'saved'::text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."ai_messages_2024_m01" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "thread_id" text NOT NULL,
+    "role" text NOT NULL,
+    "content" text NOT NULL,
+    "privacy_mode" text DEFAULT 'saved'::text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."ai_messages_2024_m02" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "thread_id" text NOT NULL,
+    "role" text NOT NULL,
+    "content" text NOT NULL,
+    "privacy_mode" text DEFAULT 'saved'::text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."ai_messages_2024_m03" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "thread_id" text NOT NULL,
+    "role" text NOT NULL,
+    "content" text NOT NULL,
+    "privacy_mode" text DEFAULT 'saved'::text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."ai_messages_2024_m04" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "thread_id" text NOT NULL,
+    "role" text NOT NULL,
+    "content" text NOT NULL,
+    "privacy_mode" text DEFAULT 'saved'::text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."ai_messages_2024_m05" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "thread_id" text NOT NULL,
+    "role" text NOT NULL,
+    "content" text NOT NULL,
+    "privacy_mode" text DEFAULT 'saved'::text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."ai_messages_2024_m06" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "thread_id" text NOT NULL,
+    "role" text NOT NULL,
+    "content" text NOT NULL,
+    "privacy_mode" text DEFAULT 'saved'::text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."ai_messages_2024_m07" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "thread_id" text NOT NULL,
+    "role" text NOT NULL,
+    "content" text NOT NULL,
+    "privacy_mode" text DEFAULT 'saved'::text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."ai_messages_2024_m08" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "thread_id" text NOT NULL,
+    "role" text NOT NULL,
+    "content" text NOT NULL,
+    "privacy_mode" text DEFAULT 'saved'::text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."ai_messages_2024_m09" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "thread_id" text NOT NULL,
+    "role" text NOT NULL,
+    "content" text NOT NULL,
+    "privacy_mode" text DEFAULT 'saved'::text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."ai_messages_2024_m10" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "thread_id" text NOT NULL,
+    "role" text NOT NULL,
+    "content" text NOT NULL,
+    "privacy_mode" text DEFAULT 'saved'::text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."ai_messages_2024_m11" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "thread_id" text NOT NULL,
+    "role" text NOT NULL,
+    "content" text NOT NULL,
+    "privacy_mode" text DEFAULT 'saved'::text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."ai_messages_2024_m12" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "thread_id" text NOT NULL,
+    "role" text NOT NULL,
+    "content" text NOT NULL,
+    "privacy_mode" text DEFAULT 'saved'::text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."ai_messages_2025_m01" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "thread_id" text NOT NULL,
+    "role" text NOT NULL,
+    "content" text NOT NULL,
+    "privacy_mode" text DEFAULT 'saved'::text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."ai_messages_2025_m02" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "thread_id" text NOT NULL,
+    "role" text NOT NULL,
+    "content" text NOT NULL,
+    "privacy_mode" text DEFAULT 'saved'::text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."ai_messages_2025_m03" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "thread_id" text NOT NULL,
+    "role" text NOT NULL,
+    "content" text NOT NULL,
+    "privacy_mode" text DEFAULT 'saved'::text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."ai_messages_2025_m04" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "thread_id" text NOT NULL,
+    "role" text NOT NULL,
+    "content" text NOT NULL,
+    "privacy_mode" text DEFAULT 'saved'::text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."ai_messages_2025_m05" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "thread_id" text NOT NULL,
+    "role" text NOT NULL,
+    "content" text NOT NULL,
+    "privacy_mode" text DEFAULT 'saved'::text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."ai_messages_2025_m06" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "thread_id" text NOT NULL,
+    "role" text NOT NULL,
+    "content" text NOT NULL,
+    "privacy_mode" text DEFAULT 'saved'::text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."ai_messages_2025_m07" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "thread_id" text NOT NULL,
+    "role" text NOT NULL,
+    "content" text NOT NULL,
+    "privacy_mode" text DEFAULT 'saved'::text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."ai_messages_2025_m08" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "thread_id" text NOT NULL,
+    "role" text NOT NULL,
+    "content" text NOT NULL,
+    "privacy_mode" text DEFAULT 'saved'::text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."ai_messages_2025_m09" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "thread_id" text NOT NULL,
+    "role" text NOT NULL,
+    "content" text NOT NULL,
+    "privacy_mode" text DEFAULT 'saved'::text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."ai_messages_2025_m10" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "thread_id" text NOT NULL,
+    "role" text NOT NULL,
+    "content" text NOT NULL,
+    "privacy_mode" text DEFAULT 'saved'::text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."ai_messages_2025_m11" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "thread_id" text NOT NULL,
+    "role" text NOT NULL,
+    "content" text NOT NULL,
+    "privacy_mode" text DEFAULT 'saved'::text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."ai_messages_2025_m12" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "thread_id" text NOT NULL,
+    "role" text NOT NULL,
+    "content" text NOT NULL,
+    "privacy_mode" text DEFAULT 'saved'::text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."ai_messages_default" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "thread_id" text NOT NULL,
     "role" text NOT NULL,
     "content" text NOT NULL,
     "privacy_mode" text DEFAULT 'saved'::text NOT NULL,
@@ -10447,13 +12224,93 @@ CREATE TABLE public."ai_messages" (
 );
 
 CREATE TABLE public."announcements" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "school_id" uuid NOT NULL,
     "author_id" uuid,
     "title" text NOT NULL,
     "content" text NOT NULL,
     "is_pinned" boolean DEFAULT false,
-    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "audience_scope" text DEFAULT 'school'::text NOT NULL,
+    "grade_class_id" uuid,
+    "status" text DEFAULT 'sent'::text NOT NULL,
+    "send_at" timestamp with time zone,
+    "sent_at" timestamp with time zone,
+    "calendar_event_id" uuid,
+    "held_by_mode" text,
+    "drafted_in_quiet_hours" boolean DEFAULT false NOT NULL,
+    "override_reason" text,
+    "overridden_by" uuid,
+    "overridden_at" timestamp with time zone,
+    "schedule_version" integer DEFAULT 0 NOT NULL,
+    "recipient_count" integer,
+    "failure_code" text,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."api_command_audit" (
+    "operation_id" uuid NOT NULL,
+    "account_id" uuid NOT NULL,
+    "bond_id" uuid NOT NULL,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "capacity" text NOT NULL,
+    "capability" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text NOT NULL,
+    "channel" text NOT NULL,
+    "agent_key" text,
+    "grant_id" uuid,
+    "run_id" uuid,
+    "recorded_at" timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
+    "chain_sequence" bigint NOT NULL,
+    "previous_hash" text,
+    "entry_hash" text NOT NULL
+);
+
+CREATE TABLE public."api_command_denials" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid NOT NULL,
+    "bond_id" uuid NOT NULL,
+    "capability" text NOT NULL,
+    "channel" text NOT NULL,
+    "agent_key" text,
+    "grant_id" uuid,
+    "run_id" uuid,
+    "recorded_at" timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
+    "chain_sequence" bigint NOT NULL,
+    "previous_hash" text,
+    "entry_hash" text NOT NULL
+);
+
+CREATE TABLE public."api_rate_limit_buckets" (
+    "bucket_key" text NOT NULL,
+    "count" integer NOT NULL,
+    "reset_at" timestamp with time zone NOT NULL
+);
+
+CREATE TABLE public."api_request_budgets" (
+    "account_id" uuid NOT NULL,
+    "window_start" timestamp with time zone NOT NULL,
+    "used" integer NOT NULL
+);
+
+CREATE TABLE public."api_sensitive_reads" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid NOT NULL,
+    "bond_id" uuid NOT NULL,
+    "capability" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text NOT NULL,
+    "reason" text NOT NULL,
+    "channel" text NOT NULL,
+    "agent_key" text,
+    "grant_id" uuid,
+    "run_id" uuid,
+    "recorded_at" timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
+    "chain_sequence" bigint NOT NULL,
+    "previous_hash" text,
+    "entry_hash" text NOT NULL
 );
 
 CREATE TABLE public."app_config" (
@@ -10463,7 +12320,7 @@ CREATE TABLE public."app_config" (
 );
 
 CREATE TABLE public."assignments" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "classroom_id" uuid NOT NULL,
     "lesson_id" uuid,
     "title" text NOT NULL,
@@ -10482,8 +12339,26 @@ CREATE TABLE public."attendance" (
     "idempotency_key" text DEFAULT gen_random_uuid()
 );
 
+CREATE TABLE public."attendance_sessions" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "daily_attendance_id" uuid NOT NULL,
+    "school_id" uuid NOT NULL,
+    "academic_cycle_id" uuid NOT NULL,
+    "grade_class_id" uuid NOT NULL,
+    "term_id" uuid,
+    "student_id" uuid NOT NULL,
+    "teacher_id" uuid,
+    "subject_id" uuid,
+    "session_kind" text NOT NULL,
+    "session_at" timestamp with time zone NOT NULL,
+    "status" text NOT NULL,
+    "recorded_by" uuid NOT NULL,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
 CREATE TABLE public."audit_log" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "action" text NOT NULL,
     "actor_id" uuid,
     "target_user_id" uuid,
@@ -10508,7 +12383,7 @@ CREATE TABLE public."audit_logs" (
 );
 
 CREATE TABLE public."auth_identities" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "user_id" uuid NOT NULL,
     "provider" text NOT NULL,
     "provider_user_id" text NOT NULL,
@@ -10525,7 +12400,11 @@ CREATE TABLE public."bonds" (
     "capacity" text NOT NULL,
     "metadata" jsonb DEFAULT '{}'::jsonb,
     "created_at" timestamp with time zone DEFAULT now() NOT NULL,
-    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "status" text DEFAULT 'active'::text NOT NULL,
+    "valid_from" timestamp with time zone DEFAULT now() NOT NULL,
+    "valid_until" timestamp with time zone,
+    "citizenship" text NOT NULL
 );
 
 CREATE TABLE public."budgets" (
@@ -10547,6 +12426,170 @@ CREATE TABLE public."calendar_events" (
     "end_date" timestamp with time zone,
     "is_public" boolean DEFAULT true NOT NULL,
     "created_by" uuid,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "grade_class_id" uuid,
+    "notice_lead_days" integer,
+    "description" text
+);
+
+CREATE TABLE public."channel_ai_proposals" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "channel_identity_id" uuid,
+    "media_job_id" uuid,
+    "capability" text NOT NULL,
+    "proposal_ref" text NOT NULL,
+    "payload_fingerprint" text NOT NULL,
+    "status" text NOT NULL,
+    "expires_at" timestamp with time zone NOT NULL,
+    "confirmed_at" timestamp with time zone,
+    "last_error_code" text,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."channel_consent_grants" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid NOT NULL,
+    "channel_identity_id" uuid NOT NULL,
+    "purpose" text NOT NULL,
+    "capabilities" ARRAY NOT NULL,
+    "resource_scope" jsonb DEFAULT '{}'::jsonb NOT NULL,
+    "status" text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "revoked_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."channel_delegations" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid NOT NULL,
+    "agent_key" text NOT NULL,
+    "capabilities" ARRAY NOT NULL,
+    "resource_scope" jsonb DEFAULT '{}'::jsonb NOT NULL,
+    "status" text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "revoked_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."channel_delivery_intents" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "provider" text NOT NULL,
+    "channel_identity_id" uuid,
+    "endpoint_kind" text NOT NULL,
+    "operation_id" uuid,
+    "capability" text NOT NULL,
+    "delegation_agent_key" text,
+    "resource_scope" jsonb DEFAULT '{}'::jsonb NOT NULL,
+    "idempotency_key" uuid NOT NULL,
+    "payload_ref" text NOT NULL,
+    "status" text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "attempts" integer DEFAULT 0 NOT NULL,
+    "locked_until" timestamp with time zone,
+    "provider_message_id" text,
+    "accepted_at" timestamp with time zone,
+    "delivered_at" timestamp with time zone,
+    "last_error_code" text,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."channel_identities" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "provider" text NOT NULL,
+    "external_subject_key" text NOT NULL,
+    "state" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb NOT NULL,
+    "confirmed_at" timestamp with time zone,
+    "revoked_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."channel_ingress_events" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "provider" text NOT NULL,
+    "provider_event_id" text NOT NULL,
+    "replay_key" text NOT NULL,
+    "channel_identity_id" uuid,
+    "endpoint_kind" text NOT NULL,
+    "payload_kind" text NOT NULL,
+    "verification_ref" text NOT NULL,
+    "payload_fingerprint" text NOT NULL,
+    "correlation_id" uuid NOT NULL,
+    "received_at" timestamp with time zone NOT NULL,
+    "status" text NOT NULL,
+    "processed_at" timestamp with time zone,
+    "last_error_code" text,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."channel_link_attempts" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid NOT NULL,
+    "provider" text NOT NULL,
+    "channel_identity_id" uuid,
+    "nonce_hash" text NOT NULL,
+    "purpose" text NOT NULL,
+    "state" text NOT NULL,
+    "expires_at" timestamp with time zone NOT NULL,
+    "consumed_at" timestamp with time zone,
+    "revoked_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."channel_media_jobs" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "ingress_event_id" uuid NOT NULL,
+    "account_id" uuid,
+    "channel_identity_id" uuid,
+    "media_kind" text NOT NULL,
+    "storage_ref" text NOT NULL,
+    "content_fingerprint" text NOT NULL,
+    "status" text NOT NULL,
+    "expires_at" timestamp with time zone NOT NULL,
+    "attempts" integer DEFAULT 0 NOT NULL,
+    "locked_until" timestamp with time zone,
+    "processing_token" uuid,
+    "last_error_code" text,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."chargeable_schedules" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "school_id" uuid NOT NULL,
+    "classroom_id" uuid,
+    "title" text NOT NULL,
+    "amount_cents" integer DEFAULT 0 NOT NULL,
+    "frequency" text NOT NULL,
+    "applicable_grade" integer,
+    "scope" text NOT NULL,
+    "is_statutory_waiver_eligible" boolean DEFAULT true NOT NULL,
+    "effective_from" timestamp with time zone NOT NULL,
+    "effective_to" timestamp with time zone,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "local_sync_id" uuid,
+    "is_pending_sync" boolean DEFAULT false,
+    "valid_from" timestamp with time zone DEFAULT now(),
+    "valid_to" timestamp with time zone
+);
+
+CREATE TABLE public."classroom_grade_classes" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "classroom_id" uuid NOT NULL,
+    "grade_class_id" uuid NOT NULL,
+    "created_by" uuid,
     "created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 
@@ -10557,7 +12600,7 @@ CREATE TABLE public."classroom_grading_settings" (
 );
 
 CREATE TABLE public."classroom_join_requests" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "user_id" uuid NOT NULL,
     "classroom_id" uuid NOT NULL,
     "role" text NOT NULL,
@@ -10610,7 +12653,7 @@ CREATE TABLE public."classroom_notes" (
 );
 
 CREATE TABLE public."classroom_photos" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "teacher_id" uuid,
     "classroom_id" uuid,
     "file_url" text NOT NULL,
@@ -10621,11 +12664,11 @@ CREATE TABLE public."classroom_photos" (
 );
 
 CREATE TABLE public."classroom_students" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "classroom_id" uuid NOT NULL,
     "student_id" uuid,
     "full_name" text,
-    "invite_code" text DEFAULT "substring"((uuid_generate_v4())::text, 1, 8),
+    "invite_code" text DEFAULT "substring"((extensions.uuid_generate_v4())::text, 1, 8),
     "roll_number" integer,
     "enrolled_at" timestamp with time zone DEFAULT now() NOT NULL,
     "claimed_at" timestamp with time zone,
@@ -10635,7 +12678,7 @@ CREATE TABLE public."classroom_students" (
 );
 
 CREATE TABLE public."classrooms" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "school_id" uuid,
     "teacher_id" uuid,
     "grade_id" uuid,
@@ -10652,7 +12695,8 @@ CREATE TABLE public."classrooms" (
     "handle" text,
     "deleted_at" timestamp with time zone,
     "deleted_by" uuid,
-    "deletion_reason" text
+    "deletion_reason" text,
+    "kind" text
 );
 
 CREATE TABLE public."collection_node_events" (
@@ -10666,7 +12710,7 @@ CREATE TABLE public."collection_node_events" (
 );
 
 CREATE TABLE public."collection_nodes" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "collection_id" uuid,
     "node_id" uuid,
     "added_at" timestamp with time zone DEFAULT now(),
@@ -10675,7 +12719,7 @@ CREATE TABLE public."collection_nodes" (
 );
 
 CREATE TABLE public."collections" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "creator_id" uuid,
     "name" text NOT NULL,
     "is_public" boolean DEFAULT false,
@@ -10725,7 +12769,7 @@ CREATE TABLE public."community_entity_versions" (
 );
 
 CREATE TABLE public."community_group_members" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "group_id" uuid NOT NULL,
     "user_id" uuid NOT NULL,
     "role" text DEFAULT 'member'::text NOT NULL,
@@ -10734,7 +12778,7 @@ CREATE TABLE public."community_group_members" (
 );
 
 CREATE TABLE public."community_groups" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "school_id" uuid NOT NULL,
     "name" text NOT NULL,
     "description" text,
@@ -10758,7 +12802,7 @@ CREATE TABLE public."community_poll_votes" (
 );
 
 CREATE TABLE public."community_posts" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "school_id" uuid,
     "group_id" uuid NOT NULL,
     "author_id" uuid NOT NULL,
@@ -10774,7 +12818,7 @@ CREATE TABLE public."community_posts" (
 );
 
 CREATE TABLE public."community_profile_versions" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "community_id" uuid NOT NULL,
     "school_id" uuid,
     "creator_id" uuid,
@@ -10785,7 +12829,7 @@ CREATE TABLE public."community_profile_versions" (
 );
 
 CREATE TABLE public."community_reactions" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "post_id" uuid NOT NULL,
     "user_id" uuid NOT NULL,
     "emoji" text NOT NULL,
@@ -10826,7 +12870,7 @@ CREATE TABLE public."contextual_challenges" (
 );
 
 CREATE TABLE public."contextual_moments" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "user_id" uuid NOT NULL,
     "moment_type" text NOT NULL,
     "acknowledged" boolean DEFAULT false,
@@ -10844,8 +12888,22 @@ CREATE TABLE public."conversation_settings" (
     "updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 
+CREATE TABLE public."daily_attendance" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "school_id" uuid NOT NULL,
+    "academic_cycle_id" uuid NOT NULL,
+    "grade_class_id" uuid NOT NULL,
+    "student_id" uuid NOT NULL,
+    "attendance_date" date NOT NULL,
+    "status" text NOT NULL,
+    "note" text,
+    "recorded_by" uuid NOT NULL,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
 CREATE TABLE public."daily_content" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "type" text NOT NULL,
     "content" text NOT NULL,
     "author" text,
@@ -10855,11 +12913,21 @@ CREATE TABLE public."daily_content" (
 );
 
 CREATE TABLE public."daily_prep_items" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "user_id" uuid NOT NULL,
     "item_text" text NOT NULL,
     "prep_date" date NOT NULL,
     "is_completed" boolean DEFAULT false,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."decision_journals" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "decision_text" text NOT NULL,
+    "context" text,
+    "is_reviewed" boolean DEFAULT false NOT NULL,
+    "idempotency_key" text,
     "created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 
@@ -10910,8 +12978,42 @@ CREATE TABLE public."districts" (
     "created_at" timestamp with time zone DEFAULT now()
 );
 
+CREATE TABLE public."durable_agent_run_events" (
+    "id" uuid NOT NULL,
+    "run_id" uuid NOT NULL,
+    "event_type" text NOT NULL,
+    "school_id" uuid NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb NOT NULL,
+    "idempotency_key" text NOT NULL,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."durable_agent_runs" (
+    "id" uuid NOT NULL,
+    "school_id" uuid NOT NULL,
+    "run_type" text NOT NULL,
+    "mode" text NOT NULL,
+    "classroom_id" uuid NOT NULL,
+    "student_id" uuid,
+    "teacher_id" uuid,
+    "requested_by" uuid,
+    "scenario" text,
+    "request_payload" jsonb DEFAULT '{}'::jsonb NOT NULL,
+    "status" text DEFAULT 'queued'::text NOT NULL,
+    "summary_draft" text,
+    "evidence" jsonb,
+    "governor" jsonb,
+    "error" text,
+    "promoted_teacher_note_id" uuid,
+    "promotion_mode" text,
+    "promoted_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text NOT NULL
+);
+
 CREATE TABLE public."ecosystem_events" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "event_type" text NOT NULL,
     "entity_name" text NOT NULL,
     "entity_type" text DEFAULT 'package'::text NOT NULL,
@@ -10925,7 +13027,7 @@ CREATE TABLE public."ecosystem_events" (
 );
 
 CREATE TABLE public."edges" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "from_node_id" uuid,
     "to_node_id" uuid,
     "relationship" public."relationship_type" DEFAULT 'related'::node_relationship_type NOT NULL,
@@ -10937,6 +13039,107 @@ CREATE TABLE public."edges" (
     "source_node_id" uuid,
     "target_node_id" uuid,
     "metadata" jsonb DEFAULT '{}'::jsonb
+);
+
+CREATE TABLE public."editorial_authors" (
+    "id" text NOT NULL,
+    "display_name" text NOT NULL,
+    "biography" text DEFAULT ''::text NOT NULL,
+    "email" text,
+    "website_url" text,
+    "social_links" ARRAY DEFAULT '{}'::text[] NOT NULL,
+    "attribution_name" text,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."editorial_contributions" (
+    "work_id" text NOT NULL,
+    "author_id" text NOT NULL,
+    "role" text NOT NULL,
+    "credit" text NOT NULL
+);
+
+CREATE TABLE public."editorial_distribution_deliveries" (
+    "idempotency_key" text NOT NULL,
+    "event_id" text NOT NULL,
+    "channel" text NOT NULL,
+    "account_id" text NOT NULL,
+    "status" text NOT NULL,
+    "attempts" integer DEFAULT 0 NOT NULL,
+    "external_url" text,
+    "last_error" text,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."editorial_events" (
+    "event_id" text NOT NULL,
+    "event_type" text NOT NULL,
+    "work_id" text NOT NULL,
+    "version_id" text NOT NULL,
+    "payload" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."editorial_rights_agreements" (
+    "id" text NOT NULL,
+    "rights_holder" text NOT NULL,
+    "license" text NOT NULL,
+    "permitted_publications" ARRAY DEFAULT '{}'::text[] NOT NULL,
+    "permitted_channels" ARRAY DEFAULT '{}'::text[] NOT NULL,
+    "evidence_reference" text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "takedown_contact" text NOT NULL,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."editorial_submissions" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "publication" text NOT NULL,
+    "content_kind" text NOT NULL,
+    "title" text NOT NULL,
+    "summary" text NOT NULL,
+    "body" text NOT NULL,
+    "language" text NOT NULL,
+    "submitter_id" uuid NOT NULL,
+    "source_url" text,
+    "rights_agreement_id" text,
+    "translation_of_version_id" text,
+    "author_id" text,
+    "status" text DEFAULT 'submitted'::text NOT NULL,
+    "reviewer_id" uuid,
+    "decision_note" text,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."editorial_versions" (
+    "id" text NOT NULL,
+    "work_id" text NOT NULL,
+    "language" text NOT NULL,
+    "title" text NOT NULL,
+    "summary" text NOT NULL,
+    "canonical_url" text NOT NULL,
+    "content_path" text NOT NULL,
+    "publish_date" timestamp with time zone,
+    "updated_date" timestamp with time zone,
+    "translation_of_version_id" text,
+    "translation_status" text DEFAULT 'not_applicable'::text NOT NULL
+);
+
+CREATE TABLE public."editorial_works" (
+    "id" text NOT NULL,
+    "publication" text NOT NULL,
+    "content_kind" text NOT NULL,
+    "status" text NOT NULL,
+    "canonical_slug" text NOT NULL,
+    "source_work_id" text,
+    "rights_agreement_id" text,
+    "external_source" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 
 CREATE TABLE public."edu_school_climate" (
@@ -11009,11 +13212,34 @@ CREATE TABLE public."edu_schools" (
     "status" varchar(255),
     "religion" varchar(255),
     "website" text,
-    "socio_economic_tier" varchar(255)
+    "socio_economic_tier" varchar(255),
+    "coord_precision" text DEFAULT 'tentative_postal_centroid'::text,
+    "total_students" integer,
+    "has_midday_meal" boolean DEFAULT false,
+    "ground_truthed_at" timestamp with time zone,
+    "ground_truthed_by" text
+);
+
+CREATE TABLE public."educational_fee_assessments" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "schedule_id" uuid NOT NULL,
+    "gross_amount_cents" integer NOT NULL,
+    "waiver_amount_cents" integer DEFAULT 0 NOT NULL,
+    "net_payable_cents" integer NOT NULL,
+    "exemption_reason" text,
+    "status" text DEFAULT 'assessed'::text NOT NULL,
+    "assessment_date" timestamp with time zone DEFAULT now() NOT NULL,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "local_sync_id" uuid,
+    "is_pending_sync" boolean DEFAULT false,
+    "valid_from" timestamp with time zone DEFAULT now(),
+    "valid_to" timestamp with time zone
 );
 
 CREATE TABLE public."energy_forecasts" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "user_id" uuid NOT NULL,
     "energy_level" integer NOT NULL,
     "notes" text,
@@ -11021,8 +13247,49 @@ CREATE TABLE public."energy_forecasts" (
     "created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 
+CREATE TABLE public."external_effect_intents" (
+    "id" uuid NOT NULL,
+    "capability" text NOT NULL,
+    "effect_name" text NOT NULL,
+    "operation_id" uuid,
+    "idempotency_key" text NOT NULL,
+    "privacy_class" text NOT NULL,
+    "purpose" text NOT NULL,
+    "payload" jsonb NOT NULL,
+    "status" text DEFAULT 'pending'::text NOT NULL,
+    "attempts" integer DEFAULT 0 NOT NULL,
+    "available_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "lock_token" uuid,
+    "locked_until" timestamp with time zone,
+    "provider_event_id" text,
+    "last_error" text,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "account_id" uuid,
+    "scope" text DEFAULT 'legacy'::text NOT NULL,
+    "max_attempts" integer DEFAULT 5 NOT NULL
+);
+
+CREATE TABLE public."facility_reservations" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "school_id" uuid NOT NULL,
+    "facility_id" text NOT NULL,
+    "facility_name" text NOT NULL,
+    "event_id" uuid NOT NULL,
+    "reserved_from" timestamp with time zone NOT NULL,
+    "reserved_to" timestamp with time zone NOT NULL,
+    "status" text DEFAULT 'pending'::text NOT NULL,
+    "reserved_by" uuid NOT NULL,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "local_sync_id" uuid,
+    "is_pending_sync" boolean DEFAULT false,
+    "valid_from" timestamp with time zone DEFAULT now(),
+    "valid_to" timestamp with time zone
+);
+
 CREATE TABLE public."feature_flags" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "key" text NOT NULL,
     "description" text,
     "tenant_kinds" ARRAY DEFAULT ARRAY[]::text[] NOT NULL,
@@ -11036,7 +13303,7 @@ CREATE TABLE public."feature_flags" (
 );
 
 CREATE TABLE public."feature_usage_log" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "user_id" uuid NOT NULL,
     "feature_name" text NOT NULL,
     "interaction_type" text DEFAULT 'view'::text,
@@ -11054,7 +13321,7 @@ CREATE TABLE public."financial_transactions" (
 );
 
 CREATE TABLE public."fire_journal" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "user_id" uuid NOT NULL,
     "content_preview" text,
     "is_burned" boolean DEFAULT false,
@@ -11063,7 +13330,7 @@ CREATE TABLE public."fire_journal" (
 );
 
 CREATE TABLE public."form_responses" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "template_id" uuid,
     "responder_id" uuid,
     "data" jsonb DEFAULT '{}'::jsonb NOT NULL,
@@ -11071,7 +13338,7 @@ CREATE TABLE public."form_responses" (
 );
 
 CREATE TABLE public."form_templates" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "owner_id" uuid,
     "title" text NOT NULL,
     "description" text,
@@ -11156,7 +13423,7 @@ CREATE TABLE public."geo_provinces" (
 );
 
 CREATE TABLE public."gift_codes" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "code" text NOT NULL,
     "type" text NOT NULL,
     "value" integer,
@@ -11165,8 +13432,46 @@ CREATE TABLE public."gift_codes" (
     "created_at" timestamp with time zone DEFAULT now()
 );
 
+CREATE TABLE public."grade_class_subjects" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "grade_class_id" uuid NOT NULL,
+    "term_id" uuid NOT NULL,
+    "subject_id" uuid NOT NULL,
+    "status" text DEFAULT 'active'::text NOT NULL,
+    "created_by" uuid,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."grade_class_teacher_assignments" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "grade_class_id" uuid NOT NULL,
+    "academic_cycle_id" uuid NOT NULL,
+    "teacher_id" uuid NOT NULL,
+    "subject_id" uuid,
+    "role" text NOT NULL,
+    "effective_from" timestamp with time zone NOT NULL,
+    "effective_to" timestamp with time zone,
+    "status" text DEFAULT 'active'::text NOT NULL,
+    "created_by" uuid,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."grade_classes" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "school_id" uuid NOT NULL,
+    "grade_level_id" uuid NOT NULL,
+    "academic_cycle_id" uuid NOT NULL,
+    "name" text NOT NULL,
+    "status" text DEFAULT 'active'::text NOT NULL,
+    "created_by" uuid,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
 CREATE TABLE public."grade_levels" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "school_id" uuid NOT NULL,
     "section_id" uuid NOT NULL,
     "grade_number" integer NOT NULL,
@@ -11176,8 +13481,34 @@ CREATE TABLE public."grade_levels" (
     "updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 
+CREATE TABLE public."grade_marks" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "school_id" uuid NOT NULL,
+    "academic_cycle_id" uuid NOT NULL,
+    "grade_class_id" uuid NOT NULL,
+    "term_id" uuid NOT NULL,
+    "subject_id" uuid NOT NULL,
+    "student_id" uuid NOT NULL,
+    "assignment_id" uuid,
+    "submission_id" uuid,
+    "marks_earned" double precision NOT NULL,
+    "max_points" double precision NOT NULL,
+    "percentage" double precision NOT NULL,
+    "gpa" double precision NOT NULL,
+    "letter_grade" text NOT NULL,
+    "publication_state" text DEFAULT 'draft'::text NOT NULL,
+    "graded_by" uuid NOT NULL,
+    "graded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "published_by" uuid,
+    "published_at" timestamp with time zone,
+    "feedback" text,
+    "idempotency_key" text,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
 CREATE TABLE public."gratitude_entries" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "user_id" uuid NOT NULL,
     "content" text NOT NULL,
     "category" text NOT NULL,
@@ -11211,7 +13542,7 @@ CREATE TABLE public."group_messages" (
 );
 
 CREATE TABLE public."group_reports" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "group_id" uuid,
     "reporter_id" uuid,
     "target_user_id" uuid,
@@ -11229,6 +13560,72 @@ CREATE TABLE public."growth_events" (
     "event_type" text NOT NULL,
     "event_metadata" jsonb DEFAULT '{}'::jsonb,
     "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."guardian_assessment_permissions" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "relationship_id" uuid NOT NULL,
+    "guardian_id" uuid NOT NULL,
+    "student_id" uuid NOT NULL,
+    "permission_key" text DEFAULT 'assessment_results'::text NOT NULL,
+    "access_level" text DEFAULT 'read'::text NOT NULL,
+    "granted_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "revoked_at" timestamp with time zone
+);
+
+CREATE TABLE public."guardian_assessment_read_audit_events" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "guardian_id" uuid NOT NULL,
+    "student_id" uuid NOT NULL,
+    "outcome" text NOT NULL,
+    "reason" text NOT NULL,
+    "result_count" integer DEFAULT 0 NOT NULL,
+    "occurred_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."guardian_bonds" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "guardian_user_id" uuid NOT NULL,
+    "ward_student_id" uuid NOT NULL,
+    "relationship" text DEFAULT 'parent'::text NOT NULL,
+    "status" text DEFAULT 'pending'::text NOT NULL,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."household_wards" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "household_id" text NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid NOT NULL,
+    "date_of_birth" date NOT NULL,
+    "is_active_school_student" boolean DEFAULT true NOT NULL,
+    "current_grade" integer NOT NULL,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "local_sync_id" uuid,
+    "is_pending_sync" boolean DEFAULT false,
+    "valid_from" timestamp with time zone DEFAULT now(),
+    "valid_to" timestamp with time zone
+);
+
+CREATE TABLE public."household_welfare_profiles" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "household_id" text NOT NULL,
+    "aswesuma_tier" text NOT NULL,
+    "annual_income_lkr" numeric DEFAULT 0 NOT NULL,
+    "digital_certificate_hash" text,
+    "status" text DEFAULT 'active'::text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "effective_from" timestamp with time zone NOT NULL,
+    "effective_to" timestamp with time zone,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "local_sync_id" uuid,
+    "is_pending_sync" boolean DEFAULT false,
+    "valid_from" timestamp with time zone DEFAULT now(),
+    "valid_to" timestamp with time zone
 );
 
 CREATE TABLE public."impact_ripples" (
@@ -11254,6 +13651,51 @@ CREATE TABLE public."institutional_calendar" (
     "is_public" boolean DEFAULT true NOT NULL,
     "created_by" uuid,
     "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."institutional_events" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "school_id" uuid NOT NULL,
+    "title" text NOT NULL,
+    "description" text,
+    "category" text NOT NULL,
+    "scope_type" text NOT NULL,
+    "scope_entity_id" text,
+    "cadence" text NOT NULL,
+    "start_date" timestamp with time zone NOT NULL,
+    "end_date" timestamp with time zone NOT NULL,
+    "status" text DEFAULT 'planned'::text NOT NULL,
+    "estimated_budget_cents" integer DEFAULT 0 NOT NULL,
+    "actual_cost_cents" integer DEFAULT 0 NOT NULL,
+    "funding_source" text DEFAULT 'sds_fund'::text NOT NULL,
+    "lead_organizer_id" uuid,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "local_sync_id" uuid,
+    "is_pending_sync" boolean DEFAULT false,
+    "valid_from" timestamp with time zone DEFAULT now(),
+    "valid_to" timestamp with time zone
+);
+
+CREATE TABLE public."inventory_asset_items" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "school_id" uuid NOT NULL,
+    "name" text NOT NULL,
+    "category" text NOT NULL,
+    "unit_of_measure" text NOT NULL,
+    "current_quantity" numeric DEFAULT 0 NOT NULL,
+    "reorder_threshold" numeric DEFAULT 0 NOT NULL,
+    "unit_cost_cents" integer DEFAULT 0 NOT NULL,
+    "condition" text DEFAULT 'serviceable'::text NOT NULL,
+    "storage_location" text NOT NULL,
+    "custodian_id" uuid,
+    "last_board_of_survey_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "local_sync_id" uuid,
+    "is_pending_sync" boolean DEFAULT false,
+    "valid_from" timestamp with time zone DEFAULT now(),
+    "valid_to" timestamp with time zone
 );
 
 CREATE TABLE public."inventory_items" (
@@ -11288,8 +13730,26 @@ CREATE TABLE public."inventory_requests" (
     "created_at" timestamp with time zone DEFAULT timezone('utc'::text, now()) NOT NULL
 );
 
+CREATE TABLE public."inventory_stock_movements" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "asset_item_id" uuid NOT NULL,
+    "movement_type" text NOT NULL,
+    "quantity" numeric NOT NULL,
+    "unit_cost_cents" integer DEFAULT 0 NOT NULL,
+    "total_cost_cents" integer DEFAULT 0 NOT NULL,
+    "balance_after" numeric NOT NULL,
+    "related_event_id" uuid,
+    "actor_id" uuid NOT NULL,
+    "notes" text,
+    "timestamp" timestamp with time zone DEFAULT now() NOT NULL,
+    "local_sync_id" uuid,
+    "is_pending_sync" boolean DEFAULT false,
+    "valid_from" timestamp with time zone DEFAULT now(),
+    "valid_to" timestamp with time zone
+);
+
 CREATE TABLE public."invite_codes" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "school_id" uuid NOT NULL,
     "code" text NOT NULL,
     "role" text NOT NULL,
@@ -11317,14 +13777,14 @@ CREATE TABLE public."invoices" (
 );
 
 CREATE TABLE public."journal_entries" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "user_id" uuid NOT NULL,
     "content" text NOT NULL,
     "created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 
 CREATE TABLE public."journeys" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "user_id" uuid,
     "node_id" uuid,
     "status" text,
@@ -11334,7 +13794,7 @@ CREATE TABLE public."journeys" (
 );
 
 CREATE TABLE public."joy_moments" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "user_id" uuid NOT NULL,
     "student_name" text,
     "moment_description" text NOT NULL,
@@ -11343,7 +13803,7 @@ CREATE TABLE public."joy_moments" (
 );
 
 CREATE TABLE public."key_persons" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "name" text NOT NULL,
     "github_handle" text,
     "twitter_handle" text,
@@ -11365,7 +13825,7 @@ CREATE TABLE public."ledger_entries" (
 );
 
 CREATE TABLE public."lesson_materials" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "classroom_id" uuid NOT NULL,
     "lesson_id" uuid,
     "title" text NOT NULL,
@@ -11378,7 +13838,7 @@ CREATE TABLE public."lesson_materials" (
 );
 
 CREATE TABLE public."lessons" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "classroom_id" uuid NOT NULL,
     "title" text NOT NULL,
     "content" text,
@@ -11399,7 +13859,7 @@ CREATE TABLE public."library_entity_versions" (
 );
 
 CREATE TABLE public."manifesto_endorsements" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "manifesto_id" uuid NOT NULL,
     "user_id" uuid NOT NULL,
     "commitment_text" text,
@@ -11407,7 +13867,7 @@ CREATE TABLE public."manifesto_endorsements" (
 );
 
 CREATE TABLE public."map_layers" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "name" text NOT NULL,
     "description" text,
     "layer_type" text NOT NULL,
@@ -11435,9 +13895,10 @@ CREATE TABLE public."mapping_topologies" (
     "supported_perspectives" ARRAY DEFAULT '{}'::text[],
     "context" jsonb DEFAULT '{}'::jsonb,
     "is_public" boolean DEFAULT false,
-    "share_token" text DEFAULT encode(gen_random_bytes(16), 'hex'::text),
+    "share_token" text DEFAULT encode(extensions.gen_random_bytes(16), 'hex'::text),
     "created_at" timestamp with time zone DEFAULT now(),
-    "updated_at" timestamp with time zone DEFAULT now()
+    "updated_at" timestamp with time zone DEFAULT now(),
+    "share_token_expires_at" timestamp with time zone
 );
 
 CREATE TABLE public."mood_logs" (
@@ -11456,7 +13917,7 @@ CREATE TABLE public."node_tags" (
 );
 
 CREATE TABLE public."nodes" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "school_id" uuid,
     "creator_id" uuid,
     "title" text NOT NULL,
@@ -11524,8 +13985,23 @@ CREATE TABLE public."notifications" (
     "idempotency_key" text
 );
 
+CREATE TABLE public."operation_receipts" (
+    "operation_id" uuid NOT NULL,
+    "account_id" uuid NOT NULL,
+    "capability" text NOT NULL,
+    "idempotency_key" uuid NOT NULL,
+    "payload_hash" text NOT NULL,
+    "status" text NOT NULL,
+    "result" jsonb,
+    "error_code" text,
+    "error_message" text,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "scope" text DEFAULT 'legacy'::text NOT NULL
+);
+
 CREATE TABLE public."package_alternatives" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "package_name" text NOT NULL,
     "alternative_name" text NOT NULL,
     "comparison_summary" text,
@@ -11535,7 +14011,7 @@ CREATE TABLE public."package_alternatives" (
 );
 
 CREATE TABLE public."package_companions" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "package_name" text NOT NULL,
     "companion_name" text NOT NULL,
     "co_occurrence_score" double precision DEFAULT 0,
@@ -11544,7 +14020,7 @@ CREATE TABLE public."package_companions" (
 );
 
 CREATE TABLE public."package_conflicts" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "package_a" text NOT NULL,
     "package_b" text NOT NULL,
     "severity" text DEFAULT 'warning'::text,
@@ -11557,7 +14033,7 @@ CREATE TABLE public."package_conflicts" (
 );
 
 CREATE TABLE public."packages" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "package_name" text NOT NULL,
     "display_name" text,
     "description" text,
@@ -11672,6 +14148,17 @@ CREATE TABLE public."payment_intents" (
     "updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 
+CREATE TABLE public."payment_webhook_events" (
+    "event_key" text NOT NULL,
+    "provider" text NOT NULL,
+    "status" text NOT NULL,
+    "attempts" integer DEFAULT 0 NOT NULL,
+    "locked_until" timestamp with time zone,
+    "processed_at" timestamp with time zone,
+    "last_error" text,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
 CREATE TABLE public."permission_snapshots" (
     "id" text NOT NULL,
     "user_id" uuid NOT NULL,
@@ -11710,10 +14197,35 @@ CREATE TABLE public."personal_compasses" (
     "updated_at" timestamp with time zone DEFAULT now()
 );
 
+CREATE TABLE public."platform_worker_events" (
+    "id" uuid NOT NULL,
+    "event_name" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "school_id" uuid,
+    "correlation_id" text,
+    "causation_id" text,
+    "payload" jsonb DEFAULT '{}'::jsonb NOT NULL,
+    "idempotency_key" text NOT NULL,
+    "status" text DEFAULT 'completed'::text NOT NULL,
+    "error" text,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
 CREATE TABLE public."policy_version" (
     "id" text NOT NULL,
     "hash" text NOT NULL,
     "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."powersync_idempotency_keys" (
+    "principal_id" text NOT NULL,
+    "idempotency_key" text NOT NULL,
+    "payload_hash" text NOT NULL,
+    "status" text NOT NULL,
+    "processed_count" integer DEFAULT 0 NOT NULL,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "completed_at" timestamp with time zone
 );
 
 CREATE TABLE public."pricing_manifest" (
@@ -11808,6 +14320,856 @@ CREATE TABLE public."privacy_ledger_entries" (
     "created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 
+CREATE TABLE public."privacy_ledger_entries_2024_m01" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2024_m02" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2024_m03" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2024_m04" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2024_m05" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2024_m06" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2024_m07" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2024_m08" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2024_m09" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2024_m10" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2024_m11" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2024_m12" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2025_m01" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2025_m02" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2025_m03" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2025_m04" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2025_m05" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2025_m06" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2025_m07" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2025_m08" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2025_m09" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2025_m10" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2025_m11" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2025_m12" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2026_m01" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2026_m02" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2026_m03" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2026_m04" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2026_m05" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2026_m06" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2026_m07" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2026_m08" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2026_m09" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2026_m10" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2026_m11" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2026_m12" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2027_m01" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2027_m02" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2027_m03" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2027_m04" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2027_m05" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2027_m06" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2027_m07" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2027_m08" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2027_m09" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2027_m10" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2027_m11" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2027_m12" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2028_m01" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2028_m02" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2028_m03" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2028_m04" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2028_m05" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2028_m06" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2028_m07" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2028_m08" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2028_m09" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2028_m10" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2028_m11" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2028_m12" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2029_m01" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2029_m02" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2029_m03" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2029_m04" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2029_m05" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2029_m06" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2029_m07" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2029_m08" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2029_m09" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2029_m10" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2029_m11" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2029_m12" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2030_m01" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2030_m02" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2030_m03" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2030_m04" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2030_m05" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2030_m06" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2030_m07" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2030_m08" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2030_m09" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2030_m10" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2030_m11" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_2030_m12" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."privacy_ledger_entries_default" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "activity_type" text NOT NULL,
+    "resource_name" text NOT NULL,
+    "description" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
 CREATE TABLE public."pro_gifts" (
     "id" uuid DEFAULT gen_random_uuid() NOT NULL,
     "gifter_id" uuid NOT NULL,
@@ -11865,6 +15227,62 @@ CREATE TABLE public."receipts" (
     "created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 
+CREATE TABLE public."record_corrections" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "record_type" text NOT NULL,
+    "record_id" text NOT NULL,
+    "supersedes" uuid,
+    "reason" text NOT NULL,
+    "author_account" uuid NOT NULL,
+    "created_at" timestamp with time zone DEFAULT clock_timestamp() NOT NULL
+);
+
+CREATE TABLE public."record_holds" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "record_type" text NOT NULL,
+    "record_id" text NOT NULL,
+    "reason" text NOT NULL,
+    "placed_by" uuid NOT NULL,
+    "placed_at" timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
+    "lifted_by" uuid,
+    "lifted_at" timestamp with time zone
+);
+
+CREATE TABLE public."record_tombstones" (
+    "record_type" text NOT NULL,
+    "record_id" text NOT NULL,
+    "owner_account" uuid,
+    "deleted_by" uuid NOT NULL,
+    "reason" text NOT NULL,
+    "deleted_at" timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
+    "restore_until" timestamp with time zone,
+    "restored_at" timestamp with time zone,
+    "restored_by" uuid,
+    "purged_at" timestamp with time zone
+);
+
+CREATE TABLE public."record_versions" (
+    "record_type" text NOT NULL,
+    "record_id" text NOT NULL,
+    "version" bigint NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT clock_timestamp() NOT NULL
+);
+
+CREATE TABLE public."regulatory_notices" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "title" text NOT NULL,
+    "gazette_number" text,
+    "statutory_fee_cap_cents" integer,
+    "rules_json" jsonb DEFAULT '{}'::jsonb NOT NULL,
+    "effective_from" timestamp with time zone NOT NULL,
+    "effective_to" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "local_sync_id" uuid,
+    "is_pending_sync" boolean DEFAULT false,
+    "valid_from" timestamp with time zone DEFAULT now(),
+    "valid_to" timestamp with time zone
+);
+
 CREATE TABLE public."relief_assignments" (
     "id" uuid DEFAULT gen_random_uuid() NOT NULL,
     "school_id" uuid NOT NULL,
@@ -11882,7 +15300,7 @@ CREATE TABLE public."relief_assignments" (
 );
 
 CREATE TABLE public."reminders" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "user_id" uuid NOT NULL,
     "title" text NOT NULL,
     "description" text,
@@ -11902,7 +15320,7 @@ CREATE TABLE public."resource_engagements" (
 );
 
 CREATE TABLE public."sanctuary_manifestos" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "school_id" uuid NOT NULL,
     "creator_id" uuid NOT NULL,
     "title" text NOT NULL,
@@ -11916,6 +15334,18 @@ CREATE TABLE public."sanctuary_manifestos" (
     "endorsement_count" integer DEFAULT 0 NOT NULL
 );
 
+CREATE TABLE public."school_daily_attendance_summary" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "school_id" uuid NOT NULL,
+    "date" date NOT NULL,
+    "total_enrolled" integer DEFAULT 0 NOT NULL,
+    "present_count" integer DEFAULT 0 NOT NULL,
+    "absent_count" integer DEFAULT 0 NOT NULL,
+    "late_count" integer DEFAULT 0 NOT NULL,
+    "excused_count" integer DEFAULT 0 NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
 CREATE TABLE public."school_forest_state" (
     "id" uuid DEFAULT gen_random_uuid() NOT NULL,
     "school_id" uuid NOT NULL,
@@ -11926,8 +15356,21 @@ CREATE TABLE public."school_forest_state" (
     "computed_at" timestamp with time zone DEFAULT now()
 );
 
+CREATE TABLE public."school_invite_codes" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "school_id" uuid NOT NULL,
+    "code" text NOT NULL,
+    "capacity" text NOT NULL,
+    "roles" jsonb DEFAULT '[]'::jsonb NOT NULL,
+    "max_uses" integer DEFAULT 100,
+    "used_count" integer DEFAULT 0 NOT NULL,
+    "is_active" boolean DEFAULT true NOT NULL,
+    "expires_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
 CREATE TABLE public."school_join_requests" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "user_id" uuid,
     "school_id" uuid,
     "role" text NOT NULL,
@@ -11966,6 +15409,43 @@ CREATE TABLE public."school_memberships" (
     "deletion_reason" text,
     "joined_at" timestamp with time zone DEFAULT now(),
     "left_at" timestamp with time zone
+);
+
+CREATE TABLE public."school_mode_policies" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "school_id" uuid NOT NULL,
+    "mode_key" text NOT NULL,
+    "capacities" ARRAY,
+    "lock" text NOT NULL,
+    "schedule" jsonb NOT NULL,
+    "trigger" jsonb DEFAULT '{"source": "schedule"}'::jsonb NOT NULL,
+    "effects" jsonb DEFAULT '{}'::jsonb NOT NULL,
+    "override_roles" ARRAY NOT NULL,
+    "override_rate_limit_per_day" integer,
+    "version" integer DEFAULT 1 NOT NULL,
+    "created_by" uuid,
+    "updated_by" uuid,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."school_mode_usage_daily" (
+    "school_id" uuid NOT NULL,
+    "day" date NOT NULL,
+    "mode_key" text NOT NULL,
+    "event" text NOT NULL,
+    "capacity" text NOT NULL,
+    "count" integer DEFAULT 0 NOT NULL
+);
+
+CREATE TABLE public."school_notice_events" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "notice_id" uuid NOT NULL,
+    "school_id" uuid NOT NULL,
+    "actor_id" uuid,
+    "event" text NOT NULL,
+    "detail" jsonb DEFAULT '{}'::jsonb NOT NULL,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 
 CREATE TABLE public."school_registry_claims" (
@@ -12022,11 +15502,16 @@ CREATE TABLE public."schools" (
     "deletion_reason" text,
     "last_census_sync" timestamp with time zone,
     "sync_status" text DEFAULT 'synced'::text,
-    "avatar_url" text
+    "avatar_url" text,
+    "timezone" text DEFAULT 'Asia/Colombo'::text NOT NULL,
+    "guardian_verification_required" boolean DEFAULT false NOT NULL,
+    "guardian_verification_policy" text DEFAULT 'open'::text NOT NULL,
+    "usage_signal_opt_in" boolean DEFAULT false NOT NULL,
+    "student_history_access" jsonb DEFAULT '{}'::jsonb NOT NULL
 );
 
 CREATE TABLE public."sections" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "school_id" uuid NOT NULL,
     "name" text NOT NULL,
     "name_si" text,
@@ -12039,12 +15524,421 @@ CREATE TABLE public."sections" (
 );
 
 CREATE TABLE public."security_audit_logs" (
-    "id" uuid DEFAULT uuid_generate_v7() NOT NULL,
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
     "account_id" uuid,
     "device_id" uuid,
     "action" text NOT NULL,
-    "metadata" jsonb,
-    "created_at" timestamp with time zone DEFAULT now()
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2024_m01" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2024_m02" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2024_m03" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2024_m04" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2024_m05" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2024_m06" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2024_m07" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2024_m08" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2024_m09" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2024_m10" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2024_m11" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2024_m12" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2025_m01" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2025_m02" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2025_m03" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2025_m04" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2025_m05" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2025_m06" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2025_m07" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2025_m08" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2025_m09" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2025_m10" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2025_m11" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2025_m12" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2026_m01" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2026_m02" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2026_m03" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2026_m04" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2026_m05" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2026_m06" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2026_m07" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2026_m08" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2026_m09" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2026_m10" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2026_m11" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_2026_m12" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
+);
+
+CREATE TABLE public."security_audit_logs_default" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "account_id" uuid,
+    "device_id" uuid,
+    "action" text NOT NULL,
+    "metadata" jsonb DEFAULT '{}'::jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "idempotency_key" text,
+    "event_source" text DEFAULT 'client_report'::text NOT NULL
 );
 
 CREATE TABLE public."sentinel_audit_logs" (
@@ -12057,8 +15951,393 @@ CREATE TABLE public."sentinel_audit_logs" (
     "created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 
+CREATE TABLE public."sentinel_audit_logs_2024_m01" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2024_m02" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2024_m03" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2024_m04" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2024_m05" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2024_m06" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2024_m07" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2024_m08" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2024_m09" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2024_m10" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2024_m11" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2024_m12" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2025_m01" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2025_m02" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2025_m03" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2025_m04" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2025_m05" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2025_m06" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2025_m07" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2025_m08" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2025_m09" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2025_m10" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2025_m11" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2025_m12" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2026_m01" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2026_m02" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2026_m03" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2026_m04" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2026_m05" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2026_m06" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2026_m07" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2026_m08" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2026_m09" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2026_m10" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2026_m11" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_2026_m12" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sentinel_audit_logs_default" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "actor_id" uuid NOT NULL,
+    "action" text NOT NULL,
+    "resource_type" text NOT NULL,
+    "resource_id" text,
+    "details" jsonb,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."sharing_grants" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "grantor_account" uuid NOT NULL,
+    "record_type" text NOT NULL,
+    "record_id" text NOT NULL,
+    "audience_type" text NOT NULL,
+    "audience_id" text,
+    "actions" ARRAY NOT NULL,
+    "purpose" text NOT NULL,
+    "expires_at" timestamp with time zone,
+    "revoked_at" timestamp with time zone,
+    "revoked_by" uuid,
+    "created_at" timestamp with time zone DEFAULT clock_timestamp() NOT NULL
+);
+
 CREATE TABLE public."sleep_logs" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "user_id" uuid NOT NULL,
     "hours" double precision NOT NULL,
     "quality" text,
@@ -12084,7 +16363,7 @@ CREATE TABLE public."spatial_ref_sys" (
 );
 
 CREATE TABLE public."staff_attendance" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "user_id" uuid NOT NULL,
     "school_id" uuid NOT NULL,
     "check_in" timestamp with time zone DEFAULT now(),
@@ -12096,7 +16375,7 @@ CREATE TABLE public."staff_attendance" (
 );
 
 CREATE TABLE public."staff_leaves" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "user_id" uuid NOT NULL,
     "school_id" uuid NOT NULL,
     "leave_type" text NOT NULL,
@@ -12152,6 +16431,21 @@ CREATE TABLE public."student_academic_records" (
     "updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 
+CREATE TABLE public."student_grade_class_enrollments" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "school_id" uuid NOT NULL,
+    "academic_cycle_id" uuid NOT NULL,
+    "grade_class_id" uuid NOT NULL,
+    "student_id" uuid NOT NULL,
+    "effective_from" timestamp with time zone NOT NULL,
+    "effective_to" timestamp with time zone,
+    "status" text DEFAULT 'active'::text NOT NULL,
+    "is_primary" boolean DEFAULT true NOT NULL,
+    "created_by" uuid,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
 CREATE TABLE public."student_grades" (
     "id" uuid DEFAULT uuid_generate_v7() NOT NULL,
     "student_id" uuid NOT NULL,
@@ -12178,7 +16472,10 @@ CREATE TABLE public."student_guardian_relationships" (
     "student_id" uuid NOT NULL,
     "guardian_id" uuid NOT NULL,
     "relationship_type" text DEFAULT 'parent'::text NOT NULL,
-    "created_at" timestamp with time zone DEFAULT now() NOT NULL
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "verification_status" text DEFAULT 'pending'::text NOT NULL,
+    "verified_by" uuid,
+    "verified_at" timestamp with time zone
 );
 
 CREATE TABLE public."student_longitudinal_events" (
@@ -12196,10 +16493,1105 @@ CREATE TABLE public."student_longitudinal_events" (
     "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
     "effective_from" timestamp with time zone,
     "effective_to" timestamp with time zone,
-    "recorded_by" uuid,
-    "metadata" jsonb,
-    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
-    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2024_m01" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2024_m02" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2024_m03" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2024_m04" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2024_m05" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2024_m06" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2024_m07" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2024_m08" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2024_m09" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2024_m10" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2024_m11" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2024_m12" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2025_m01" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2025_m02" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2025_m03" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2025_m04" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2025_m05" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2025_m06" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2025_m07" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2025_m08" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2025_m09" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2025_m10" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2025_m11" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2025_m12" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2026_m01" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2026_m02" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2026_m03" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2026_m04" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2026_m05" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2026_m06" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2026_m07" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2026_m08" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2026_m09" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2026_m10" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2026_m11" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2026_m12" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2027_m01" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2027_m02" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2027_m03" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2027_m04" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2027_m05" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2027_m06" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2027_m07" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2027_m08" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2027_m09" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2027_m10" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2027_m11" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2027_m12" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2028_m01" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2028_m02" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2028_m03" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2028_m04" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2028_m05" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2028_m06" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2028_m07" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2028_m08" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2028_m09" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2028_m10" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2028_m11" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_2028_m12" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
+);
+
+CREATE TABLE public."student_longitudinal_events_default" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "student_id" uuid NOT NULL,
+    "school_id" uuid,
+    "grade_id" uuid,
+    "classroom_id" uuid,
+    "entity_type" text NOT NULL,
+    "entity_id" text NOT NULL,
+    "operation" text NOT NULL,
+    "source_table" text NOT NULL,
+    "snapshot" jsonb NOT NULL,
+    "occurred_at" timestamp with time zone NOT NULL,
+    "recorded_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "effective_from" timestamp with time zone,
+    "effective_to" timestamp with time zone,
+    "recorded_by" uuid
 );
 
 CREATE TABLE public."student_observations" (
@@ -12219,7 +17611,7 @@ CREATE TABLE public."student_observations" (
 );
 
 CREATE TABLE public."student_potential_analysis" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "student_id" uuid NOT NULL,
     "teacher_id" uuid NOT NULL,
     "classroom_id" uuid NOT NULL,
@@ -12263,7 +17655,7 @@ CREATE TABLE public."student_record_access_grants" (
 );
 
 CREATE TABLE public."students" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "classroom_id" uuid,
     "full_name" text NOT NULL,
     "index_number" text,
@@ -12286,7 +17678,7 @@ CREATE TABLE public."submissions" (
 );
 
 CREATE TABLE public."subscriptions" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "user_id" uuid,
     "school_id" uuid,
     "tier" text DEFAULT 'free'::text NOT NULL,
@@ -12298,12 +17690,42 @@ CREATE TABLE public."subscriptions" (
 );
 
 CREATE TABLE public."tags" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "name_si" text,
     "name_ta" text,
     "name_en" text NOT NULL,
     "category" text,
     "created_at" timestamp with time zone DEFAULT now()
+);
+
+CREATE TABLE public."teacher_attendance_sessions" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "teacher_daily_attendance_id" uuid NOT NULL,
+    "school_id" uuid NOT NULL,
+    "academic_cycle_id" uuid NOT NULL,
+    "grade_class_id" uuid,
+    "term_id" uuid,
+    "teacher_id" uuid NOT NULL,
+    "subject_id" uuid,
+    "session_kind" text NOT NULL,
+    "session_at" timestamp with time zone NOT NULL,
+    "status" text NOT NULL,
+    "recorded_by" uuid NOT NULL,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."teacher_daily_attendance" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "school_id" uuid NOT NULL,
+    "academic_cycle_id" uuid NOT NULL,
+    "teacher_id" uuid NOT NULL,
+    "attendance_date" date NOT NULL,
+    "status" text NOT NULL,
+    "note" text,
+    "recorded_by" uuid NOT NULL,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 
 CREATE TABLE public."teacher_insight_events" (
@@ -12324,6 +17746,16 @@ CREATE TABLE public."teacher_insight_events" (
     "effective_from" timestamp with time zone,
     "effective_to" timestamp with time zone,
     "recorded_by" uuid
+);
+
+CREATE TABLE public."teacher_notes" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "teacher_id" uuid NOT NULL,
+    "content" text NOT NULL,
+    "type" text DEFAULT 'note'::text NOT NULL,
+    "idempotency_key" text,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 
 CREATE TABLE public."teacher_professional_records" (
@@ -12391,7 +17823,7 @@ CREATE TABLE public."thuthimal_gifts" (
 );
 
 CREATE TABLE public."timetable" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "user_id" uuid NOT NULL,
     "day_of_week" integer NOT NULL,
     "period_number" integer NOT NULL,
@@ -12404,11 +17836,51 @@ CREATE TABLE public."timetable" (
     "academic_year" text DEFAULT to_char(now(), 'YYYY'::text) NOT NULL
 );
 
+CREATE TABLE public."tuition_batches" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "institute_id" uuid,
+    "tutor_user_id" uuid NOT NULL,
+    "subject_name" text NOT NULL,
+    "grade_level" text NOT NULL,
+    "medium" text NOT NULL,
+    "format" text DEFAULT 'physical'::text NOT NULL,
+    "schedule" text NOT NULL,
+    "monthly_fee" numeric,
+    "custom_alias" text,
+    "role" text DEFAULT 'lead_tutor'::text NOT NULL,
+    "is_active" boolean DEFAULT true NOT NULL,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."tuition_institutes" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "name" text NOT NULL,
+    "address" text,
+    "city" text,
+    "is_independent" boolean DEFAULT false NOT NULL,
+    "created_by" uuid,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
 CREATE TABLE public."user_blocks" (
     "id" uuid DEFAULT gen_random_uuid() NOT NULL,
     "blocker_id" uuid NOT NULL,
     "blocked_id" uuid NOT NULL,
     "created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
+CREATE TABLE public."user_energy_balances" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "balance" integer DEFAULT 0 NOT NULL,
+    "total_earned" integer DEFAULT 0 NOT NULL,
+    "total_spent" integer DEFAULT 0 NOT NULL,
+    "daily_count" integer DEFAULT 0 NOT NULL,
+    "last_reset_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 
 CREATE TABLE public."user_entitlement_grants" (
@@ -12457,7 +17929,7 @@ CREATE TABLE public."user_growth_state" (
 );
 
 CREATE TABLE public."user_growth_state_versions" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "user_id" uuid NOT NULL,
     "operation" text NOT NULL,
     "snapshot" jsonb NOT NULL,
@@ -12466,7 +17938,7 @@ CREATE TABLE public."user_growth_state_versions" (
 );
 
 CREATE TABLE public."user_preferences" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "user_id" uuid NOT NULL,
     "favorite_features" ARRAY DEFAULT ARRAY['mood'::text, 'fire'::text, 'rhythm'::text] NOT NULL,
     "hidden_features" ARRAY DEFAULT ARRAY[]::text[] NOT NULL,
@@ -12477,11 +17949,19 @@ CREATE TABLE public."user_preferences" (
     "enable_usage_tracking" boolean DEFAULT false NOT NULL,
     "updated_at" timestamp with time zone DEFAULT now() NOT NULL,
     "created_at" timestamp with time zone DEFAULT now() NOT NULL,
-    "notification_settings" jsonb DEFAULT '{"channels": {"push": true, "email": false, "in_app": true}, "categories": {"academic": {"push": true, "email": true}, "security": {"push": true, "email": true}, "community": {"push": true, "email": false}, "direct_messages": {"push": true, "email": false}}, "quiet_hours": {"end": "07:00", "start": "22:00", "enabled": false}}'::jsonb
+    "notification_settings" jsonb DEFAULT '{"channels": {"push": true, "email": false, "in_app": true}, "categories": {"academic": {"push": true, "email": true}, "security": {"push": true, "email": true}, "community": {"push": true, "email": false}, "direct_messages": {"push": true, "email": false}}, "quiet_hours": {"end": "07:00", "start": "22:00", "enabled": false}}'::jsonb,
+    "tab_order" ARRAY DEFAULT ARRAY['profile'::text, 'community'::text, 'self'::text, 'workspace'::text, 'library'::text],
+    "tab_order_mobile" ARRAY,
+    "tab_order_web" ARRAY,
+    "last_community_mode" text DEFAULT 'feed'::text,
+    "last_community_filter" text DEFAULT 'all'::text,
+    "community_mode_order" ARRAY DEFAULT ARRAY['feed'::text, 'circles'::text, 'messages'::text, 'announcements'::text],
+    "active_bond_id" uuid,
+    "deleted_at" timestamp with time zone
 );
 
 CREATE TABLE public."user_profile_versions" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "user_id" uuid NOT NULL,
     "school_id" uuid,
     "operation" text NOT NULL,
@@ -12501,7 +17981,7 @@ CREATE TABLE public."user_push_tokens" (
 );
 
 CREATE TABLE public."user_rewards" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "user_id" uuid,
     "points" integer DEFAULT 0,
     "badges" ARRAY,
@@ -12510,7 +17990,7 @@ CREATE TABLE public."user_rewards" (
 );
 
 CREATE TABLE public."user_rewards_versions" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "user_id" uuid NOT NULL,
     "operation" text NOT NULL,
     "snapshot" jsonb NOT NULL,
@@ -12519,7 +17999,7 @@ CREATE TABLE public."user_rewards_versions" (
 );
 
 CREATE TABLE public."user_social_links" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "user_id" uuid NOT NULL,
     "platform" text NOT NULL,
     "url" text NOT NULL,
@@ -12540,8 +18020,21 @@ CREATE TABLE public."user_social_state" (
     "deleted_at" timestamp with time zone
 );
 
+CREATE TABLE public."user_wallpaper_assets" (
+    "id" uuid DEFAULT gen_random_uuid() NOT NULL,
+    "user_id" uuid NOT NULL,
+    "public_id" text NOT NULL,
+    "secure_url" text NOT NULL,
+    "format" text NOT NULL,
+    "byte_length" integer NOT NULL,
+    "width" integer NOT NULL,
+    "height" integer NOT NULL,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "deletion_state" text DEFAULT 'active'::text NOT NULL
+);
+
 CREATE TABLE public."user_workspace_layouts" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "user_id" uuid NOT NULL,
     "workspace_id" text NOT NULL,
     "order_json" jsonb DEFAULT '[]'::jsonb NOT NULL,
@@ -12551,11 +18044,15 @@ CREATE TABLE public."user_workspace_layouts" (
     "layout_version" integer DEFAULT 1 NOT NULL,
     "created_at" timestamp with time zone DEFAULT now() NOT NULL,
     "updated_at" timestamp with time zone DEFAULT now() NOT NULL,
-    "layout_target" text DEFAULT 'shared'::text NOT NULL
+    "layout_target" text DEFAULT 'shared'::text NOT NULL,
+    "is_default" boolean DEFAULT true NOT NULL,
+    "surface_metadata_jsonb" jsonb DEFAULT '{}'::jsonb NOT NULL,
+    "revision" bigint DEFAULT 0 NOT NULL,
+    "last_operation_id" uuid
 );
 
 CREATE TABLE public."users" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT new_edlove_account_id() NOT NULL,
     "email" text,
     "full_name" text DEFAULT 'Sanctuary User'::text NOT NULL,
     "avatar_url" text,
@@ -12591,7 +18088,22 @@ CREATE TABLE public."users" (
     "capacity" text,
     "is_thuthimal" boolean DEFAULT false,
     "thuthimal_gifter" text,
-    "thuthimal_gifted_at" timestamp with time zone
+    "thuthimal_gifted_at" timestamp with time zone,
+    "capacity_label" text
+);
+
+CREATE TABLE public."web_evidence_cache" (
+    "query_hash" character NOT NULL,
+    "query_norm" text NOT NULL,
+    "freshness_window" text NOT NULL,
+    "response" jsonb NOT NULL,
+    "fetched_md" jsonb NOT NULL,
+    "school_id" uuid NOT NULL,
+    "privacy_mode" text NOT NULL,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "expires_at" timestamp with time zone NOT NULL,
+    "last_accessed_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "access_count" integer DEFAULT 1 NOT NULL
 );
 
 CREATE TABLE public."whispered_moments" (
@@ -12604,38 +18116,89 @@ CREATE TABLE public."whispered_moments" (
 );
 
 CREATE TABLE public."wisdom_notes" (
-    "id" uuid DEFAULT uuid_generate_v4() NOT NULL,
+    "id" uuid DEFAULT extensions.uuid_generate_v4() NOT NULL,
     "user_id" uuid NOT NULL,
     "insight" text NOT NULL,
     "tags" ARRAY,
     "created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 
+CREATE TABLE public."workspace_mutation_receipts" (
+    "operation_id" uuid NOT NULL,
+    "user_id" uuid NOT NULL,
+    "idempotency_key" text NOT NULL,
+    "workspace_id" text NOT NULL,
+    "layout_target" text NOT NULL,
+    "input_hash" text NOT NULL,
+    "client_revision" bigint,
+    "server_revision" bigint,
+    "status" text NOT NULL,
+    "error_code" text,
+    "error_message" text,
+    "created_at" timestamp with time zone DEFAULT now() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+
 -- ─── Constraints ───
+ALTER TABLE ONLY public."academic_cycles" ADD CONSTRAINT "academic_cycles_id_school_key" UNIQUE (id, school_id);
+ALTER TABLE ONLY public."academic_grade_levels" ADD CONSTRAINT "academic_grade_levels_id_school_key" UNIQUE (id, school_id);
+ALTER TABLE ONLY public."academic_grade_levels" ADD CONSTRAINT "academic_grade_levels_section_grade_key" UNIQUE (section_id, grade_number);
+ALTER TABLE ONLY public."academic_subjects" ADD CONSTRAINT "academic_subjects_id_school_key" UNIQUE (id, school_id);
+ALTER TABLE ONLY public."academic_subjects" ADD CONSTRAINT "academic_subjects_school_code_key" UNIQUE (school_id, code);
+ALTER TABLE ONLY public."academic_terms" ADD CONSTRAINT "academic_terms_cycle_name_key" UNIQUE (academic_cycle_id, name);
+ALTER TABLE ONLY public."academic_terms" ADD CONSTRAINT "academic_terms_cycle_sequence_key" UNIQUE (academic_cycle_id, sequence);
+ALTER TABLE ONLY public."academic_terms" ADD CONSTRAINT "academic_terms_id_cycle_key" UNIQUE (id, academic_cycle_id);
 ALTER TABLE ONLY public."accounts" ADD CONSTRAINT "accounts_code_key" UNIQUE (code);
+ALTER TABLE ONLY public."ad_reward_transactions" ADD CONSTRAINT "ad_reward_transactions_transaction_id_key" UNIQUE (transaction_id);
+ALTER TABLE ONLY public."api_command_audit" ADD CONSTRAINT "api_command_audit_chain" UNIQUE (account_id, chain_sequence);
+ALTER TABLE ONLY public."api_command_denials" ADD CONSTRAINT "api_command_denials_chain" UNIQUE (account_id, chain_sequence);
+ALTER TABLE ONLY public."api_sensitive_reads" ADD CONSTRAINT "api_sensitive_reads_chain" UNIQUE (account_id, chain_sequence);
 ALTER TABLE ONLY public."attendance" ADD CONSTRAINT "attendance_idempotency_key_key" UNIQUE (idempotency_key);
 ALTER TABLE ONLY public."audit_logs" ADD CONSTRAINT "audit_logs_idempotency_key_key" UNIQUE (idempotency_key);
 ALTER TABLE ONLY public."auth_identities" ADD CONSTRAINT "auth_identities_provider_provider_user_id_key" UNIQUE (provider, provider_user_id);
 ALTER TABLE ONLY public."bonds" ADD CONSTRAINT "bonds_user_entity_capacity_unique" UNIQUE (user_id, entity_id, capacity);
+ALTER TABLE ONLY public."channel_link_attempts" ADD CONSTRAINT "channel_link_attempts_nonce_hash_key" UNIQUE (nonce_hash);
+ALTER TABLE ONLY public."chargeable_schedules" ADD CONSTRAINT "chargeable_schedules_local_sync_id_key" UNIQUE (local_sync_id);
+ALTER TABLE ONLY public."classroom_grade_classes" ADD CONSTRAINT "classroom_grade_classes_unique" UNIQUE (classroom_id, grade_class_id);
 ALTER TABLE ONLY public."classroom_students" ADD CONSTRAINT "classroom_students_invite_code_key" UNIQUE (invite_code);
 ALTER TABLE ONLY public."classrooms" ADD CONSTRAINT "classrooms_handle_key" UNIQUE (handle);
 ALTER TABLE ONLY public."collection_nodes" ADD CONSTRAINT "collection_nodes_collection_id_node_id_key" UNIQUE (collection_id, node_id);
 ALTER TABLE ONLY public."community_groups" ADD CONSTRAINT "community_groups_handle_key" UNIQUE (handle);
 ALTER TABLE ONLY public."community_poll_votes" ADD CONSTRAINT "community_poll_votes_post_id_user_id_key" UNIQUE (post_id, user_id);
+ALTER TABLE ONLY public."daily_attendance" ADD CONSTRAINT "daily_attendance_student_class_date_key" UNIQUE (student_id, grade_class_id, attendance_date);
+ALTER TABLE ONLY public."decision_journals" ADD CONSTRAINT "decision_journals_idempotency_key_key" UNIQUE (idempotency_key);
 ALTER TABLE ONLY public."device_accounts" ADD CONSTRAINT "device_accounts_device_id_account_id_key" UNIQUE (device_id, account_id);
 ALTER TABLE ONLY public."districts" ADD CONSTRAINT "districts_d_code_key" UNIQUE (d_code);
 ALTER TABLE ONLY public."districts" ADD CONSTRAINT "districts_name_key" UNIQUE (name);
+ALTER TABLE ONLY public."durable_agent_run_events" ADD CONSTRAINT "durable_agent_run_events_idempotency_key_key" UNIQUE (idempotency_key);
+ALTER TABLE ONLY public."durable_agent_runs" ADD CONSTRAINT "durable_agent_runs_idempotency_key_key" UNIQUE (idempotency_key);
 ALTER TABLE ONLY public."edges" ADD CONSTRAINT "edges_from_node_id_to_node_id_relationship_key" UNIQUE (from_node_id, to_node_id, relationship);
+ALTER TABLE ONLY public."editorial_distribution_deliveries" ADD CONSTRAINT "editorial_distribution_deliveri_event_id_channel_account_id_key" UNIQUE (event_id, channel, account_id);
+ALTER TABLE ONLY public."editorial_versions" ADD CONSTRAINT "editorial_versions_work_id_language_key" UNIQUE (work_id, language);
+ALTER TABLE ONLY public."editorial_works" ADD CONSTRAINT "editorial_works_publication_canonical_slug_key" UNIQUE (publication, canonical_slug);
 ALTER TABLE ONLY public."edu_school_climate" ADD CONSTRAINT "edu_school_climate_edu_school_id_key" UNIQUE (edu_school_id);
 ALTER TABLE ONLY public."edu_school_registry_stats" ADD CONSTRAINT "edu_school_registry_stats_school_id_academic_year_key" UNIQUE (school_id, academic_year);
 ALTER TABLE ONLY public."edu_schools" ADD CONSTRAINT "edu_schools_census_no_key" UNIQUE (census_no);
+ALTER TABLE ONLY public."educational_fee_assessments" ADD CONSTRAINT "educational_fee_assessments_local_sync_id_key" UNIQUE (local_sync_id);
 ALTER TABLE ONLY public."energy_forecasts" ADD CONSTRAINT "energy_forecasts_user_id_forecast_date_key" UNIQUE (user_id, forecast_date);
+ALTER TABLE ONLY public."facility_reservations" ADD CONSTRAINT "facility_reservations_local_sync_id_key" UNIQUE (local_sync_id);
 ALTER TABLE ONLY public."feature_flags" ADD CONSTRAINT "feature_flags_key_key" UNIQUE (key);
 ALTER TABLE ONLY public."form_templates" ADD CONSTRAINT "form_templates_slug_key" UNIQUE (slug);
 ALTER TABLE ONLY public."gift_codes" ADD CONSTRAINT "gift_codes_code_key" UNIQUE (code);
+ALTER TABLE ONLY public."grade_class_subjects" ADD CONSTRAINT "grade_class_subjects_class_term_subject_key" UNIQUE (grade_class_id, term_id, subject_id);
+ALTER TABLE ONLY public."grade_classes" ADD CONSTRAINT "grade_classes_cycle_level_name_key" UNIQUE (academic_cycle_id, grade_level_id, name);
+ALTER TABLE ONLY public."grade_classes" ADD CONSTRAINT "grade_classes_id_cycle_key" UNIQUE (id, academic_cycle_id);
+ALTER TABLE ONLY public."grade_classes" ADD CONSTRAINT "grade_classes_id_school_key" UNIQUE (id, school_id);
+ALTER TABLE ONLY public."grade_marks" ADD CONSTRAINT "grade_marks_idempotency_key_key" UNIQUE (idempotency_key);
 ALTER TABLE ONLY public."grade_levels" ADD CONSTRAINT "grades_school_id_grade_number_key" UNIQUE (school_id, grade_number);
 ALTER TABLE ONLY public."group_messages" ADD CONSTRAINT "group_messages_idempotency_key_key" UNIQUE (idempotency_key);
+ALTER TABLE ONLY public."guardian_assessment_permissions" ADD CONSTRAINT "guardian_assessment_permissions_grant_identity_key" UNIQUE (relationship_id, permission_key, access_level, granted_at);
+ALTER TABLE ONLY public."household_wards" ADD CONSTRAINT "household_wards_local_sync_id_key" UNIQUE (local_sync_id);
+ALTER TABLE ONLY public."household_welfare_profiles" ADD CONSTRAINT "household_welfare_profiles_local_sync_id_key" UNIQUE (local_sync_id);
+ALTER TABLE ONLY public."institutional_events" ADD CONSTRAINT "institutional_events_local_sync_id_key" UNIQUE (local_sync_id);
+ALTER TABLE ONLY public."inventory_asset_items" ADD CONSTRAINT "inventory_asset_items_local_sync_id_key" UNIQUE (local_sync_id);
 ALTER TABLE ONLY public."inventory_items" ADD CONSTRAINT "inventory_items_local_sync_id_key" UNIQUE (local_sync_id);
+ALTER TABLE ONLY public."inventory_stock_movements" ADD CONSTRAINT "inventory_stock_movements_local_sync_id_key" UNIQUE (local_sync_id);
 ALTER TABLE ONLY public."invite_codes" ADD CONSTRAINT "invite_codes_code_key" UNIQUE (code);
 ALTER TABLE ONLY public."journeys" ADD CONSTRAINT "journeys_user_id_node_id_key" UNIQUE (user_id, node_id);
 ALTER TABLE ONLY public."nodes" ADD CONSTRAINT "library_resources_url_unique" UNIQUE (url);
@@ -12645,14 +18208,19 @@ ALTER TABLE ONLY public."mapping_topologies" ADD CONSTRAINT "mapping_topologies_
 ALTER TABLE ONLY public."mood_logs" ADD CONSTRAINT "mood_logs_idempotency_key_key" UNIQUE (idempotency_key);
 ALTER TABLE ONLY public."notifications" ADD CONSTRAINT "notifications_idempotency_key_key" UNIQUE (idempotency_key);
 ALTER TABLE ONLY public."packages" ADD CONSTRAINT "packages_package_name_key" UNIQUE (package_name);
+ALTER TABLE ONLY public."platform_worker_events" ADD CONSTRAINT "platform_worker_events_idempotency_key_key" UNIQUE (idempotency_key);
 ALTER TABLE ONLY public."pricing_manifest" ADD CONSTRAINT "pricing_manifest_tier_key" UNIQUE (tier);
 ALTER TABLE ONLY public."principal_observations" ADD CONSTRAINT "principal_observations_idempotency_key_key" UNIQUE (idempotency_key);
 ALTER TABLE ONLY public."principal_profiles" ADD CONSTRAINT "principal_profiles_user_id_key" UNIQUE (user_id);
 ALTER TABLE ONLY public."provinces" ADD CONSTRAINT "provinces_name_key" UNIQUE (name);
 ALTER TABLE ONLY public."provinces" ADD CONSTRAINT "provinces_p_code_key" UNIQUE (p_code);
+ALTER TABLE ONLY public."record_corrections" ADD CONSTRAINT "record_corrections_one_successor" UNIQUE NULLS NOT DISTINCT (record_type, record_id, supersedes);
+ALTER TABLE ONLY public."regulatory_notices" ADD CONSTRAINT "regulatory_notices_local_sync_id_key" UNIQUE (local_sync_id);
 ALTER TABLE ONLY public."relief_assignments" ADD CONSTRAINT "relief_assignments_local_sync_id_key" UNIQUE (local_sync_id);
 ALTER TABLE ONLY public."school_forest_state" ADD CONSTRAINT "school_forest_state_school_id_teacher_user_id_key" UNIQUE (school_id, teacher_user_id);
+ALTER TABLE ONLY public."school_invite_codes" ADD CONSTRAINT "school_invite_codes_code_key" UNIQUE (code);
 ALTER TABLE ONLY public."school_memberships" ADD CONSTRAINT "school_memberships_user_school_role_status_key" UNIQUE (user_id, school_id, role, status);
+ALTER TABLE ONLY public."school_mode_policies" ADD CONSTRAINT "school_mode_policies_school_mode_key" UNIQUE (school_id, mode_key);
 ALTER TABLE ONLY public."school_registry_legacy" ADD CONSTRAINT "school_registry_census_id_key" UNIQUE (census_id);
 ALTER TABLE ONLY public."school_registry_claims" ADD CONSTRAINT "school_registry_claim_pair_key" UNIQUE (school_id, edu_school_id);
 ALTER TABLE ONLY public."school_registry_claims" ADD CONSTRAINT "school_registry_claims_idempotency_key_key" UNIQUE (idempotency_key);
@@ -12668,8 +18236,10 @@ ALTER TABLE ONLY public."student_profiles" ADD CONSTRAINT "student_profiles_user
 ALTER TABLE ONLY public."student_record_access_grants" ADD CONSTRAINT "student_record_access_grants_student_id_grantee_school_id_key" UNIQUE (student_id, grantee_school_id);
 ALTER TABLE ONLY public."students" ADD CONSTRAINT "students_classroom_id_index_number_key" UNIQUE (classroom_id, index_number);
 ALTER TABLE ONLY public."submissions" ADD CONSTRAINT "submissions_assignment_id_student_id_key" UNIQUE (assignment_id, student_id);
-ALTER TABLE ONLY public."submissions" ADD CONSTRAINT "submissions_idempotency_key_key" UNIQUE (idempotency_key);
+ALTER TABLE ONLY public."submissions" ADD CONSTRAINT "submissions_student_id_idempotency_key_key" UNIQUE (student_id, idempotency_key);
 ALTER TABLE ONLY public."tags" ADD CONSTRAINT "tags_name_en_key" UNIQUE (name_en);
+ALTER TABLE ONLY public."teacher_daily_attendance" ADD CONSTRAINT "teacher_daily_attendance_teacher_date_key" UNIQUE (teacher_id, attendance_date);
+ALTER TABLE ONLY public."teacher_notes" ADD CONSTRAINT "teacher_notes_idempotency_key_key" UNIQUE (idempotency_key);
 ALTER TABLE ONLY public."teacher_profiles" ADD CONSTRAINT "teacher_profiles_user_id_key" UNIQUE (user_id);
 ALTER TABLE ONLY public."temporal_summaries" ADD CONSTRAINT "temporal_summaries_user_id_resonance_date_scale_key" UNIQUE (user_id, resonance_date, scale);
 ALTER TABLE ONLY public."thuthimal_gifts" ADD CONSTRAINT "thuthimal_gifts_gift_token_key" UNIQUE (gift_token);
@@ -12677,27 +18247,88 @@ ALTER TABLE ONLY public."timetable" ADD CONSTRAINT "timetable_user_day_period_ye
 ALTER TABLE ONLY public."user_blocks" ADD CONSTRAINT "unique_block_pair" UNIQUE (blocker_id, blocked_id);
 ALTER TABLE ONLY public."conversation_settings" ADD CONSTRAINT "unique_user_chat_settings" UNIQUE (user_id, conversation_id, group_id);
 ALTER TABLE ONLY public."direct_conversations" ADD CONSTRAINT "unique_user_pair" UNIQUE (user1_id, user2_id);
+ALTER TABLE ONLY public."channel_delivery_intents" ADD CONSTRAINT "uq_channel_delivery_idempotency" UNIQUE (provider, idempotency_key);
+ALTER TABLE ONLY public."channel_identities" ADD CONSTRAINT "uq_channel_identities_provider_subject" UNIQUE (provider, external_subject_key);
+ALTER TABLE ONLY public."channel_ingress_events" ADD CONSTRAINT "uq_channel_ingress_provider_event" UNIQUE (provider, provider_event_id);
+ALTER TABLE ONLY public."channel_ingress_events" ADD CONSTRAINT "uq_channel_ingress_provider_replay" UNIQUE (provider, replay_key);
+ALTER TABLE ONLY public."channel_media_jobs" ADD CONSTRAINT "uq_channel_media_job_ingress" UNIQUE (ingress_event_id);
+ALTER TABLE ONLY public."external_effect_intents" ADD CONSTRAINT "uq_external_effect_intent" UNIQUE (capability, idempotency_key);
+ALTER TABLE ONLY public."guardian_bonds" ADD CONSTRAINT "uq_guardian_ward" UNIQUE (guardian_user_id, ward_student_id);
+ALTER TABLE ONLY public."household_wards" ADD CONSTRAINT "uq_household_student" UNIQUE (household_id, student_id);
+ALTER TABLE ONLY public."operation_receipts" ADD CONSTRAINT "uq_operation_receipt_account_key" UNIQUE (account_id, capability, idempotency_key);
+ALTER TABLE ONLY public."school_daily_attendance_summary" ADD CONSTRAINT "uq_school_date" UNIQUE (school_id, date);
+ALTER TABLE ONLY public."user_wallpaper_assets" ADD CONSTRAINT "uq_user_wallpaper_public_id" UNIQUE (user_id, public_id);
 ALTER TABLE ONLY public."user_workspace_layouts" ADD CONSTRAINT "uq_user_workspace_layout" UNIQUE (user_id, workspace_id, layout_target);
+ALTER TABLE ONLY public."workspace_mutation_receipts" ADD CONSTRAINT "uq_workspace_mutation_receipt_idempotency" UNIQUE (user_id, idempotency_key);
+ALTER TABLE ONLY public."user_energy_balances" ADD CONSTRAINT "user_energy_balances_user_id_key" UNIQUE (user_id);
 ALTER TABLE ONLY public."user_growth_state" ADD CONSTRAINT "user_growth_state_user_id_key" UNIQUE (user_id);
+ALTER TABLE ONLY public."user_preferences" ADD CONSTRAINT "user_preferences_active_bond_id_key" UNIQUE (active_bond_id);
 ALTER TABLE ONLY public."user_preferences" ADD CONSTRAINT "user_preferences_user_id_key" UNIQUE (user_id);
 ALTER TABLE ONLY public."user_push_tokens" ADD CONSTRAINT "user_push_tokens_user_device_key" UNIQUE (user_id, device_id);
 ALTER TABLE ONLY public."user_social_state" ADD CONSTRAINT "user_social_state_user_id_key" UNIQUE (user_id);
 ALTER TABLE ONLY public."users" ADD CONSTRAINT "users_email_key" UNIQUE (email);
 ALTER TABLE ONLY public."users" ADD CONSTRAINT "users_username_key" UNIQUE (username);
 ALTER TABLE ONLY public."whispered_moments" ADD CONSTRAINT "whispered_moments_user_id_moment_key_key" UNIQUE (user_id, moment_key);
+ALTER TABLE ONLY public."academic_cycle_leadership_assignments" ADD CONSTRAINT "academic_cycle_leadership_assignments_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."academic_cycles" ADD CONSTRAINT "academic_cycles_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."academic_grade_levels" ADD CONSTRAINT "academic_grade_levels_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."academic_subjects" ADD CONSTRAINT "academic_subjects_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."academic_terms" ADD CONSTRAINT "academic_terms_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."account_deletion_requests" ADD CONSTRAINT "account_deletion_requests_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."accounts" ADD CONSTRAINT "accounts_pkey" PRIMARY KEY (id);
-ALTER TABLE ONLY public."ai_messages" ADD CONSTRAINT "ai_messages_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."ad_reward_transactions" ADD CONSTRAINT "ad_reward_transactions_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."ai_messages_2024_m01" ADD CONSTRAINT "ai_messages_2024_m01_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."ai_messages_2024_m02" ADD CONSTRAINT "ai_messages_2024_m02_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."ai_messages_2024_m03" ADD CONSTRAINT "ai_messages_2024_m03_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."ai_messages_2024_m04" ADD CONSTRAINT "ai_messages_2024_m04_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."ai_messages_2024_m05" ADD CONSTRAINT "ai_messages_2024_m05_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."ai_messages_2024_m06" ADD CONSTRAINT "ai_messages_2024_m06_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."ai_messages_2024_m07" ADD CONSTRAINT "ai_messages_2024_m07_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."ai_messages_2024_m08" ADD CONSTRAINT "ai_messages_2024_m08_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."ai_messages_2024_m09" ADD CONSTRAINT "ai_messages_2024_m09_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."ai_messages_2024_m10" ADD CONSTRAINT "ai_messages_2024_m10_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."ai_messages_2024_m11" ADD CONSTRAINT "ai_messages_2024_m11_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."ai_messages_2024_m12" ADD CONSTRAINT "ai_messages_2024_m12_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."ai_messages_2025_m01" ADD CONSTRAINT "ai_messages_2025_m01_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."ai_messages_2025_m02" ADD CONSTRAINT "ai_messages_2025_m02_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."ai_messages_2025_m03" ADD CONSTRAINT "ai_messages_2025_m03_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."ai_messages_2025_m04" ADD CONSTRAINT "ai_messages_2025_m04_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."ai_messages_2025_m05" ADD CONSTRAINT "ai_messages_2025_m05_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."ai_messages_2025_m06" ADD CONSTRAINT "ai_messages_2025_m06_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."ai_messages_2025_m07" ADD CONSTRAINT "ai_messages_2025_m07_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."ai_messages_2025_m08" ADD CONSTRAINT "ai_messages_2025_m08_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."ai_messages_2025_m09" ADD CONSTRAINT "ai_messages_2025_m09_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."ai_messages_2025_m10" ADD CONSTRAINT "ai_messages_2025_m10_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."ai_messages_2025_m11" ADD CONSTRAINT "ai_messages_2025_m11_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."ai_messages_2025_m12" ADD CONSTRAINT "ai_messages_2025_m12_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."ai_messages_default" ADD CONSTRAINT "ai_messages_default_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."ai_messages" ADD CONSTRAINT "ai_messages_partitioned_pkey" PRIMARY KEY (id, created_at);
 ALTER TABLE ONLY public."announcements" ADD CONSTRAINT "announcements_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."api_command_audit" ADD CONSTRAINT "api_command_audit_pkey" PRIMARY KEY (operation_id);
+ALTER TABLE ONLY public."api_command_denials" ADD CONSTRAINT "api_command_denials_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."api_rate_limit_buckets" ADD CONSTRAINT "api_rate_limit_buckets_pkey" PRIMARY KEY (bucket_key);
+ALTER TABLE ONLY public."api_request_budgets" ADD CONSTRAINT "api_request_budgets_pkey" PRIMARY KEY (account_id, window_start);
+ALTER TABLE ONLY public."api_sensitive_reads" ADD CONSTRAINT "api_sensitive_reads_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."app_config" ADD CONSTRAINT "app_config_pkey" PRIMARY KEY (key);
 ALTER TABLE ONLY public."assignments" ADD CONSTRAINT "assignments_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."attendance" ADD CONSTRAINT "attendance_pkey" PRIMARY KEY (classroom_id, student_id, date);
+ALTER TABLE ONLY public."attendance_sessions" ADD CONSTRAINT "attendance_sessions_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."audit_log" ADD CONSTRAINT "audit_log_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."audit_logs" ADD CONSTRAINT "audit_logs_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."auth_identities" ADD CONSTRAINT "auth_identities_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."bonds" ADD CONSTRAINT "bonds_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."budgets" ADD CONSTRAINT "budgets_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."calendar_events" ADD CONSTRAINT "calendar_events_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."channel_ai_proposals" ADD CONSTRAINT "channel_ai_proposals_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."channel_consent_grants" ADD CONSTRAINT "channel_consent_grants_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."channel_delegations" ADD CONSTRAINT "channel_delegations_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."channel_delivery_intents" ADD CONSTRAINT "channel_delivery_intents_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."channel_identities" ADD CONSTRAINT "channel_identities_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."channel_ingress_events" ADD CONSTRAINT "channel_ingress_events_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."channel_link_attempts" ADD CONSTRAINT "channel_link_attempts_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."channel_media_jobs" ADD CONSTRAINT "channel_media_jobs_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."chargeable_schedules" ADD CONSTRAINT "chargeable_schedules_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."classroom_grade_classes" ADD CONSTRAINT "classroom_grade_classes_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."classroom_grading_settings" ADD CONSTRAINT "classroom_grading_settings_pkey" PRIMARY KEY (classroom_id);
 ALTER TABLE ONLY public."classroom_join_requests" ADD CONSTRAINT "classroom_join_requests_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."classroom_legacy_records" ADD CONSTRAINT "classroom_legacy_records_pkey" PRIMARY KEY (id);
@@ -12719,21 +18350,36 @@ ALTER TABLE ONLY public."community_reports" ADD CONSTRAINT "community_reports_pk
 ALTER TABLE ONLY public."contextual_challenges" ADD CONSTRAINT "contextual_challenges_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."contextual_moments" ADD CONSTRAINT "contextual_moments_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."conversation_settings" ADD CONSTRAINT "conversation_settings_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."daily_attendance" ADD CONSTRAINT "daily_attendance_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."daily_content" ADD CONSTRAINT "daily_content_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."daily_prep_items" ADD CONSTRAINT "daily_prep_items_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."decision_journals" ADD CONSTRAINT "decision_journals_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."device_accounts" ADD CONSTRAINT "device_accounts_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."device_registry" ADD CONSTRAINT "device_registry_pkey" PRIMARY KEY (device_id);
 ALTER TABLE ONLY public."direct_conversations" ADD CONSTRAINT "direct_conversations_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."direct_messages" ADD CONSTRAINT "direct_messages_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."districts" ADD CONSTRAINT "districts_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."durable_agent_run_events" ADD CONSTRAINT "durable_agent_run_events_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."durable_agent_runs" ADD CONSTRAINT "durable_agent_runs_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."ecosystem_events" ADD CONSTRAINT "ecosystem_events_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."edges" ADD CONSTRAINT "edges_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."editorial_authors" ADD CONSTRAINT "editorial_authors_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."editorial_contributions" ADD CONSTRAINT "editorial_contributions_pkey" PRIMARY KEY (work_id, author_id, role);
+ALTER TABLE ONLY public."editorial_distribution_deliveries" ADD CONSTRAINT "editorial_distribution_deliveries_pkey" PRIMARY KEY (idempotency_key);
+ALTER TABLE ONLY public."editorial_events" ADD CONSTRAINT "editorial_events_pkey" PRIMARY KEY (event_id);
+ALTER TABLE ONLY public."editorial_rights_agreements" ADD CONSTRAINT "editorial_rights_agreements_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."editorial_submissions" ADD CONSTRAINT "editorial_submissions_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."editorial_versions" ADD CONSTRAINT "editorial_versions_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."editorial_works" ADD CONSTRAINT "editorial_works_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."edu_school_climate" ADD CONSTRAINT "edu_school_climate_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."edu_school_contacts" ADD CONSTRAINT "edu_school_contacts_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."edu_school_pulse_logs" ADD CONSTRAINT "edu_school_pulse_logs_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."edu_school_registry_stats" ADD CONSTRAINT "edu_school_registry_stats_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."edu_schools" ADD CONSTRAINT "edu_schools_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."educational_fee_assessments" ADD CONSTRAINT "educational_fee_assessments_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."energy_forecasts" ADD CONSTRAINT "energy_forecasts_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."external_effect_intents" ADD CONSTRAINT "external_effect_intents_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."facility_reservations" ADD CONSTRAINT "facility_reservations_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."feature_flags" ADD CONSTRAINT "feature_flags_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."feature_usage_log" ADD CONSTRAINT "feature_usage_log_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."financial_transactions" ADD CONSTRAINT "financial_transactions_pkey" PRIMARY KEY (id);
@@ -12748,16 +18394,28 @@ ALTER TABLE ONLY public."geo_gn_divisions" ADD CONSTRAINT "geo_gn_divisions_pkey
 ALTER TABLE ONLY public."geo_postal_towns" ADD CONSTRAINT "geo_postal_towns_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."geo_provinces" ADD CONSTRAINT "geo_provinces_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."gift_codes" ADD CONSTRAINT "gift_codes_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."grade_class_subjects" ADD CONSTRAINT "grade_class_subjects_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."grade_class_teacher_assignments" ADD CONSTRAINT "grade_class_teacher_assignments_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."grade_classes" ADD CONSTRAINT "grade_classes_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."grade_marks" ADD CONSTRAINT "grade_marks_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."grade_levels" ADD CONSTRAINT "grades_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."gratitude_entries" ADD CONSTRAINT "gratitude_entries_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."gratitude_gifts" ADD CONSTRAINT "gratitude_gifts_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."group_messages" ADD CONSTRAINT "group_messages_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."group_reports" ADD CONSTRAINT "group_reports_pkey" PRIMARY KEY (id);
-ALTER TABLE ONLY public."growth_events" ADD CONSTRAINT "growth_events_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."growth_events" ADD CONSTRAINT "growth_events_partitioned_pkey1" PRIMARY KEY (id, created_at, dimension);
+ALTER TABLE ONLY public."guardian_assessment_permissions" ADD CONSTRAINT "guardian_assessment_permissions_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."guardian_assessment_read_audit_events" ADD CONSTRAINT "guardian_assessment_read_audit_events_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."guardian_bonds" ADD CONSTRAINT "guardian_bonds_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."household_wards" ADD CONSTRAINT "household_wards_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."household_welfare_profiles" ADD CONSTRAINT "household_welfare_profiles_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."impact_ripples" ADD CONSTRAINT "impact_ripples_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."institutional_calendar" ADD CONSTRAINT "institutional_calendar_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."institutional_events" ADD CONSTRAINT "institutional_events_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."inventory_asset_items" ADD CONSTRAINT "inventory_asset_items_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."inventory_items" ADD CONSTRAINT "inventory_items_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."inventory_requests" ADD CONSTRAINT "inventory_requests_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."inventory_stock_movements" ADD CONSTRAINT "inventory_stock_movements_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."invite_codes" ADD CONSTRAINT "invite_codes_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."invoices" ADD CONSTRAINT "invoices_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."journal_entries" ADD CONSTRAINT "journal_entries_pkey" PRIMARY KEY (id);
@@ -12777,41 +18435,215 @@ ALTER TABLE ONLY public."mapping_topologies" ADD CONSTRAINT "mapping_topologies_
 ALTER TABLE ONLY public."mood_logs" ADD CONSTRAINT "mood_logs_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."node_tags" ADD CONSTRAINT "node_tags_pkey" PRIMARY KEY (node_id, tag_id);
 ALTER TABLE ONLY public."notifications" ADD CONSTRAINT "notifications_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."operation_receipts" ADD CONSTRAINT "operation_receipts_pkey" PRIMARY KEY (operation_id);
 ALTER TABLE ONLY public."package_alternatives" ADD CONSTRAINT "package_alternatives_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."package_companions" ADD CONSTRAINT "package_companions_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."package_conflicts" ADD CONSTRAINT "package_conflicts_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."packages" ADD CONSTRAINT "packages_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."payment_intents" ADD CONSTRAINT "payment_intents_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."payment_webhook_events" ADD CONSTRAINT "payment_webhook_events_pkey" PRIMARY KEY (event_key);
 ALTER TABLE ONLY public."permission_snapshots" ADD CONSTRAINT "permission_snapshots_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."personal_classrooms" ADD CONSTRAINT "personal_classrooms_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."personal_compasses" ADD CONSTRAINT "personal_compasses_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."platform_worker_events" ADD CONSTRAINT "platform_worker_events_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."policy_version" ADD CONSTRAINT "policy_version_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."powersync_idempotency_keys" ADD CONSTRAINT "powersync_idempotency_keys_pkey" PRIMARY KEY (principal_id, idempotency_key);
 ALTER TABLE ONLY public."pricing_manifest" ADD CONSTRAINT "pricing_manifest_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."principal_governance_events" ADD CONSTRAINT "principal_governance_events_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."principal_governance_records" ADD CONSTRAINT "principal_governance_records_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."principal_notes" ADD CONSTRAINT "principal_notes_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."principal_observations" ADD CONSTRAINT "principal_observations_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."principal_profiles" ADD CONSTRAINT "principal_profiles_pkey" PRIMARY KEY (id);
-ALTER TABLE ONLY public."privacy_ledger_entries" ADD CONSTRAINT "privacy_ledger_entries_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."privacy_ledger_entries_2024_m01" ADD CONSTRAINT "privacy_ledger_entries_2024_m01_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2024_m02" ADD CONSTRAINT "privacy_ledger_entries_2024_m02_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2024_m03" ADD CONSTRAINT "privacy_ledger_entries_2024_m03_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2024_m04" ADD CONSTRAINT "privacy_ledger_entries_2024_m04_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2024_m05" ADD CONSTRAINT "privacy_ledger_entries_2024_m05_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2024_m06" ADD CONSTRAINT "privacy_ledger_entries_2024_m06_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2024_m07" ADD CONSTRAINT "privacy_ledger_entries_2024_m07_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2024_m08" ADD CONSTRAINT "privacy_ledger_entries_2024_m08_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2024_m09" ADD CONSTRAINT "privacy_ledger_entries_2024_m09_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2024_m10" ADD CONSTRAINT "privacy_ledger_entries_2024_m10_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2024_m11" ADD CONSTRAINT "privacy_ledger_entries_2024_m11_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2024_m12" ADD CONSTRAINT "privacy_ledger_entries_2024_m12_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2025_m01" ADD CONSTRAINT "privacy_ledger_entries_2025_m01_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2025_m02" ADD CONSTRAINT "privacy_ledger_entries_2025_m02_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2025_m03" ADD CONSTRAINT "privacy_ledger_entries_2025_m03_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2025_m04" ADD CONSTRAINT "privacy_ledger_entries_2025_m04_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2025_m05" ADD CONSTRAINT "privacy_ledger_entries_2025_m05_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2025_m06" ADD CONSTRAINT "privacy_ledger_entries_2025_m06_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2025_m07" ADD CONSTRAINT "privacy_ledger_entries_2025_m07_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2025_m08" ADD CONSTRAINT "privacy_ledger_entries_2025_m08_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2025_m09" ADD CONSTRAINT "privacy_ledger_entries_2025_m09_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2025_m10" ADD CONSTRAINT "privacy_ledger_entries_2025_m10_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2025_m11" ADD CONSTRAINT "privacy_ledger_entries_2025_m11_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2025_m12" ADD CONSTRAINT "privacy_ledger_entries_2025_m12_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2026_m01" ADD CONSTRAINT "privacy_ledger_entries_2026_m01_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2026_m02" ADD CONSTRAINT "privacy_ledger_entries_2026_m02_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2026_m03" ADD CONSTRAINT "privacy_ledger_entries_2026_m03_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2026_m04" ADD CONSTRAINT "privacy_ledger_entries_2026_m04_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2026_m05" ADD CONSTRAINT "privacy_ledger_entries_2026_m05_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2026_m06" ADD CONSTRAINT "privacy_ledger_entries_2026_m06_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2026_m07" ADD CONSTRAINT "privacy_ledger_entries_2026_m07_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2026_m08" ADD CONSTRAINT "privacy_ledger_entries_2026_m08_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2026_m09" ADD CONSTRAINT "privacy_ledger_entries_2026_m09_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2026_m10" ADD CONSTRAINT "privacy_ledger_entries_2026_m10_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2026_m11" ADD CONSTRAINT "privacy_ledger_entries_2026_m11_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2026_m12" ADD CONSTRAINT "privacy_ledger_entries_2026_m12_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2027_m01" ADD CONSTRAINT "privacy_ledger_entries_2027_m01_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2027_m02" ADD CONSTRAINT "privacy_ledger_entries_2027_m02_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2027_m03" ADD CONSTRAINT "privacy_ledger_entries_2027_m03_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2027_m04" ADD CONSTRAINT "privacy_ledger_entries_2027_m04_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2027_m05" ADD CONSTRAINT "privacy_ledger_entries_2027_m05_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2027_m06" ADD CONSTRAINT "privacy_ledger_entries_2027_m06_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2027_m07" ADD CONSTRAINT "privacy_ledger_entries_2027_m07_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2027_m08" ADD CONSTRAINT "privacy_ledger_entries_2027_m08_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2027_m09" ADD CONSTRAINT "privacy_ledger_entries_2027_m09_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2027_m10" ADD CONSTRAINT "privacy_ledger_entries_2027_m10_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2027_m11" ADD CONSTRAINT "privacy_ledger_entries_2027_m11_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2027_m12" ADD CONSTRAINT "privacy_ledger_entries_2027_m12_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2028_m01" ADD CONSTRAINT "privacy_ledger_entries_2028_m01_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2028_m02" ADD CONSTRAINT "privacy_ledger_entries_2028_m02_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2028_m03" ADD CONSTRAINT "privacy_ledger_entries_2028_m03_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2028_m04" ADD CONSTRAINT "privacy_ledger_entries_2028_m04_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2028_m05" ADD CONSTRAINT "privacy_ledger_entries_2028_m05_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2028_m06" ADD CONSTRAINT "privacy_ledger_entries_2028_m06_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2028_m07" ADD CONSTRAINT "privacy_ledger_entries_2028_m07_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2028_m08" ADD CONSTRAINT "privacy_ledger_entries_2028_m08_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2028_m09" ADD CONSTRAINT "privacy_ledger_entries_2028_m09_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2028_m10" ADD CONSTRAINT "privacy_ledger_entries_2028_m10_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2028_m11" ADD CONSTRAINT "privacy_ledger_entries_2028_m11_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2028_m12" ADD CONSTRAINT "privacy_ledger_entries_2028_m12_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2029_m01" ADD CONSTRAINT "privacy_ledger_entries_2029_m01_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2029_m02" ADD CONSTRAINT "privacy_ledger_entries_2029_m02_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2029_m03" ADD CONSTRAINT "privacy_ledger_entries_2029_m03_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2029_m04" ADD CONSTRAINT "privacy_ledger_entries_2029_m04_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2029_m05" ADD CONSTRAINT "privacy_ledger_entries_2029_m05_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2029_m06" ADD CONSTRAINT "privacy_ledger_entries_2029_m06_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2029_m07" ADD CONSTRAINT "privacy_ledger_entries_2029_m07_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2029_m08" ADD CONSTRAINT "privacy_ledger_entries_2029_m08_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2029_m09" ADD CONSTRAINT "privacy_ledger_entries_2029_m09_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2029_m10" ADD CONSTRAINT "privacy_ledger_entries_2029_m10_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2029_m11" ADD CONSTRAINT "privacy_ledger_entries_2029_m11_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2029_m12" ADD CONSTRAINT "privacy_ledger_entries_2029_m12_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2030_m01" ADD CONSTRAINT "privacy_ledger_entries_2030_m01_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2030_m02" ADD CONSTRAINT "privacy_ledger_entries_2030_m02_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2030_m03" ADD CONSTRAINT "privacy_ledger_entries_2030_m03_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2030_m04" ADD CONSTRAINT "privacy_ledger_entries_2030_m04_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2030_m05" ADD CONSTRAINT "privacy_ledger_entries_2030_m05_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2030_m06" ADD CONSTRAINT "privacy_ledger_entries_2030_m06_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2030_m07" ADD CONSTRAINT "privacy_ledger_entries_2030_m07_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2030_m08" ADD CONSTRAINT "privacy_ledger_entries_2030_m08_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2030_m09" ADD CONSTRAINT "privacy_ledger_entries_2030_m09_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2030_m10" ADD CONSTRAINT "privacy_ledger_entries_2030_m10_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2030_m11" ADD CONSTRAINT "privacy_ledger_entries_2030_m11_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_2030_m12" ADD CONSTRAINT "privacy_ledger_entries_2030_m12_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries_default" ADD CONSTRAINT "privacy_ledger_entries_default_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."privacy_ledger_entries" ADD CONSTRAINT "privacy_ledger_entries_partitioned_pkey" PRIMARY KEY (id, created_at);
 ALTER TABLE ONLY public."pro_gifts" ADD CONSTRAINT "pro_gifts_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."profile_completion" ADD CONSTRAINT "profile_completion_pkey" PRIMARY KEY (user_id);
 ALTER TABLE ONLY public."provinces" ADD CONSTRAINT "provinces_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."public_site_stats" ADD CONSTRAINT "public_site_stats_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."receipts" ADD CONSTRAINT "receipts_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."record_corrections" ADD CONSTRAINT "record_corrections_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."record_holds" ADD CONSTRAINT "record_holds_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."record_tombstones" ADD CONSTRAINT "record_tombstones_pkey" PRIMARY KEY (record_type, record_id);
+ALTER TABLE ONLY public."record_versions" ADD CONSTRAINT "record_versions_pkey" PRIMARY KEY (record_type, record_id);
+ALTER TABLE ONLY public."regulatory_notices" ADD CONSTRAINT "regulatory_notices_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."relief_assignments" ADD CONSTRAINT "relief_assignments_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."reminders" ADD CONSTRAINT "reminders_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."resource_engagements" ADD CONSTRAINT "resource_engagements_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."sanctuary_manifestos" ADD CONSTRAINT "sanctuary_manifestos_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."school_daily_attendance_summary" ADD CONSTRAINT "school_daily_attendance_summary_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."school_forest_state" ADD CONSTRAINT "school_forest_state_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."school_invite_codes" ADD CONSTRAINT "school_invite_codes_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."school_join_requests" ADD CONSTRAINT "school_join_requests_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."school_legacy_records" ADD CONSTRAINT "school_legacy_records_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."school_memberships" ADD CONSTRAINT "school_memberships_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."school_mode_policies" ADD CONSTRAINT "school_mode_policies_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."school_mode_usage_daily" ADD CONSTRAINT "school_mode_usage_daily_pkey" PRIMARY KEY (school_id, day, mode_key, event, capacity);
+ALTER TABLE ONLY public."school_notice_events" ADD CONSTRAINT "school_notice_events_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."school_registry_claims" ADD CONSTRAINT "school_registry_claims_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."school_registry_legacy" ADD CONSTRAINT "school_registry_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."schools" ADD CONSTRAINT "schools_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."sections" ADD CONSTRAINT "sections_pkey" PRIMARY KEY (id);
-ALTER TABLE ONLY public."security_audit_logs" ADD CONSTRAINT "security_audit_logs_pkey" PRIMARY KEY (id);
-ALTER TABLE ONLY public."sentinel_audit_logs" ADD CONSTRAINT "sentinel_audit_logs_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."security_audit_logs_2024_m01" ADD CONSTRAINT "security_audit_logs_2024_m01_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2024_m02" ADD CONSTRAINT "security_audit_logs_2024_m02_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2024_m03" ADD CONSTRAINT "security_audit_logs_2024_m03_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2024_m04" ADD CONSTRAINT "security_audit_logs_2024_m04_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2024_m05" ADD CONSTRAINT "security_audit_logs_2024_m05_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2024_m06" ADD CONSTRAINT "security_audit_logs_2024_m06_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2024_m07" ADD CONSTRAINT "security_audit_logs_2024_m07_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2024_m08" ADD CONSTRAINT "security_audit_logs_2024_m08_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2024_m09" ADD CONSTRAINT "security_audit_logs_2024_m09_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2024_m10" ADD CONSTRAINT "security_audit_logs_2024_m10_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2024_m11" ADD CONSTRAINT "security_audit_logs_2024_m11_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2024_m12" ADD CONSTRAINT "security_audit_logs_2024_m12_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2025_m01" ADD CONSTRAINT "security_audit_logs_2025_m01_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2025_m02" ADD CONSTRAINT "security_audit_logs_2025_m02_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2025_m03" ADD CONSTRAINT "security_audit_logs_2025_m03_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2025_m04" ADD CONSTRAINT "security_audit_logs_2025_m04_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2025_m05" ADD CONSTRAINT "security_audit_logs_2025_m05_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2025_m06" ADD CONSTRAINT "security_audit_logs_2025_m06_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2025_m07" ADD CONSTRAINT "security_audit_logs_2025_m07_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2025_m08" ADD CONSTRAINT "security_audit_logs_2025_m08_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2025_m09" ADD CONSTRAINT "security_audit_logs_2025_m09_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2025_m10" ADD CONSTRAINT "security_audit_logs_2025_m10_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2025_m11" ADD CONSTRAINT "security_audit_logs_2025_m11_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2025_m12" ADD CONSTRAINT "security_audit_logs_2025_m12_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2026_m01" ADD CONSTRAINT "security_audit_logs_2026_m01_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2026_m02" ADD CONSTRAINT "security_audit_logs_2026_m02_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2026_m03" ADD CONSTRAINT "security_audit_logs_2026_m03_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2026_m04" ADD CONSTRAINT "security_audit_logs_2026_m04_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2026_m05" ADD CONSTRAINT "security_audit_logs_2026_m05_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2026_m06" ADD CONSTRAINT "security_audit_logs_2026_m06_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2026_m07" ADD CONSTRAINT "security_audit_logs_2026_m07_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2026_m08" ADD CONSTRAINT "security_audit_logs_2026_m08_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2026_m09" ADD CONSTRAINT "security_audit_logs_2026_m09_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2026_m10" ADD CONSTRAINT "security_audit_logs_2026_m10_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2026_m11" ADD CONSTRAINT "security_audit_logs_2026_m11_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_2026_m12" ADD CONSTRAINT "security_audit_logs_2026_m12_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs_default" ADD CONSTRAINT "security_audit_logs_default_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."security_audit_logs" ADD CONSTRAINT "security_audit_logs_partitioned_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2024_m01" ADD CONSTRAINT "sentinel_audit_logs_2024_m01_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2024_m02" ADD CONSTRAINT "sentinel_audit_logs_2024_m02_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2024_m03" ADD CONSTRAINT "sentinel_audit_logs_2024_m03_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2024_m04" ADD CONSTRAINT "sentinel_audit_logs_2024_m04_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2024_m05" ADD CONSTRAINT "sentinel_audit_logs_2024_m05_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2024_m06" ADD CONSTRAINT "sentinel_audit_logs_2024_m06_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2024_m07" ADD CONSTRAINT "sentinel_audit_logs_2024_m07_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2024_m08" ADD CONSTRAINT "sentinel_audit_logs_2024_m08_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2024_m09" ADD CONSTRAINT "sentinel_audit_logs_2024_m09_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2024_m10" ADD CONSTRAINT "sentinel_audit_logs_2024_m10_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2024_m11" ADD CONSTRAINT "sentinel_audit_logs_2024_m11_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2024_m12" ADD CONSTRAINT "sentinel_audit_logs_2024_m12_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2025_m01" ADD CONSTRAINT "sentinel_audit_logs_2025_m01_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2025_m02" ADD CONSTRAINT "sentinel_audit_logs_2025_m02_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2025_m03" ADD CONSTRAINT "sentinel_audit_logs_2025_m03_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2025_m04" ADD CONSTRAINT "sentinel_audit_logs_2025_m04_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2025_m05" ADD CONSTRAINT "sentinel_audit_logs_2025_m05_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2025_m06" ADD CONSTRAINT "sentinel_audit_logs_2025_m06_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2025_m07" ADD CONSTRAINT "sentinel_audit_logs_2025_m07_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2025_m08" ADD CONSTRAINT "sentinel_audit_logs_2025_m08_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2025_m09" ADD CONSTRAINT "sentinel_audit_logs_2025_m09_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2025_m10" ADD CONSTRAINT "sentinel_audit_logs_2025_m10_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2025_m11" ADD CONSTRAINT "sentinel_audit_logs_2025_m11_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2025_m12" ADD CONSTRAINT "sentinel_audit_logs_2025_m12_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2026_m01" ADD CONSTRAINT "sentinel_audit_logs_2026_m01_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2026_m02" ADD CONSTRAINT "sentinel_audit_logs_2026_m02_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2026_m03" ADD CONSTRAINT "sentinel_audit_logs_2026_m03_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2026_m04" ADD CONSTRAINT "sentinel_audit_logs_2026_m04_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2026_m05" ADD CONSTRAINT "sentinel_audit_logs_2026_m05_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2026_m06" ADD CONSTRAINT "sentinel_audit_logs_2026_m06_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2026_m07" ADD CONSTRAINT "sentinel_audit_logs_2026_m07_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2026_m08" ADD CONSTRAINT "sentinel_audit_logs_2026_m08_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2026_m09" ADD CONSTRAINT "sentinel_audit_logs_2026_m09_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2026_m10" ADD CONSTRAINT "sentinel_audit_logs_2026_m10_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2026_m11" ADD CONSTRAINT "sentinel_audit_logs_2026_m11_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_2026_m12" ADD CONSTRAINT "sentinel_audit_logs_2026_m12_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs_default" ADD CONSTRAINT "sentinel_audit_logs_default_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sentinel_audit_logs" ADD CONSTRAINT "sentinel_audit_logs_partitioned_pkey" PRIMARY KEY (id, created_at);
+ALTER TABLE ONLY public."sharing_grants" ADD CONSTRAINT "sharing_grants_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."sleep_logs" ADD CONSTRAINT "sleep_logs_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."snapshot_moments" ADD CONSTRAINT "snapshot_moments_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."spatial_ref_sys" ADD CONSTRAINT "spatial_ref_sys_pkey" PRIMARY KEY (srid);
@@ -12819,9 +18651,71 @@ ALTER TABLE ONLY public."staff_attendance" ADD CONSTRAINT "staff_attendance_pkey
 ALTER TABLE ONLY public."staff_leaves" ADD CONSTRAINT "staff_leaves_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."staging" ADD CONSTRAINT "staging_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."student_academic_records" ADD CONSTRAINT "student_academic_records_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."student_grade_class_enrollments" ADD CONSTRAINT "student_grade_class_enrollments_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."student_grades" ADD CONSTRAINT "student_grades_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."student_guardian_relationships" ADD CONSTRAINT "student_guardian_relationships_pkey" PRIMARY KEY (id);
-ALTER TABLE ONLY public."student_longitudinal_events" ADD CONSTRAINT "student_longitudinal_events_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."student_longitudinal_events_2024_m01" ADD CONSTRAINT "student_longitudinal_events_2024_m01_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2024_m02" ADD CONSTRAINT "student_longitudinal_events_2024_m02_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2024_m03" ADD CONSTRAINT "student_longitudinal_events_2024_m03_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2024_m04" ADD CONSTRAINT "student_longitudinal_events_2024_m04_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2024_m05" ADD CONSTRAINT "student_longitudinal_events_2024_m05_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2024_m06" ADD CONSTRAINT "student_longitudinal_events_2024_m06_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2024_m07" ADD CONSTRAINT "student_longitudinal_events_2024_m07_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2024_m08" ADD CONSTRAINT "student_longitudinal_events_2024_m08_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2024_m09" ADD CONSTRAINT "student_longitudinal_events_2024_m09_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2024_m10" ADD CONSTRAINT "student_longitudinal_events_2024_m10_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2024_m11" ADD CONSTRAINT "student_longitudinal_events_2024_m11_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2024_m12" ADD CONSTRAINT "student_longitudinal_events_2024_m12_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2025_m01" ADD CONSTRAINT "student_longitudinal_events_2025_m01_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2025_m02" ADD CONSTRAINT "student_longitudinal_events_2025_m02_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2025_m03" ADD CONSTRAINT "student_longitudinal_events_2025_m03_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2025_m04" ADD CONSTRAINT "student_longitudinal_events_2025_m04_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2025_m05" ADD CONSTRAINT "student_longitudinal_events_2025_m05_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2025_m06" ADD CONSTRAINT "student_longitudinal_events_2025_m06_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2025_m07" ADD CONSTRAINT "student_longitudinal_events_2025_m07_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2025_m08" ADD CONSTRAINT "student_longitudinal_events_2025_m08_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2025_m09" ADD CONSTRAINT "student_longitudinal_events_2025_m09_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2025_m10" ADD CONSTRAINT "student_longitudinal_events_2025_m10_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2025_m11" ADD CONSTRAINT "student_longitudinal_events_2025_m11_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2025_m12" ADD CONSTRAINT "student_longitudinal_events_2025_m12_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2026_m01" ADD CONSTRAINT "student_longitudinal_events_2026_m01_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2026_m02" ADD CONSTRAINT "student_longitudinal_events_2026_m02_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2026_m03" ADD CONSTRAINT "student_longitudinal_events_2026_m03_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2026_m04" ADD CONSTRAINT "student_longitudinal_events_2026_m04_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2026_m05" ADD CONSTRAINT "student_longitudinal_events_2026_m05_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2026_m06" ADD CONSTRAINT "student_longitudinal_events_2026_m06_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2026_m07" ADD CONSTRAINT "student_longitudinal_events_2026_m07_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2026_m08" ADD CONSTRAINT "student_longitudinal_events_2026_m08_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2026_m09" ADD CONSTRAINT "student_longitudinal_events_2026_m09_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2026_m10" ADD CONSTRAINT "student_longitudinal_events_2026_m10_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2026_m11" ADD CONSTRAINT "student_longitudinal_events_2026_m11_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2026_m12" ADD CONSTRAINT "student_longitudinal_events_2026_m12_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2027_m01" ADD CONSTRAINT "student_longitudinal_events_2027_m01_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2027_m02" ADD CONSTRAINT "student_longitudinal_events_2027_m02_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2027_m03" ADD CONSTRAINT "student_longitudinal_events_2027_m03_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2027_m04" ADD CONSTRAINT "student_longitudinal_events_2027_m04_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2027_m05" ADD CONSTRAINT "student_longitudinal_events_2027_m05_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2027_m06" ADD CONSTRAINT "student_longitudinal_events_2027_m06_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2027_m07" ADD CONSTRAINT "student_longitudinal_events_2027_m07_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2027_m08" ADD CONSTRAINT "student_longitudinal_events_2027_m08_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2027_m09" ADD CONSTRAINT "student_longitudinal_events_2027_m09_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2027_m10" ADD CONSTRAINT "student_longitudinal_events_2027_m10_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2027_m11" ADD CONSTRAINT "student_longitudinal_events_2027_m11_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2027_m12" ADD CONSTRAINT "student_longitudinal_events_2027_m12_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2028_m01" ADD CONSTRAINT "student_longitudinal_events_2028_m01_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2028_m02" ADD CONSTRAINT "student_longitudinal_events_2028_m02_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2028_m03" ADD CONSTRAINT "student_longitudinal_events_2028_m03_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2028_m04" ADD CONSTRAINT "student_longitudinal_events_2028_m04_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2028_m05" ADD CONSTRAINT "student_longitudinal_events_2028_m05_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2028_m06" ADD CONSTRAINT "student_longitudinal_events_2028_m06_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2028_m07" ADD CONSTRAINT "student_longitudinal_events_2028_m07_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2028_m08" ADD CONSTRAINT "student_longitudinal_events_2028_m08_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2028_m09" ADD CONSTRAINT "student_longitudinal_events_2028_m09_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2028_m10" ADD CONSTRAINT "student_longitudinal_events_2028_m10_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2028_m11" ADD CONSTRAINT "student_longitudinal_events_2028_m11_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_2028_m12" ADD CONSTRAINT "student_longitudinal_events_2028_m12_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events_default" ADD CONSTRAINT "student_longitudinal_events_default_pkey" PRIMARY KEY (id, occurred_at);
+ALTER TABLE ONLY public."student_longitudinal_events" ADD CONSTRAINT "student_longitudinal_events_partitioned_pkey" PRIMARY KEY (id, occurred_at);
 ALTER TABLE ONLY public."student_observations" ADD CONSTRAINT "student_observations_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."student_potential_analysis" ADD CONSTRAINT "student_potential_analysis_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."student_profiles" ADD CONSTRAINT "student_profiles_pkey" PRIMARY KEY (id);
@@ -12830,13 +18724,19 @@ ALTER TABLE ONLY public."students" ADD CONSTRAINT "students_pkey" PRIMARY KEY (i
 ALTER TABLE ONLY public."submissions" ADD CONSTRAINT "submissions_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."subscriptions" ADD CONSTRAINT "subscriptions_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."tags" ADD CONSTRAINT "tags_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."teacher_attendance_sessions" ADD CONSTRAINT "teacher_attendance_sessions_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."teacher_daily_attendance" ADD CONSTRAINT "teacher_daily_attendance_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."teacher_insight_events" ADD CONSTRAINT "teacher_insight_events_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."teacher_notes" ADD CONSTRAINT "teacher_notes_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."teacher_professional_records" ADD CONSTRAINT "teacher_professional_records_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."teacher_profiles" ADD CONSTRAINT "teacher_profiles_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."temporal_summaries" ADD CONSTRAINT "temporal_summaries_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."thuthimal_gifts" ADD CONSTRAINT "thuthimal_gifts_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."timetable" ADD CONSTRAINT "timetable_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."tuition_batches" ADD CONSTRAINT "tuition_batches_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."tuition_institutes" ADD CONSTRAINT "tuition_institutes_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."user_blocks" ADD CONSTRAINT "user_blocks_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."user_energy_balances" ADD CONSTRAINT "user_energy_balances_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."user_entitlement_grants" ADD CONSTRAINT "user_entitlement_grants_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."user_growth_state" ADD CONSTRAINT "user_growth_state_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."user_growth_state_versions" ADD CONSTRAINT "user_growth_state_versions_pkey" PRIMARY KEY (id);
@@ -12847,17 +18747,74 @@ ALTER TABLE ONLY public."user_rewards" ADD CONSTRAINT "user_rewards_pkey" PRIMAR
 ALTER TABLE ONLY public."user_rewards_versions" ADD CONSTRAINT "user_rewards_versions_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."user_social_links" ADD CONSTRAINT "user_social_links_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."user_social_state" ADD CONSTRAINT "user_social_state_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."user_wallpaper_assets" ADD CONSTRAINT "user_wallpaper_assets_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."user_workspace_layouts" ADD CONSTRAINT "user_workspace_layouts_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."users" ADD CONSTRAINT "users_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."web_evidence_cache" ADD CONSTRAINT "web_evidence_cache_pkey" PRIMARY KEY (query_hash);
 ALTER TABLE ONLY public."whispered_moments" ADD CONSTRAINT "whispered_moments_pkey" PRIMARY KEY (id);
 ALTER TABLE ONLY public."wisdom_notes" ADD CONSTRAINT "wisdom_notes_pkey" PRIMARY KEY (id);
+ALTER TABLE ONLY public."workspace_mutation_receipts" ADD CONSTRAINT "workspace_mutation_receipts_pkey" PRIMARY KEY (operation_id);
+ALTER TABLE ONLY public."academic_cycle_leadership_assignments" ADD CONSTRAINT "academic_cycle_leadership_assignments_academic_cycle_id_fkey" FOREIGN KEY (academic_cycle_id) REFERENCES academic_cycles(id);
+ALTER TABLE ONLY public."academic_cycle_leadership_assignments" ADD CONSTRAINT "academic_cycle_leadership_assignments_assignee_id_fkey" FOREIGN KEY (assignee_id) REFERENCES users(id);
+ALTER TABLE ONLY public."academic_cycle_leadership_assignments" ADD CONSTRAINT "academic_cycle_leadership_assignments_created_by_fkey" FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."academic_cycle_leadership_assignments" ADD CONSTRAINT "academic_cycle_leadership_assignments_grade_level_id_fkey" FOREIGN KEY (grade_level_id) REFERENCES academic_grade_levels(id);
+ALTER TABLE ONLY public."academic_cycle_leadership_assignments" ADD CONSTRAINT "academic_cycle_leadership_assignments_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id);
+ALTER TABLE ONLY public."academic_cycle_leadership_assignments" ADD CONSTRAINT "academic_cycle_leadership_assignments_section_id_fkey" FOREIGN KEY (section_id) REFERENCES sections(id);
+ALTER TABLE ONLY public."academic_cycles" ADD CONSTRAINT "academic_cycles_created_by_fkey" FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."academic_cycles" ADD CONSTRAINT "academic_cycles_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."academic_grade_levels" ADD CONSTRAINT "academic_grade_levels_created_by_fkey" FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."academic_grade_levels" ADD CONSTRAINT "academic_grade_levels_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id);
+ALTER TABLE ONLY public."academic_grade_levels" ADD CONSTRAINT "academic_grade_levels_section_id_fkey" FOREIGN KEY (section_id) REFERENCES sections(id);
+ALTER TABLE ONLY public."academic_subjects" ADD CONSTRAINT "academic_subjects_created_by_fkey" FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."academic_subjects" ADD CONSTRAINT "academic_subjects_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id);
+ALTER TABLE ONLY public."academic_terms" ADD CONSTRAINT "academic_terms_academic_cycle_id_fkey" FOREIGN KEY (academic_cycle_id) REFERENCES academic_cycles(id);
+ALTER TABLE ONLY public."academic_terms" ADD CONSTRAINT "academic_terms_created_by_fkey" FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."account_deletion_requests" ADD CONSTRAINT "account_deletion_requests_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT;
 ALTER TABLE ONLY public."accounts" ADD CONSTRAINT "accounts_parent_id_fkey" FOREIGN KEY (parent_id) REFERENCES accounts(id) ON DELETE SET NULL;
-ALTER TABLE ONLY public."ai_messages" ADD CONSTRAINT "ai_messages_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."ad_reward_transactions" ADD CONSTRAINT "ad_reward_transactions_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."ai_messages_2024_m01" ADD CONSTRAINT "ai_messages_partitioned_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."ai_messages_default" ADD CONSTRAINT "ai_messages_partitioned_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."ai_messages_2025_m12" ADD CONSTRAINT "ai_messages_partitioned_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."ai_messages_2025_m11" ADD CONSTRAINT "ai_messages_partitioned_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."ai_messages_2025_m10" ADD CONSTRAINT "ai_messages_partitioned_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."ai_messages_2025_m09" ADD CONSTRAINT "ai_messages_partitioned_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."ai_messages_2025_m08" ADD CONSTRAINT "ai_messages_partitioned_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."ai_messages_2025_m07" ADD CONSTRAINT "ai_messages_partitioned_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."ai_messages_2025_m06" ADD CONSTRAINT "ai_messages_partitioned_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."ai_messages_2025_m05" ADD CONSTRAINT "ai_messages_partitioned_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."ai_messages_2025_m04" ADD CONSTRAINT "ai_messages_partitioned_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."ai_messages_2025_m03" ADD CONSTRAINT "ai_messages_partitioned_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."ai_messages_2025_m02" ADD CONSTRAINT "ai_messages_partitioned_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."ai_messages_2025_m01" ADD CONSTRAINT "ai_messages_partitioned_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."ai_messages_2024_m12" ADD CONSTRAINT "ai_messages_partitioned_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."ai_messages_2024_m11" ADD CONSTRAINT "ai_messages_partitioned_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."ai_messages_2024_m10" ADD CONSTRAINT "ai_messages_partitioned_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."ai_messages_2024_m09" ADD CONSTRAINT "ai_messages_partitioned_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."ai_messages_2024_m08" ADD CONSTRAINT "ai_messages_partitioned_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."ai_messages_2024_m07" ADD CONSTRAINT "ai_messages_partitioned_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."ai_messages_2024_m06" ADD CONSTRAINT "ai_messages_partitioned_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."ai_messages_2024_m05" ADD CONSTRAINT "ai_messages_partitioned_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."ai_messages_2024_m04" ADD CONSTRAINT "ai_messages_partitioned_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."ai_messages_2024_m03" ADD CONSTRAINT "ai_messages_partitioned_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."ai_messages_2024_m02" ADD CONSTRAINT "ai_messages_partitioned_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."ai_messages" ADD CONSTRAINT "ai_messages_partitioned_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."announcements" ADD CONSTRAINT "announcements_author_id_fkey" FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."announcements" ADD CONSTRAINT "announcements_calendar_event_id_fkey" FOREIGN KEY (calendar_event_id) REFERENCES calendar_events(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."announcements" ADD CONSTRAINT "announcements_grade_class_id_fkey" FOREIGN KEY (grade_class_id) REFERENCES grade_classes(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."announcements" ADD CONSTRAINT "announcements_overridden_by_fkey" FOREIGN KEY (overridden_by) REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."api_request_budgets" ADD CONSTRAINT "api_request_budgets_account_id_fkey" FOREIGN KEY (account_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."assignments" ADD CONSTRAINT "assignments_classroom_id_fkey" FOREIGN KEY (classroom_id) REFERENCES classrooms(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."assignments" ADD CONSTRAINT "assignments_lesson_id_fkey" FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."attendance" ADD CONSTRAINT "attendance_classroom_id_fkey" FOREIGN KEY (classroom_id) REFERENCES classrooms(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."attendance_sessions" ADD CONSTRAINT "attendance_sessions_academic_cycle_id_fkey" FOREIGN KEY (academic_cycle_id) REFERENCES academic_cycles(id);
+ALTER TABLE ONLY public."attendance_sessions" ADD CONSTRAINT "attendance_sessions_daily_attendance_id_fkey" FOREIGN KEY (daily_attendance_id) REFERENCES daily_attendance(id);
+ALTER TABLE ONLY public."attendance_sessions" ADD CONSTRAINT "attendance_sessions_grade_class_id_fkey" FOREIGN KEY (grade_class_id) REFERENCES grade_classes(id);
+ALTER TABLE ONLY public."attendance_sessions" ADD CONSTRAINT "attendance_sessions_recorded_by_fkey" FOREIGN KEY (recorded_by) REFERENCES users(id);
+ALTER TABLE ONLY public."attendance_sessions" ADD CONSTRAINT "attendance_sessions_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id);
+ALTER TABLE ONLY public."attendance_sessions" ADD CONSTRAINT "attendance_sessions_student_id_fkey" FOREIGN KEY (student_id) REFERENCES users(id);
+ALTER TABLE ONLY public."attendance_sessions" ADD CONSTRAINT "attendance_sessions_subject_id_fkey" FOREIGN KEY (subject_id) REFERENCES academic_subjects(id);
+ALTER TABLE ONLY public."attendance_sessions" ADD CONSTRAINT "attendance_sessions_teacher_id_fkey" FOREIGN KEY (teacher_id) REFERENCES users(id);
+ALTER TABLE ONLY public."attendance_sessions" ADD CONSTRAINT "attendance_sessions_term_id_fkey" FOREIGN KEY (term_id) REFERENCES academic_terms(id);
 ALTER TABLE ONLY public."attendance" ADD CONSTRAINT "attendance_student_id_fkey" FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."audit_log" ADD CONSTRAINT "audit_log_actor_id_fkey" FOREIGN KEY (actor_id) REFERENCES users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."audit_log" ADD CONSTRAINT "audit_log_target_user_id_fkey" FOREIGN KEY (target_user_id) REFERENCES users(id) ON DELETE SET NULL;
@@ -12865,7 +18822,27 @@ ALTER TABLE ONLY public."audit_logs" ADD CONSTRAINT "audit_logs_executor_id_fkey
 ALTER TABLE ONLY public."auth_identities" ADD CONSTRAINT "auth_identities_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."bonds" ADD CONSTRAINT "bonds_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."budgets" ADD CONSTRAINT "budgets_account_id_fkey" FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."calendar_events" ADD CONSTRAINT "calendar_events_grade_class_id_fkey" FOREIGN KEY (grade_class_id) REFERENCES grade_classes(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."calendar_events" ADD CONSTRAINT "calendar_events_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."channel_ai_proposals" ADD CONSTRAINT "channel_ai_proposals_account_id_fkey" FOREIGN KEY (account_id) REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."channel_ai_proposals" ADD CONSTRAINT "channel_ai_proposals_channel_identity_id_fkey" FOREIGN KEY (channel_identity_id) REFERENCES channel_identities(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."channel_ai_proposals" ADD CONSTRAINT "channel_ai_proposals_media_job_id_fkey" FOREIGN KEY (media_job_id) REFERENCES channel_media_jobs(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."channel_consent_grants" ADD CONSTRAINT "channel_consent_grants_account_id_fkey" FOREIGN KEY (account_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."channel_consent_grants" ADD CONSTRAINT "channel_consent_grants_channel_identity_id_fkey" FOREIGN KEY (channel_identity_id) REFERENCES channel_identities(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."channel_delegations" ADD CONSTRAINT "channel_delegations_account_id_fkey" FOREIGN KEY (account_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."channel_delivery_intents" ADD CONSTRAINT "channel_delivery_intents_account_id_fkey" FOREIGN KEY (account_id) REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."channel_delivery_intents" ADD CONSTRAINT "channel_delivery_intents_channel_identity_id_fkey" FOREIGN KEY (channel_identity_id) REFERENCES channel_identities(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."channel_identities" ADD CONSTRAINT "channel_identities_account_id_fkey" FOREIGN KEY (account_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."channel_ingress_events" ADD CONSTRAINT "channel_ingress_events_channel_identity_id_fkey" FOREIGN KEY (channel_identity_id) REFERENCES channel_identities(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."channel_link_attempts" ADD CONSTRAINT "channel_link_attempts_account_id_fkey" FOREIGN KEY (account_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."channel_link_attempts" ADD CONSTRAINT "channel_link_attempts_channel_identity_id_fkey" FOREIGN KEY (channel_identity_id) REFERENCES channel_identities(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."channel_media_jobs" ADD CONSTRAINT "channel_media_jobs_account_id_fkey" FOREIGN KEY (account_id) REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."channel_media_jobs" ADD CONSTRAINT "channel_media_jobs_channel_identity_id_fkey" FOREIGN KEY (channel_identity_id) REFERENCES channel_identities(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."channel_media_jobs" ADD CONSTRAINT "channel_media_jobs_ingress_event_id_fkey" FOREIGN KEY (ingress_event_id) REFERENCES channel_ingress_events(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."chargeable_schedules" ADD CONSTRAINT "chargeable_schedules_classroom_id_fkey" FOREIGN KEY (classroom_id) REFERENCES classrooms(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."chargeable_schedules" ADD CONSTRAINT "chargeable_schedules_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."classroom_grade_classes" ADD CONSTRAINT "classroom_grade_classes_classroom_id_fkey" FOREIGN KEY (classroom_id) REFERENCES classrooms(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."classroom_grade_classes" ADD CONSTRAINT "classroom_grade_classes_grade_class_id_fkey" FOREIGN KEY (grade_class_id) REFERENCES grade_classes(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."classroom_grading_settings" ADD CONSTRAINT "classroom_grading_settings_classroom_id_fkey" FOREIGN KEY (classroom_id) REFERENCES classrooms(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."classroom_join_requests" ADD CONSTRAINT "classroom_join_requests_classroom_id_fkey" FOREIGN KEY (classroom_id) REFERENCES classrooms(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."classroom_join_requests" ADD CONSTRAINT "classroom_join_requests_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
@@ -12881,7 +18858,7 @@ ALTER TABLE ONLY public."classroom_photos" ADD CONSTRAINT "classroom_photos_teac
 ALTER TABLE ONLY public."classroom_students" ADD CONSTRAINT "classroom_students_classroom_id_fkey" FOREIGN KEY (classroom_id) REFERENCES classrooms(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."classroom_students" ADD CONSTRAINT "classroom_students_student_id_fkey" FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."classrooms" ADD CONSTRAINT "classrooms_created_by_fkey" FOREIGN KEY (created_by) REFERENCES users(id);
-ALTER TABLE ONLY public."classrooms" ADD CONSTRAINT "classrooms_deleted_by_fkey" FOREIGN KEY (deleted_by) REFERENCES auth.users(id);
+ALTER TABLE ONLY public."classrooms" ADD CONSTRAINT "classrooms_deleted_by_fkey" FOREIGN KEY (deleted_by) REFERENCES users(id);
 ALTER TABLE ONLY public."classrooms" ADD CONSTRAINT "classrooms_grade_id_fkey" FOREIGN KEY (grade_id) REFERENCES grade_levels(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."classrooms" ADD CONSTRAINT "classrooms_section_id_fkey" FOREIGN KEY (section_id) REFERENCES sections(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."classrooms" ADD CONSTRAINT "classrooms_teacher_id_fkey" FOREIGN KEY (teacher_id) REFERENCES users(id) ON DELETE SET NULL;
@@ -12920,7 +18897,13 @@ ALTER TABLE ONLY public."contextual_moments" ADD CONSTRAINT "contextual_moments_
 ALTER TABLE ONLY public."conversation_settings" ADD CONSTRAINT "conversation_settings_conversation_id_fkey" FOREIGN KEY (conversation_id) REFERENCES direct_conversations(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."conversation_settings" ADD CONSTRAINT "conversation_settings_group_id_fkey" FOREIGN KEY (group_id) REFERENCES community_groups(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."conversation_settings" ADD CONSTRAINT "conversation_settings_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."daily_attendance" ADD CONSTRAINT "daily_attendance_academic_cycle_id_fkey" FOREIGN KEY (academic_cycle_id) REFERENCES academic_cycles(id);
+ALTER TABLE ONLY public."daily_attendance" ADD CONSTRAINT "daily_attendance_grade_class_id_fkey" FOREIGN KEY (grade_class_id) REFERENCES grade_classes(id);
+ALTER TABLE ONLY public."daily_attendance" ADD CONSTRAINT "daily_attendance_recorded_by_fkey" FOREIGN KEY (recorded_by) REFERENCES users(id);
+ALTER TABLE ONLY public."daily_attendance" ADD CONSTRAINT "daily_attendance_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id);
+ALTER TABLE ONLY public."daily_attendance" ADD CONSTRAINT "daily_attendance_student_id_fkey" FOREIGN KEY (student_id) REFERENCES users(id);
 ALTER TABLE ONLY public."daily_prep_items" ADD CONSTRAINT "daily_prep_items_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."decision_journals" ADD CONSTRAINT "decision_journals_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."device_accounts" ADD CONSTRAINT "device_accounts_account_id_fkey" FOREIGN KEY (account_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."device_accounts" ADD CONSTRAINT "device_accounts_device_id_fkey" FOREIGN KEY (device_id) REFERENCES device_registry(device_id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."device_registry" ADD CONSTRAINT "device_registry_created_by_fkey" FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL;
@@ -12929,10 +18912,31 @@ ALTER TABLE ONLY public."direct_conversations" ADD CONSTRAINT "direct_conversati
 ALTER TABLE ONLY public."direct_messages" ADD CONSTRAINT "direct_messages_author_id_fkey" FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."direct_messages" ADD CONSTRAINT "direct_messages_conversation_id_fkey" FOREIGN KEY (conversation_id) REFERENCES direct_conversations(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."districts" ADD CONSTRAINT "districts_province_name_fkey" FOREIGN KEY (province_name) REFERENCES provinces(name);
+ALTER TABLE ONLY public."durable_agent_run_events" ADD CONSTRAINT "durable_agent_run_events_run_id_fkey" FOREIGN KEY (run_id) REFERENCES durable_agent_runs(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."durable_agent_run_events" ADD CONSTRAINT "durable_agent_run_events_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."durable_agent_runs" ADD CONSTRAINT "durable_agent_runs_classroom_id_fkey" FOREIGN KEY (classroom_id) REFERENCES classrooms(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."durable_agent_runs" ADD CONSTRAINT "durable_agent_runs_requested_by_fkey" FOREIGN KEY (requested_by) REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."durable_agent_runs" ADD CONSTRAINT "durable_agent_runs_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."durable_agent_runs" ADD CONSTRAINT "durable_agent_runs_student_id_fkey" FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."durable_agent_runs" ADD CONSTRAINT "durable_agent_runs_teacher_id_fkey" FOREIGN KEY (teacher_id) REFERENCES users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."edges" ADD CONSTRAINT "edges_from_node_id_fkey" FOREIGN KEY (from_node_id) REFERENCES nodes(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."edges" ADD CONSTRAINT "edges_source_node_id_fkey" FOREIGN KEY (source_node_id) REFERENCES nodes(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."edges" ADD CONSTRAINT "edges_target_node_id_fkey" FOREIGN KEY (target_node_id) REFERENCES nodes(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."edges" ADD CONSTRAINT "edges_to_node_id_fkey" FOREIGN KEY (to_node_id) REFERENCES nodes(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."editorial_contributions" ADD CONSTRAINT "editorial_contributions_author_id_fkey" FOREIGN KEY (author_id) REFERENCES editorial_authors(id);
+ALTER TABLE ONLY public."editorial_contributions" ADD CONSTRAINT "editorial_contributions_work_id_fkey" FOREIGN KEY (work_id) REFERENCES editorial_works(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."editorial_distribution_deliveries" ADD CONSTRAINT "editorial_distribution_deliveries_event_id_fkey" FOREIGN KEY (event_id) REFERENCES editorial_events(event_id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."editorial_events" ADD CONSTRAINT "editorial_events_version_id_fkey" FOREIGN KEY (version_id) REFERENCES editorial_versions(id);
+ALTER TABLE ONLY public."editorial_events" ADD CONSTRAINT "editorial_events_work_id_fkey" FOREIGN KEY (work_id) REFERENCES editorial_works(id);
+ALTER TABLE ONLY public."editorial_submissions" ADD CONSTRAINT "editorial_submissions_author_id_fkey" FOREIGN KEY (author_id) REFERENCES editorial_authors(id);
+ALTER TABLE ONLY public."editorial_submissions" ADD CONSTRAINT "editorial_submissions_reviewer_id_fkey" FOREIGN KEY (reviewer_id) REFERENCES users(id);
+ALTER TABLE ONLY public."editorial_submissions" ADD CONSTRAINT "editorial_submissions_rights_agreement_id_fkey" FOREIGN KEY (rights_agreement_id) REFERENCES editorial_rights_agreements(id);
+ALTER TABLE ONLY public."editorial_submissions" ADD CONSTRAINT "editorial_submissions_submitter_id_fkey" FOREIGN KEY (submitter_id) REFERENCES users(id);
+ALTER TABLE ONLY public."editorial_submissions" ADD CONSTRAINT "editorial_submissions_translation_of_version_id_fkey" FOREIGN KEY (translation_of_version_id) REFERENCES editorial_versions(id);
+ALTER TABLE ONLY public."editorial_versions" ADD CONSTRAINT "editorial_versions_translation_of_version_id_fkey" FOREIGN KEY (translation_of_version_id) REFERENCES editorial_versions(id);
+ALTER TABLE ONLY public."editorial_versions" ADD CONSTRAINT "editorial_versions_work_id_fkey" FOREIGN KEY (work_id) REFERENCES editorial_works(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."editorial_works" ADD CONSTRAINT "editorial_works_rights_agreement_id_fkey" FOREIGN KEY (rights_agreement_id) REFERENCES editorial_rights_agreements(id);
+ALTER TABLE ONLY public."editorial_works" ADD CONSTRAINT "editorial_works_source_work_id_fkey" FOREIGN KEY (source_work_id) REFERENCES editorial_works(id);
 ALTER TABLE ONLY public."edu_school_climate" ADD CONSTRAINT "edu_school_climate_edu_school_id_fkey" FOREIGN KEY (edu_school_id) REFERENCES edu_schools(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."edu_school_contacts" ADD CONSTRAINT "edu_school_contacts_school_id_fkey" FOREIGN KEY (school_id) REFERENCES edu_schools(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."edu_school_pulse_logs" ADD CONSTRAINT "edu_school_pulse_logs_edu_school_id_fkey" FOREIGN KEY (edu_school_id) REFERENCES edu_schools(id) ON DELETE CASCADE;
@@ -12941,12 +18945,18 @@ ALTER TABLE ONLY public."edu_schools" ADD CONSTRAINT "edu_schools_district_id_fk
 ALTER TABLE ONLY public."edu_schools" ADD CONSTRAINT "edu_schools_gn_division_id_fkey" FOREIGN KEY (gn_division_id) REFERENCES geo_gn_divisions(id);
 ALTER TABLE ONLY public."edu_schools" ADD CONSTRAINT "edu_schools_postal_unit_id_fkey" FOREIGN KEY (postal_unit_id) REFERENCES geo_postal_towns(id);
 ALTER TABLE ONLY public."edu_schools" ADD CONSTRAINT "edu_schools_province_id_fkey" FOREIGN KEY (province_id) REFERENCES geo_provinces(id);
+ALTER TABLE ONLY public."educational_fee_assessments" ADD CONSTRAINT "educational_fee_assessments_schedule_id_fkey" FOREIGN KEY (schedule_id) REFERENCES chargeable_schedules(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."educational_fee_assessments" ADD CONSTRAINT "educational_fee_assessments_student_id_fkey" FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."energy_forecasts" ADD CONSTRAINT "energy_forecasts_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."external_effect_intents" ADD CONSTRAINT "external_effect_intents_account_id_fkey" FOREIGN KEY (account_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."facility_reservations" ADD CONSTRAINT "facility_reservations_event_id_fkey" FOREIGN KEY (event_id) REFERENCES institutional_events(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."facility_reservations" ADD CONSTRAINT "facility_reservations_reserved_by_fkey" FOREIGN KEY (reserved_by) REFERENCES users(id);
+ALTER TABLE ONLY public."facility_reservations" ADD CONSTRAINT "facility_reservations_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."feature_usage_log" ADD CONSTRAINT "feature_usage_log_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."fire_journal" ADD CONSTRAINT "fire_journal_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
-ALTER TABLE ONLY public."form_responses" ADD CONSTRAINT "form_responses_responder_id_fkey" FOREIGN KEY (responder_id) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."form_responses" ADD CONSTRAINT "form_responses_responder_id_fkey" FOREIGN KEY (responder_id) REFERENCES users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."form_responses" ADD CONSTRAINT "form_responses_template_id_fkey" FOREIGN KEY (template_id) REFERENCES form_templates(id) ON DELETE CASCADE;
-ALTER TABLE ONLY public."form_templates" ADD CONSTRAINT "form_templates_owner_id_fkey" FOREIGN KEY (owner_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."form_templates" ADD CONSTRAINT "form_templates_owner_id_fkey" FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."geo_districts" ADD CONSTRAINT "geo_districts_province_id_fkey" FOREIGN KEY (province_id) REFERENCES geo_provinces(id);
 ALTER TABLE ONLY public."geo_ds_divisions" ADD CONSTRAINT "geo_ds_divisions_district_id_fkey" FOREIGN KEY (district_id) REFERENCES geo_districts(id);
 ALTER TABLE ONLY public."geo_features" ADD CONSTRAINT "geo_features_dataset_id_fkey" FOREIGN KEY (dataset_id) REFERENCES geo_datasets(id) ON DELETE CASCADE;
@@ -12954,6 +18964,30 @@ ALTER TABLE ONLY public."geo_gn_divisions" ADD CONSTRAINT "geo_gn_divisions_dist
 ALTER TABLE ONLY public."geo_gn_divisions" ADD CONSTRAINT "geo_gn_divisions_ds_division_id_fkey" FOREIGN KEY (ds_division_id) REFERENCES geo_ds_divisions(id);
 ALTER TABLE ONLY public."geo_postal_towns" ADD CONSTRAINT "geo_postal_towns_district_id_fkey" FOREIGN KEY (district_id) REFERENCES geo_districts(id);
 ALTER TABLE ONLY public."gift_codes" ADD CONSTRAINT "gift_codes_redeemed_by_fkey" FOREIGN KEY (redeemed_by) REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."grade_class_subjects" ADD CONSTRAINT "grade_class_subjects_created_by_fkey" FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."grade_class_subjects" ADD CONSTRAINT "grade_class_subjects_grade_class_id_fkey" FOREIGN KEY (grade_class_id) REFERENCES grade_classes(id);
+ALTER TABLE ONLY public."grade_class_subjects" ADD CONSTRAINT "grade_class_subjects_subject_id_fkey" FOREIGN KEY (subject_id) REFERENCES academic_subjects(id);
+ALTER TABLE ONLY public."grade_class_subjects" ADD CONSTRAINT "grade_class_subjects_term_id_fkey" FOREIGN KEY (term_id) REFERENCES academic_terms(id);
+ALTER TABLE ONLY public."grade_class_teacher_assignments" ADD CONSTRAINT "grade_class_teacher_assignments_academic_cycle_id_fkey" FOREIGN KEY (academic_cycle_id) REFERENCES academic_cycles(id);
+ALTER TABLE ONLY public."grade_class_teacher_assignments" ADD CONSTRAINT "grade_class_teacher_assignments_class_cycle_fkey" FOREIGN KEY (grade_class_id, academic_cycle_id) REFERENCES grade_classes(id, academic_cycle_id);
+ALTER TABLE ONLY public."grade_class_teacher_assignments" ADD CONSTRAINT "grade_class_teacher_assignments_created_by_fkey" FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."grade_class_teacher_assignments" ADD CONSTRAINT "grade_class_teacher_assignments_grade_class_id_fkey" FOREIGN KEY (grade_class_id) REFERENCES grade_classes(id);
+ALTER TABLE ONLY public."grade_class_teacher_assignments" ADD CONSTRAINT "grade_class_teacher_assignments_subject_id_fkey" FOREIGN KEY (subject_id) REFERENCES academic_subjects(id);
+ALTER TABLE ONLY public."grade_class_teacher_assignments" ADD CONSTRAINT "grade_class_teacher_assignments_teacher_id_fkey" FOREIGN KEY (teacher_id) REFERENCES users(id);
+ALTER TABLE ONLY public."grade_classes" ADD CONSTRAINT "grade_classes_academic_cycle_id_fkey" FOREIGN KEY (academic_cycle_id) REFERENCES academic_cycles(id);
+ALTER TABLE ONLY public."grade_classes" ADD CONSTRAINT "grade_classes_created_by_fkey" FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."grade_classes" ADD CONSTRAINT "grade_classes_cycle_school_fkey" FOREIGN KEY (academic_cycle_id, school_id) REFERENCES academic_cycles(id, school_id);
+ALTER TABLE ONLY public."grade_classes" ADD CONSTRAINT "grade_classes_grade_level_id_fkey" FOREIGN KEY (grade_level_id) REFERENCES academic_grade_levels(id);
+ALTER TABLE ONLY public."grade_classes" ADD CONSTRAINT "grade_classes_grade_level_school_fkey" FOREIGN KEY (grade_level_id, school_id) REFERENCES academic_grade_levels(id, school_id);
+ALTER TABLE ONLY public."grade_classes" ADD CONSTRAINT "grade_classes_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id);
+ALTER TABLE ONLY public."grade_marks" ADD CONSTRAINT "grade_marks_academic_cycle_id_fkey" FOREIGN KEY (academic_cycle_id) REFERENCES academic_cycles(id);
+ALTER TABLE ONLY public."grade_marks" ADD CONSTRAINT "grade_marks_grade_class_id_fkey" FOREIGN KEY (grade_class_id) REFERENCES grade_classes(id);
+ALTER TABLE ONLY public."grade_marks" ADD CONSTRAINT "grade_marks_graded_by_fkey" FOREIGN KEY (graded_by) REFERENCES users(id);
+ALTER TABLE ONLY public."grade_marks" ADD CONSTRAINT "grade_marks_published_by_fkey" FOREIGN KEY (published_by) REFERENCES users(id);
+ALTER TABLE ONLY public."grade_marks" ADD CONSTRAINT "grade_marks_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id);
+ALTER TABLE ONLY public."grade_marks" ADD CONSTRAINT "grade_marks_student_id_fkey" FOREIGN KEY (student_id) REFERENCES users(id);
+ALTER TABLE ONLY public."grade_marks" ADD CONSTRAINT "grade_marks_subject_id_fkey" FOREIGN KEY (subject_id) REFERENCES academic_subjects(id);
+ALTER TABLE ONLY public."grade_marks" ADD CONSTRAINT "grade_marks_term_id_fkey" FOREIGN KEY (term_id) REFERENCES academic_terms(id);
 ALTER TABLE ONLY public."grade_levels" ADD CONSTRAINT "grades_head_fkey" FOREIGN KEY (grade_head_id) REFERENCES users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."grade_levels" ADD CONSTRAINT "grades_section_id_fkey" FOREIGN KEY (section_id) REFERENCES sections(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."gratitude_entries" ADD CONSTRAINT "gratitude_entries_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
@@ -12965,14 +18999,30 @@ ALTER TABLE ONLY public."group_reports" ADD CONSTRAINT "group_reports_group_id_f
 ALTER TABLE ONLY public."group_reports" ADD CONSTRAINT "group_reports_post_id_fkey" FOREIGN KEY (post_id) REFERENCES community_posts(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."group_reports" ADD CONSTRAINT "group_reports_reporter_id_fkey" FOREIGN KEY (reporter_id) REFERENCES users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."group_reports" ADD CONSTRAINT "group_reports_target_user_id_fkey" FOREIGN KEY (target_user_id) REFERENCES users(id) ON DELETE SET NULL;
-ALTER TABLE ONLY public."growth_events" ADD CONSTRAINT "growth_events_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."guardian_assessment_permissions" ADD CONSTRAINT "guardian_assessment_permissions_guardian_id_fkey" FOREIGN KEY (guardian_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."guardian_assessment_permissions" ADD CONSTRAINT "guardian_assessment_permissions_relationship_id_fkey" FOREIGN KEY (relationship_id) REFERENCES student_guardian_relationships(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."guardian_assessment_permissions" ADD CONSTRAINT "guardian_assessment_permissions_relationship_key" FOREIGN KEY (student_id, guardian_id) REFERENCES student_guardian_relationships(student_id, guardian_id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."guardian_assessment_permissions" ADD CONSTRAINT "guardian_assessment_permissions_student_id_fkey" FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."guardian_assessment_read_audit_events" ADD CONSTRAINT "guardian_assessment_read_audit_events_guardian_id_fkey" FOREIGN KEY (guardian_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."guardian_assessment_read_audit_events" ADD CONSTRAINT "guardian_assessment_read_audit_events_student_id_fkey" FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."guardian_bonds" ADD CONSTRAINT "guardian_bonds_guardian_user_id_fkey" FOREIGN KEY (guardian_user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."guardian_bonds" ADD CONSTRAINT "guardian_bonds_ward_student_id_fkey" FOREIGN KEY (ward_student_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."household_wards" ADD CONSTRAINT "household_wards_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."household_wards" ADD CONSTRAINT "household_wards_student_id_fkey" FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."impact_ripples" ADD CONSTRAINT "impact_ripples_actor_user_id_fkey" FOREIGN KEY (actor_user_id) REFERENCES users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."impact_ripples" ADD CONSTRAINT "impact_ripples_recipient_user_id_fkey" FOREIGN KEY (recipient_user_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."institutional_calendar" ADD CONSTRAINT "institutional_calendar_created_by_fkey" FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."institutional_events" ADD CONSTRAINT "institutional_events_lead_organizer_id_fkey" FOREIGN KEY (lead_organizer_id) REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."institutional_events" ADD CONSTRAINT "institutional_events_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."inventory_asset_items" ADD CONSTRAINT "inventory_asset_items_custodian_id_fkey" FOREIGN KEY (custodian_id) REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."inventory_asset_items" ADD CONSTRAINT "inventory_asset_items_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."inventory_items" ADD CONSTRAINT "inventory_items_classroom_id_fkey" FOREIGN KEY (classroom_id) REFERENCES classrooms(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."inventory_items" ADD CONSTRAINT "inventory_items_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."inventory_requests" ADD CONSTRAINT "inventory_requests_classroom_id_fkey" FOREIGN KEY (classroom_id) REFERENCES classrooms(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."inventory_requests" ADD CONSTRAINT "inventory_requests_teacher_id_fkey" FOREIGN KEY (teacher_id) REFERENCES users(id);
+ALTER TABLE ONLY public."inventory_stock_movements" ADD CONSTRAINT "inventory_stock_movements_actor_id_fkey" FOREIGN KEY (actor_id) REFERENCES users(id);
+ALTER TABLE ONLY public."inventory_stock_movements" ADD CONSTRAINT "inventory_stock_movements_asset_item_id_fkey" FOREIGN KEY (asset_item_id) REFERENCES inventory_asset_items(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."inventory_stock_movements" ADD CONSTRAINT "inventory_stock_movements_related_event_id_fkey" FOREIGN KEY (related_event_id) REFERENCES institutional_events(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."invite_codes" ADD CONSTRAINT "invite_codes_created_by_fkey" FOREIGN KEY (created_by) REFERENCES users(id);
 ALTER TABLE ONLY public."invoices" ADD CONSTRAINT "invoices_customer_id_fkey" FOREIGN KEY (customer_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."journal_entries" ADD CONSTRAINT "journal_entries_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
@@ -12990,11 +19040,12 @@ ALTER TABLE ONLY public."nodes" ADD CONSTRAINT "library_resources_parent_node_id
 ALTER TABLE ONLY public."nodes" ADD CONSTRAINT "library_resources_verified_by_fkey" FOREIGN KEY (verified_by) REFERENCES users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."manifesto_endorsements" ADD CONSTRAINT "manifesto_endorsements_manifesto_id_fkey" FOREIGN KEY (manifesto_id) REFERENCES sanctuary_manifestos(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."manifesto_endorsements" ADD CONSTRAINT "manifesto_endorsements_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
-ALTER TABLE ONLY public."mapping_topologies" ADD CONSTRAINT "mapping_topologies_owner_id_fkey" FOREIGN KEY (owner_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."mapping_topologies" ADD CONSTRAINT "mapping_topologies_owner_id_fkey" FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."mood_logs" ADD CONSTRAINT "mood_logs_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."node_tags" ADD CONSTRAINT "node_tags_node_id_fkey" FOREIGN KEY (node_id) REFERENCES nodes(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."node_tags" ADD CONSTRAINT "node_tags_tag_id_fkey" FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."notifications" ADD CONSTRAINT "notifications_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."operation_receipts" ADD CONSTRAINT "operation_receipts_account_id_fkey" FOREIGN KEY (account_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."package_alternatives" ADD CONSTRAINT "package_alternatives_alternative_name_fkey" FOREIGN KEY (alternative_name) REFERENCES packages(package_name) ON DELETE CASCADE;
 ALTER TABLE ONLY public."package_alternatives" ADD CONSTRAINT "package_alternatives_package_name_fkey" FOREIGN KEY (package_name) REFERENCES packages(package_name) ON DELETE CASCADE;
 ALTER TABLE ONLY public."package_companions" ADD CONSTRAINT "package_companions_companion_name_fkey" FOREIGN KEY (companion_name) REFERENCES packages(package_name) ON DELETE CASCADE;
@@ -13005,6 +19056,7 @@ ALTER TABLE ONLY public."permission_snapshots" ADD CONSTRAINT "permission_snapsh
 ALTER TABLE ONLY public."permission_snapshots" ADD CONSTRAINT "permission_snapshots_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."personal_classrooms" ADD CONSTRAINT "personal_classrooms_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."personal_compasses" ADD CONSTRAINT "personal_compasses_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."platform_worker_events" ADD CONSTRAINT "platform_worker_events_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."principal_governance_events" ADD CONSTRAINT "principal_governance_events_principal_id_fkey" FOREIGN KEY (principal_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."principal_governance_events" ADD CONSTRAINT "principal_governance_events_recorded_by_fkey" FOREIGN KEY (recorded_by) REFERENCES users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."principal_governance_events" ADD CONSTRAINT "principal_governance_events_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE;
@@ -13016,14 +19068,14 @@ ALTER TABLE ONLY public."principal_notes" ADD CONSTRAINT "principal_notes_contex
 ALTER TABLE ONLY public."principal_observations" ADD CONSTRAINT "principal_observations_classroom_id_fkey" FOREIGN KEY (classroom_id) REFERENCES classrooms(id);
 ALTER TABLE ONLY public."principal_observations" ADD CONSTRAINT "principal_observations_principal_id_fkey" FOREIGN KEY (principal_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."principal_observations" ADD CONSTRAINT "principal_observations_teacher_id_fkey" FOREIGN KEY (teacher_id) REFERENCES users(id);
-ALTER TABLE ONLY public."principal_profiles" ADD CONSTRAINT "principal_profiles_deleted_by_fkey" FOREIGN KEY (deleted_by) REFERENCES auth.users(id);
+ALTER TABLE ONLY public."principal_profiles" ADD CONSTRAINT "principal_profiles_deleted_by_fkey" FOREIGN KEY (deleted_by) REFERENCES users(id);
 ALTER TABLE ONLY public."principal_profiles" ADD CONSTRAINT "principal_profiles_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."principal_profiles" ADD CONSTRAINT "principal_profiles_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
-ALTER TABLE ONLY public."privacy_ledger_entries" ADD CONSTRAINT "privacy_ledger_entries_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."pro_gifts" ADD CONSTRAINT "pro_gifts_gifter_id_fkey" FOREIGN KEY (gifter_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."pro_gifts" ADD CONSTRAINT "pro_gifts_recipient_id_fkey" FOREIGN KEY (recipient_id) REFERENCES users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."profile_completion" ADD CONSTRAINT "profile_completion_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."receipts" ADD CONSTRAINT "receipts_invoice_id_fkey" FOREIGN KEY (invoice_id) REFERENCES invoices(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."record_corrections" ADD CONSTRAINT "record_corrections_supersedes_fkey" FOREIGN KEY (supersedes) REFERENCES record_corrections(id);
 ALTER TABLE ONLY public."relief_assignments" ADD CONSTRAINT "relief_assignments_classroom_id_fkey" FOREIGN KEY (classroom_id) REFERENCES classrooms(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."relief_assignments" ADD CONSTRAINT "relief_assignments_original_teacher_id_fkey" FOREIGN KEY (original_teacher_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."relief_assignments" ADD CONSTRAINT "relief_assignments_relief_teacher_id_fkey" FOREIGN KEY (relief_teacher_id) REFERENCES users(id) ON DELETE CASCADE;
@@ -13035,23 +19087,28 @@ ALTER TABLE ONLY public."resource_engagements" ADD CONSTRAINT "resource_engageme
 ALTER TABLE ONLY public."resource_engagements" ADD CONSTRAINT "resource_engagements_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."sanctuary_manifestos" ADD CONSTRAINT "sanctuary_manifestos_creator_id_fkey" FOREIGN KEY (creator_id) REFERENCES users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."school_forest_state" ADD CONSTRAINT "school_forest_state_teacher_user_id_fkey" FOREIGN KEY (teacher_user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."school_invite_codes" ADD CONSTRAINT "school_invite_codes_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."school_join_requests" ADD CONSTRAINT "school_join_requests_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."school_legacy_records" ADD CONSTRAINT "school_legacy_records_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE;
-ALTER TABLE ONLY public."school_memberships" ADD CONSTRAINT "school_memberships_deleted_by_fkey" FOREIGN KEY (deleted_by) REFERENCES auth.users(id);
+ALTER TABLE ONLY public."school_memberships" ADD CONSTRAINT "school_memberships_deleted_by_fkey" FOREIGN KEY (deleted_by) REFERENCES users(id);
 ALTER TABLE ONLY public."school_memberships" ADD CONSTRAINT "school_memberships_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."school_memberships" ADD CONSTRAINT "school_memberships_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."school_mode_policies" ADD CONSTRAINT "school_mode_policies_created_by_fkey" FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."school_mode_policies" ADD CONSTRAINT "school_mode_policies_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."school_mode_policies" ADD CONSTRAINT "school_mode_policies_updated_by_fkey" FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."school_mode_usage_daily" ADD CONSTRAINT "school_mode_usage_daily_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."school_notice_events" ADD CONSTRAINT "school_notice_events_actor_id_fkey" FOREIGN KEY (actor_id) REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."school_notice_events" ADD CONSTRAINT "school_notice_events_notice_id_fkey" FOREIGN KEY (notice_id) REFERENCES announcements(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."school_notice_events" ADD CONSTRAINT "school_notice_events_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."school_registry_claims" ADD CONSTRAINT "school_registry_claims_edu_school_id_fkey" FOREIGN KEY (edu_school_id) REFERENCES edu_schools(id);
 ALTER TABLE ONLY public."school_registry_claims" ADD CONSTRAINT "school_registry_claims_requested_by_fkey" FOREIGN KEY (requested_by) REFERENCES users(id);
 ALTER TABLE ONLY public."school_registry_claims" ADD CONSTRAINT "school_registry_claims_reviewed_by_fkey" FOREIGN KEY (reviewed_by) REFERENCES users(id);
 ALTER TABLE ONLY public."school_registry_claims" ADD CONSTRAINT "school_registry_claims_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."schools" ADD CONSTRAINT "schools_census_id_fkey" FOREIGN KEY (census_id) REFERENCES edu_schools(id);
-ALTER TABLE ONLY public."schools" ADD CONSTRAINT "schools_deleted_by_fkey" FOREIGN KEY (deleted_by) REFERENCES auth.users(id);
+ALTER TABLE ONLY public."schools" ADD CONSTRAINT "schools_deleted_by_fkey" FOREIGN KEY (deleted_by) REFERENCES users(id);
 ALTER TABLE ONLY public."sections" ADD CONSTRAINT "sections_head_fkey" FOREIGN KEY (section_head_id) REFERENCES users(id) ON DELETE SET NULL;
-ALTER TABLE ONLY public."security_audit_logs" ADD CONSTRAINT "security_audit_logs_account_id_fkey" FOREIGN KEY (account_id) REFERENCES users(id) ON DELETE SET NULL;
-ALTER TABLE ONLY public."security_audit_logs" ADD CONSTRAINT "security_audit_logs_device_id_fkey" FOREIGN KEY (device_id) REFERENCES device_registry(device_id) ON DELETE SET NULL;
-ALTER TABLE ONLY public."sentinel_audit_logs" ADD CONSTRAINT "sentinel_audit_logs_actor_id_fkey" FOREIGN KEY (actor_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."sleep_logs" ADD CONSTRAINT "sleep_logs_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
-ALTER TABLE ONLY public."snapshot_moments" ADD CONSTRAINT "snapshot_moments_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."snapshot_moments" ADD CONSTRAINT "snapshot_moments_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."staff_attendance" ADD CONSTRAINT "staff_attendance_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."staff_leaves" ADD CONSTRAINT "staff_leaves_approved_by_fkey" FOREIGN KEY (reviewed_by) REFERENCES users(id);
 ALTER TABLE ONLY public."staff_leaves" ADD CONSTRAINT "staff_leaves_reviewed_by_fkey" FOREIGN KEY (reviewed_by) REFERENCES users(id) ON DELETE SET NULL;
@@ -13059,16 +19116,18 @@ ALTER TABLE ONLY public."staff_leaves" ADD CONSTRAINT "staff_leaves_user_id_fkey
 ALTER TABLE ONLY public."student_academic_records" ADD CONSTRAINT "student_academic_records_classroom_id_fkey" FOREIGN KEY (classroom_id) REFERENCES classrooms(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."student_academic_records" ADD CONSTRAINT "student_academic_records_student_id_fkey" FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."student_academic_records" ADD CONSTRAINT "student_academic_records_teacher_id_fkey" FOREIGN KEY (teacher_id) REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."student_grade_class_enrollments" ADD CONSTRAINT "student_grade_class_enrollments_academic_cycle_id_fkey" FOREIGN KEY (academic_cycle_id) REFERENCES academic_cycles(id);
+ALTER TABLE ONLY public."student_grade_class_enrollments" ADD CONSTRAINT "student_grade_class_enrollments_created_by_fkey" FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."student_grade_class_enrollments" ADD CONSTRAINT "student_grade_class_enrollments_grade_class_id_fkey" FOREIGN KEY (grade_class_id) REFERENCES grade_classes(id);
+ALTER TABLE ONLY public."student_grade_class_enrollments" ADD CONSTRAINT "student_grade_class_enrollments_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id);
+ALTER TABLE ONLY public."student_grade_class_enrollments" ADD CONSTRAINT "student_grade_class_enrollments_student_id_fkey" FOREIGN KEY (student_id) REFERENCES users(id);
 ALTER TABLE ONLY public."student_grades" ADD CONSTRAINT "student_grades_classroom_id_fkey" FOREIGN KEY (classroom_id) REFERENCES classrooms(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."student_grades" ADD CONSTRAINT "student_grades_graded_by_fkey" FOREIGN KEY (graded_by) REFERENCES users(id);
 ALTER TABLE ONLY public."student_grades" ADD CONSTRAINT "student_grades_published_by_fkey" FOREIGN KEY (published_by) REFERENCES users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."student_grades" ADD CONSTRAINT "student_grades_student_id_fkey" FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."student_guardian_relationships" ADD CONSTRAINT "student_guardian_relationships_guardian_id_fkey" FOREIGN KEY (guardian_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."student_guardian_relationships" ADD CONSTRAINT "student_guardian_relationships_student_id_fkey" FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE;
-ALTER TABLE ONLY public."student_longitudinal_events" ADD CONSTRAINT "student_longitudinal_events_classroom_id_fkey" FOREIGN KEY (classroom_id) REFERENCES classrooms(id) ON DELETE SET NULL;
-ALTER TABLE ONLY public."student_longitudinal_events" ADD CONSTRAINT "student_longitudinal_events_grade_id_fkey" FOREIGN KEY (grade_id) REFERENCES grade_levels(id) ON DELETE SET NULL;
-ALTER TABLE ONLY public."student_longitudinal_events" ADD CONSTRAINT "student_longitudinal_events_recorded_by_fkey" FOREIGN KEY (recorded_by) REFERENCES users(id) ON DELETE SET NULL;
-ALTER TABLE ONLY public."student_longitudinal_events" ADD CONSTRAINT "student_longitudinal_events_student_id_fkey" FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."student_guardian_relationships" ADD CONSTRAINT "student_guardian_relationships_verified_by_fkey" FOREIGN KEY (verified_by) REFERENCES users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."student_observations" ADD CONSTRAINT "student_observations_author_id_fkey" FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."student_observations" ADD CONSTRAINT "student_observations_classroom_id_fkey" FOREIGN KEY (classroom_id) REFERENCES classrooms(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."student_observations" ADD CONSTRAINT "student_observations_classroom_student_id_fkey" FOREIGN KEY (classroom_student_id) REFERENCES classroom_students(id) ON DELETE CASCADE;
@@ -13077,7 +19136,7 @@ ALTER TABLE ONLY public."student_potential_analysis" ADD CONSTRAINT "student_pot
 ALTER TABLE ONLY public."student_potential_analysis" ADD CONSTRAINT "student_potential_analysis_student_id_fkey" FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."student_potential_analysis" ADD CONSTRAINT "student_potential_analysis_teacher_id_fkey" FOREIGN KEY (teacher_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."student_profiles" ADD CONSTRAINT "student_profiles_active_classroom_id_fkey" FOREIGN KEY (active_classroom_id) REFERENCES classrooms(id) ON DELETE SET NULL;
-ALTER TABLE ONLY public."student_profiles" ADD CONSTRAINT "student_profiles_deleted_by_fkey" FOREIGN KEY (deleted_by) REFERENCES auth.users(id);
+ALTER TABLE ONLY public."student_profiles" ADD CONSTRAINT "student_profiles_deleted_by_fkey" FOREIGN KEY (deleted_by) REFERENCES users(id);
 ALTER TABLE ONLY public."student_profiles" ADD CONSTRAINT "student_profiles_guardian_id_fkey" FOREIGN KEY (guardian_id) REFERENCES users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."student_profiles" ADD CONSTRAINT "student_profiles_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."student_profiles" ADD CONSTRAINT "student_profiles_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
@@ -13088,28 +19147,46 @@ ALTER TABLE ONLY public."students" ADD CONSTRAINT "students_classroom_id_fkey" F
 ALTER TABLE ONLY public."submissions" ADD CONSTRAINT "submissions_assignment_id_fkey" FOREIGN KEY (assignment_id) REFERENCES assignments(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."submissions" ADD CONSTRAINT "submissions_student_id_fkey" FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."subscriptions" ADD CONSTRAINT "subscriptions_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."teacher_attendance_sessions" ADD CONSTRAINT "teacher_attendance_sessions_academic_cycle_id_fkey" FOREIGN KEY (academic_cycle_id) REFERENCES academic_cycles(id);
+ALTER TABLE ONLY public."teacher_attendance_sessions" ADD CONSTRAINT "teacher_attendance_sessions_grade_class_id_fkey" FOREIGN KEY (grade_class_id) REFERENCES grade_classes(id);
+ALTER TABLE ONLY public."teacher_attendance_sessions" ADD CONSTRAINT "teacher_attendance_sessions_recorded_by_fkey" FOREIGN KEY (recorded_by) REFERENCES users(id);
+ALTER TABLE ONLY public."teacher_attendance_sessions" ADD CONSTRAINT "teacher_attendance_sessions_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id);
+ALTER TABLE ONLY public."teacher_attendance_sessions" ADD CONSTRAINT "teacher_attendance_sessions_subject_id_fkey" FOREIGN KEY (subject_id) REFERENCES academic_subjects(id);
+ALTER TABLE ONLY public."teacher_attendance_sessions" ADD CONSTRAINT "teacher_attendance_sessions_teacher_daily_attendance_id_fkey" FOREIGN KEY (teacher_daily_attendance_id) REFERENCES teacher_daily_attendance(id);
+ALTER TABLE ONLY public."teacher_attendance_sessions" ADD CONSTRAINT "teacher_attendance_sessions_teacher_id_fkey" FOREIGN KEY (teacher_id) REFERENCES users(id);
+ALTER TABLE ONLY public."teacher_attendance_sessions" ADD CONSTRAINT "teacher_attendance_sessions_term_id_fkey" FOREIGN KEY (term_id) REFERENCES academic_terms(id);
+ALTER TABLE ONLY public."teacher_daily_attendance" ADD CONSTRAINT "teacher_daily_attendance_academic_cycle_id_fkey" FOREIGN KEY (academic_cycle_id) REFERENCES academic_cycles(id);
+ALTER TABLE ONLY public."teacher_daily_attendance" ADD CONSTRAINT "teacher_daily_attendance_recorded_by_fkey" FOREIGN KEY (recorded_by) REFERENCES users(id);
+ALTER TABLE ONLY public."teacher_daily_attendance" ADD CONSTRAINT "teacher_daily_attendance_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id);
+ALTER TABLE ONLY public."teacher_daily_attendance" ADD CONSTRAINT "teacher_daily_attendance_teacher_id_fkey" FOREIGN KEY (teacher_id) REFERENCES users(id);
 ALTER TABLE ONLY public."teacher_insight_events" ADD CONSTRAINT "teacher_insight_events_classroom_id_fkey" FOREIGN KEY (classroom_id) REFERENCES classrooms(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."teacher_insight_events" ADD CONSTRAINT "teacher_insight_events_owner_id_fkey" FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."teacher_insight_events" ADD CONSTRAINT "teacher_insight_events_recorded_by_fkey" FOREIGN KEY (recorded_by) REFERENCES users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."teacher_insight_events" ADD CONSTRAINT "teacher_insight_events_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."teacher_insight_events" ADD CONSTRAINT "teacher_insight_events_student_id_fkey" FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public."teacher_notes" ADD CONSTRAINT "teacher_notes_teacher_id_fkey" FOREIGN KEY (teacher_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."teacher_professional_records" ADD CONSTRAINT "teacher_professional_records_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."teacher_professional_records" ADD CONSTRAINT "teacher_professional_records_teacher_id_fkey" FOREIGN KEY (teacher_id) REFERENCES users(id) ON DELETE CASCADE;
-ALTER TABLE ONLY public."teacher_profiles" ADD CONSTRAINT "teacher_profiles_deleted_by_fkey" FOREIGN KEY (deleted_by) REFERENCES auth.users(id);
+ALTER TABLE ONLY public."teacher_profiles" ADD CONSTRAINT "teacher_profiles_deleted_by_fkey" FOREIGN KEY (deleted_by) REFERENCES users(id);
 ALTER TABLE ONLY public."teacher_profiles" ADD CONSTRAINT "teacher_profiles_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."teacher_profiles" ADD CONSTRAINT "teacher_profiles_section_id_fkey" FOREIGN KEY (section_id) REFERENCES sections(id);
 ALTER TABLE ONLY public."teacher_profiles" ADD CONSTRAINT "teacher_profiles_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
-ALTER TABLE ONLY public."temporal_summaries" ADD CONSTRAINT "temporal_summaries_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."temporal_summaries" ADD CONSTRAINT "temporal_summaries_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."thuthimal_gifts" ADD CONSTRAINT "thuthimal_gifts_gifter_id_fkey" FOREIGN KEY (gifter_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."thuthimal_gifts" ADD CONSTRAINT "thuthimal_gifts_recipient_id_fkey" FOREIGN KEY (recipient_id) REFERENCES users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."timetable" ADD CONSTRAINT "timetable_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."tuition_batches" ADD CONSTRAINT "tuition_batches_institute_id_fkey" FOREIGN KEY (institute_id) REFERENCES tuition_institutes(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."tuition_batches" ADD CONSTRAINT "tuition_batches_tutor_user_id_fkey" FOREIGN KEY (tutor_user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."tuition_institutes" ADD CONSTRAINT "tuition_institutes_created_by_fkey" FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."user_blocks" ADD CONSTRAINT "user_blocks_blocked_id_fkey" FOREIGN KEY (blocked_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."user_blocks" ADD CONSTRAINT "user_blocks_blocker_id_fkey" FOREIGN KEY (blocker_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."user_energy_balances" ADD CONSTRAINT "user_energy_balances_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."user_entitlement_grants" ADD CONSTRAINT "user_entitlement_grants_bond_id_fkey" FOREIGN KEY (bond_id) REFERENCES bonds(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."user_entitlement_grants" ADD CONSTRAINT "user_entitlement_grants_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."user_growth_state" ADD CONSTRAINT "user_growth_state_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."user_growth_state_versions" ADD CONSTRAINT "user_growth_state_versions_recorded_by_fkey" FOREIGN KEY (recorded_by) REFERENCES users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."user_growth_state_versions" ADD CONSTRAINT "user_growth_state_versions_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."user_preferences" ADD CONSTRAINT "user_preferences_active_bond_id_fkey" FOREIGN KEY (active_bond_id) REFERENCES bonds(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."user_preferences" ADD CONSTRAINT "user_preferences_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."user_profile_versions" ADD CONSTRAINT "user_profile_versions_recorded_by_fkey" FOREIGN KEY (recorded_by) REFERENCES users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public."user_profile_versions" ADD CONSTRAINT "user_profile_versions_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
@@ -13119,12 +19196,87 @@ ALTER TABLE ONLY public."user_rewards_versions" ADD CONSTRAINT "user_rewards_ver
 ALTER TABLE ONLY public."user_rewards_versions" ADD CONSTRAINT "user_rewards_versions_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."user_social_links" ADD CONSTRAINT "user_social_links_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."user_social_state" ADD CONSTRAINT "user_social_state_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."user_wallpaper_assets" ADD CONSTRAINT "user_wallpaper_assets_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."user_workspace_layouts" ADD CONSTRAINT "user_workspace_layouts_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
-ALTER TABLE ONLY public."users" ADD CONSTRAINT "users_deleted_by_fkey" FOREIGN KEY (deleted_by) REFERENCES auth.users(id);
+ALTER TABLE ONLY public."users" ADD CONSTRAINT "users_deleted_by_fkey" FOREIGN KEY (deleted_by) REFERENCES users(id);
 ALTER TABLE ONLY public."users" ADD CONSTRAINT "users_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id);
+ALTER TABLE ONLY public."web_evidence_cache" ADD CONSTRAINT "web_evidence_cache_school_id_fkey" FOREIGN KEY (school_id) REFERENCES schools(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."whispered_moments" ADD CONSTRAINT "whispered_moments_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public."wisdom_notes" ADD CONSTRAINT "wisdom_notes_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."workspace_mutation_receipts" ADD CONSTRAINT "workspace_mutation_receipts_user_id_fkey" FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public."academic_cycle_leadership_assignments" ADD CONSTRAINT "academic_cycle_leadership_assignments_role_check" CHECK ((role = ANY (ARRAY['principal'::text, 'section_head'::text, 'grade_head'::text])));
+ALTER TABLE ONLY public."academic_cycle_leadership_assignments" ADD CONSTRAINT "academic_cycle_leadership_assignments_status_check" CHECK ((status = ANY (ARRAY['active'::text, 'completed'::text, 'ended'::text])));
+ALTER TABLE ONLY public."academic_cycle_leadership_assignments" ADD CONSTRAINT "academic_cycle_leadership_dates_check" CHECK (((effective_to IS NULL) OR (effective_to >= effective_from)));
+ALTER TABLE ONLY public."academic_cycle_leadership_assignments" ADD CONSTRAINT "academic_cycle_leadership_scope_check" CHECK ((((role = 'principal'::text) AND (section_id IS NULL) AND (grade_level_id IS NULL)) OR ((role = 'section_head'::text) AND (section_id IS NOT NULL) AND (grade_level_id IS NULL)) OR ((role = 'grade_head'::text) AND (section_id IS NULL) AND (grade_level_id IS NOT NULL))));
+ALTER TABLE ONLY public."academic_cycles" ADD CONSTRAINT "academic_cycles_lifecycle_status_check" CHECK ((status = ANY (ARRAY['planned'::text, 'active'::text, 'completed'::text, 'archived'::text])));
+ALTER TABLE ONLY public."academic_grade_levels" ADD CONSTRAINT "academic_grade_levels_grade_number_check" CHECK (((grade_number >= 1) AND (grade_number <= 13)));
+ALTER TABLE ONLY public."academic_terms" ADD CONSTRAINT "academic_terms_dates_check" CHECK ((ends_at > starts_at));
+ALTER TABLE ONLY public."academic_terms" ADD CONSTRAINT "academic_terms_sequence_check" CHECK ((sequence > 0));
+ALTER TABLE ONLY public."academic_terms" ADD CONSTRAINT "academic_terms_term_kind_check" CHECK ((term_kind = ANY (ARRAY['term'::text, 'semester'::text])));
+ALTER TABLE ONLY public."account_deletion_requests" ADD CONSTRAINT "account_deletion_requests_status_check" CHECK ((status = ANY (ARRAY['pending_verification'::text, 'scheduled'::text, 'cancelled'::text, 'completed'::text, 'blocked'::text])));
+ALTER TABLE ONLY public."ad_reward_transactions" ADD CONSTRAINT "ad_reward_transactions_reward_amount_check" CHECK ((reward_amount >= 0));
+ALTER TABLE ONLY public."announcements" ADD CONSTRAINT "announcements_audience_check" CHECK ((((audience_scope = 'school'::text) AND (grade_class_id IS NULL)) OR ((audience_scope = 'grade_class'::text) AND (grade_class_id IS NOT NULL))));
+ALTER TABLE ONLY public."announcements" ADD CONSTRAINT "announcements_override_check" CHECK ((((overridden_by IS NULL) AND (override_reason IS NULL) AND (overridden_at IS NULL)) OR ((overridden_by IS NOT NULL) AND (overridden_at IS NOT NULL) AND ((char_length(btrim(override_reason)) >= 10) AND (char_length(btrim(override_reason)) <= 500)))));
+ALTER TABLE ONLY public."announcements" ADD CONSTRAINT "announcements_status_check" CHECK (((status = ANY (ARRAY['draft'::text, 'scheduled'::text, 'sent'::text, 'failed'::text, 'cancelled'::text])) AND ((status <> 'scheduled'::text) OR (send_at IS NOT NULL))));
+ALTER TABLE ONLY public."api_command_audit" ADD CONSTRAINT "api_command_audit_agent_has_grant" CHECK (((agent_key IS NULL) = (grant_id IS NULL)));
+ALTER TABLE ONLY public."api_command_audit" ADD CONSTRAINT "api_command_audit_channel_check" CHECK ((channel = ANY (ARRAY['app'::text, 'mcp'::text, 'webmcp'::text, 'whatsapp'::text, 'telegram'::text, 'worker'::text])));
+ALTER TABLE ONLY public."api_command_denials" ADD CONSTRAINT "api_command_denials_agent_has_grant" CHECK (((agent_key IS NULL) = (grant_id IS NULL)));
+ALTER TABLE ONLY public."api_command_denials" ADD CONSTRAINT "api_command_denials_channel_check" CHECK ((channel = ANY (ARRAY['app'::text, 'mcp'::text, 'webmcp'::text, 'whatsapp'::text, 'telegram'::text, 'worker'::text])));
+ALTER TABLE ONLY public."api_rate_limit_buckets" ADD CONSTRAINT "api_rate_limit_buckets_count_check" CHECK ((count > 0));
+ALTER TABLE ONLY public."api_request_budgets" ADD CONSTRAINT "api_request_budgets_used_check" CHECK ((used > 0));
+ALTER TABLE ONLY public."api_sensitive_reads" ADD CONSTRAINT "api_sensitive_reads_agent_has_grant" CHECK (((agent_key IS NULL) = (grant_id IS NULL)));
+ALTER TABLE ONLY public."api_sensitive_reads" ADD CONSTRAINT "api_sensitive_reads_channel_check" CHECK ((channel = ANY (ARRAY['app'::text, 'mcp'::text, 'webmcp'::text, 'whatsapp'::text, 'telegram'::text, 'worker'::text])));
+ALTER TABLE ONLY public."api_sensitive_reads" ADD CONSTRAINT "api_sensitive_reads_reason_check" CHECK (((char_length(reason) >= 1) AND (char_length(reason) <= 500)));
+ALTER TABLE ONLY public."attendance_sessions" ADD CONSTRAINT "attendance_sessions_lesson_subject_check" CHECK (((session_kind <> 'lesson'::text) OR (subject_id IS NOT NULL)));
+ALTER TABLE ONLY public."attendance_sessions" ADD CONSTRAINT "attendance_sessions_lesson_teacher_check" CHECK (((session_kind <> 'lesson'::text) OR (teacher_id IS NOT NULL)));
+ALTER TABLE ONLY public."attendance_sessions" ADD CONSTRAINT "attendance_sessions_session_kind_check" CHECK ((session_kind = ANY (ARRAY['lesson'::text, 'arrival'::text, 'departure'::text])));
+ALTER TABLE ONLY public."attendance_sessions" ADD CONSTRAINT "attendance_sessions_status_check" CHECK ((status = ANY (ARRAY['present'::text, 'absent'::text, 'late'::text, 'excused'::text])));
 ALTER TABLE ONLY public."attendance" ADD CONSTRAINT "attendance_status_check" CHECK ((status = ANY (ARRAY['present'::text, 'absent'::text, 'late'::text, 'excused'::text])));
+ALTER TABLE ONLY public."bonds" ADD CONSTRAINT "bonds_citizenship_check" CHECK ((citizenship = ANY (ARRAY['FIRST_CLASS'::text, 'SECOND_CLASS'::text, 'THIRD_CLASS'::text])));
+ALTER TABLE ONLY public."bonds" ADD CONSTRAINT "bonds_status_check" CHECK ((status = ANY (ARRAY['active'::text, 'archived'::text, 'revoked'::text])));
+ALTER TABLE ONLY public."bonds" ADD CONSTRAINT "bonds_validity_window_check" CHECK (((valid_until IS NULL) OR (valid_until > valid_from)));
+ALTER TABLE ONLY public."calendar_events" ADD CONSTRAINT "calendar_events_notice_lead_days_check" CHECK (((notice_lead_days IS NULL) OR ((notice_lead_days >= 0) AND (notice_lead_days <= 60))));
+ALTER TABLE ONLY public."channel_ai_proposals" ADD CONSTRAINT "channel_ai_proposals_capability_check" CHECK (((char_length(capability) >= 1) AND (char_length(capability) <= 160)));
+ALTER TABLE ONLY public."channel_ai_proposals" ADD CONSTRAINT "channel_ai_proposals_payload_fingerprint_check" CHECK ((payload_fingerprint ~* '^[a-f0-9]{64}$'::text));
+ALTER TABLE ONLY public."channel_ai_proposals" ADD CONSTRAINT "channel_ai_proposals_proposal_ref_check" CHECK (((char_length(proposal_ref) >= 1) AND (char_length(proposal_ref) <= 256)));
+ALTER TABLE ONLY public."channel_ai_proposals" ADD CONSTRAINT "channel_ai_proposals_status_check" CHECK ((status = ANY (ARRAY['pending_confirmation'::text, 'confirmed'::text, 'rejected'::text, 'expired'::text, 'failed'::text])));
+ALTER TABLE ONLY public."channel_consent_grants" ADD CONSTRAINT "channel_consent_grants_capabilities_check" CHECK (((cardinality(capabilities) >= 1) AND (cardinality(capabilities) <= 64)));
+ALTER TABLE ONLY public."channel_consent_grants" ADD CONSTRAINT "channel_consent_grants_purpose_check" CHECK (((char_length(purpose) >= 1) AND (char_length(purpose) <= 120)));
+ALTER TABLE ONLY public."channel_consent_grants" ADD CONSTRAINT "channel_consent_grants_status_check" CHECK ((status = ANY (ARRAY['active'::text, 'revoked'::text, 'expired'::text])));
+ALTER TABLE ONLY public."channel_delegations" ADD CONSTRAINT "channel_delegations_agent_key_check" CHECK (((char_length(agent_key) >= 1) AND (char_length(agent_key) <= 160)));
+ALTER TABLE ONLY public."channel_delegations" ADD CONSTRAINT "channel_delegations_capabilities_check" CHECK (((cardinality(capabilities) >= 1) AND (cardinality(capabilities) <= 64)));
+ALTER TABLE ONLY public."channel_delegations" ADD CONSTRAINT "channel_delegations_status_check" CHECK ((status = ANY (ARRAY['active'::text, 'revoked'::text, 'expired'::text])));
+ALTER TABLE ONLY public."channel_delivery_intents" ADD CONSTRAINT "channel_delivery_intents_attempts_check" CHECK ((attempts >= 0));
+ALTER TABLE ONLY public."channel_delivery_intents" ADD CONSTRAINT "channel_delivery_intents_capability_check" CHECK (((char_length(capability) >= 1) AND (char_length(capability) <= 160)));
+ALTER TABLE ONLY public."channel_delivery_intents" ADD CONSTRAINT "channel_delivery_intents_delegation_agent_key_check" CHECK (((delegation_agent_key IS NULL) OR ((char_length(delegation_agent_key) >= 1) AND (char_length(delegation_agent_key) <= 160))));
+ALTER TABLE ONLY public."channel_delivery_intents" ADD CONSTRAINT "channel_delivery_intents_endpoint_kind_check" CHECK ((endpoint_kind = ANY (ARRAY['not_applicable'::text, 'private'::text, 'group'::text, 'channel'::text])));
+ALTER TABLE ONLY public."channel_delivery_intents" ADD CONSTRAINT "channel_delivery_intents_payload_ref_check" CHECK (((char_length(payload_ref) >= 1) AND (char_length(payload_ref) <= 256)));
+ALTER TABLE ONLY public."channel_delivery_intents" ADD CONSTRAINT "channel_delivery_intents_provider_check" CHECK ((provider = ANY (ARRAY['whatsapp'::text, 'telegram'::text])));
+ALTER TABLE ONLY public."channel_delivery_intents" ADD CONSTRAINT "channel_delivery_intents_status_check" CHECK ((status = ANY (ARRAY['pending'::text, 'processing'::text, 'accepted'::text, 'delivered'::text, 'failed'::text, 'unknown'::text, 'cancelled'::text])));
+ALTER TABLE ONLY public."channel_identities" ADD CONSTRAINT "channel_identities_provider_check" CHECK ((provider = ANY (ARRAY['whatsapp'::text, 'telegram'::text])));
+ALTER TABLE ONLY public."channel_identities" ADD CONSTRAINT "channel_identities_state_check" CHECK ((state = ANY (ARRAY['pending'::text, 'verified'::text, 'linked'::text, 'suspended'::text, 'revoked'::text])));
+ALTER TABLE ONLY public."channel_ingress_events" ADD CONSTRAINT "channel_ingress_events_endpoint_kind_check" CHECK ((endpoint_kind = ANY (ARRAY['not_applicable'::text, 'private'::text, 'group'::text, 'channel'::text])));
+ALTER TABLE ONLY public."channel_ingress_events" ADD CONSTRAINT "channel_ingress_events_payload_fingerprint_check" CHECK ((payload_fingerprint ~* '^[a-f0-9]{64}$'::text));
+ALTER TABLE ONLY public."channel_ingress_events" ADD CONSTRAINT "channel_ingress_events_payload_kind_check" CHECK ((payload_kind = ANY (ARRAY['text'::text, 'audio'::text, 'image'::text, 'document'::text, 'video'::text, 'interactive'::text, 'status'::text])));
+ALTER TABLE ONLY public."channel_ingress_events" ADD CONSTRAINT "channel_ingress_events_provider_check" CHECK ((provider = ANY (ARRAY['whatsapp'::text, 'telegram'::text])));
+ALTER TABLE ONLY public."channel_ingress_events" ADD CONSTRAINT "channel_ingress_events_provider_event_id_check" CHECK (((char_length(provider_event_id) >= 1) AND (char_length(provider_event_id) <= 256)));
+ALTER TABLE ONLY public."channel_ingress_events" ADD CONSTRAINT "channel_ingress_events_replay_key_check" CHECK ((replay_key ~* '^[a-f0-9]{64}$'::text));
+ALTER TABLE ONLY public."channel_ingress_events" ADD CONSTRAINT "channel_ingress_events_status_check" CHECK ((status = ANY (ARRAY['accepted'::text, 'processing'::text, 'processed'::text, 'rejected'::text, 'failed'::text])));
+ALTER TABLE ONLY public."channel_ingress_events" ADD CONSTRAINT "channel_ingress_events_verification_ref_check" CHECK (((char_length(verification_ref) >= 1) AND (char_length(verification_ref) <= 160)));
+ALTER TABLE ONLY public."channel_link_attempts" ADD CONSTRAINT "channel_link_attempts_provider_check" CHECK ((provider = ANY (ARRAY['whatsapp'::text, 'telegram'::text])));
+ALTER TABLE ONLY public."channel_link_attempts" ADD CONSTRAINT "channel_link_attempts_purpose_check" CHECK (((char_length(purpose) >= 1) AND (char_length(purpose) <= 120)));
+ALTER TABLE ONLY public."channel_link_attempts" ADD CONSTRAINT "channel_link_attempts_state_check" CHECK ((state = ANY (ARRAY['pending'::text, 'confirmed'::text, 'expired'::text, 'revoked'::text])));
+ALTER TABLE ONLY public."channel_media_jobs" ADD CONSTRAINT "channel_media_jobs_attempts_check" CHECK ((attempts >= 0));
+ALTER TABLE ONLY public."channel_media_jobs" ADD CONSTRAINT "channel_media_jobs_content_fingerprint_check" CHECK ((content_fingerprint ~* '^[a-f0-9]{64}$'::text));
+ALTER TABLE ONLY public."channel_media_jobs" ADD CONSTRAINT "channel_media_jobs_media_kind_check" CHECK ((media_kind = ANY (ARRAY['audio'::text, 'image'::text, 'document'::text, 'video'::text])));
+ALTER TABLE ONLY public."channel_media_jobs" ADD CONSTRAINT "channel_media_jobs_status_check" CHECK ((status = ANY (ARRAY['queued'::text, 'downloading'::text, 'scanning'::text, 'quarantined'::text, 'ready'::text, 'failed'::text, 'expired'::text])));
+ALTER TABLE ONLY public."channel_media_jobs" ADD CONSTRAINT "channel_media_jobs_storage_ref_check" CHECK (((char_length(storage_ref) >= 1) AND (char_length(storage_ref) <= 256)));
+ALTER TABLE ONLY public."chargeable_schedules" ADD CONSTRAINT "chargeable_schedules_applicable_grade_check" CHECK (((applicable_grade >= 1) AND (applicable_grade <= 13)));
+ALTER TABLE ONLY public."chargeable_schedules" ADD CONSTRAINT "chargeable_schedules_frequency_check" CHECK ((frequency = ANY (ARRAY['one_time'::text, 'monthly'::text, 'termly'::text, 'annual'::text])));
+ALTER TABLE ONLY public."chargeable_schedules" ADD CONSTRAINT "chargeable_schedules_scope_check" CHECK ((scope = ANY (ARRAY['institutional_mandatory'::text, 'classroom_specific'::text, 'commercial_tuition'::text, 'optional_extracurricular'::text])));
+ALTER TABLE ONLY public."channel_ai_proposals" ADD CONSTRAINT "chk_channel_ai_proposal_confirmation" CHECK (((confirmed_at IS NULL) OR (status = 'confirmed'::text)));
+ALTER TABLE ONLY public."channel_link_attempts" ADD CONSTRAINT "chk_channel_link_attempt_consumption" CHECK (((consumed_at IS NULL) OR (state = 'confirmed'::text)));
+ALTER TABLE ONLY public."user_preferences" ADD CONSTRAINT "chk_user_preferences_tab_order_values" CHECK (((tab_order IS NULL) OR (tab_order <@ ARRAY['self'::text, 'workspace'::text, 'community'::text, 'library'::text, 'profile'::text, 'notifications'::text, 'settings'::text])));
 ALTER TABLE ONLY public."user_workspace_layouts" ADD CONSTRAINT "chk_user_workspace_layout_hidden_array" CHECK ((jsonb_typeof(hidden_json) = 'array'::text));
 ALTER TABLE ONLY public."user_workspace_layouts" ADD CONSTRAINT "chk_user_workspace_layout_order_array" CHECK ((jsonb_typeof(order_json) = 'array'::text));
 ALTER TABLE ONLY public."user_workspace_layouts" ADD CONSTRAINT "chk_user_workspace_layout_pinned_array" CHECK ((jsonb_typeof(pinned_json) = 'array'::text));
@@ -13138,6 +19290,7 @@ ALTER TABLE ONLY public."classroom_note_events" ADD CONSTRAINT "classroom_note_e
 ALTER TABLE ONLY public."classroom_notes" ADD CONSTRAINT "classroom_notes_note_type_check" CHECK ((note_type = ANY (ARRAY['note'::text, 'announcement'::text, 'lesson_recap'::text, 'reminder'::text, 'personal'::text])));
 ALTER TABLE ONLY public."classroom_notes" ADD CONSTRAINT "classroom_notes_visibility_check" CHECK ((visibility = ANY (ARRAY['private'::text, 'class'::text])));
 ALTER TABLE ONLY public."classrooms" ADD CONSTRAINT "classrooms_handle_format" CHECK (((handle IS NULL) OR (handle ~* '^[a-z0-9_-]{3,30}$'::text)));
+ALTER TABLE ONLY public."classrooms" ADD CONSTRAINT "classrooms_kind_check" CHECK ((kind = ANY (ARRAY['homeroom'::text, 'subject'::text, 'cohort'::text])));
 ALTER TABLE ONLY public."collection_node_events" ADD CONSTRAINT "collection_node_events_event_type_check" CHECK ((event_type = ANY (ARRAY['added'::text, 'removed'::text, 'reordered'::text])));
 ALTER TABLE ONLY public."collections" ADD CONSTRAINT "collections_visibility_check" CHECK ((visibility = ANY (ARRAY['private'::text, 'class'::text, 'grade'::text, 'school'::text, 'public'::text])));
 ALTER TABLE ONLY public."community_entity_versions" ADD CONSTRAINT "community_entity_versions_entity_type_check" CHECK ((entity_type = ANY (ARRAY['community_post'::text, 'community_comment'::text, 'group_message'::text, 'direct_message'::text])));
@@ -13153,16 +19306,75 @@ ALTER TABLE ONLY public."contextual_challenges" ADD CONSTRAINT "contextual_chall
 ALTER TABLE ONLY public."contextual_challenges" ADD CONSTRAINT "contextual_challenges_nature_metaphor_check" CHECK ((nature_metaphor = ANY (ARRAY['river_rising'::text, 'forest_brightening'::text, 'lotus_opening'::text, 'crystal_growing'::text])));
 ALTER TABLE ONLY public."contextual_challenges" ADD CONSTRAINT "contextual_challenges_status_check" CHECK ((status = ANY (ARRAY['active'::text, 'completed'::text, 'expired'::text, 'draft'::text])));
 ALTER TABLE ONLY public."contextual_challenges" ADD CONSTRAINT "contextual_challenges_type_check" CHECK ((type = ANY (ARRAY['class_collective_pulse'::text, 'school_season_challenge'::text])));
+ALTER TABLE ONLY public."daily_attendance" ADD CONSTRAINT "daily_attendance_status_check" CHECK ((status = ANY (ARRAY['present'::text, 'absent'::text, 'late'::text, 'excused'::text])));
 ALTER TABLE ONLY public."daily_content" ADD CONSTRAINT "daily_content_type_check" CHECK ((type = ANY (ARRAY['motivation'::text, 'did_you_know'::text])));
 ALTER TABLE ONLY public."direct_conversations" ADD CONSTRAINT "different_users" CHECK ((user1_id <> user2_id));
+ALTER TABLE ONLY public."durable_agent_runs" ADD CONSTRAINT "durable_agent_runs_mode_check" CHECK ((mode = ANY (ARRAY['demo'::text, 'live'::text])));
+ALTER TABLE ONLY public."durable_agent_runs" ADD CONSTRAINT "durable_agent_runs_run_type_check" CHECK ((run_type = ANY (ARRAY['student_support_snapshot'::text, 'teacher_summary_draft'::text])));
+ALTER TABLE ONLY public."durable_agent_runs" ADD CONSTRAINT "durable_agent_runs_status_check" CHECK ((status = ANY (ARRAY['queued'::text, 'running'::text, 'completed'::text, 'failed'::text])));
+ALTER TABLE ONLY public."editorial_contributions" ADD CONSTRAINT "editorial_contributions_role_check" CHECK ((role = ANY (ARRAY['author'::text, 'translator'::text, 'editor'::text, 'reviewer'::text, 'curator'::text])));
+ALTER TABLE ONLY public."editorial_distribution_deliveries" ADD CONSTRAINT "editorial_distribution_deliveries_attempts_check" CHECK ((attempts >= 0));
+ALTER TABLE ONLY public."editorial_distribution_deliveries" ADD CONSTRAINT "editorial_distribution_deliveries_channel_check" CHECK ((channel = ANY (ARRAY['linkedin'::text, 'medium'::text, 'substack'::text, 'meta'::text, 'rss'::text])));
+ALTER TABLE ONLY public."editorial_distribution_deliveries" ADD CONSTRAINT "editorial_distribution_deliveries_status_check" CHECK ((status = ANY (ARRAY['pending'::text, 'processing'::text, 'published'::text, 'failed'::text, 'withdrawn'::text, 'skipped'::text])));
+ALTER TABLE ONLY public."editorial_events" ADD CONSTRAINT "editorial_events_event_type_check" CHECK ((event_type = ANY (ARRAY['article.published'::text, 'article.updated'::text, 'article.withdrawn'::text])));
+ALTER TABLE ONLY public."editorial_submissions" ADD CONSTRAINT "editorial_submissions_body_check" CHECK (((char_length(body) >= 50) AND (char_length(body) <= 200000)));
+ALTER TABLE ONLY public."editorial_submissions" ADD CONSTRAINT "editorial_submissions_content_kind_check" CHECK ((content_kind = ANY (ARRAY['original'::text, 'curated'::text, 'licensed'::text, 'guest'::text, 'translation'::text])));
+ALTER TABLE ONLY public."editorial_submissions" ADD CONSTRAINT "editorial_submissions_language_check" CHECK ((language = ANY (ARRAY['en'::text, 'si'::text, 'ta'::text])));
+ALTER TABLE ONLY public."editorial_submissions" ADD CONSTRAINT "editorial_submissions_publication_check" CHECK ((publication = ANY (ARRAY['edlove'::text, 'gurudevi'::text])));
+ALTER TABLE ONLY public."editorial_submissions" ADD CONSTRAINT "editorial_submissions_status_check" CHECK ((status = ANY (ARRAY['submitted'::text, 'in_review'::text, 'rights_review'::text, 'approved'::text, 'rejected'::text, 'withdrawn'::text])));
+ALTER TABLE ONLY public."editorial_submissions" ADD CONSTRAINT "editorial_submissions_summary_check" CHECK (((char_length(summary) >= 10) AND (char_length(summary) <= 1000)));
+ALTER TABLE ONLY public."editorial_submissions" ADD CONSTRAINT "editorial_submissions_title_check" CHECK (((char_length(title) >= 3) AND (char_length(title) <= 240)));
+ALTER TABLE ONLY public."editorial_versions" ADD CONSTRAINT "editorial_versions_language_check" CHECK ((language = ANY (ARRAY['en'::text, 'si'::text, 'ta'::text])));
+ALTER TABLE ONLY public."editorial_versions" ADD CONSTRAINT "editorial_versions_translation_status_check" CHECK ((translation_status = ANY (ARRAY['not_applicable'::text, 'draft'::text, 'in_review'::text, 'approved'::text])));
+ALTER TABLE ONLY public."editorial_works" ADD CONSTRAINT "editorial_works_content_kind_check" CHECK ((content_kind = ANY (ARRAY['original'::text, 'curated'::text, 'licensed'::text, 'guest'::text, 'translation'::text])));
+ALTER TABLE ONLY public."editorial_works" ADD CONSTRAINT "editorial_works_publication_check" CHECK ((publication = ANY (ARRAY['edlove'::text, 'gurudevi'::text])));
+ALTER TABLE ONLY public."editorial_works" ADD CONSTRAINT "editorial_works_status_check" CHECK ((status = ANY (ARRAY['draft'::text, 'submitted'::text, 'in_review'::text, 'rights_review'::text, 'approved'::text, 'scheduled'::text, 'published'::text, 'withdrawn'::text])));
+ALTER TABLE ONLY public."educational_fee_assessments" ADD CONSTRAINT "educational_fee_assessments_status_check" CHECK ((status = ANY (ARRAY['assessed'::text, 'invoiced'::text, 'partially_paid'::text, 'settled'::text, 'waived'::text])));
 ALTER TABLE ONLY public."energy_forecasts" ADD CONSTRAINT "energy_forecasts_energy_level_check" CHECK (((energy_level >= 1) AND (energy_level <= 5)));
+ALTER TABLE ONLY public."external_effect_intents" ADD CONSTRAINT "external_effect_intents_attempts_check" CHECK ((attempts >= 0));
+ALTER TABLE ONLY public."external_effect_intents" ADD CONSTRAINT "external_effect_intents_max_attempts_check" CHECK (((max_attempts >= 1) AND (max_attempts <= 25)));
+ALTER TABLE ONLY public."external_effect_intents" ADD CONSTRAINT "external_effect_intents_privacy_class_check" CHECK ((privacy_class = ANY (ARRAY['minimal'::text, 'sensitive'::text, 'restricted'::text])));
+ALTER TABLE ONLY public."external_effect_intents" ADD CONSTRAINT "external_effect_intents_status_check" CHECK ((status = ANY (ARRAY['pending'::text, 'dispatching'::text, 'dispatched'::text, 'failed'::text])));
+ALTER TABLE ONLY public."facility_reservations" ADD CONSTRAINT "facility_reservations_status_check" CHECK ((status = ANY (ARRAY['pending'::text, 'confirmed'::text, 'clash_detected'::text, 'cancelled'::text])));
 ALTER TABLE ONLY public."geo_datasets" ADD CONSTRAINT "geo_datasets_category_check" CHECK ((category = ANY (ARRAY['socioeconomic'::text, 'education'::text, 'health'::text, 'infrastructure'::text, 'demographics'::text])));
+ALTER TABLE ONLY public."grade_class_subjects" ADD CONSTRAINT "grade_class_subjects_status_check" CHECK ((status = ANY (ARRAY['active'::text, 'archived'::text])));
+ALTER TABLE ONLY public."grade_class_teacher_assignments" ADD CONSTRAINT "grade_class_teacher_assignment_dates_check" CHECK (((effective_to IS NULL) OR (effective_to >= effective_from)));
+ALTER TABLE ONLY public."grade_class_teacher_assignments" ADD CONSTRAINT "grade_class_teacher_assignment_role_check" CHECK ((length(TRIM(BOTH FROM role)) > 0));
+ALTER TABLE ONLY public."grade_class_teacher_assignments" ADD CONSTRAINT "grade_class_teacher_assignments_status_check" CHECK ((status = ANY (ARRAY['active'::text, 'completed'::text, 'ended'::text])));
+ALTER TABLE ONLY public."grade_classes" ADD CONSTRAINT "grade_classes_status_check" CHECK ((status = ANY (ARRAY['active'::text, 'archived'::text])));
+ALTER TABLE ONLY public."grade_marks" ADD CONSTRAINT "grade_marks_earned_max_check" CHECK ((marks_earned <= max_points));
+ALTER TABLE ONLY public."grade_marks" ADD CONSTRAINT "grade_marks_gpa_check" CHECK (((gpa >= (0)::double precision) AND (gpa <= (5)::double precision)));
+ALTER TABLE ONLY public."grade_marks" ADD CONSTRAINT "grade_marks_letter_grade_check" CHECK ((letter_grade ~ '^[A-Z]+$'::text));
+ALTER TABLE ONLY public."grade_marks" ADD CONSTRAINT "grade_marks_marks_earned_check" CHECK ((marks_earned >= (0)::double precision));
+ALTER TABLE ONLY public."grade_marks" ADD CONSTRAINT "grade_marks_max_points_check" CHECK ((max_points > (0)::double precision));
+ALTER TABLE ONLY public."grade_marks" ADD CONSTRAINT "grade_marks_percentage_check" CHECK (((percentage >= (0)::double precision) AND (percentage <= (100)::double precision)));
+ALTER TABLE ONLY public."grade_marks" ADD CONSTRAINT "grade_marks_publication_state_check" CHECK ((publication_state = ANY (ARRAY['draft'::text, 'published'::text])));
 ALTER TABLE ONLY public."grade_levels" ADD CONSTRAINT "grades_grade_number_check" CHECK (((grade_number >= 1) AND (grade_number <= 13)));
 ALTER TABLE ONLY public."gratitude_gifts" ADD CONSTRAINT "gratitude_gifts_gift_type_check" CHECK ((gift_type = ANY (ARRAY['lantern'::text, 'rain'::text, 'sunlight'::text, 'seed'::text])));
 ALTER TABLE ONLY public."community_groups" ADD CONSTRAINT "group_handle_format_check" CHECK ((handle ~* '^[a-z0-9_-]{3,30}$'::text));
 ALTER TABLE ONLY public."group_reports" ADD CONSTRAINT "group_reports_status_check" CHECK ((status = ANY (ARRAY['pending'::text, 'reviewed'::text, 'resolved'::text])));
+ALTER TABLE ONLY public."guardian_assessment_permissions" ADD CONSTRAINT "guardian_assessment_permissions_access_level_check" CHECK ((access_level = 'read'::text));
+ALTER TABLE ONLY public."guardian_assessment_permissions" ADD CONSTRAINT "guardian_assessment_permissions_dates_check" CHECK (((revoked_at IS NULL) OR (revoked_at >= granted_at)));
+ALTER TABLE ONLY public."guardian_assessment_permissions" ADD CONSTRAINT "guardian_assessment_permissions_permission_key_check" CHECK ((permission_key = 'assessment_results'::text));
+ALTER TABLE ONLY public."guardian_assessment_read_audit_events" ADD CONSTRAINT "guardian_assessment_read_audit_events_outcome_check" CHECK ((outcome = ANY (ARRAY['allowed'::text, 'denied'::text])));
+ALTER TABLE ONLY public."guardian_assessment_read_audit_events" ADD CONSTRAINT "guardian_assessment_read_audit_events_reason_check" CHECK ((reason = ANY (ARRAY['allowed'::text, 'no_relationship'::text, 'permission_missing'::text, 'no_published_results'::text])));
+ALTER TABLE ONLY public."guardian_assessment_read_audit_events" ADD CONSTRAINT "guardian_assessment_read_audit_events_result_count_check" CHECK ((result_count >= 0));
+ALTER TABLE ONLY public."guardian_bonds" ADD CONSTRAINT "guardian_bonds_relationship_check" CHECK ((relationship = ANY (ARRAY['parent'::text, 'mother'::text, 'father'::text, 'guardian'::text, 'relative'::text])));
+ALTER TABLE ONLY public."guardian_bonds" ADD CONSTRAINT "guardian_bonds_status_check" CHECK ((status = ANY (ARRAY['pending'::text, 'verified'::text, 'revoked'::text])));
+ALTER TABLE ONLY public."household_wards" ADD CONSTRAINT "household_wards_current_grade_check" CHECK (((current_grade >= 1) AND (current_grade <= 13)));
+ALTER TABLE ONLY public."household_welfare_profiles" ADD CONSTRAINT "household_welfare_profiles_aswesuma_tier_check" CHECK ((aswesuma_tier = ANY (ARRAY['transitional'::text, 'vulnerable'::text, 'poor'::text, 'severely_poor'::text, 'none'::text])));
+ALTER TABLE ONLY public."household_welfare_profiles" ADD CONSTRAINT "household_welfare_profiles_status_check" CHECK ((status = ANY (ARRAY['active'::text, 'under_review'::text, 'expired'::text, 'revoked'::text])));
 ALTER TABLE ONLY public."institutional_calendar" ADD CONSTRAINT "institutional_calendar_type_check" CHECK ((type = ANY (ARRAY['term_start'::text, 'term_end'::text, 'exam'::text, 'holiday'::text, 'sports'::text, 'event'::text, 'other'::text])));
+ALTER TABLE ONLY public."institutional_events" ADD CONSTRAINT "institutional_events_cadence_check" CHECK ((cadence = ANY (ARRAY['daily'::text, 'weekly'::text, 'monthly'::text, 'termly'::text, 'annual'::text, 'ad_hoc'::text])));
+ALTER TABLE ONLY public."institutional_events" ADD CONSTRAINT "institutional_events_category_check" CHECK ((category = ANY (ARRAY['nutrition_meal'::text, 'excursion_trip'::text, 'sports_meet'::text, 'academic_competition'::text, 'cultural_ceremony'::text, 'parent_meeting'::text])));
+ALTER TABLE ONLY public."institutional_events" ADD CONSTRAINT "institutional_events_funding_source_check" CHECK ((funding_source = ANY (ARRAY['ministry_grant'::text, 'sds_fund'::text, 'parent_contribution'::text, 'mixed'::text])));
+ALTER TABLE ONLY public."institutional_events" ADD CONSTRAINT "institutional_events_scope_type_check" CHECK ((scope_type = ANY (ARRAY['classroom'::text, 'grade_section'::text, 'school'::text, 'multi_institute'::text])));
+ALTER TABLE ONLY public."institutional_events" ADD CONSTRAINT "institutional_events_status_check" CHECK ((status = ANY (ARRAY['planned'::text, 'approved'::text, 'active'::text, 'completed'::text, 'cancelled'::text])));
+ALTER TABLE ONLY public."inventory_asset_items" ADD CONSTRAINT "inventory_asset_items_category_check" CHECK ((category = ANY (ARRAY['durable_equipment'::text, 'consumable_stock'::text])));
+ALTER TABLE ONLY public."inventory_asset_items" ADD CONSTRAINT "inventory_asset_items_condition_check" CHECK ((condition = ANY (ARRAY['serviceable'::text, 'repairable'::text, 'unserviceable_condemned'::text, 'missing'::text])));
+ALTER TABLE ONLY public."inventory_asset_items" ADD CONSTRAINT "inventory_asset_items_unit_of_measure_check" CHECK ((unit_of_measure = ANY (ARRAY['units'::text, 'kilograms'::text, 'liters'::text, 'meters'::text, 'boxes'::text])));
 ALTER TABLE ONLY public."inventory_requests" ADD CONSTRAINT "inventory_requests_status_check" CHECK ((status = ANY (ARRAY['pending'::text, 'approved'::text, 'delivered'::text, 'rejected'::text])));
+ALTER TABLE ONLY public."inventory_stock_movements" ADD CONSTRAINT "inventory_stock_movements_movement_type_check" CHECK ((movement_type = ANY (ARRAY['inflow_purchase'::text, 'inflow_donation'::text, 'outflow_consumption'::text, 'outflow_event_dispatch'::text, 'adjustment_loss'::text, 'disposal_board_of_survey'::text])));
 ALTER TABLE ONLY public."invite_codes" ADD CONSTRAINT "invite_codes_role_check" CHECK ((role = ANY (ARRAY['teacher'::text, 'student'::text, 'principal'::text, 'grade_head'::text, 'section_head'::text, 'assistant_principal'::text])));
 ALTER TABLE ONLY public."journeys" ADD CONSTRAINT "journeys_status_check" CHECK ((status = ANY (ARRAY['unlocked'::text, 'in_progress'::text, 'completed'::text, 'mastered'::text])));
 ALTER TABLE ONLY public."ledger_entries" ADD CONSTRAINT "ledger_entries_side_check" CHECK ((side = ANY (ARRAY['debit'::text, 'credit'::text])));
@@ -13174,28 +19386,89 @@ ALTER TABLE ONLY public."nodes" ADD CONSTRAINT "library_resources_type_check" CH
 ALTER TABLE ONLY public."mood_logs" ADD CONSTRAINT "mood_logs_mood_score_check" CHECK (((mood_score >= 1) AND (mood_score <= 5)));
 ALTER TABLE ONLY public."user_blocks" ADD CONSTRAINT "no_self_block" CHECK ((blocker_id <> blocked_id));
 ALTER TABLE ONLY public."conversation_settings" ADD CONSTRAINT "one_target" CHECK ((((conversation_id IS NOT NULL) AND (group_id IS NULL)) OR ((conversation_id IS NULL) AND (group_id IS NOT NULL))));
+ALTER TABLE ONLY public."operation_receipts" ADD CONSTRAINT "operation_receipts_status_check" CHECK ((status = ANY (ARRAY['pending'::text, 'committed'::text, 'failed'::text, 'conflict'::text])));
+ALTER TABLE ONLY public."payment_webhook_events" ADD CONSTRAINT "payment_webhook_events_attempts_check" CHECK ((attempts >= 0));
+ALTER TABLE ONLY public."payment_webhook_events" ADD CONSTRAINT "payment_webhook_events_status_check" CHECK ((status = ANY (ARRAY['processing'::text, 'processed'::text, 'failed'::text])));
 ALTER TABLE ONLY public."permission_snapshots" ADD CONSTRAINT "permission_snapshots_expiry_check" CHECK ((expires_at > generated_at));
 ALTER TABLE ONLY public."personal_classrooms" ADD CONSTRAINT "personal_classrooms_type_check" CHECK ((type = ANY (ARRAY['teacher_classroom'::text, 'student_classroom'::text, 'unrelated_classroom'::text, 'undefined'::text])));
 ALTER TABLE ONLY public."personal_compasses" ADD CONSTRAINT "personal_compasses_metric_check" CHECK ((metric = ANY (ARRAY['library_resources_opened'::text, 'joy_jar_entries'::text, 'assignments_submitted'::text, 'community_posts'::text, 'reflections_written'::text, 'lessons_completed'::text, 'attendance_recorded'::text, 'feedback_given'::text])));
 ALTER TABLE ONLY public."personal_compasses" ADD CONSTRAINT "personal_compasses_status_check" CHECK ((status = ANY (ARRAY['active'::text, 'completed'::text, 'expired'::text])));
+ALTER TABLE ONLY public."platform_worker_events" ADD CONSTRAINT "platform_worker_events_status_check" CHECK ((status = ANY (ARRAY['completed'::text, 'failed'::text])));
+ALTER TABLE ONLY public."powersync_idempotency_keys" ADD CONSTRAINT "powersync_idempotency_keys_processed_count_check" CHECK ((processed_count >= 0));
+ALTER TABLE ONLY public."powersync_idempotency_keys" ADD CONSTRAINT "powersync_idempotency_keys_status_check" CHECK ((status = ANY (ARRAY['processing'::text, 'completed'::text])));
 ALTER TABLE ONLY public."pricing_manifest" ADD CONSTRAINT "pricing_manifest_tier_check" CHECK ((tier = ANY (ARRAY['FREE'::text, 'PRO'::text, 'INSTITUTIONAL'::text])));
 ALTER TABLE ONLY public."principal_governance_events" ADD CONSTRAINT "principal_governance_events_entity_type_check" CHECK ((entity_type = ANY (ARRAY['principal_observation'::text, 'school_invite'::text])));
 ALTER TABLE ONLY public."principal_governance_events" ADD CONSTRAINT "principal_governance_events_event_type_check" CHECK ((event_type = ANY (ARRAY['create'::text, 'read'::text, 'use'::text, 'expire'::text, 'revoke'::text, 'follow_up'::text, 'approve'::text])));
 ALTER TABLE ONLY public."principal_notes" ADD CONSTRAINT "principal_notes_note_type_check" CHECK ((note_type = ANY (ARRAY['todo'::text, 'observation'::text, 'decision'::text, 'reminder'::text, 'note'::text])));
 ALTER TABLE ONLY public."principal_observations" ADD CONSTRAINT "principal_observations_type_check" CHECK ((type = ANY (ARRAY['walkthrough'::text, 'note'::text, 'concern'::text, 'praise'::text])));
 ALTER TABLE ONLY public."public_site_stats" ADD CONSTRAINT "public_site_stats_singleton" CHECK ((id = 1));
+ALTER TABLE ONLY public."record_corrections" ADD CONSTRAINT "record_corrections_reason_check" CHECK (((char_length(reason) >= 1) AND (char_length(reason) <= 500)));
+ALTER TABLE ONLY public."record_holds" ADD CONSTRAINT "record_holds_reason_check" CHECK (((char_length(reason) >= 1) AND (char_length(reason) <= 500)));
+ALTER TABLE ONLY public."record_tombstones" ADD CONSTRAINT "record_tombstones_reason_check" CHECK (((char_length(reason) >= 1) AND (char_length(reason) <= 500)));
+ALTER TABLE ONLY public."record_versions" ADD CONSTRAINT "record_versions_version_check" CHECK ((version > 0));
 ALTER TABLE ONLY public."school_forest_state" ADD CONSTRAINT "school_forest_state_tree_health_check" CHECK ((tree_health = ANY (ARRAY['seedling'::text, 'growing'::text, 'flourishing'::text, 'flowering'::text, 'ancient'::text])));
 ALTER TABLE ONLY public."schools" ADD CONSTRAINT "school_handle_format_check" CHECK ((handle ~* '^[a-z0-9_-]{3,30}$'::text));
+ALTER TABLE ONLY public."school_invite_codes" ADD CONSTRAINT "school_invite_codes_capacity_check" CHECK ((capacity = ANY (ARRAY['teacher'::text, 'student'::text, 'principal'::text, 'admin'::text])));
 ALTER TABLE ONLY public."school_join_requests" ADD CONSTRAINT "school_join_requests_status_check" CHECK ((status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text])));
+ALTER TABLE ONLY public."school_mode_policies" ADD CONSTRAINT "school_mode_policies_effects_object" CHECK ((jsonb_typeof(effects) = 'object'::text));
+ALTER TABLE ONLY public."school_mode_policies" ADD CONSTRAINT "school_mode_policies_lock_check" CHECK ((lock = ANY (ARRAY['locked'::text, 'suggested'::text, 'off'::text])));
+ALTER TABLE ONLY public."school_mode_policies" ADD CONSTRAINT "school_mode_policies_mode_key_check" CHECK ((mode_key = ANY (ARRAY['good_night'::text, 'rest_day'::text, 'school_day'::text, 'office_hours'::text, 'teaching'::text, 'exam'::text])));
+ALTER TABLE ONLY public."school_mode_policies" ADD CONSTRAINT "school_mode_policies_override_rate_limit_per_day_check" CHECK (((override_rate_limit_per_day IS NULL) OR (override_rate_limit_per_day >= 0)));
+ALTER TABLE ONLY public."school_mode_policies" ADD CONSTRAINT "school_mode_policies_schedule_shape" CHECK (((jsonb_typeof(schedule) = 'object'::text) AND (jsonb_typeof((schedule -> 'weekly'::text)) = 'array'::text)));
+ALTER TABLE ONLY public."school_mode_usage_daily" ADD CONSTRAINT "school_mode_usage_daily_event_check" CHECK ((event = ANY (ARRAY['held'::text, 'sent_in_window'::text, 'override'::text, 'policy_changed'::text])));
+ALTER TABLE ONLY public."school_notice_events" ADD CONSTRAINT "school_notice_events_event_check" CHECK ((event = ANY (ARRAY['created'::text, 'scheduled'::text, 'rescheduled'::text, 'override'::text, 'cancelled'::text, 'released'::text, 'failed'::text])));
 ALTER TABLE ONLY public."school_registry_claims" ADD CONSTRAINT "school_registry_claim_status_check" CHECK ((status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text, 'withdrawn'::text])));
 ALTER TABLE ONLY public."schools" ADD CONSTRAINT "schools_handle_format" CHECK (((handle IS NULL) OR (handle ~* '^[a-z0-9_-]{3,30}$'::text)));
 ALTER TABLE ONLY public."schools" ADD CONSTRAINT "schools_name_check" CHECK ((char_length(TRIM(BOTH FROM name)) > 0));
 ALTER TABLE ONLY public."schools" ADD CONSTRAINT "schools_tenant_kind_check" CHECK ((tenant_kind = ANY (ARRAY['internal'::text, 'customer'::text, 'demo'::text, 'sandbox'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2025_m11" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_default" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2024_m11" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2024_m12" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2025_m01" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2025_m02" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2025_m03" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2025_m04" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2025_m05" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2025_m06" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2025_m07" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2025_m08" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2025_m09" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2025_m10" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2025_m12" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2026_m12" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2026_m11" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2026_m10" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2026_m09" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2026_m08" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2026_m07" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2026_m06" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2026_m05" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2026_m04" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2026_m03" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2026_m02" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2026_m01" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2024_m01" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2024_m02" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2024_m03" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2024_m04" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2024_m05" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2024_m06" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2024_m07" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2024_m08" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2024_m09" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."security_audit_logs_2024_m10" ADD CONSTRAINT "security_audit_logs_event_source_check" CHECK ((event_source = ANY (ARRAY['client_report'::text, 'server_observed'::text])));
+ALTER TABLE ONLY public."sharing_grants" ADD CONSTRAINT "sharing_grants_actions_check" CHECK (((cardinality(actions) >= 1) AND (cardinality(actions) <= 32)));
+ALTER TABLE ONLY public."sharing_grants" ADD CONSTRAINT "sharing_grants_audience_named" CHECK (((audience_type = 'public'::text) = (audience_id IS NULL)));
+ALTER TABLE ONLY public."sharing_grants" ADD CONSTRAINT "sharing_grants_audience_type_check" CHECK ((audience_type = ANY (ARRAY['account'::text, 'entity'::text, 'public'::text])));
+ALTER TABLE ONLY public."sharing_grants" ADD CONSTRAINT "sharing_grants_purpose_check" CHECK (((char_length(purpose) >= 1) AND (char_length(purpose) <= 200)));
 ALTER TABLE ONLY public."spatial_ref_sys" ADD CONSTRAINT "spatial_ref_sys_srid_check" CHECK (((srid > 0) AND (srid <= 998999)));
 ALTER TABLE ONLY public."staging" ADD CONSTRAINT "staging_status_check" CHECK ((status = ANY (ARRAY['pending_review'::text, 'approved'::text, 'rejected'::text])));
+ALTER TABLE ONLY public."student_grade_class_enrollments" ADD CONSTRAINT "student_grade_class_enrollment_dates_check" CHECK (((effective_to IS NULL) OR (effective_to >= effective_from)));
+ALTER TABLE ONLY public."student_grade_class_enrollments" ADD CONSTRAINT "student_grade_class_enrollments_status_check" CHECK ((status = ANY (ARRAY['active'::text, 'completed'::text, 'withdrawn'::text])));
 ALTER TABLE ONLY public."student_guardian_relationships" ADD CONSTRAINT "student_guardian_relationships_relationship_type_check" CHECK ((relationship_type = ANY (ARRAY['parent'::text, 'legal_guardian'::text, 'other'::text])));
-ALTER TABLE ONLY public."student_longitudinal_events" ADD CONSTRAINT "student_longitudinal_events_entity_type_check" CHECK ((entity_type = ANY (ARRAY['enrollment'::text, 'attendance'::text, 'grade'::text, 'guardian_relationship'::text, 'observation'::text, 'submission'::text, 'study_note'::text])));
-ALTER TABLE ONLY public."student_longitudinal_events" ADD CONSTRAINT "student_longitudinal_events_operation_check" CHECK ((operation = ANY (ARRAY['insert'::text, 'update'::text, 'delete'::text])));
+ALTER TABLE ONLY public."student_guardian_relationships" ADD CONSTRAINT "student_guardian_relationships_verification_check" CHECK (((verification_status = ANY (ARRAY['pending'::text, 'verified'::text, 'revoked'::text])) AND ((verification_status <> 'verified'::text) OR ((verified_by IS NOT NULL) AND (verified_at IS NOT NULL)))));
 ALTER TABLE ONLY public."student_observations" ADD CONSTRAINT "student_observations_observation_type_check" CHECK ((observation_type = ANY (ARRAY['positive'::text, 'growth'::text, 'neutral'::text, 'concern'::text])));
 ALTER TABLE ONLY public."student_observations" ADD CONSTRAINT "student_observations_visibility_check" CHECK ((visibility = ANY (ARRAY['private'::text, 'student_visible'::text, 'handover_visible'::text])));
 ALTER TABLE ONLY public."student_potential_analysis" ADD CONSTRAINT "student_potential_analysis_cognitive_flow_check" CHECK (((cognitive_flow >= 0) AND (cognitive_flow <= 100)));
@@ -13207,15 +19480,26 @@ ALTER TABLE ONLY public."student_record_access_grants" ADD CONSTRAINT "student_r
 ALTER TABLE ONLY public."subscriptions" ADD CONSTRAINT "subscription_target" CHECK ((((user_id IS NOT NULL) AND (school_id IS NULL)) OR ((user_id IS NULL) AND (school_id IS NOT NULL))));
 ALTER TABLE ONLY public."subscriptions" ADD CONSTRAINT "subscriptions_status_check" CHECK ((status = ANY (ARRAY['active'::text, 'cancelled'::text, 'expired'::text, 'trial'::text])));
 ALTER TABLE ONLY public."subscriptions" ADD CONSTRAINT "subscriptions_tier_check" CHECK ((tier = ANY (ARRAY['free'::text, 'pro'::text, 'premium'::text])));
+ALTER TABLE ONLY public."teacher_attendance_sessions" ADD CONSTRAINT "teacher_attendance_sessions_session_kind_check" CHECK ((session_kind = ANY (ARRAY['lesson'::text, 'arrival'::text, 'departure'::text])));
+ALTER TABLE ONLY public."teacher_attendance_sessions" ADD CONSTRAINT "teacher_attendance_sessions_status_check" CHECK ((status = ANY (ARRAY['present'::text, 'absent'::text, 'late'::text, 'excused'::text])));
+ALTER TABLE ONLY public."teacher_daily_attendance" ADD CONSTRAINT "teacher_daily_attendance_status_check" CHECK ((status = ANY (ARRAY['present'::text, 'absent'::text, 'late'::text, 'excused'::text, 'on_leave'::text])));
 ALTER TABLE ONLY public."teacher_profiles" ADD CONSTRAINT "teacher_exp_check" CHECK ((experience_years >= 0));
 ALTER TABLE ONLY public."teacher_insight_events" ADD CONSTRAINT "teacher_insight_events_event_type_check" CHECK ((event_type = ANY (ARRAY['create'::text, 'update'::text, 'delete'::text, 'finalize'::text, 'share'::text, 'revoke_share'::text, 'promote'::text])));
 ALTER TABLE ONLY public."teacher_insight_events" ADD CONSTRAINT "teacher_insight_events_insight_type_check" CHECK ((insight_type = ANY (ARRAY['teacher_note'::text, 'student_observation'::text, 'student_potential'::text])));
 ALTER TABLE ONLY public."teacher_insight_events" ADD CONSTRAINT "teacher_insight_events_share_state_check" CHECK ((share_state = ANY (ARRAY['private'::text, 'shared_selected'::text, 'shared_role'::text, 'official'::text])));
 ALTER TABLE ONLY public."teacher_insight_events" ADD CONSTRAINT "teacher_insight_events_visibility_check" CHECK ((visibility = ANY (ARRAY['private'::text, 'student_visible'::text, 'handover_visible'::text])));
+ALTER TABLE ONLY public."teacher_notes" ADD CONSTRAINT "teacher_notes_type_check" CHECK ((type = ANY (ARRAY['venting'::text, 'reflection'::text, 'note'::text])));
 ALTER TABLE ONLY public."temporal_summaries" ADD CONSTRAINT "temporal_summaries_scale_check" CHECK ((scale = ANY (ARRAY['day'::text, 'week'::text, 'month'::text, 'year'::text])));
 ALTER TABLE ONLY public."thuthimal_gifts" ADD CONSTRAINT "thuthimal_gifts_recipient_role_check" CHECK ((recipient_role = ANY (ARRAY['teacher'::text, 'principal'::text])));
 ALTER TABLE ONLY public."timetable" ADD CONSTRAINT "timetable_day_of_week_check" CHECK (((day_of_week >= 0) AND (day_of_week <= 6)));
 ALTER TABLE ONLY public."timetable" ADD CONSTRAINT "timetable_type_check" CHECK ((type = ANY (ARRAY['subject'::text, 'relief'::text, 'interval'::text])));
+ALTER TABLE ONLY public."tuition_batches" ADD CONSTRAINT "tuition_batches_format_check" CHECK ((format = ANY (ARRAY['physical'::text, 'online'::text, 'hybrid'::text, 'paper_class'::text])));
+ALTER TABLE ONLY public."tuition_batches" ADD CONSTRAINT "tuition_batches_medium_check" CHECK ((medium = ANY (ARRAY['sinhala'::text, 'english'::text, 'tamil'::text])));
+ALTER TABLE ONLY public."tuition_batches" ADD CONSTRAINT "tuition_batches_role_check" CHECK ((role = ANY (ARRAY['founder'::text, 'lead_tutor'::text, 'assistant_tutor'::text, 'paper_marker'::text])));
+ALTER TABLE ONLY public."user_energy_balances" ADD CONSTRAINT "user_energy_balances_balance_check" CHECK ((balance >= 0));
+ALTER TABLE ONLY public."user_energy_balances" ADD CONSTRAINT "user_energy_balances_daily_count_check" CHECK ((daily_count >= 0));
+ALTER TABLE ONLY public."user_energy_balances" ADD CONSTRAINT "user_energy_balances_total_earned_check" CHECK ((total_earned >= 0));
+ALTER TABLE ONLY public."user_energy_balances" ADD CONSTRAINT "user_energy_balances_total_spent_check" CHECK ((total_spent >= 0));
 ALTER TABLE ONLY public."user_entitlement_grants" ADD CONSTRAINT "user_entitlement_grants_scope_check" CHECK ((((scope_type = 'INDIVIDUAL'::text) AND (bond_id IS NULL) AND (entity_id IS NULL)) OR ((scope_type = 'BOND'::text) AND (bond_id IS NOT NULL)) OR ((scope_type = 'ENTITY'::text) AND (entity_id IS NOT NULL) AND (entity_type IS NOT NULL)) OR (scope_type = 'ADD_ON'::text)));
 ALTER TABLE ONLY public."user_entitlement_grants" ADD CONSTRAINT "user_entitlement_grants_scope_type_check" CHECK ((scope_type = ANY (ARRAY['INDIVIDUAL'::text, 'BOND'::text, 'ENTITY'::text, 'ADD_ON'::text])));
 ALTER TABLE ONLY public."user_entitlement_grants" ADD CONSTRAINT "user_entitlement_grants_status_check" CHECK ((status = ANY (ARRAY['ACTIVE'::text, 'SUSPENDED'::text, 'REVOKED'::text])));
@@ -13226,133 +19510,127 @@ ALTER TABLE ONLY public."user_growth_state" ADD CONSTRAINT "user_growth_state_ri
 ALTER TABLE ONLY public."user_growth_state_versions" ADD CONSTRAINT "user_growth_state_versions_operation_check" CHECK ((operation = ANY (ARRAY['insert'::text, 'update'::text, 'delete'::text])));
 ALTER TABLE ONLY public."user_profile_versions" ADD CONSTRAINT "user_profile_versions_operation_check" CHECK ((operation = ANY (ARRAY['insert'::text, 'update'::text, 'delete'::text])));
 ALTER TABLE ONLY public."user_rewards_versions" ADD CONSTRAINT "user_rewards_versions_operation_check" CHECK ((operation = ANY (ARRAY['insert'::text, 'update'::text, 'delete'::text])));
-ALTER TABLE ONLY public."user_workspace_layouts" ADD CONSTRAINT "user_workspace_layouts_layout_version_check" CHECK ((layout_version = 1));
+ALTER TABLE ONLY public."user_wallpaper_assets" ADD CONSTRAINT "user_wallpaper_assets_byte_length_check" CHECK (((byte_length > 0) AND (byte_length <= 8388608)));
+ALTER TABLE ONLY public."user_wallpaper_assets" ADD CONSTRAINT "user_wallpaper_assets_deletion_state_check" CHECK ((deletion_state = ANY (ARRAY['active'::text, 'pending'::text, 'deleted'::text])));
+ALTER TABLE ONLY public."user_wallpaper_assets" ADD CONSTRAINT "user_wallpaper_assets_height_check" CHECK ((height > 0));
+ALTER TABLE ONLY public."user_wallpaper_assets" ADD CONSTRAINT "user_wallpaper_assets_width_check" CHECK ((width > 0));
+ALTER TABLE ONLY public."user_workspace_layouts" ADD CONSTRAINT "user_workspace_layouts_layout_version_check" CHECK ((layout_version = ANY (ARRAY[1, 2])));
+ALTER TABLE ONLY public."users" ADD CONSTRAINT "users_canonical_edlove_account_id" CHECK (is_edlove_account_uuid_v8_profile_v1(id));
 ALTER TABLE ONLY public."users" ADD CONSTRAINT "users_capacity_check" CHECK (((capacity IS NULL) OR (capacity = ANY (ARRAY['founder'::text, 'admin'::text, 'principal'::text, 'section_head'::text, 'grade_head'::text, 'teacher'::text, 'student'::text, 'guest'::text, 'developer'::text]))));
 ALTER TABLE ONLY public."users" ADD CONSTRAINT "users_full_name_check" CHECK ((char_length(TRIM(BOTH FROM full_name)) > 0));
 ALTER TABLE ONLY public."users" ADD CONSTRAINT "users_username_format" CHECK (((username IS NULL) OR (username ~* '^[a-z0-9_-]{3,30}$'::text)));
 ALTER TABLE ONLY public."academic_cycles" ADD CONSTRAINT "valid_dates" CHECK ((start_date <= end_date));
+ALTER TABLE ONLY public."web_evidence_cache" ADD CONSTRAINT "web_evidence_cache_freshness_window_check" CHECK ((freshness_window = ANY (ARRAY['day'::text, 'week'::text, 'any'::text])));
+ALTER TABLE ONLY public."web_evidence_cache" ADD CONSTRAINT "web_evidence_cache_privacy_mode_check" CHECK ((privacy_mode = ANY (ARRAY['saved'::text, 'temporary'::text, 'incognito'::text])));
+ALTER TABLE ONLY public."workspace_mutation_receipts" ADD CONSTRAINT "workspace_mutation_receipts_layout_target_check" CHECK ((layout_target = ANY (ARRAY['shared'::text, 'web'::text, 'mobile'::text])));
+ALTER TABLE ONLY public."workspace_mutation_receipts" ADD CONSTRAINT "workspace_mutation_receipts_status_check" CHECK ((status = ANY (ARRAY['pending'::text, 'completed'::text, 'failed'::text, 'conflict'::text])));
 
 -- ─── Views ───
-CREATE OR REPLACE VIEW public."active_classrooms" AS
-SELECT id,
-    school_id,
-    teacher_id,
-    grade_id,
-    section_id,
-    name,
-    subject,
-    description,
-    color_theme,
-    is_archived,
-    created_at,
-    updated_at,
-    academic_year
-   FROM classrooms
-  WHERE ((academic_year = to_char(now(), 'YYYY'::text)) AND (is_archived = false));;
-
-CREATE OR REPLACE VIEW public."active_timetable" AS
-SELECT id,
-    user_id,
-    day_of_week,
-    period_number,
-    subject,
-    class_name,
-    type,
-    start_time,
-    end_time,
-    created_at,
-    academic_year
-   FROM timetable
-  WHERE (academic_year = to_char(now(), 'YYYY'::text));;
-
-CREATE OR REPLACE VIEW public."community_posts_with_counts" AS
-SELECT id,
-    school_id,
-    group_id,
-    author_id,
-    content,
-    created_at,
-    media_url,
-    media_type,
-    post_type,
-    poll_data,
-    author_role,
-    updated_at,
-    deleted_at,
-    ( SELECT count(*) AS count
-           FROM community_comments c
-          WHERE (c.post_id = p.id)) AS comment_count,
-    ( SELECT count(*) AS count
-           FROM community_reactions r
-          WHERE (r.post_id = p.id)) AS reaction_count
-   FROM community_posts p;;
-
+-- View: public."active_classrooms" (Definition empty/not accessible)
+-- View: public."active_timetable" (Definition empty/not accessible)
+-- View: public."community_posts_with_counts" (Definition empty/not accessible)
+-- View: public."counter_drift_collections" (Definition empty/not accessible)
+-- View: public."counter_drift_community_groups" (Definition empty/not accessible)
+-- View: public."counter_drift_nodes" (Definition empty/not accessible)
+-- View: public."counter_drift_sanctuary_manifestos" (Definition empty/not accessible)
 -- View: public."geography_columns" (Definition empty/not accessible)
 -- View: public."geometry_columns" (Definition empty/not accessible)
-CREATE OR REPLACE VIEW public."resource_needs" AS
-WITH aggregated_requests AS (
-         SELECT inventory_requests.item_name AS resource_type,
-            (inventory_requests.item_name || ' for classrooms'::text) AS description,
-            count(DISTINCT inventory_requests.classroom_id) AS requested_by_count,
-            inventory_requests.school_id
-           FROM inventory_requests
-          WHERE (inventory_requests.status = 'pending'::text)
-          GROUP BY inventory_requests.item_name, inventory_requests.school_id
-        )
- SELECT resource_type,
-    description,
-    requested_by_count,
-        CASE
-            WHEN (requested_by_count > 10) THEN 'urgent'::text
-            WHEN (requested_by_count > 5) THEN 'high'::text
-            ELSE 'medium'::text
-        END AS priority,
-    'supplies'::text AS icon,
-    school_id,
-    gen_random_uuid() AS id
-   FROM aggregated_requests;;
-
-CREATE OR REPLACE VIEW public."school_registry" AS
-SELECT id,
-    census_id,
-    name,
-    address,
-    tel_no,
-    email,
-    province,
-    district,
-    zone,
-    division,
-    medium,
-    gender,
-    category,
-    type,
-    grade_span,
-    total_students,
-    difficulty_level,
-    properties,
-    created_at,
-    updated_at
-   FROM school_registry_legacy;;
-
+-- View: public."resource_needs" (Definition empty/not accessible)
+-- View: public."school_registry" (Definition empty/not accessible)
 -- ─── Indexes ───
+CREATE UNIQUE INDEX academic_cycles_school_name_lifecycle_key ON public.academic_cycles USING btree (school_id, name);
+CREATE INDEX academic_cycles_school_status_idx ON public.academic_cycles USING btree (school_id, status);
 CREATE INDEX idx_academic_cycles_dates ON public.academic_cycles USING btree (start_date, end_date);
 CREATE INDEX idx_academic_cycles_school_id ON public.academic_cycles USING btree (school_id);
-CREATE INDEX idx_ai_messages_expires_at ON public.ai_messages USING btree (expires_at);
-CREATE INDEX idx_ai_messages_user_thread_created ON public.ai_messages USING btree (user_id, thread_id, created_at);
+CREATE INDEX academic_terms_cycle_start_idx ON public.academic_terms USING btree (academic_cycle_id, starts_at);
+CREATE UNIQUE INDEX account_deletion_requests_one_open_request_per_user ON public.account_deletion_requests USING btree (user_id) WHERE (status = ANY (ARRAY['pending_verification'::text, 'scheduled'::text]));
+CREATE INDEX ad_reward_transactions_user_created_at_idx ON public.ad_reward_transactions USING btree (user_id, created_at DESC);
+CREATE INDEX ai_messages_thread_created_idx ON ONLY public.ai_messages USING btree (thread_id, created_at);
+CREATE INDEX ai_messages_user_created_idx ON ONLY public.ai_messages USING btree (user_id, created_at);
+CREATE INDEX ai_messages_2024_m01_thread_created_idx ON public.ai_messages_2024_m01 USING btree (thread_id, created_at);
+CREATE INDEX ai_messages_2024_m01_user_created_idx ON public.ai_messages_2024_m01 USING btree (user_id, created_at);
+CREATE INDEX ai_messages_2024_m02_thread_created_idx ON public.ai_messages_2024_m02 USING btree (thread_id, created_at);
+CREATE INDEX ai_messages_2024_m02_user_created_idx ON public.ai_messages_2024_m02 USING btree (user_id, created_at);
+CREATE INDEX ai_messages_2024_m03_thread_created_idx ON public.ai_messages_2024_m03 USING btree (thread_id, created_at);
+CREATE INDEX ai_messages_2024_m03_user_created_idx ON public.ai_messages_2024_m03 USING btree (user_id, created_at);
+CREATE INDEX ai_messages_2024_m04_thread_created_idx ON public.ai_messages_2024_m04 USING btree (thread_id, created_at);
+CREATE INDEX ai_messages_2024_m04_user_created_idx ON public.ai_messages_2024_m04 USING btree (user_id, created_at);
+CREATE INDEX ai_messages_2024_m05_thread_created_idx ON public.ai_messages_2024_m05 USING btree (thread_id, created_at);
+CREATE INDEX ai_messages_2024_m05_user_created_idx ON public.ai_messages_2024_m05 USING btree (user_id, created_at);
+CREATE INDEX ai_messages_2024_m06_thread_created_idx ON public.ai_messages_2024_m06 USING btree (thread_id, created_at);
+CREATE INDEX ai_messages_2024_m06_user_created_idx ON public.ai_messages_2024_m06 USING btree (user_id, created_at);
+CREATE INDEX ai_messages_2024_m07_thread_created_idx ON public.ai_messages_2024_m07 USING btree (thread_id, created_at);
+CREATE INDEX ai_messages_2024_m07_user_created_idx ON public.ai_messages_2024_m07 USING btree (user_id, created_at);
+CREATE INDEX ai_messages_2024_m08_thread_created_idx ON public.ai_messages_2024_m08 USING btree (thread_id, created_at);
+CREATE INDEX ai_messages_2024_m08_user_created_idx ON public.ai_messages_2024_m08 USING btree (user_id, created_at);
+CREATE INDEX ai_messages_2024_m09_thread_created_idx ON public.ai_messages_2024_m09 USING btree (thread_id, created_at);
+CREATE INDEX ai_messages_2024_m09_user_created_idx ON public.ai_messages_2024_m09 USING btree (user_id, created_at);
+CREATE INDEX ai_messages_2024_m10_thread_created_idx ON public.ai_messages_2024_m10 USING btree (thread_id, created_at);
+CREATE INDEX ai_messages_2024_m10_user_created_idx ON public.ai_messages_2024_m10 USING btree (user_id, created_at);
+CREATE INDEX ai_messages_2024_m11_thread_created_idx ON public.ai_messages_2024_m11 USING btree (thread_id, created_at);
+CREATE INDEX ai_messages_2024_m11_user_created_idx ON public.ai_messages_2024_m11 USING btree (user_id, created_at);
+CREATE INDEX ai_messages_2024_m12_thread_created_idx ON public.ai_messages_2024_m12 USING btree (thread_id, created_at);
+CREATE INDEX ai_messages_2024_m12_user_created_idx ON public.ai_messages_2024_m12 USING btree (user_id, created_at);
+CREATE INDEX ai_messages_2025_m01_thread_created_idx ON public.ai_messages_2025_m01 USING btree (thread_id, created_at);
+CREATE INDEX ai_messages_2025_m01_user_created_idx ON public.ai_messages_2025_m01 USING btree (user_id, created_at);
+CREATE INDEX ai_messages_2025_m02_thread_created_idx ON public.ai_messages_2025_m02 USING btree (thread_id, created_at);
+CREATE INDEX ai_messages_2025_m02_user_created_idx ON public.ai_messages_2025_m02 USING btree (user_id, created_at);
+CREATE INDEX ai_messages_2025_m03_thread_created_idx ON public.ai_messages_2025_m03 USING btree (thread_id, created_at);
+CREATE INDEX ai_messages_2025_m03_user_created_idx ON public.ai_messages_2025_m03 USING btree (user_id, created_at);
+CREATE INDEX ai_messages_2025_m04_thread_created_idx ON public.ai_messages_2025_m04 USING btree (thread_id, created_at);
+CREATE INDEX ai_messages_2025_m04_user_created_idx ON public.ai_messages_2025_m04 USING btree (user_id, created_at);
+CREATE INDEX ai_messages_2025_m05_thread_created_idx ON public.ai_messages_2025_m05 USING btree (thread_id, created_at);
+CREATE INDEX ai_messages_2025_m05_user_created_idx ON public.ai_messages_2025_m05 USING btree (user_id, created_at);
+CREATE INDEX ai_messages_2025_m06_thread_created_idx ON public.ai_messages_2025_m06 USING btree (thread_id, created_at);
+CREATE INDEX ai_messages_2025_m06_user_created_idx ON public.ai_messages_2025_m06 USING btree (user_id, created_at);
+CREATE INDEX ai_messages_2025_m07_thread_created_idx ON public.ai_messages_2025_m07 USING btree (thread_id, created_at);
+CREATE INDEX ai_messages_2025_m07_user_created_idx ON public.ai_messages_2025_m07 USING btree (user_id, created_at);
+CREATE INDEX ai_messages_2025_m08_thread_created_idx ON public.ai_messages_2025_m08 USING btree (thread_id, created_at);
+CREATE INDEX ai_messages_2025_m08_user_created_idx ON public.ai_messages_2025_m08 USING btree (user_id, created_at);
+CREATE INDEX ai_messages_2025_m09_thread_created_idx ON public.ai_messages_2025_m09 USING btree (thread_id, created_at);
+CREATE INDEX ai_messages_2025_m09_user_created_idx ON public.ai_messages_2025_m09 USING btree (user_id, created_at);
+CREATE INDEX ai_messages_2025_m10_thread_created_idx ON public.ai_messages_2025_m10 USING btree (thread_id, created_at);
+CREATE INDEX ai_messages_2025_m10_user_created_idx ON public.ai_messages_2025_m10 USING btree (user_id, created_at);
+CREATE INDEX ai_messages_2025_m11_thread_created_idx ON public.ai_messages_2025_m11 USING btree (thread_id, created_at);
+CREATE INDEX ai_messages_2025_m11_user_created_idx ON public.ai_messages_2025_m11 USING btree (user_id, created_at);
+CREATE INDEX ai_messages_2025_m12_thread_created_idx ON public.ai_messages_2025_m12 USING btree (thread_id, created_at);
+CREATE INDEX ai_messages_2025_m12_user_created_idx ON public.ai_messages_2025_m12 USING btree (user_id, created_at);
+CREATE INDEX idx_announcements_due ON public.announcements USING btree (send_at) WHERE (status = 'scheduled'::text);
+CREATE INDEX idx_announcements_grade_class ON public.announcements USING btree (grade_class_id, created_at DESC) WHERE (grade_class_id IS NOT NULL);
+CREATE INDEX api_rate_limit_buckets_reset_at_idx ON public.api_rate_limit_buckets USING btree (reset_at);
+CREATE INDEX api_request_budgets_expiry ON public.api_request_budgets USING btree (window_start);
 CREATE INDEX idx_assignments_classroom_due_date ON public.assignments USING btree (classroom_id, due_date);
+CREATE INDEX attendance_classroom_date_status_idx ON public.attendance USING btree (classroom_id, date, status);
 CREATE INDEX idx_attendance_classroom_date ON public.attendance USING btree (classroom_id, date);
 CREATE INDEX idx_attendance_student_date ON public.attendance USING btree (student_id, date);
+CREATE INDEX attendance_sessions_class_time_idx ON public.attendance_sessions USING btree (grade_class_id, session_at);
 CREATE INDEX idx_auth_identities_provider_id ON public.auth_identities USING btree (provider, provider_user_id);
 CREATE INDEX idx_auth_identities_user_id ON public.auth_identities USING btree (user_id);
+CREATE UNIQUE INDEX bonds_one_active_personal_idx ON public.bonds USING btree (user_id) WHERE ((entity_type = 'PERSONAL'::text) AND (status = 'active'::text));
+CREATE INDEX bonds_user_validity_idx ON public.bonds USING btree (user_id, status, valid_from, valid_until);
 CREATE INDEX idx_bonds_composite ON public.bonds USING btree (user_id, entity_type, capacity);
 CREATE INDEX idx_bonds_entity_id ON public.bonds USING btree (entity_id);
 CREATE INDEX idx_bonds_user_id ON public.bonds USING btree (user_id);
+CREATE INDEX idx_calendar_events_grade_class_start ON public.calendar_events USING btree (grade_class_id, start_date) WHERE (grade_class_id IS NOT NULL);
+CREATE INDEX idx_channel_ai_proposals_status_expiry ON public.channel_ai_proposals USING btree (status, expires_at);
+CREATE INDEX idx_channel_consent_grants_identity_active ON public.channel_consent_grants USING btree (channel_identity_id, status, expires_at) WHERE (revoked_at IS NULL);
+CREATE INDEX idx_channel_delegations_account_agent_active ON public.channel_delegations USING btree (account_id, agent_key, status, expires_at) WHERE (revoked_at IS NULL);
+CREATE INDEX idx_channel_delivery_intents_dispatch ON public.channel_delivery_intents USING btree (status, created_at) WHERE (status = 'pending'::text);
+CREATE INDEX idx_channel_identities_account_active ON public.channel_identities USING btree (account_id, state) WHERE (revoked_at IS NULL);
+CREATE INDEX idx_channel_ingress_events_status_received ON public.channel_ingress_events USING btree (status, received_at);
+CREATE INDEX idx_channel_link_attempts_account_state ON public.channel_link_attempts USING btree (account_id, state, expires_at DESC);
+CREATE INDEX idx_channel_media_jobs_queued_dispatch ON public.channel_media_jobs USING btree (created_at) WHERE (status = 'queued'::text);
+CREATE INDEX idx_channel_media_jobs_status_expiry ON public.channel_media_jobs USING btree (status, expires_at);
+CREATE INDEX idx_chargeable_schedules_school ON public.chargeable_schedules USING btree (school_id);
+CREATE INDEX idx_chargeable_schedules_scope ON public.chargeable_schedules USING btree (scope);
+CREATE INDEX classroom_grade_classes_grade_class_idx ON public.classroom_grade_classes USING btree (grade_class_id);
 CREATE INDEX idx_classroom_note_events_classroom ON public.classroom_note_events USING btree (classroom_id, occurred_at DESC, recorded_at DESC);
 CREATE INDEX idx_classroom_note_events_note_timeline ON public.classroom_note_events USING btree (note_id, occurred_at DESC, recorded_at DESC);
 CREATE INDEX idx_classroom_notes_classroom_date ON public.classroom_notes USING btree (classroom_id, created_at DESC);
 CREATE INDEX classroom_students_classroom_status_idx ON public.classroom_students USING btree (classroom_id, status);
+CREATE INDEX classroom_students_classroom_status_roll_idx ON public.classroom_students USING btree (classroom_id, status, roll_number);
 CREATE INDEX idx_classroom_students_student_status ON public.classroom_students USING btree (student_id, status);
+CREATE INDEX classrooms_school_academic_year_idx ON public.classrooms USING btree (school_id, academic_year, is_archived);
 CREATE INDEX idx_classrooms_academic_year ON public.classrooms USING btree (school_id, academic_year);
 CREATE INDEX idx_collection_node_events_lookup ON public.collection_node_events USING btree (collection_id, node_id, occurred_at DESC);
 CREATE INDEX idx_collection_nodes_collection_position ON public.collection_nodes USING btree (collection_id, "position", added_at);
@@ -13365,6 +19643,9 @@ CREATE INDEX idx_community_posts_author_created ON public.community_posts USING 
 CREATE INDEX idx_community_posts_group_created ON public.community_posts USING btree (group_id, created_at DESC);
 CREATE INDEX idx_community_profile_versions_community_recorded_at ON public.community_profile_versions USING btree (community_id, recorded_at DESC);
 CREATE INDEX idx_community_reactions_user_created ON public.community_reactions USING btree (user_id, created_at DESC);
+CREATE INDEX daily_attendance_class_date_idx ON public.daily_attendance USING btree (grade_class_id, attendance_date);
+CREATE UNIQUE INDEX decision_journals_idempotency_key_idx ON public.decision_journals USING btree (idempotency_key) WHERE (idempotency_key IS NOT NULL);
+CREATE INDEX decision_journals_user_created_idx ON public.decision_journals USING btree (user_id, created_at DESC);
 CREATE INDEX idx_device_accounts_account_id ON public.device_accounts USING btree (account_id);
 CREATE INDEX idx_device_accounts_device_id ON public.device_accounts USING btree (device_id);
 CREATE UNIQUE INDEX device_registry_install_id_key ON public.device_registry USING btree (install_id);
@@ -13372,20 +19653,51 @@ CREATE INDEX idx_direct_conv_user1 ON public.direct_conversations USING btree (u
 CREATE INDEX idx_direct_conv_user2 ON public.direct_conversations USING btree (user2_id);
 CREATE INDEX idx_direct_messages_conv_created ON public.direct_messages USING btree (conversation_id, created_at);
 CREATE INDEX idx_districts_geom ON public.districts USING gist (geom);
+CREATE INDEX durable_agent_run_events_run_created_idx ON public.durable_agent_run_events USING btree (run_id, created_at);
+CREATE INDEX durable_agent_runs_school_updated_idx ON public.durable_agent_runs USING btree (school_id, updated_at DESC);
 CREATE INDEX idx_events_entity ON public.ecosystem_events USING btree (entity_name, event_date DESC);
 CREATE INDEX idx_events_severity ON public.ecosystem_events USING btree (severity, event_date DESC);
 CREATE INDEX idx_events_type ON public.ecosystem_events USING btree (event_type, event_date DESC);
+CREATE INDEX editorial_deliveries_event_id_idx ON public.editorial_distribution_deliveries USING btree (event_id);
+CREATE INDEX editorial_deliveries_status_idx ON public.editorial_distribution_deliveries USING btree (status);
+CREATE INDEX editorial_events_occurred_at_idx ON public.editorial_events USING btree (occurred_at);
+CREATE INDEX editorial_versions_work_id_idx ON public.editorial_versions USING btree (work_id);
 CREATE INDEX idx_school_contacts_school ON public.edu_school_contacts USING btree (school_id);
 CREATE INDEX idx_school_stats_year ON public.edu_school_registry_stats USING btree (academic_year);
+CREATE INDEX idx_edu_schools_census ON public.edu_schools USING btree (census_no);
+CREATE INDEX idx_edu_schools_district ON public.edu_schools USING btree (district_id);
 CREATE INDEX idx_edu_schools_location ON public.edu_schools USING gist (location);
 CREATE INDEX idx_edu_schools_name_trgm ON public.edu_schools USING gin (name gin_trgm_ops);
+CREATE INDEX idx_fee_assessments_student ON public.educational_fee_assessments USING btree (student_id);
+CREATE INDEX idx_external_effect_intents_dispatch ON public.external_effect_intents USING btree (status, available_at) WHERE (status = ANY (ARRAY['pending'::text, 'dispatching'::text]));
+CREATE INDEX idx_external_effect_intents_lease ON public.external_effect_intents USING btree (locked_until, available_at, id) WHERE (status = 'dispatching'::text);
+CREATE INDEX idx_facility_reservations_window ON public.facility_reservations USING btree (facility_id, reserved_from, reserved_to);
 CREATE INDEX idx_fire_journal_user_created ON public.fire_journal USING btree (user_id, created_at DESC);
+CREATE INDEX form_responses_template_idx ON public.form_responses USING btree (template_id);
+CREATE INDEX form_templates_owner_idx ON public.form_templates USING btree (owner_id);
 CREATE INDEX form_templates_slug_idx ON public.form_templates USING btree (slug);
 CREATE INDEX geo_features_geom_idx ON public.geo_features USING gist (geom);
+CREATE INDEX grade_class_teacher_assignments_teacher_start_idx ON public.grade_class_teacher_assignments USING btree (teacher_id, effective_from);
+CREATE INDEX grade_classes_school_cycle_status_idx ON public.grade_classes USING btree (school_id, academic_cycle_id, status);
 CREATE INDEX idx_grade_levels_section ON public.grade_levels USING btree (section_id);
+CREATE INDEX grade_marks_class_subject_term_idx ON public.grade_marks USING btree (grade_class_id, subject_id, term_id);
+CREATE INDEX grade_marks_student_term_idx ON public.grade_marks USING btree (student_id, term_id);
+CREATE INDEX idx_gratitude_gifts_recipient_pending ON public.gratitude_gifts USING btree (recipient_user_id, delivered, created_at DESC);
 CREATE INDEX idx_group_messages_group_created ON public.group_messages USING btree (group_id, created_at);
-CREATE INDEX idx_growth_events_user_created ON public.growth_events USING btree (user_id, created_at DESC);
-CREATE INDEX idx_growth_events_user_dimension_created ON public.growth_events USING btree (user_id, dimension, created_at DESC);
+CREATE INDEX growth_events_dimension_created_idx ON ONLY public.growth_events USING btree (dimension, created_at);
+CREATE INDEX growth_events_user_created_idx ON ONLY public.growth_events USING btree (user_id, created_at);
+CREATE INDEX guardian_assessment_permissions_lookup_idx ON public.guardian_assessment_permissions USING btree (guardian_id, student_id, permission_key, access_level) WHERE (revoked_at IS NULL);
+CREATE UNIQUE INDEX guardian_assessment_permissions_one_active_idx ON public.guardian_assessment_permissions USING btree (relationship_id, permission_key, access_level) WHERE (revoked_at IS NULL);
+CREATE INDEX idx_guardian_bonds_guardian ON public.guardian_bonds USING btree (guardian_user_id);
+CREATE INDEX idx_guardian_bonds_ward ON public.guardian_bonds USING btree (ward_student_id);
+CREATE INDEX idx_household_wards_household ON public.household_wards USING btree (household_id);
+CREATE INDEX idx_household_wards_student ON public.household_wards USING btree (student_id);
+CREATE INDEX idx_household_welfare_household ON public.household_welfare_profiles USING btree (household_id);
+CREATE INDEX idx_institutional_events_dates ON public.institutional_events USING btree (start_date, end_date);
+CREATE INDEX idx_institutional_events_school ON public.institutional_events USING btree (school_id);
+CREATE INDEX idx_inventory_assets_cat ON public.inventory_asset_items USING btree (category);
+CREATE INDEX idx_inventory_assets_school ON public.inventory_asset_items USING btree (school_id);
+CREATE INDEX idx_stock_movements_asset ON public.inventory_stock_movements USING btree (asset_item_id);
 CREATE UNIQUE INDEX invite_codes_school_creator_idempotency_key ON public.invite_codes USING btree (school_id, created_by, idempotency_key) WHERE (idempotency_key IS NOT NULL);
 CREATE INDEX idx_journal_entries_created ON public.journal_entries USING btree (user_id, created_at DESC);
 CREATE INDEX idx_journal_entries_user ON public.journal_entries USING btree (user_id);
@@ -13393,6 +19705,7 @@ CREATE INDEX idx_lesson_materials_classroom_created ON public.lesson_materials U
 CREATE INDEX idx_lesson_materials_lesson ON public.lesson_materials USING btree (lesson_id);
 CREATE INDEX idx_lessons_classroom_order ON public.lessons USING btree (classroom_id, order_index);
 CREATE INDEX idx_library_entity_versions_lookup ON public.library_entity_versions USING btree (entity_type, entity_id, changed_at DESC);
+CREATE INDEX mapping_topologies_owner_id_idx ON public.mapping_topologies USING btree (owner_id);
 CREATE INDEX idx_mood_logs_user_created ON public.mood_logs USING btree (user_id, created_at DESC);
 CREATE INDEX idx_library_resources_cosmos ON public.nodes USING btree (map_x, map_y) WHERE (is_geographic = false);
 CREATE INDEX idx_library_resources_geo ON public.nodes USING btree (latitude, longitude) WHERE (is_geographic = true);
@@ -13404,6 +19717,7 @@ CREATE INDEX idx_nodes_topics ON public.nodes USING gin (topics);
 CREATE INDEX idx_nodes_type ON public.nodes USING btree (type);
 CREATE INDEX notifications_user_created_at_idx ON public.notifications USING btree (user_id, created_at DESC);
 CREATE INDEX notifications_user_is_read_idx ON public.notifications USING btree (user_id, is_read);
+CREATE INDEX idx_operation_receipts_account_updated ON public.operation_receipts USING btree (account_id, updated_at DESC);
 CREATE INDEX idx_packages_category ON public.packages USING btree (category);
 CREATE INDEX idx_packages_expo_go ON public.packages USING btree (expo_go_compatible);
 CREATE INDEX idx_packages_name ON public.packages USING btree (package_name);
@@ -13413,16 +19727,111 @@ CREATE INDEX idx_packages_topology_layer ON public.packages USING btree (topolog
 CREATE INDEX idx_packages_v1_readiness ON public.packages USING btree (v1_readiness);
 CREATE INDEX idx_packages_vendor ON public.packages USING btree (vendor);
 CREATE INDEX idx_packages_vitality_score ON public.packages USING btree (vitality_score DESC);
+CREATE UNIQUE INDEX payment_intents_idempotency_metadata_idx ON public.payment_intents USING btree (((metadata ->> 'idempotency_key'::text))) WHERE (metadata ? 'idempotency_key'::text);
+CREATE INDEX payment_webhook_events_created_at_idx ON public.payment_webhook_events USING btree (created_at);
 CREATE INDEX permission_snapshots_user_bond_idx ON public.permission_snapshots USING btree (user_id, active_bond_id);
 CREATE INDEX personal_classrooms_user_id_idx ON public.personal_classrooms USING btree (user_id);
+CREATE INDEX platform_worker_events_school_created_idx ON public.platform_worker_events USING btree (school_id, created_at DESC);
+CREATE INDEX platform_worker_events_status_updated_idx ON public.platform_worker_events USING btree (status, updated_at DESC);
+CREATE INDEX powersync_idempotency_keys_created_at_idx ON public.powersync_idempotency_keys USING btree (created_at);
 CREATE INDEX idx_pricing_manifest_tier ON public.pricing_manifest USING btree (tier);
 CREATE INDEX idx_principal_governance_events_principal_occurred ON public.principal_governance_events USING btree (principal_id, occurred_at DESC, recorded_at DESC);
 CREATE INDEX idx_principal_governance_events_school_entity ON public.principal_governance_events USING btree (school_id, entity_type, occurred_at DESC);
 CREATE INDEX idx_principal_notes_school_date ON public.principal_notes USING btree (school_id, created_at DESC);
-CREATE INDEX idx_privacy_ledger_user ON public.privacy_ledger_entries USING btree (user_id, created_at DESC);
+CREATE INDEX privacy_ledger_entries_user_created_idx ON ONLY public.privacy_ledger_entries USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2024_m01_user_created_idx ON public.privacy_ledger_entries_2024_m01 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2024_m02_user_created_idx ON public.privacy_ledger_entries_2024_m02 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2024_m03_user_created_idx ON public.privacy_ledger_entries_2024_m03 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2024_m04_user_created_idx ON public.privacy_ledger_entries_2024_m04 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2024_m05_user_created_idx ON public.privacy_ledger_entries_2024_m05 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2024_m06_user_created_idx ON public.privacy_ledger_entries_2024_m06 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2024_m07_user_created_idx ON public.privacy_ledger_entries_2024_m07 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2024_m08_user_created_idx ON public.privacy_ledger_entries_2024_m08 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2024_m09_user_created_idx ON public.privacy_ledger_entries_2024_m09 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2024_m10_user_created_idx ON public.privacy_ledger_entries_2024_m10 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2024_m11_user_created_idx ON public.privacy_ledger_entries_2024_m11 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2024_m12_user_created_idx ON public.privacy_ledger_entries_2024_m12 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2025_m01_user_created_idx ON public.privacy_ledger_entries_2025_m01 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2025_m02_user_created_idx ON public.privacy_ledger_entries_2025_m02 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2025_m03_user_created_idx ON public.privacy_ledger_entries_2025_m03 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2025_m04_user_created_idx ON public.privacy_ledger_entries_2025_m04 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2025_m05_user_created_idx ON public.privacy_ledger_entries_2025_m05 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2025_m06_user_created_idx ON public.privacy_ledger_entries_2025_m06 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2025_m07_user_created_idx ON public.privacy_ledger_entries_2025_m07 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2025_m08_user_created_idx ON public.privacy_ledger_entries_2025_m08 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2025_m09_user_created_idx ON public.privacy_ledger_entries_2025_m09 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2025_m10_user_created_idx ON public.privacy_ledger_entries_2025_m10 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2025_m11_user_created_idx ON public.privacy_ledger_entries_2025_m11 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2025_m12_user_created_idx ON public.privacy_ledger_entries_2025_m12 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2026_m01_user_created_idx ON public.privacy_ledger_entries_2026_m01 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2026_m02_user_created_idx ON public.privacy_ledger_entries_2026_m02 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2026_m03_user_created_idx ON public.privacy_ledger_entries_2026_m03 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2026_m04_user_created_idx ON public.privacy_ledger_entries_2026_m04 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2026_m05_user_created_idx ON public.privacy_ledger_entries_2026_m05 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2026_m06_user_created_idx ON public.privacy_ledger_entries_2026_m06 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2026_m07_user_created_idx ON public.privacy_ledger_entries_2026_m07 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2026_m08_user_created_idx ON public.privacy_ledger_entries_2026_m08 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2026_m09_user_created_idx ON public.privacy_ledger_entries_2026_m09 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2026_m10_user_created_idx ON public.privacy_ledger_entries_2026_m10 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2026_m11_user_created_idx ON public.privacy_ledger_entries_2026_m11 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2026_m12_user_created_idx ON public.privacy_ledger_entries_2026_m12 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2027_m01_user_created_idx ON public.privacy_ledger_entries_2027_m01 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2027_m02_user_created_idx ON public.privacy_ledger_entries_2027_m02 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2027_m03_user_created_idx ON public.privacy_ledger_entries_2027_m03 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2027_m04_user_created_idx ON public.privacy_ledger_entries_2027_m04 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2027_m05_user_created_idx ON public.privacy_ledger_entries_2027_m05 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2027_m06_user_created_idx ON public.privacy_ledger_entries_2027_m06 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2027_m07_user_created_idx ON public.privacy_ledger_entries_2027_m07 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2027_m08_user_created_idx ON public.privacy_ledger_entries_2027_m08 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2027_m09_user_created_idx ON public.privacy_ledger_entries_2027_m09 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2027_m10_user_created_idx ON public.privacy_ledger_entries_2027_m10 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2027_m11_user_created_idx ON public.privacy_ledger_entries_2027_m11 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2027_m12_user_created_idx ON public.privacy_ledger_entries_2027_m12 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2028_m01_user_created_idx ON public.privacy_ledger_entries_2028_m01 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2028_m02_user_created_idx ON public.privacy_ledger_entries_2028_m02 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2028_m03_user_created_idx ON public.privacy_ledger_entries_2028_m03 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2028_m04_user_created_idx ON public.privacy_ledger_entries_2028_m04 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2028_m05_user_created_idx ON public.privacy_ledger_entries_2028_m05 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2028_m06_user_created_idx ON public.privacy_ledger_entries_2028_m06 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2028_m07_user_created_idx ON public.privacy_ledger_entries_2028_m07 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2028_m08_user_created_idx ON public.privacy_ledger_entries_2028_m08 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2028_m09_user_created_idx ON public.privacy_ledger_entries_2028_m09 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2028_m10_user_created_idx ON public.privacy_ledger_entries_2028_m10 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2028_m11_user_created_idx ON public.privacy_ledger_entries_2028_m11 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2028_m12_user_created_idx ON public.privacy_ledger_entries_2028_m12 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2029_m01_user_created_idx ON public.privacy_ledger_entries_2029_m01 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2029_m02_user_created_idx ON public.privacy_ledger_entries_2029_m02 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2029_m03_user_created_idx ON public.privacy_ledger_entries_2029_m03 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2029_m04_user_created_idx ON public.privacy_ledger_entries_2029_m04 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2029_m05_user_created_idx ON public.privacy_ledger_entries_2029_m05 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2029_m06_user_created_idx ON public.privacy_ledger_entries_2029_m06 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2029_m07_user_created_idx ON public.privacy_ledger_entries_2029_m07 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2029_m08_user_created_idx ON public.privacy_ledger_entries_2029_m08 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2029_m09_user_created_idx ON public.privacy_ledger_entries_2029_m09 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2029_m10_user_created_idx ON public.privacy_ledger_entries_2029_m10 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2029_m11_user_created_idx ON public.privacy_ledger_entries_2029_m11 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2029_m12_user_created_idx ON public.privacy_ledger_entries_2029_m12 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2030_m01_user_created_idx ON public.privacy_ledger_entries_2030_m01 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2030_m02_user_created_idx ON public.privacy_ledger_entries_2030_m02 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2030_m03_user_created_idx ON public.privacy_ledger_entries_2030_m03 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2030_m04_user_created_idx ON public.privacy_ledger_entries_2030_m04 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2030_m05_user_created_idx ON public.privacy_ledger_entries_2030_m05 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2030_m06_user_created_idx ON public.privacy_ledger_entries_2030_m06 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2030_m07_user_created_idx ON public.privacy_ledger_entries_2030_m07 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2030_m08_user_created_idx ON public.privacy_ledger_entries_2030_m08 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2030_m09_user_created_idx ON public.privacy_ledger_entries_2030_m09 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2030_m10_user_created_idx ON public.privacy_ledger_entries_2030_m10 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2030_m11_user_created_idx ON public.privacy_ledger_entries_2030_m11 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_2030_m12_user_created_idx ON public.privacy_ledger_entries_2030_m12 USING btree (user_id, created_at);
+CREATE INDEX privacy_ledger_entries_default_user_id_created_at_idx ON public.privacy_ledger_entries_default USING btree (user_id, created_at);
 CREATE INDEX idx_provinces_geom ON public.provinces USING gist (geom);
+CREATE INDEX record_holds_active_idx ON public.record_holds USING btree (record_type, record_id) WHERE (lifted_at IS NULL);
+CREATE INDEX record_tombstones_purge_idx ON public.record_tombstones USING btree (record_type, restore_until) WHERE ((restored_at IS NULL) AND (purged_at IS NULL) AND (restore_until IS NOT NULL));
+CREATE INDEX school_daily_attendance_summary_school_date_idx ON public.school_daily_attendance_summary USING btree (school_id, date DESC);
+CREATE INDEX idx_school_invite_codes_code ON public.school_invite_codes USING btree (code) WHERE (is_active = true);
 CREATE INDEX idx_school_memberships_active ON public.school_memberships USING btree (school_id, status) WHERE (status = 'active'::text);
 CREATE INDEX idx_school_memberships_user ON public.school_memberships USING btree (user_id) WHERE (deleted_at IS NULL);
+CREATE INDEX idx_school_notice_events_notice ON public.school_notice_events USING btree (notice_id, created_at);
 CREATE INDEX school_registry_claims_edu_status_idx ON public.school_registry_claims USING btree (edu_school_id, status);
 CREATE INDEX school_registry_claims_requester_status_idx ON public.school_registry_claims USING btree (requested_by, status);
 CREATE INDEX idx_school_registry_census_id ON public.school_registry_legacy USING btree (census_id);
@@ -13431,33 +19840,375 @@ CREATE INDEX idx_school_registry_name_trgm ON public.school_registry_legacy USIN
 CREATE INDEX idx_schools_deleted_at ON public.schools USING btree (deleted_at) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_sections_deleted_at ON public.sections USING btree (deleted_at) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_sections_school ON public.sections USING btree (school_id);
-CREATE INDEX idx_security_audit_logs_account_created_at ON public.security_audit_logs USING btree (account_id, created_at DESC);
+CREATE INDEX security_audit_logs_account_created_idx ON ONLY public.security_audit_logs USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_action_created_idx ON ONLY public.security_audit_logs USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2024_m01_account_created_idx ON public.security_audit_logs_2024_m01 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2024_m01_action_created_idx ON public.security_audit_logs_2024_m01 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2024_m02_account_created_idx ON public.security_audit_logs_2024_m02 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2024_m02_action_created_idx ON public.security_audit_logs_2024_m02 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2024_m03_account_created_idx ON public.security_audit_logs_2024_m03 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2024_m03_action_created_idx ON public.security_audit_logs_2024_m03 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2024_m04_account_created_idx ON public.security_audit_logs_2024_m04 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2024_m04_action_created_idx ON public.security_audit_logs_2024_m04 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2024_m05_account_created_idx ON public.security_audit_logs_2024_m05 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2024_m05_action_created_idx ON public.security_audit_logs_2024_m05 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2024_m06_account_created_idx ON public.security_audit_logs_2024_m06 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2024_m06_action_created_idx ON public.security_audit_logs_2024_m06 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2024_m07_account_created_idx ON public.security_audit_logs_2024_m07 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2024_m07_action_created_idx ON public.security_audit_logs_2024_m07 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2024_m08_account_created_idx ON public.security_audit_logs_2024_m08 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2024_m08_action_created_idx ON public.security_audit_logs_2024_m08 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2024_m09_account_created_idx ON public.security_audit_logs_2024_m09 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2024_m09_action_created_idx ON public.security_audit_logs_2024_m09 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2024_m10_account_created_idx ON public.security_audit_logs_2024_m10 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2024_m10_action_created_idx ON public.security_audit_logs_2024_m10 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2024_m11_account_created_idx ON public.security_audit_logs_2024_m11 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2024_m11_action_created_idx ON public.security_audit_logs_2024_m11 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2024_m12_account_created_idx ON public.security_audit_logs_2024_m12 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2024_m12_action_created_idx ON public.security_audit_logs_2024_m12 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2025_m01_account_created_idx ON public.security_audit_logs_2025_m01 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2025_m01_action_created_idx ON public.security_audit_logs_2025_m01 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2025_m02_account_created_idx ON public.security_audit_logs_2025_m02 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2025_m02_action_created_idx ON public.security_audit_logs_2025_m02 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2025_m03_account_created_idx ON public.security_audit_logs_2025_m03 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2025_m03_action_created_idx ON public.security_audit_logs_2025_m03 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2025_m04_account_created_idx ON public.security_audit_logs_2025_m04 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2025_m04_action_created_idx ON public.security_audit_logs_2025_m04 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2025_m05_account_created_idx ON public.security_audit_logs_2025_m05 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2025_m05_action_created_idx ON public.security_audit_logs_2025_m05 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2025_m06_account_created_idx ON public.security_audit_logs_2025_m06 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2025_m06_action_created_idx ON public.security_audit_logs_2025_m06 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2025_m07_account_created_idx ON public.security_audit_logs_2025_m07 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2025_m07_action_created_idx ON public.security_audit_logs_2025_m07 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2025_m08_account_created_idx ON public.security_audit_logs_2025_m08 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2025_m08_action_created_idx ON public.security_audit_logs_2025_m08 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2025_m09_account_created_idx ON public.security_audit_logs_2025_m09 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2025_m09_action_created_idx ON public.security_audit_logs_2025_m09 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2025_m10_account_created_idx ON public.security_audit_logs_2025_m10 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2025_m10_action_created_idx ON public.security_audit_logs_2025_m10 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2025_m11_account_created_idx ON public.security_audit_logs_2025_m11 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2025_m11_action_created_idx ON public.security_audit_logs_2025_m11 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2025_m12_account_created_idx ON public.security_audit_logs_2025_m12 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2025_m12_action_created_idx ON public.security_audit_logs_2025_m12 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2026_m01_account_created_idx ON public.security_audit_logs_2026_m01 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2026_m01_action_created_idx ON public.security_audit_logs_2026_m01 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2026_m02_account_created_idx ON public.security_audit_logs_2026_m02 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2026_m02_action_created_idx ON public.security_audit_logs_2026_m02 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2026_m03_account_created_idx ON public.security_audit_logs_2026_m03 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2026_m03_action_created_idx ON public.security_audit_logs_2026_m03 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2026_m04_account_created_idx ON public.security_audit_logs_2026_m04 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2026_m04_action_created_idx ON public.security_audit_logs_2026_m04 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2026_m05_account_created_idx ON public.security_audit_logs_2026_m05 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2026_m05_action_created_idx ON public.security_audit_logs_2026_m05 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2026_m06_account_created_idx ON public.security_audit_logs_2026_m06 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2026_m06_action_created_idx ON public.security_audit_logs_2026_m06 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2026_m07_account_created_idx ON public.security_audit_logs_2026_m07 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2026_m07_action_created_idx ON public.security_audit_logs_2026_m07 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2026_m08_account_created_idx ON public.security_audit_logs_2026_m08 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2026_m08_action_created_idx ON public.security_audit_logs_2026_m08 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2026_m09_account_created_idx ON public.security_audit_logs_2026_m09 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2026_m09_action_created_idx ON public.security_audit_logs_2026_m09 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2026_m10_account_created_idx ON public.security_audit_logs_2026_m10 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2026_m10_action_created_idx ON public.security_audit_logs_2026_m10 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2026_m11_account_created_idx ON public.security_audit_logs_2026_m11 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2026_m11_action_created_idx ON public.security_audit_logs_2026_m11 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_2026_m12_account_created_idx ON public.security_audit_logs_2026_m12 USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_2026_m12_action_created_idx ON public.security_audit_logs_2026_m12 USING btree (action, created_at);
+CREATE INDEX security_audit_logs_default_account_id_created_at_idx ON public.security_audit_logs_default USING btree (account_id, created_at);
+CREATE INDEX security_audit_logs_default_action_created_at_idx ON public.security_audit_logs_default USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_action_created_idx ON ONLY public.sentinel_audit_logs USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_actor_created_idx ON ONLY public.sentinel_audit_logs USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2024_m01_action_created_idx ON public.sentinel_audit_logs_2024_m01 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2024_m01_actor_created_idx ON public.sentinel_audit_logs_2024_m01 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2024_m02_action_created_idx ON public.sentinel_audit_logs_2024_m02 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2024_m02_actor_created_idx ON public.sentinel_audit_logs_2024_m02 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2024_m03_action_created_idx ON public.sentinel_audit_logs_2024_m03 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2024_m03_actor_created_idx ON public.sentinel_audit_logs_2024_m03 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2024_m04_action_created_idx ON public.sentinel_audit_logs_2024_m04 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2024_m04_actor_created_idx ON public.sentinel_audit_logs_2024_m04 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2024_m05_action_created_idx ON public.sentinel_audit_logs_2024_m05 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2024_m05_actor_created_idx ON public.sentinel_audit_logs_2024_m05 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2024_m06_action_created_idx ON public.sentinel_audit_logs_2024_m06 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2024_m06_actor_created_idx ON public.sentinel_audit_logs_2024_m06 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2024_m07_action_created_idx ON public.sentinel_audit_logs_2024_m07 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2024_m07_actor_created_idx ON public.sentinel_audit_logs_2024_m07 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2024_m08_action_created_idx ON public.sentinel_audit_logs_2024_m08 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2024_m08_actor_created_idx ON public.sentinel_audit_logs_2024_m08 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2024_m09_action_created_idx ON public.sentinel_audit_logs_2024_m09 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2024_m09_actor_created_idx ON public.sentinel_audit_logs_2024_m09 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2024_m10_action_created_idx ON public.sentinel_audit_logs_2024_m10 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2024_m10_actor_created_idx ON public.sentinel_audit_logs_2024_m10 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2024_m11_action_created_idx ON public.sentinel_audit_logs_2024_m11 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2024_m11_actor_created_idx ON public.sentinel_audit_logs_2024_m11 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2024_m12_action_created_idx ON public.sentinel_audit_logs_2024_m12 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2024_m12_actor_created_idx ON public.sentinel_audit_logs_2024_m12 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2025_m01_action_created_idx ON public.sentinel_audit_logs_2025_m01 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2025_m01_actor_created_idx ON public.sentinel_audit_logs_2025_m01 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2025_m02_action_created_idx ON public.sentinel_audit_logs_2025_m02 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2025_m02_actor_created_idx ON public.sentinel_audit_logs_2025_m02 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2025_m03_action_created_idx ON public.sentinel_audit_logs_2025_m03 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2025_m03_actor_created_idx ON public.sentinel_audit_logs_2025_m03 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2025_m04_action_created_idx ON public.sentinel_audit_logs_2025_m04 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2025_m04_actor_created_idx ON public.sentinel_audit_logs_2025_m04 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2025_m05_action_created_idx ON public.sentinel_audit_logs_2025_m05 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2025_m05_actor_created_idx ON public.sentinel_audit_logs_2025_m05 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2025_m06_action_created_idx ON public.sentinel_audit_logs_2025_m06 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2025_m06_actor_created_idx ON public.sentinel_audit_logs_2025_m06 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2025_m07_action_created_idx ON public.sentinel_audit_logs_2025_m07 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2025_m07_actor_created_idx ON public.sentinel_audit_logs_2025_m07 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2025_m08_action_created_idx ON public.sentinel_audit_logs_2025_m08 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2025_m08_actor_created_idx ON public.sentinel_audit_logs_2025_m08 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2025_m09_action_created_idx ON public.sentinel_audit_logs_2025_m09 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2025_m09_actor_created_idx ON public.sentinel_audit_logs_2025_m09 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2025_m10_action_created_idx ON public.sentinel_audit_logs_2025_m10 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2025_m10_actor_created_idx ON public.sentinel_audit_logs_2025_m10 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2025_m11_action_created_idx ON public.sentinel_audit_logs_2025_m11 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2025_m11_actor_created_idx ON public.sentinel_audit_logs_2025_m11 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2025_m12_action_created_idx ON public.sentinel_audit_logs_2025_m12 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2025_m12_actor_created_idx ON public.sentinel_audit_logs_2025_m12 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2026_m01_action_created_idx ON public.sentinel_audit_logs_2026_m01 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2026_m01_actor_created_idx ON public.sentinel_audit_logs_2026_m01 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2026_m02_action_created_idx ON public.sentinel_audit_logs_2026_m02 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2026_m02_actor_created_idx ON public.sentinel_audit_logs_2026_m02 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2026_m03_action_created_idx ON public.sentinel_audit_logs_2026_m03 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2026_m03_actor_created_idx ON public.sentinel_audit_logs_2026_m03 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2026_m04_action_created_idx ON public.sentinel_audit_logs_2026_m04 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2026_m04_actor_created_idx ON public.sentinel_audit_logs_2026_m04 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2026_m05_action_created_idx ON public.sentinel_audit_logs_2026_m05 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2026_m05_actor_created_idx ON public.sentinel_audit_logs_2026_m05 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2026_m06_action_created_idx ON public.sentinel_audit_logs_2026_m06 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2026_m06_actor_created_idx ON public.sentinel_audit_logs_2026_m06 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2026_m07_action_created_idx ON public.sentinel_audit_logs_2026_m07 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2026_m07_actor_created_idx ON public.sentinel_audit_logs_2026_m07 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2026_m08_action_created_idx ON public.sentinel_audit_logs_2026_m08 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2026_m08_actor_created_idx ON public.sentinel_audit_logs_2026_m08 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2026_m09_action_created_idx ON public.sentinel_audit_logs_2026_m09 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2026_m09_actor_created_idx ON public.sentinel_audit_logs_2026_m09 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2026_m10_action_created_idx ON public.sentinel_audit_logs_2026_m10 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2026_m10_actor_created_idx ON public.sentinel_audit_logs_2026_m10 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2026_m11_action_created_idx ON public.sentinel_audit_logs_2026_m11 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2026_m11_actor_created_idx ON public.sentinel_audit_logs_2026_m11 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_2026_m12_action_created_idx ON public.sentinel_audit_logs_2026_m12 USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_2026_m12_actor_created_idx ON public.sentinel_audit_logs_2026_m12 USING btree (actor_id, created_at);
+CREATE INDEX sentinel_audit_logs_default_action_created_at_idx ON public.sentinel_audit_logs_default USING btree (action, created_at);
+CREATE INDEX sentinel_audit_logs_default_actor_id_created_at_idx ON public.sentinel_audit_logs_default USING btree (actor_id, created_at);
+CREATE INDEX sharing_grants_record_idx ON public.sharing_grants USING btree (record_type, record_id) WHERE (revoked_at IS NULL);
 CREATE INDEX idx_snapshot_moments_user_date ON public.snapshot_moments USING btree (user_id, resonance_date);
 CREATE INDEX idx_student_academic_records_school_year ON public.student_academic_records USING btree (school_id, academic_year);
 CREATE INDEX idx_student_academic_records_student_year ON public.student_academic_records USING btree (student_id, academic_year);
+CREATE INDEX student_grade_class_enrollments_school_status_idx ON public.student_grade_class_enrollments USING btree (school_id, status);
+CREATE INDEX student_grade_class_enrollments_student_start_idx ON public.student_grade_class_enrollments USING btree (student_id, effective_from);
 CREATE INDEX idx_student_grades_assignment ON public.student_grades USING btree (assignment_id);
 CREATE INDEX idx_student_grades_classroom_student ON public.student_grades USING btree (classroom_id, student_id);
 CREATE INDEX idx_student_grades_deleted ON public.student_grades USING btree (deleted_at) WHERE (deleted_at IS NULL);
 CREATE INDEX idx_student_grades_grader ON public.student_grades USING btree (graded_by);
 CREATE INDEX idx_student_grades_student_created ON public.student_grades USING btree (student_id, created_at DESC);
-CREATE INDEX idx_student_longitudinal_classroom_occurred ON public.student_longitudinal_events USING btree (classroom_id, occurred_at DESC);
-CREATE INDEX idx_student_longitudinal_events_classroom_occurred_at ON public.student_longitudinal_events USING btree (classroom_id, occurred_at DESC);
-CREATE INDEX idx_student_longitudinal_events_school_entity ON public.student_longitudinal_events USING btree (school_id, entity_type, occurred_at DESC);
-CREATE INDEX idx_student_longitudinal_events_student_occurred_at ON public.student_longitudinal_events USING btree (student_id, occurred_at DESC, recorded_at DESC);
-CREATE INDEX idx_student_longitudinal_student_occurred ON public.student_longitudinal_events USING btree (student_id, occurred_at DESC);
+CREATE INDEX idx_sgr_student_verified ON public.student_guardian_relationships USING btree (student_id) WHERE (verification_status = 'verified'::text);
+CREATE INDEX student_longitudinal_events_classroom_occurred_idx ON ONLY public.student_longitudinal_events USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_school_entity_idx ON ONLY public.student_longitudinal_events USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_student_occurred_idx ON ONLY public.student_longitudinal_events USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events_2024_m01_student_occurred_idx ON public.student_longitudinal_events_2024_m01 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events_2024_m_classroom_id_occurred_at_idx ON public.student_longitudinal_events_2024_m01 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2_school_id_entity_type_occurre_idx ON public.student_longitudinal_events_2024_m01 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2024__classroom_id_occurred_at_idx1 ON public.student_longitudinal_events_2024_m02 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2024_m02_student_occurred_idx ON public.student_longitudinal_events_2024_m02 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events_2_school_id_entity_type_occurr_idx1 ON public.student_longitudinal_events_2024_m02 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2024__classroom_id_occurred_at_idx2 ON public.student_longitudinal_events_2024_m03 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2024_m03_student_occurred_idx ON public.student_longitudinal_events_2024_m03 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events_2_school_id_entity_type_occurr_idx2 ON public.student_longitudinal_events_2024_m03 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2024__classroom_id_occurred_at_idx3 ON public.student_longitudinal_events_2024_m04 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2024_m04_student_occurred_idx ON public.student_longitudinal_events_2024_m04 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events_2_school_id_entity_type_occurr_idx3 ON public.student_longitudinal_events_2024_m04 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2024__classroom_id_occurred_at_idx4 ON public.student_longitudinal_events_2024_m05 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2024_m05_student_occurred_idx ON public.student_longitudinal_events_2024_m05 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events_2_school_id_entity_type_occurr_idx4 ON public.student_longitudinal_events_2024_m05 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2024__classroom_id_occurred_at_idx5 ON public.student_longitudinal_events_2024_m06 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2024_m06_student_occurred_idx ON public.student_longitudinal_events_2024_m06 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events_2_school_id_entity_type_occurr_idx5 ON public.student_longitudinal_events_2024_m06 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2024__classroom_id_occurred_at_idx6 ON public.student_longitudinal_events_2024_m07 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2024_m07_student_occurred_idx ON public.student_longitudinal_events_2024_m07 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events_2_school_id_entity_type_occurr_idx6 ON public.student_longitudinal_events_2024_m07 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2024__classroom_id_occurred_at_idx7 ON public.student_longitudinal_events_2024_m08 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2024_m08_student_occurred_idx ON public.student_longitudinal_events_2024_m08 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events_2_school_id_entity_type_occurr_idx7 ON public.student_longitudinal_events_2024_m08 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2024__classroom_id_occurred_at_idx8 ON public.student_longitudinal_events_2024_m09 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2024_m09_student_occurred_idx ON public.student_longitudinal_events_2024_m09 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events_2_school_id_entity_type_occurr_idx8 ON public.student_longitudinal_events_2024_m09 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2024__classroom_id_occurred_at_idx9 ON public.student_longitudinal_events_2024_m10 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2024_m10_student_occurred_idx ON public.student_longitudinal_events_2024_m10 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events_2_school_id_entity_type_occurr_idx9 ON public.student_longitudinal_events_2024_m10 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2024_classroom_id_occurred_at_idx10 ON public.student_longitudinal_events_2024_m11 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2024_m11_student_occurred_idx ON public.student_longitudinal_events_2024_m11 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx10 ON public.student_longitudinal_events_2024_m11 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2024_classroom_id_occurred_at_idx11 ON public.student_longitudinal_events_2024_m12 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2024_m12_student_occurred_idx ON public.student_longitudinal_events_2024_m12 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx11 ON public.student_longitudinal_events_2024_m12 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2025_m01_student_occurred_idx ON public.student_longitudinal_events_2025_m01 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events_2025_m_classroom_id_occurred_at_idx ON public.student_longitudinal_events_2025_m01 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx12 ON public.student_longitudinal_events_2025_m01 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2025__classroom_id_occurred_at_idx1 ON public.student_longitudinal_events_2025_m02 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2025_m02_student_occurred_idx ON public.student_longitudinal_events_2025_m02 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx13 ON public.student_longitudinal_events_2025_m02 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2025__classroom_id_occurred_at_idx2 ON public.student_longitudinal_events_2025_m03 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2025_m03_student_occurred_idx ON public.student_longitudinal_events_2025_m03 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx14 ON public.student_longitudinal_events_2025_m03 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2025__classroom_id_occurred_at_idx3 ON public.student_longitudinal_events_2025_m04 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2025_m04_student_occurred_idx ON public.student_longitudinal_events_2025_m04 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx15 ON public.student_longitudinal_events_2025_m04 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2025__classroom_id_occurred_at_idx4 ON public.student_longitudinal_events_2025_m05 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2025_m05_student_occurred_idx ON public.student_longitudinal_events_2025_m05 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx16 ON public.student_longitudinal_events_2025_m05 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2025__classroom_id_occurred_at_idx5 ON public.student_longitudinal_events_2025_m06 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2025_m06_student_occurred_idx ON public.student_longitudinal_events_2025_m06 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx17 ON public.student_longitudinal_events_2025_m06 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2025__classroom_id_occurred_at_idx6 ON public.student_longitudinal_events_2025_m07 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2025_m07_student_occurred_idx ON public.student_longitudinal_events_2025_m07 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx18 ON public.student_longitudinal_events_2025_m07 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2025__classroom_id_occurred_at_idx7 ON public.student_longitudinal_events_2025_m08 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2025_m08_student_occurred_idx ON public.student_longitudinal_events_2025_m08 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx19 ON public.student_longitudinal_events_2025_m08 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2025__classroom_id_occurred_at_idx8 ON public.student_longitudinal_events_2025_m09 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2025_m09_student_occurred_idx ON public.student_longitudinal_events_2025_m09 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx20 ON public.student_longitudinal_events_2025_m09 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2025__classroom_id_occurred_at_idx9 ON public.student_longitudinal_events_2025_m10 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2025_m10_student_occurred_idx ON public.student_longitudinal_events_2025_m10 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx21 ON public.student_longitudinal_events_2025_m10 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2025_classroom_id_occurred_at_idx10 ON public.student_longitudinal_events_2025_m11 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2025_m11_student_occurred_idx ON public.student_longitudinal_events_2025_m11 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx22 ON public.student_longitudinal_events_2025_m11 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2025_classroom_id_occurred_at_idx11 ON public.student_longitudinal_events_2025_m12 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2025_m12_student_occurred_idx ON public.student_longitudinal_events_2025_m12 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx23 ON public.student_longitudinal_events_2025_m12 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2026_m01_student_occurred_idx ON public.student_longitudinal_events_2026_m01 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events_2026_m_classroom_id_occurred_at_idx ON public.student_longitudinal_events_2026_m01 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx24 ON public.student_longitudinal_events_2026_m01 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2026__classroom_id_occurred_at_idx1 ON public.student_longitudinal_events_2026_m02 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2026_m02_student_occurred_idx ON public.student_longitudinal_events_2026_m02 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx25 ON public.student_longitudinal_events_2026_m02 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2026__classroom_id_occurred_at_idx2 ON public.student_longitudinal_events_2026_m03 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2026_m03_student_occurred_idx ON public.student_longitudinal_events_2026_m03 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx26 ON public.student_longitudinal_events_2026_m03 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2026__classroom_id_occurred_at_idx3 ON public.student_longitudinal_events_2026_m04 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2026_m04_student_occurred_idx ON public.student_longitudinal_events_2026_m04 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx27 ON public.student_longitudinal_events_2026_m04 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2026__classroom_id_occurred_at_idx4 ON public.student_longitudinal_events_2026_m05 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2026_m05_student_occurred_idx ON public.student_longitudinal_events_2026_m05 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx28 ON public.student_longitudinal_events_2026_m05 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2026__classroom_id_occurred_at_idx5 ON public.student_longitudinal_events_2026_m06 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2026_m06_student_occurred_idx ON public.student_longitudinal_events_2026_m06 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx29 ON public.student_longitudinal_events_2026_m06 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2026__classroom_id_occurred_at_idx6 ON public.student_longitudinal_events_2026_m07 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2026_m07_student_occurred_idx ON public.student_longitudinal_events_2026_m07 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx30 ON public.student_longitudinal_events_2026_m07 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2026__classroom_id_occurred_at_idx7 ON public.student_longitudinal_events_2026_m08 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2026_m08_student_occurred_idx ON public.student_longitudinal_events_2026_m08 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx31 ON public.student_longitudinal_events_2026_m08 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2026__classroom_id_occurred_at_idx8 ON public.student_longitudinal_events_2026_m09 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2026_m09_student_occurred_idx ON public.student_longitudinal_events_2026_m09 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx32 ON public.student_longitudinal_events_2026_m09 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2026__classroom_id_occurred_at_idx9 ON public.student_longitudinal_events_2026_m10 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2026_m10_student_occurred_idx ON public.student_longitudinal_events_2026_m10 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx33 ON public.student_longitudinal_events_2026_m10 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2026_classroom_id_occurred_at_idx10 ON public.student_longitudinal_events_2026_m11 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2026_m11_student_occurred_idx ON public.student_longitudinal_events_2026_m11 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx34 ON public.student_longitudinal_events_2026_m11 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2026_classroom_id_occurred_at_idx11 ON public.student_longitudinal_events_2026_m12 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2026_m12_student_occurred_idx ON public.student_longitudinal_events_2026_m12 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx35 ON public.student_longitudinal_events_2026_m12 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2027_m01_student_occurred_idx ON public.student_longitudinal_events_2027_m01 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events_2027_m_classroom_id_occurred_at_idx ON public.student_longitudinal_events_2027_m01 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx36 ON public.student_longitudinal_events_2027_m01 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2027__classroom_id_occurred_at_idx1 ON public.student_longitudinal_events_2027_m02 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2027_m02_student_occurred_idx ON public.student_longitudinal_events_2027_m02 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx37 ON public.student_longitudinal_events_2027_m02 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2027__classroom_id_occurred_at_idx2 ON public.student_longitudinal_events_2027_m03 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2027_m03_student_occurred_idx ON public.student_longitudinal_events_2027_m03 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx38 ON public.student_longitudinal_events_2027_m03 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2027__classroom_id_occurred_at_idx3 ON public.student_longitudinal_events_2027_m04 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2027_m04_student_occurred_idx ON public.student_longitudinal_events_2027_m04 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx39 ON public.student_longitudinal_events_2027_m04 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2027__classroom_id_occurred_at_idx4 ON public.student_longitudinal_events_2027_m05 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2027_m05_student_occurred_idx ON public.student_longitudinal_events_2027_m05 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx40 ON public.student_longitudinal_events_2027_m05 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2027__classroom_id_occurred_at_idx5 ON public.student_longitudinal_events_2027_m06 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2027_m06_student_occurred_idx ON public.student_longitudinal_events_2027_m06 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx41 ON public.student_longitudinal_events_2027_m06 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2027__classroom_id_occurred_at_idx6 ON public.student_longitudinal_events_2027_m07 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2027_m07_student_occurred_idx ON public.student_longitudinal_events_2027_m07 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx42 ON public.student_longitudinal_events_2027_m07 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2027__classroom_id_occurred_at_idx7 ON public.student_longitudinal_events_2027_m08 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2027_m08_student_occurred_idx ON public.student_longitudinal_events_2027_m08 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx43 ON public.student_longitudinal_events_2027_m08 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2027__classroom_id_occurred_at_idx8 ON public.student_longitudinal_events_2027_m09 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2027_m09_student_occurred_idx ON public.student_longitudinal_events_2027_m09 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx44 ON public.student_longitudinal_events_2027_m09 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2027__classroom_id_occurred_at_idx9 ON public.student_longitudinal_events_2027_m10 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2027_m10_student_occurred_idx ON public.student_longitudinal_events_2027_m10 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx45 ON public.student_longitudinal_events_2027_m10 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2027_classroom_id_occurred_at_idx10 ON public.student_longitudinal_events_2027_m11 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2027_m11_student_occurred_idx ON public.student_longitudinal_events_2027_m11 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx46 ON public.student_longitudinal_events_2027_m11 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2027_classroom_id_occurred_at_idx11 ON public.student_longitudinal_events_2027_m12 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2027_m12_student_occurred_idx ON public.student_longitudinal_events_2027_m12 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx47 ON public.student_longitudinal_events_2027_m12 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2028_m01_student_occurred_idx ON public.student_longitudinal_events_2028_m01 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events_2028_m_classroom_id_occurred_at_idx ON public.student_longitudinal_events_2028_m01 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx48 ON public.student_longitudinal_events_2028_m01 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2028__classroom_id_occurred_at_idx1 ON public.student_longitudinal_events_2028_m02 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2028_m02_student_occurred_idx ON public.student_longitudinal_events_2028_m02 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx49 ON public.student_longitudinal_events_2028_m02 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2028__classroom_id_occurred_at_idx2 ON public.student_longitudinal_events_2028_m03 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2028_m03_student_occurred_idx ON public.student_longitudinal_events_2028_m03 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx50 ON public.student_longitudinal_events_2028_m03 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2028__classroom_id_occurred_at_idx3 ON public.student_longitudinal_events_2028_m04 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2028_m04_student_occurred_idx ON public.student_longitudinal_events_2028_m04 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx51 ON public.student_longitudinal_events_2028_m04 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2028__classroom_id_occurred_at_idx4 ON public.student_longitudinal_events_2028_m05 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2028_m05_student_occurred_idx ON public.student_longitudinal_events_2028_m05 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx52 ON public.student_longitudinal_events_2028_m05 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2028__classroom_id_occurred_at_idx5 ON public.student_longitudinal_events_2028_m06 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2028_m06_student_occurred_idx ON public.student_longitudinal_events_2028_m06 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx53 ON public.student_longitudinal_events_2028_m06 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2028__classroom_id_occurred_at_idx6 ON public.student_longitudinal_events_2028_m07 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2028_m07_student_occurred_idx ON public.student_longitudinal_events_2028_m07 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx54 ON public.student_longitudinal_events_2028_m07 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2028__classroom_id_occurred_at_idx7 ON public.student_longitudinal_events_2028_m08 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2028_m08_student_occurred_idx ON public.student_longitudinal_events_2028_m08 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx55 ON public.student_longitudinal_events_2028_m08 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2028__classroom_id_occurred_at_idx8 ON public.student_longitudinal_events_2028_m09 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2028_m09_student_occurred_idx ON public.student_longitudinal_events_2028_m09 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx56 ON public.student_longitudinal_events_2028_m09 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2028__classroom_id_occurred_at_idx9 ON public.student_longitudinal_events_2028_m10 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2028_m10_student_occurred_idx ON public.student_longitudinal_events_2028_m10 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx57 ON public.student_longitudinal_events_2028_m10 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2028_classroom_id_occurred_at_idx10 ON public.student_longitudinal_events_2028_m11 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2028_m11_student_occurred_idx ON public.student_longitudinal_events_2028_m11 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx58 ON public.student_longitudinal_events_2028_m11 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2028_classroom_id_occurred_at_idx11 ON public.student_longitudinal_events_2028_m12 USING btree (classroom_id, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_2028_m12_student_occurred_idx ON public.student_longitudinal_events_2028_m12 USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events__school_id_entity_type_occurr_idx59 ON public.student_longitudinal_events_2028_m12 USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_d_school_id_entity_type_occurre_idx ON public.student_longitudinal_events_default USING btree (school_id, entity_type, occurred_at DESC);
+CREATE INDEX student_longitudinal_events_d_student_id_occurred_at_record_idx ON public.student_longitudinal_events_default USING btree (student_id, occurred_at DESC, recorded_at DESC);
+CREATE INDEX student_longitudinal_events_defaul_classroom_id_occurred_at_idx ON public.student_longitudinal_events_default USING btree (classroom_id, occurred_at DESC);
 CREATE INDEX idx_student_profiles_section ON public.student_profiles USING btree (section_id);
 CREATE INDEX idx_student_profiles_user ON public.student_profiles USING btree (user_id);
 CREATE INDEX idx_students_classroom ON public.students USING btree (classroom_id);
 CREATE INDEX submissions_assignment_submitted_at_idx ON public.submissions USING btree (assignment_id, submitted_at DESC);
 CREATE INDEX submissions_student_submitted_at_idx ON public.submissions USING btree (student_id, submitted_at DESC);
+CREATE INDEX teacher_attendance_sessions_teacher_time_idx ON public.teacher_attendance_sessions USING btree (teacher_id, session_at);
 CREATE INDEX idx_teacher_insight_events_owner_occurred ON public.teacher_insight_events USING btree (owner_id, occurred_at DESC, recorded_at DESC);
 CREATE INDEX idx_teacher_insight_events_school_share ON public.teacher_insight_events USING btree (school_id, share_state, occurred_at DESC);
 CREATE INDEX idx_teacher_insight_events_target_occurred ON public.teacher_insight_events USING btree (insight_type, insight_id, occurred_at DESC, recorded_at DESC);
+CREATE UNIQUE INDEX teacher_notes_idempotency_key_idx ON public.teacher_notes USING btree (idempotency_key) WHERE (idempotency_key IS NOT NULL);
+CREATE INDEX teacher_notes_teacher_created_idx ON public.teacher_notes USING btree (teacher_id, created_at DESC);
 CREATE INDEX idx_teacher_profiles_school ON public.teacher_profiles USING btree (school_id);
 CREATE INDEX idx_teacher_profiles_user ON public.teacher_profiles USING btree (user_id);
 CREATE INDEX idx_temporal_summaries_composite ON public.temporal_summaries USING btree (user_id, scale, resonance_date);
 CREATE INDEX idx_thuthimal_gifts_token ON public.thuthimal_gifts USING btree (gift_token) WHERE (claimed = false);
 CREATE INDEX idx_timetable_user_year ON public.timetable USING btree (user_id, academic_year);
+CREATE INDEX idx_tuition_batches_active ON public.tuition_batches USING btree (tutor_user_id, is_active);
+CREATE INDEX idx_tuition_batches_institute ON public.tuition_batches USING btree (institute_id);
+CREATE INDEX idx_tuition_batches_tutor ON public.tuition_batches USING btree (tutor_user_id);
 CREATE INDEX user_entitlement_grants_entity_idx ON public.user_entitlement_grants USING btree (entity_id, entity_type, status);
 CREATE INDEX user_entitlement_grants_user_bond_idx ON public.user_entitlement_grants USING btree (user_id, bond_id, status);
 CREATE INDEX user_entitlement_grants_user_scope_idx ON public.user_entitlement_grants USING btree (user_id, scope_type, status);
@@ -13465,14 +20216,46 @@ CREATE INDEX idx_user_growth_state_versions_user_recorded_at ON public.user_grow
 CREATE INDEX idx_user_profile_versions_user_recorded_at ON public.user_profile_versions USING btree (user_id, recorded_at DESC);
 CREATE INDEX user_push_tokens_user_platform_idx ON public.user_push_tokens USING btree (user_id, platform);
 CREATE INDEX idx_user_rewards_versions_user_recorded_at ON public.user_rewards_versions USING btree (user_id, recorded_at DESC);
+CREATE INDEX idx_user_wallpaper_assets_user_created ON public.user_wallpaper_assets USING btree (user_id, created_at DESC);
+CREATE INDEX idx_user_workspace_layouts_is_default ON public.user_workspace_layouts USING btree (user_id, workspace_id, layout_target) WHERE (is_default = false);
 CREATE INDEX idx_user_workspace_layouts_updated_at ON public.user_workspace_layouts USING btree (updated_at DESC);
 CREATE INDEX idx_user_workspace_layouts_user_workspace_target ON public.user_workspace_layouts USING btree (user_id, workspace_id, layout_target);
 CREATE INDEX idx_users_deleted_at ON public.users USING btree (deleted_at) WHERE (deleted_at IS NULL);
+CREATE INDEX idx_web_evidence_cache_expires ON public.web_evidence_cache USING btree (expires_at);
+CREATE INDEX idx_web_evidence_cache_freshness ON public.web_evidence_cache USING btree (freshness_window);
+CREATE INDEX idx_web_evidence_cache_school ON public.web_evidence_cache USING btree (school_id);
+CREATE INDEX idx_workspace_mutation_receipts_user_updated ON public.workspace_mutation_receipts USING btree (user_id, updated_at DESC);
 
 -- ─── Triggers ───
+CREATE TRIGGER academic_cycle_leadership_assignments_updated_at BEFORE UPDATE ON public.academic_cycle_leadership_assignments FOR EACH ROW EXECUTE FUNCTION touch_academic_lifecycle_updated_at();
+CREATE TRIGGER academic_cycles_updated_at BEFORE UPDATE ON public.academic_cycles FOR EACH ROW EXECUTE FUNCTION touch_academic_lifecycle_updated_at();
+CREATE TRIGGER academic_grade_levels_updated_at BEFORE UPDATE ON public.academic_grade_levels FOR EACH ROW EXECUTE FUNCTION touch_academic_lifecycle_updated_at();
+CREATE TRIGGER academic_subjects_updated_at BEFORE UPDATE ON public.academic_subjects FOR EACH ROW EXECUTE FUNCTION touch_academic_lifecycle_updated_at();
+CREATE TRIGGER academic_terms_updated_at BEFORE UPDATE ON public.academic_terms FOR EACH ROW EXECUTE FUNCTION touch_academic_lifecycle_updated_at();
+CREATE TRIGGER update_account_deletion_requests_updated_at BEFORE UPDATE ON public.account_deletion_requests FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER api_audit_chain BEFORE INSERT ON public.api_command_audit FOR EACH ROW EXECUTE FUNCTION api_audit_chain();
+CREATE TRIGGER api_audit_no_change BEFORE DELETE OR UPDATE ON public.api_command_audit FOR EACH ROW EXECUTE FUNCTION api_audit_append_only();
+CREATE TRIGGER api_audit_no_truncate BEFORE TRUNCATE ON public.api_command_audit FOR EACH STATEMENT EXECUTE FUNCTION api_audit_append_only();
+CREATE TRIGGER api_audit_chain BEFORE INSERT ON public.api_command_denials FOR EACH ROW EXECUTE FUNCTION api_audit_chain();
+CREATE TRIGGER api_audit_no_change BEFORE DELETE OR UPDATE ON public.api_command_denials FOR EACH ROW EXECUTE FUNCTION api_audit_append_only();
+CREATE TRIGGER api_audit_no_truncate BEFORE TRUNCATE ON public.api_command_denials FOR EACH STATEMENT EXECUTE FUNCTION api_audit_append_only();
+CREATE TRIGGER api_audit_chain BEFORE INSERT ON public.api_sensitive_reads FOR EACH ROW EXECUTE FUNCTION api_audit_chain();
+CREATE TRIGGER api_audit_no_change BEFORE DELETE OR UPDATE ON public.api_sensitive_reads FOR EACH ROW EXECUTE FUNCTION api_audit_append_only();
+CREATE TRIGGER api_audit_no_truncate BEFORE TRUNCATE ON public.api_sensitive_reads FOR EACH STATEMENT EXECUTE FUNCTION api_audit_append_only();
 CREATE TRIGGER trg_capture_student_longitudinal_attendance AFTER INSERT OR DELETE OR UPDATE ON public.attendance FOR EACH ROW EXECUTE FUNCTION capture_student_longitudinal_event_generic('attendance', 'student_id', 'classroom_id', '', 'date', 'date', '');
+CREATE TRIGGER attendance_sessions_updated_at BEFORE UPDATE ON public.attendance_sessions FOR EACH ROW EXECUTE FUNCTION touch_academic_lifecycle_updated_at();
 CREATE TRIGGER on_identity_linked AFTER INSERT OR UPDATE ON public.auth_identities FOR EACH ROW EXECUTE FUNCTION handle_identity_link();
+CREATE TRIGGER bonds_clear_invalid_selected_scope AFTER UPDATE OF user_id, status, valid_from, valid_until ON public.bonds FOR EACH ROW EXECUTE FUNCTION clear_invalid_selected_bond();
 CREATE TRIGGER trg_sync_membership_for_official_school_bond AFTER INSERT ON public.bonds FOR EACH ROW EXECUTE FUNCTION sync_membership_for_official_school_bond();
+CREATE TRIGGER trg_channel_ai_proposals_updated_at BEFORE UPDATE ON public.channel_ai_proposals FOR EACH ROW EXECUTE FUNCTION touch_omnichannel_authority_updated_at();
+CREATE TRIGGER trg_channel_consent_grants_updated_at BEFORE UPDATE ON public.channel_consent_grants FOR EACH ROW EXECUTE FUNCTION touch_omnichannel_authority_updated_at();
+CREATE TRIGGER trg_channel_delegations_updated_at BEFORE UPDATE ON public.channel_delegations FOR EACH ROW EXECUTE FUNCTION touch_omnichannel_authority_updated_at();
+CREATE TRIGGER trg_channel_delivery_intents_updated_at BEFORE UPDATE ON public.channel_delivery_intents FOR EACH ROW EXECUTE FUNCTION touch_omnichannel_authority_updated_at();
+CREATE TRIGGER trg_channel_identities_updated_at BEFORE UPDATE ON public.channel_identities FOR EACH ROW EXECUTE FUNCTION touch_omnichannel_authority_updated_at();
+CREATE TRIGGER trg_channel_ingress_events_updated_at BEFORE UPDATE ON public.channel_ingress_events FOR EACH ROW EXECUTE FUNCTION touch_omnichannel_authority_updated_at();
+CREATE TRIGGER trg_channel_link_attempts_updated_at BEFORE UPDATE ON public.channel_link_attempts FOR EACH ROW EXECUTE FUNCTION touch_omnichannel_authority_updated_at();
+CREATE TRIGGER trg_channel_media_jobs_updated_at BEFORE UPDATE ON public.channel_media_jobs FOR EACH ROW EXECUTE FUNCTION touch_omnichannel_authority_updated_at();
+CREATE TRIGGER trg_resonance_mirror_chargeable_schedules BEFORE DELETE OR UPDATE ON public.chargeable_schedules FOR EACH ROW EXECUTE FUNCTION resonance.archive_chargeable_schedules();
 CREATE TRIGGER trg_capture_student_longitudinal_study_note AFTER INSERT OR DELETE OR UPDATE ON public.classroom_notes FOR EACH ROW EXECUTE FUNCTION capture_student_longitudinal_study_note_event();
 CREATE TRIGGER tr_sync_student_context AFTER INSERT ON public.classroom_students FOR EACH ROW EXECUTE FUNCTION sync_student_context_on_enrollment();
 CREATE TRIGGER trg_capture_student_longitudinal_enrollment AFTER INSERT OR DELETE OR UPDATE ON public.classroom_students FOR EACH ROW EXECUTE FUNCTION capture_student_longitudinal_event_generic('enrollment', 'student_id', 'classroom_id', '', 'enrolled_at', 'enrolled_at', 'claimed_at');
@@ -13490,6 +20273,7 @@ CREATE TRIGGER trg_capture_community_profile_version AFTER INSERT OR DELETE OR U
 CREATE TRIGGER tr_community_posts_updated_at BEFORE UPDATE ON public.community_posts FOR EACH ROW EXECUTE FUNCTION set_row_updated_at();
 CREATE TRIGGER tr_community_posts_versions AFTER INSERT OR DELETE OR UPDATE ON public.community_posts FOR EACH ROW EXECUTE FUNCTION capture_community_entity_version();
 CREATE TRIGGER trg_notify_group_post AFTER INSERT ON public.community_posts FOR EACH ROW WHEN ((new.group_id IS NOT NULL)) EXECUTE FUNCTION notify_on_group_post();
+CREATE TRIGGER daily_attendance_updated_at BEFORE UPDATE ON public.daily_attendance FOR EACH ROW EXECUTE FUNCTION touch_academic_lifecycle_updated_at();
 CREATE TRIGGER tr_direct_messages_updated_at BEFORE UPDATE ON public.direct_messages FOR EACH ROW EXECUTE FUNCTION set_row_updated_at();
 CREATE TRIGGER tr_direct_messages_versions AFTER INSERT OR DELETE OR UPDATE ON public.direct_messages FOR EACH ROW EXECUTE FUNCTION capture_community_entity_version();
 CREATE TRIGGER trigger_update_conv_timestamp AFTER INSERT ON public.direct_messages FOR EACH ROW EXECUTE FUNCTION update_conversation_timestamp();
@@ -13497,25 +20281,78 @@ CREATE TRIGGER update_edu_school_climate_updated_at BEFORE UPDATE ON public.edu_
 CREATE TRIGGER tr_u_edu_school_contacts BEFORE UPDATE ON public.edu_school_contacts FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER tr_u_edu_school_stats BEFORE UPDATE ON public.edu_school_registry_stats FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER tr_u_edu_schools BEFORE UPDATE ON public.edu_schools FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER trg_resonance_mirror_educational_fee_assessments BEFORE DELETE OR UPDATE ON public.educational_fee_assessments FOR EACH ROW EXECUTE FUNCTION resonance.archive_educational_fee_assessments();
+CREATE TRIGGER trg_touch_external_effect_intent_updated_at BEFORE UPDATE ON public.external_effect_intents FOR EACH ROW EXECUTE FUNCTION touch_external_effect_intent_updated_at();
+CREATE TRIGGER trg_resonance_mirror_facility_reservations BEFORE DELETE OR UPDATE ON public.facility_reservations FOR EACH ROW EXECUTE FUNCTION resonance.archive_facility_reservations();
 CREATE TRIGGER tr_u_geo_districts BEFORE UPDATE ON public.geo_districts FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER tr_u_geo_ds_divisions BEFORE UPDATE ON public.geo_ds_divisions FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER tr_u_geo_gn_divisions BEFORE UPDATE ON public.geo_gn_divisions FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER tr_u_geo_postal_towns BEFORE UPDATE ON public.geo_postal_towns FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER tr_u_geo_provinces BEFORE UPDATE ON public.geo_provinces FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER grade_class_subjects_updated_at BEFORE UPDATE ON public.grade_class_subjects FOR EACH ROW EXECUTE FUNCTION touch_academic_lifecycle_updated_at();
+CREATE TRIGGER grade_class_teacher_assignments_updated_at BEFORE UPDATE ON public.grade_class_teacher_assignments FOR EACH ROW EXECUTE FUNCTION touch_academic_lifecycle_updated_at();
+CREATE TRIGGER grade_classes_updated_at BEFORE UPDATE ON public.grade_classes FOR EACH ROW EXECUTE FUNCTION touch_academic_lifecycle_updated_at();
+CREATE TRIGGER grade_marks_updated_at BEFORE UPDATE ON public.grade_marks FOR EACH ROW EXECUTE FUNCTION touch_academic_lifecycle_updated_at();
 CREATE TRIGGER tr_group_messages_updated_at BEFORE UPDATE ON public.group_messages FOR EACH ROW EXECUTE FUNCTION set_row_updated_at();
 CREATE TRIGGER tr_group_messages_versions AFTER INSERT OR DELETE OR UPDATE ON public.group_messages FOR EACH ROW EXECUTE FUNCTION capture_community_entity_version();
+CREATE TRIGGER trg_resonance_mirror_household_wards BEFORE DELETE OR UPDATE ON public.household_wards FOR EACH ROW EXECUTE FUNCTION resonance.archive_household_wards();
+CREATE TRIGGER trg_resonance_mirror_household_welfare_profiles BEFORE DELETE OR UPDATE ON public.household_welfare_profiles FOR EACH ROW EXECUTE FUNCTION resonance.archive_household_welfare_profiles();
+CREATE TRIGGER trg_resonance_mirror_institutional_events BEFORE DELETE OR UPDATE ON public.institutional_events FOR EACH ROW EXECUTE FUNCTION resonance.archive_institutional_events();
+CREATE TRIGGER trg_resonance_mirror_inventory_asset_items BEFORE DELETE OR UPDATE ON public.inventory_asset_items FOR EACH ROW EXECUTE FUNCTION resonance.archive_inventory_asset_items();
 CREATE TRIGGER trg_resonance_mirror_inventory_items BEFORE DELETE OR UPDATE ON public.inventory_items FOR EACH ROW EXECUTE FUNCTION resonance.archive_inventory_items();
+CREATE TRIGGER trg_resonance_mirror_inventory_stock_movements BEFORE DELETE OR UPDATE ON public.inventory_stock_movements FOR EACH ROW EXECUTE FUNCTION resonance.archive_inventory_stock_movements();
 CREATE TRIGGER tr_map_layers_search BEFORE INSERT OR UPDATE ON public.map_layers FOR EACH ROW EXECUTE FUNCTION map_layers_search_trigger();
 CREATE TRIGGER tr_library_resource_search BEFORE INSERT OR UPDATE ON public.nodes FOR EACH ROW EXECUTE FUNCTION library_resource_search_trigger();
 CREATE TRIGGER tr_nodes_search_vector BEFORE INSERT OR UPDATE ON public.nodes FOR EACH ROW EXECUTE FUNCTION nodes_search_vector_update();
 CREATE TRIGGER tr_nodes_versions AFTER INSERT OR DELETE OR UPDATE ON public.nodes FOR EACH ROW EXECUTE FUNCTION capture_library_entity_version();
+CREATE TRIGGER trg_touch_operation_receipt_updated_at BEFORE UPDATE ON public.operation_receipts FOR EACH ROW EXECUTE FUNCTION touch_operation_receipt_updated_at();
 CREATE TRIGGER packages_updated_at BEFORE UPDATE ON public.packages FOR EACH ROW EXECUTE FUNCTION update_updated_at();
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.personal_classrooms FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_public_site_stats_updated_at BEFORE UPDATE ON public.public_site_stats FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER trg_resonance_mirror_regulatory_notices BEFORE DELETE OR UPDATE ON public.regulatory_notices FOR EACH ROW EXECUTE FUNCTION resonance.archive_regulatory_notices();
 CREATE TRIGGER trg_resonance_mirror_relief_assignments BEFORE DELETE OR UPDATE ON public.relief_assignments FOR EACH ROW EXECUTE FUNCTION resonance.archive_relief_assignments();
 CREATE TRIGGER tr_school_membership_sync AFTER INSERT OR UPDATE ON public.school_memberships FOR EACH ROW EXECUTE FUNCTION handle_school_membership_sync();
 CREATE TRIGGER update_school_registry_updated_at BEFORE UPDATE ON public.school_registry_legacy FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER tr_school_soft_delete AFTER UPDATE OF deleted_at ON public.schools FOR EACH ROW EXECUTE FUNCTION propagate_school_soft_delete();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2024_m01 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2024_m02 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2024_m03 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2024_m04 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2024_m05 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2024_m06 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2024_m07 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2024_m08 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2024_m09 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2024_m10 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2024_m11 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2024_m12 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2025_m01 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2025_m02 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2025_m03 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2025_m04 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2025_m05 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2025_m06 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2025_m07 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2025_m08 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2025_m09 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2025_m10 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2025_m11 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2025_m12 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2026_m01 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2026_m02 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2026_m03 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2026_m04 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2026_m05 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2026_m06 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2026_m07 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2026_m08 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2026_m09 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2026_m10 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2026_m11 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_2026_m12 FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER guard_server_auth_audit BEFORE INSERT OR DELETE OR UPDATE ON public.security_audit_logs_default FOR EACH ROW EXECUTE FUNCTION private.guard_server_auth_audit();
+CREATE TRIGGER student_grade_class_enrollments_updated_at BEFORE UPDATE ON public.student_grade_class_enrollments FOR EACH ROW EXECUTE FUNCTION touch_academic_lifecycle_updated_at();
 CREATE TRIGGER update_student_potential_analysis_updated_at BEFORE UPDATE ON public.student_potential_analysis FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER tr_audit_students AFTER INSERT OR DELETE OR UPDATE ON public.student_profiles FOR EACH ROW EXECUTE FUNCTION audit.if_modified_func();
 CREATE TRIGGER trg_capture_student_growth_event AFTER INSERT OR UPDATE ON public.student_profiles FOR EACH ROW EXECUTE FUNCTION capture_student_longitudinal_event_generic('grade_change', 'user_id', 'null', 'null', 'updated_at');
@@ -13524,10 +20361,15 @@ CREATE TRIGGER trg_capture_student_longitudinal_submission AFTER INSERT OR DELET
 CREATE TRIGGER trg_notify_grade AFTER UPDATE ON public.submissions FOR EACH ROW EXECUTE FUNCTION notify_on_grade();
 CREATE TRIGGER trg_notify_submission AFTER INSERT ON public.submissions FOR EACH ROW EXECUTE FUNCTION notify_on_submission();
 CREATE TRIGGER update_subscriptions_updated_at BEFORE UPDATE ON public.subscriptions FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER teacher_attendance_sessions_updated_at BEFORE UPDATE ON public.teacher_attendance_sessions FOR EACH ROW EXECUTE FUNCTION touch_academic_lifecycle_updated_at();
+CREATE TRIGGER teacher_daily_attendance_updated_at BEFORE UPDATE ON public.teacher_daily_attendance FOR EACH ROW EXECUTE FUNCTION touch_academic_lifecycle_updated_at();
 CREATE TRIGGER tr_audit_teachers AFTER INSERT OR DELETE OR UPDATE ON public.teacher_profiles FOR EACH ROW EXECUTE FUNCTION audit.if_modified_func();
 CREATE TRIGGER trg_capture_user_growth_state_version AFTER INSERT OR DELETE OR UPDATE ON public.user_growth_state FOR EACH ROW EXECUTE FUNCTION capture_user_growth_state_version();
+CREATE TRIGGER user_preferences_active_bond_guard BEFORE INSERT OR UPDATE OF active_bond_id, user_id ON public.user_preferences FOR EACH ROW EXECUTE FUNCTION guard_user_preferences_active_bond();
 CREATE TRIGGER trg_capture_user_rewards_version AFTER INSERT OR DELETE OR UPDATE ON public.user_rewards FOR EACH ROW EXECUTE FUNCTION capture_user_rewards_version();
+CREATE TRIGGER trg_bump_user_workspace_layout_revision BEFORE INSERT OR UPDATE ON public.user_workspace_layouts FOR EACH ROW EXECUTE FUNCTION bump_user_workspace_layout_revision();
 CREATE TRIGGER trg_touch_user_workspace_layout_updated_at BEFORE UPDATE ON public.user_workspace_layouts FOR EACH ROW EXECUTE FUNCTION touch_user_workspace_layout_updated_at();
+CREATE TRIGGER enforce_canonical_account_identity BEFORE INSERT OR UPDATE ON public.users FOR EACH ROW EXECUTE FUNCTION enforce_canonical_account_identity();
 CREATE TRIGGER on_auth_user_created_preferences AFTER INSERT ON public.users FOR EACH ROW EXECUTE FUNCTION handle_new_user_preferences();
 CREATE TRIGGER tr_audit_users AFTER INSERT OR DELETE OR UPDATE ON public.users FOR EACH ROW EXECUTE FUNCTION audit.if_modified_func();
 CREATE TRIGGER tr_propagate_soft_delete AFTER UPDATE OF deleted_at ON public.users FOR EACH ROW EXECUTE FUNCTION propagate_user_soft_delete();
@@ -13535,67 +20377,98 @@ CREATE TRIGGER tr_user_profile_sync_after AFTER INSERT OR UPDATE OF capacity ON 
 CREATE TRIGGER tr_user_row_defaults BEFORE INSERT ON public.users FOR EACH ROW EXECUTE FUNCTION handle_user_row_defaults();
 CREATE TRIGGER trg_capture_user_profile_version AFTER INSERT OR DELETE OR UPDATE ON public.users FOR EACH ROW EXECUTE FUNCTION capture_user_profile_version();
 CREATE TRIGGER update_users_updated_at BEFORE UPDATE ON public.users FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER trg_touch_workspace_mutation_receipt_updated_at BEFORE UPDATE ON public.workspace_mutation_receipts FOR EACH ROW EXECUTE FUNCTION touch_workspace_mutation_receipt_updated_at();
 
 -- ─── Row Level Security Policies ───
+CREATE POLICY "academic_cycle_leadership_leader_write" ON public."academic_cycle_leadership_assignments" FOR ALL TO authenticated USING (academic_lifecycle_is_leader(school_id)) WITH CHECK (academic_lifecycle_is_leader(school_id));
+CREATE POLICY "academic_cycle_leadership_member_read" ON public."academic_cycle_leadership_assignments" FOR SELECT TO authenticated USING (academic_lifecycle_is_school_member(school_id));
 CREATE POLICY "Users can view academic cycles for their school" ON public."academic_cycles" FOR SELECT TO authenticated USING ((get_my_active_school_id() = school_id));
+CREATE POLICY "academic_cycles_leader_write" ON public."academic_cycles" FOR ALL TO authenticated USING (academic_lifecycle_is_leader(school_id)) WITH CHECK (academic_lifecycle_is_leader(school_id));
+CREATE POLICY "academic_cycles_member_read" ON public."academic_cycles" FOR SELECT TO authenticated USING (academic_lifecycle_is_school_member(school_id));
+CREATE POLICY "academic_grade_levels_leader_write" ON public."academic_grade_levels" FOR ALL TO authenticated USING (academic_lifecycle_is_leader(school_id)) WITH CHECK (academic_lifecycle_is_leader(school_id));
+CREATE POLICY "academic_grade_levels_member_read" ON public."academic_grade_levels" FOR SELECT TO authenticated USING (academic_lifecycle_is_school_member(school_id));
+CREATE POLICY "academic_subjects_leader_write" ON public."academic_subjects" FOR ALL TO authenticated USING (academic_lifecycle_is_leader(school_id)) WITH CHECK (academic_lifecycle_is_leader(school_id));
+CREATE POLICY "academic_subjects_member_read" ON public."academic_subjects" FOR SELECT TO authenticated USING (academic_lifecycle_is_school_member(school_id));
+CREATE POLICY "academic_terms_leader_write" ON public."academic_terms" FOR ALL TO authenticated USING ((EXISTS ( SELECT 1
+   FROM academic_cycles c
+  WHERE ((c.id = academic_terms.academic_cycle_id) AND academic_lifecycle_is_leader(c.school_id))))) WITH CHECK ((EXISTS ( SELECT 1
+   FROM academic_cycles c
+  WHERE ((c.id = academic_terms.academic_cycle_id) AND academic_lifecycle_is_leader(c.school_id)))));
+CREATE POLICY "academic_terms_member_read" ON public."academic_terms" FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
+   FROM academic_cycles c
+  WHERE ((c.id = academic_terms.academic_cycle_id) AND academic_lifecycle_is_school_member(c.school_id)))));
 CREATE POLICY "accounts_platform_admin" ON public."accounts" FOR ALL TO authenticated USING ((EXISTS ( SELECT 1
    FROM bonds b
-  WHERE ((b.user_id = auth.uid()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text))))) WITH CHECK ((EXISTS ( SELECT 1
+  WHERE ((b.user_id = get_my_id()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text))))) WITH CHECK ((EXISTS ( SELECT 1
    FROM bonds b
-  WHERE ((b.user_id = auth.uid()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text)))));
-CREATE POLICY "ai_messages_owner_delete" ON public."ai_messages" FOR DELETE USING ((user_id = auth.uid()));
-CREATE POLICY "ai_messages_owner_insert" ON public."ai_messages" FOR INSERT WITH CHECK ((user_id = auth.uid()));
-CREATE POLICY "ai_messages_owner_read" ON public."ai_messages" FOR SELECT USING ((user_id = auth.uid()));
-CREATE POLICY "ai_messages_owner_update" ON public."ai_messages" FOR UPDATE USING ((user_id = auth.uid())) WITH CHECK ((user_id = auth.uid()));
-CREATE POLICY "Anyone in school can view announcements" ON public."announcements" FOR SELECT TO authenticated USING ((get_my_active_school_id() = school_id));
+  WHERE ((b.user_id = get_my_id()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text)))));
+CREATE POLICY "reward_receipt_owner_read" ON public."ad_reward_transactions" FOR SELECT TO authenticated USING ((user_id = ( SELECT get_my_id() AS get_my_id)));
+CREATE POLICY "announcements_audience_read" ON public."announcements" FOR SELECT TO authenticated USING (((author_id = plan_bridge_viewer_id()) OR ((status = 'sent'::text) AND (((audience_scope = 'school'::text) AND ((school_id IN ( SELECT u.school_id
+   FROM users u
+  WHERE (u.id = plan_bridge_viewer_id()))) OR academic_lifecycle_is_school_member(school_id))) OR ((audience_scope = 'grade_class'::text) AND plan_bridge_can_view_grade_class(grade_class_id))))));
 CREATE POLICY "Classroom members can view assignments" ON public."assignments" FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM (classrooms c
      LEFT JOIN classroom_students cs ON ((c.id = cs.classroom_id)))
   WHERE ((c.id = assignments.classroom_id) AND ((c.teacher_id = get_my_id()) OR (cs.student_id = get_my_id()))))));
+CREATE POLICY "Students can read assignments in their classrooms" ON public."assignments" FOR SELECT TO authenticated USING (((EXISTS ( SELECT 1
+   FROM classroom_students cs
+  WHERE ((cs.classroom_id = assignments.classroom_id) AND (cs.student_id = get_my_id())))) OR (EXISTS ( SELECT 1
+   FROM classrooms c
+  WHERE ((c.id = assignments.classroom_id) AND ((c.teacher_id = get_my_id()) OR (c.is_archived = false)))))));
+CREATE POLICY "Teachers can manage assignments in their classrooms" ON public."assignments" FOR ALL TO authenticated USING ((EXISTS ( SELECT 1
+   FROM classrooms c
+  WHERE ((c.id = assignments.classroom_id) AND (c.teacher_id = get_my_id()))))) WITH CHECK ((EXISTS ( SELECT 1
+   FROM classrooms c
+  WHERE ((c.id = assignments.classroom_id) AND (c.teacher_id = get_my_id())))));
 CREATE POLICY "Students can view their own attendance" ON public."attendance" FOR SELECT TO authenticated USING ((get_my_id() = student_id));
 CREATE POLICY "Teachers can manage attendance in their classrooms" ON public."attendance" FOR ALL TO authenticated USING ((EXISTS ( SELECT 1
    FROM classrooms
   WHERE ((classrooms.id = attendance.classroom_id) AND (classrooms.teacher_id = get_my_id())))));
-CREATE POLICY "Users can view their own audit logs" ON public."audit_logs" FOR SELECT TO authenticated USING ((auth.uid() = executor_id));
-CREATE POLICY "Anonymous users can manage their own identities" ON public."auth_identities" FOR ALL TO anon USING (((get_my_id() = user_id) OR (auth.uid() = user_id))) WITH CHECK (((get_my_id() = user_id) OR (auth.uid() = user_id)));
-CREATE POLICY "Users can manage their own auth identities" ON public."auth_identities" FOR ALL TO authenticated USING (((get_my_id() = user_id) OR (auth.uid() = user_id))) WITH CHECK (((get_my_id() = user_id) OR (auth.uid() = user_id)));
+CREATE POLICY "attendance_sessions_authorized_write" ON public."attendance_sessions" FOR ALL TO authenticated USING ((academic_lifecycle_is_leader(school_id) OR academic_lifecycle_is_assigned_teacher(grade_class_id, subject_id))) WITH CHECK ((academic_lifecycle_is_leader(school_id) OR academic_lifecycle_is_assigned_teacher(grade_class_id, subject_id)));
+CREATE POLICY "attendance_sessions_self_or_school_read" ON public."attendance_sessions" FOR SELECT TO authenticated USING (((student_id = get_my_id()) OR academic_lifecycle_is_school_member(school_id)));
+CREATE POLICY "Users can view their own audit logs" ON public."audit_logs" FOR SELECT TO authenticated USING ((get_my_id() = executor_id));
+CREATE POLICY "Fence current Supabase binding" ON public."auth_identities" AS RESTRICTIVE FOR SELECT TO authenticated USING (((provider = 'supabase'::text) AND (provider_user_id = (( SELECT auth.uid() AS uid))::text)));
+CREATE POLICY "Read current Supabase binding" ON public."auth_identities" FOR SELECT TO authenticated USING (((provider = 'supabase'::text) AND (provider_user_id = (( SELECT auth.uid() AS uid))::text)));
 CREATE POLICY "Platform admins can manage all bonds" ON public."bonds" FOR ALL USING (has_capacity('admin'::text, 'GLOBAL'::text));
-CREATE POLICY "Users can create their own bonds" ON public."bonds" FOR INSERT WITH CHECK ((get_my_id() = user_id));
 CREATE POLICY "Users can view their own bonds" ON public."bonds" FOR SELECT USING ((get_my_id() = user_id));
 CREATE POLICY "budgets_platform_admin" ON public."budgets" FOR ALL TO authenticated USING ((EXISTS ( SELECT 1
    FROM bonds b
-  WHERE ((b.user_id = auth.uid()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text))))) WITH CHECK ((EXISTS ( SELECT 1
+  WHERE ((b.user_id = get_my_id()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text))))) WITH CHECK ((EXISTS ( SELECT 1
    FROM bonds b
-  WHERE ((b.user_id = auth.uid()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text)))));
+  WHERE ((b.user_id = get_my_id()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text)))));
 CREATE POLICY "calendar_events_admin" ON public."calendar_events" FOR ALL TO authenticated USING ((EXISTS ( SELECT 1
    FROM bonds b
-  WHERE ((b.user_id = auth.uid()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text))))) WITH CHECK ((EXISTS ( SELECT 1
+  WHERE ((b.user_id = get_my_id()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text))))) WITH CHECK ((EXISTS ( SELECT 1
    FROM bonds b
-  WHERE ((b.user_id = auth.uid()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text)))));
-CREATE POLICY "calendar_events_read" ON public."calendar_events" FOR SELECT TO authenticated USING ((is_public OR (school_id IN ( SELECT u.school_id
-   FROM users u
-  WHERE (u.id = auth.uid())))));
+  WHERE ((b.user_id = get_my_id()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text)))));
+CREATE POLICY "calendar_events_read" ON public."calendar_events" FOR SELECT TO authenticated USING (
+CASE
+    WHEN (grade_class_id IS NULL) THEN ((school_id IN ( SELECT u.school_id
+       FROM users u
+      WHERE (u.id = plan_bridge_viewer_id()))) OR academic_lifecycle_is_school_member(school_id))
+    ELSE plan_bridge_can_view_grade_class(grade_class_id)
+END);
 CREATE POLICY "classroom_grading_settings_manage" ON public."classroom_grading_settings" FOR ALL TO authenticated USING ((EXISTS ( SELECT 1
    FROM classrooms c
-  WHERE ((c.id = classroom_grading_settings.classroom_id) AND (c.teacher_id = auth.uid()))))) WITH CHECK ((EXISTS ( SELECT 1
+  WHERE ((c.id = classroom_grading_settings.classroom_id) AND (c.teacher_id = get_my_id()))))) WITH CHECK ((EXISTS ( SELECT 1
    FROM classrooms c
-  WHERE ((c.id = classroom_grading_settings.classroom_id) AND (c.teacher_id = auth.uid())))));
+  WHERE ((c.id = classroom_grading_settings.classroom_id) AND (c.teacher_id = get_my_id())))));
 CREATE POLICY "classroom_grading_settings_read" ON public."classroom_grading_settings" FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM classrooms c
-  WHERE ((c.id = classroom_grading_settings.classroom_id) AND ((c.teacher_id = auth.uid()) OR (c.is_archived = false))))));
+  WHERE ((c.id = classroom_grading_settings.classroom_id) AND ((c.teacher_id = get_my_id()) OR (c.is_archived = false))))));
 CREATE POLICY "Users can view own classroom requests" ON public."classroom_join_requests" FOR SELECT TO authenticated USING ((get_my_id() = user_id));
 CREATE POLICY "Anyone in classroom can view classroom legacy" ON public."classroom_legacy_records" FOR SELECT USING (((EXISTS ( SELECT 1
    FROM classroom_students
-  WHERE ((classroom_students.classroom_id = classroom_legacy_records.classroom_id) AND (classroom_students.student_id = auth.uid())))) OR (EXISTS ( SELECT 1
+  WHERE ((classroom_students.classroom_id = classroom_legacy_records.classroom_id) AND (classroom_students.student_id = get_my_id())))) OR (EXISTS ( SELECT 1
    FROM classrooms
-  WHERE ((classrooms.id = classroom_legacy_records.classroom_id) AND (classrooms.teacher_id = auth.uid()))))));
+  WHERE ((classrooms.id = classroom_legacy_records.classroom_id) AND (classrooms.teacher_id = get_my_id()))))));
 CREATE POLICY "classroom_note_events_class_read" ON public."classroom_note_events" FOR SELECT USING (((visibility = 'class'::text) AND ((EXISTS ( SELECT 1
    FROM classrooms c
-  WHERE ((c.id = classroom_note_events.classroom_id) AND (c.teacher_id = auth.uid())))) OR (EXISTS ( SELECT 1
+  WHERE ((c.id = classroom_note_events.classroom_id) AND (c.teacher_id = get_my_id())))) OR (EXISTS ( SELECT 1
    FROM classroom_students cs
-  WHERE ((cs.classroom_id = classroom_note_events.classroom_id) AND (cs.student_id = auth.uid())))))));
-CREATE POLICY "classroom_note_events_insert" ON public."classroom_note_events" FOR INSERT WITH CHECK (((author_id = auth.uid()) AND ((recorded_by IS NULL) OR (recorded_by = auth.uid()))));
-CREATE POLICY "classroom_note_events_own_read" ON public."classroom_note_events" FOR SELECT USING ((author_id = auth.uid()));
+  WHERE ((cs.classroom_id = classroom_note_events.classroom_id) AND (cs.student_id = get_my_id())))))));
+CREATE POLICY "classroom_note_events_insert" ON public."classroom_note_events" FOR INSERT WITH CHECK (((author_id = get_my_id()) AND ((recorded_by IS NULL) OR (recorded_by = get_my_id()))));
+CREATE POLICY "classroom_note_events_own_read" ON public."classroom_note_events" FOR SELECT USING ((author_id = get_my_id()));
 CREATE POLICY "classroom_notes_class_read" ON public."classroom_notes" FOR SELECT TO authenticated USING (((visibility = 'class'::text) AND ((EXISTS ( SELECT 1
    FROM classrooms c
   WHERE ((c.id = classroom_notes.classroom_id) AND (c.teacher_id = get_my_id())))) OR (EXISTS ( SELECT 1
@@ -13614,21 +20487,21 @@ CREATE POLICY "Classroom members can view student list" ON public."classroom_stu
           WHERE ((cs.classroom_id = c.id) AND (cs.student_id = get_my_id())))))))));
 CREATE POLICY "Teachers manage their classrooms" ON public."classrooms" FOR ALL TO authenticated USING ((teacher_id = get_my_id()));
 CREATE POLICY "classrooms_owner_all" ON public."classrooms" FOR ALL TO authenticated USING (((get_my_id() = created_by) OR (get_my_id() = teacher_id)));
-CREATE POLICY "collection_node_events_insert_collection_owner" ON public."collection_node_events" FOR INSERT TO authenticated WITH CHECK (((actor_id = auth.uid()) AND (EXISTS ( SELECT 1
+CREATE POLICY "collection_node_events_insert_collection_owner" ON public."collection_node_events" FOR INSERT TO authenticated WITH CHECK (((actor_id = get_my_id()) AND (EXISTS ( SELECT 1
    FROM collections c
-  WHERE ((c.id = collection_node_events.collection_id) AND (c.creator_id = auth.uid()))))));
+  WHERE ((c.id = collection_node_events.collection_id) AND (c.creator_id = get_my_id()))))));
 CREATE POLICY "collection_node_events_select_visible_collection" ON public."collection_node_events" FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM collections c
-  WHERE ((c.id = collection_node_events.collection_id) AND ((c.visibility = ANY (ARRAY['public'::text, 'school'::text, 'shared'::text])) OR (c.creator_id = auth.uid()))))));
+  WHERE ((c.id = collection_node_events.collection_id) AND ((c.visibility = ANY (ARRAY['public'::text, 'school'::text, 'shared'::text])) OR (c.creator_id = get_my_id()))))));
 CREATE POLICY "collection_nodes_owner_delete" ON public."collection_nodes" FOR DELETE TO authenticated USING ((EXISTS ( SELECT 1
    FROM collections c
-  WHERE ((c.id = collection_nodes.collection_id) AND (c.creator_id = auth.uid())))));
+  WHERE ((c.id = collection_nodes.collection_id) AND (c.creator_id = get_my_id())))));
 CREATE POLICY "collection_nodes_owner_insert" ON public."collection_nodes" FOR INSERT TO authenticated WITH CHECK ((EXISTS ( SELECT 1
    FROM collections c
-  WHERE ((c.id = collection_nodes.collection_id) AND (c.creator_id = auth.uid())))));
+  WHERE ((c.id = collection_nodes.collection_id) AND (c.creator_id = get_my_id())))));
 CREATE POLICY "collection_nodes_select_visible_collection" ON public."collection_nodes" FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM collections c
-  WHERE ((c.id = collection_nodes.collection_id) AND ((c.visibility = ANY (ARRAY['public'::text, 'school'::text, 'shared'::text])) OR (c.creator_id = auth.uid()))))));
+  WHERE ((c.id = collection_nodes.collection_id) AND ((c.visibility = ANY (ARRAY['public'::text, 'school'::text, 'shared'::text])) OR (c.creator_id = get_my_id()))))));
 CREATE POLICY "Public collections are viewable by everyone" ON public."collections" FOR SELECT TO anon, authenticated USING (((is_public = true) OR (verified = true)));
 CREATE POLICY "Users can manage their own collections" ON public."collections" FOR ALL TO authenticated USING ((get_my_id() = creator_id));
 CREATE POLICY "Anyone in school can read comments" ON public."community_comments" FOR SELECT TO anon, authenticated USING (true);
@@ -13654,7 +20527,7 @@ CREATE POLICY "Group members can create posts" ON public."community_posts" FOR I
 CREATE POLICY "Group members can view posts" ON public."community_posts" FOR SELECT USING (is_group_member(group_id));
 CREATE POLICY "Users cannot see posts from blocked users" ON public."community_posts" FOR SELECT USING ((NOT (EXISTS ( SELECT 1
    FROM user_blocks
-  WHERE (((user_blocks.blocker_id = auth.uid()) AND (user_blocks.blocked_id = community_posts.author_id)) OR ((user_blocks.blocker_id = community_posts.author_id) AND (user_blocks.blocked_id = auth.uid())))))));
+  WHERE (((user_blocks.blocker_id = get_my_id()) AND (user_blocks.blocked_id = community_posts.author_id)) OR ((user_blocks.blocker_id = community_posts.author_id) AND (user_blocks.blocked_id = get_my_id())))))));
 CREATE POLICY "Group members can view reactions" ON public."community_reactions" FOR SELECT USING ((EXISTS ( SELECT 1
    FROM community_posts p
   WHERE ((p.id = community_reactions.post_id) AND is_group_member(p.group_id)))));
@@ -13665,8 +20538,14 @@ CREATE POLICY "Users can view challenges in their school/classroom" ON public."c
 CREATE POLICY "Users can manage their own contextual moments" ON public."contextual_moments" FOR ALL TO authenticated USING ((get_my_id() = user_id));
 CREATE POLICY "conv_settings_all_own" ON public."conversation_settings" FOR ALL TO authenticated USING ((get_my_id() = user_id)) WITH CHECK ((get_my_id() = user_id));
 CREATE POLICY "conv_settings_read_own" ON public."conversation_settings" FOR SELECT TO authenticated USING ((get_my_id() = user_id));
+CREATE POLICY "daily_attendance_authorized_write" ON public."daily_attendance" FOR ALL TO authenticated USING ((academic_lifecycle_is_leader(school_id) OR academic_lifecycle_is_assigned_teacher(grade_class_id))) WITH CHECK ((academic_lifecycle_is_leader(school_id) OR academic_lifecycle_is_assigned_teacher(grade_class_id)));
+CREATE POLICY "daily_attendance_self_or_school_read" ON public."daily_attendance" FOR SELECT TO authenticated USING (((student_id = get_my_id()) OR academic_lifecycle_is_school_member(school_id)));
 CREATE POLICY "Anyone can view daily content" ON public."daily_content" FOR SELECT TO authenticated USING (true);
 CREATE POLICY "Users can manage their own daily prep items" ON public."daily_prep_items" FOR ALL TO authenticated USING ((get_my_id() = user_id));
+CREATE POLICY "decision_journals_delete_own" ON public."decision_journals" FOR DELETE TO authenticated USING ((user_id = get_my_id()));
+CREATE POLICY "decision_journals_insert_own" ON public."decision_journals" FOR INSERT TO authenticated WITH CHECK ((user_id = get_my_id()));
+CREATE POLICY "decision_journals_read_own" ON public."decision_journals" FOR SELECT TO authenticated USING ((user_id = get_my_id()));
+CREATE POLICY "decision_journals_update_own" ON public."decision_journals" FOR UPDATE TO authenticated USING ((user_id = get_my_id())) WITH CHECK ((user_id = get_my_id()));
 CREATE POLICY "Users can delete their own device links" ON public."device_accounts" FOR DELETE USING ((account_id = get_my_id()));
 CREATE POLICY "Users can insert their own device links" ON public."device_accounts" FOR INSERT WITH CHECK ((account_id = get_my_id()));
 CREATE POLICY "Users can update their own device links" ON public."device_accounts" FOR UPDATE USING ((account_id = get_my_id())) WITH CHECK ((account_id = get_my_id()));
@@ -13679,7 +20558,7 @@ CREATE POLICY "Users can update their own devices" ON public."device_registry" F
 CREATE POLICY "direct_conversations_read" ON public."direct_conversations" FOR SELECT TO authenticated USING (((get_my_id() = user1_id) OR (get_my_id() = user2_id)));
 CREATE POLICY "Users cannot message blocked users" ON public."direct_messages" FOR INSERT WITH CHECK ((NOT (EXISTS ( SELECT 1
    FROM user_blocks
-  WHERE (((user_blocks.blocker_id = auth.uid()) AND (user_blocks.blocked_id = ( SELECT direct_conversations.user1_id
+  WHERE (((user_blocks.blocker_id = get_my_id()) AND (user_blocks.blocked_id = ( SELECT direct_conversations.user1_id
            FROM direct_conversations
           WHERE (direct_conversations.id = direct_messages.conversation_id)
         UNION
@@ -13691,7 +20570,7 @@ CREATE POLICY "Users cannot message blocked users" ON public."direct_messages" F
         UNION
          SELECT direct_conversations.user2_id
            FROM direct_conversations
-          WHERE (direct_conversations.id = direct_messages.conversation_id))) AND (user_blocks.blocked_id = auth.uid())))))));
+          WHERE (direct_conversations.id = direct_messages.conversation_id))) AND (user_blocks.blocked_id = get_my_id())))))));
 CREATE POLICY "direct_messages_insert" ON public."direct_messages" FOR INSERT TO authenticated WITH CHECK (((author_id = get_my_id()) AND (EXISTS ( SELECT 1
    FROM direct_conversations c
   WHERE ((c.id = direct_messages.conversation_id) AND ((get_my_id() = c.user1_id) OR (get_my_id() = c.user2_id)) AND (NOT (EXISTS ( SELECT 1
@@ -13705,6 +20584,12 @@ CREATE POLICY "direct_messages_read" ON public."direct_messages" FOR SELECT TO a
    FROM direct_conversations c
   WHERE ((c.id = direct_messages.conversation_id) AND ((get_my_id() = c.user1_id) OR (get_my_id() = c.user2_id))))));
 CREATE POLICY "Public read access for districts" ON public."districts" FOR SELECT USING (true);
+CREATE POLICY "durable_agent_run_events_school_read" ON public."durable_agent_run_events" FOR SELECT TO authenticated USING ((school_id = ( SELECT users.school_id
+   FROM users
+  WHERE (users.id = get_my_id()))));
+CREATE POLICY "durable_agent_runs_school_read" ON public."durable_agent_runs" FOR SELECT TO authenticated USING ((school_id = ( SELECT users.school_id
+   FROM users
+  WHERE (users.id = get_my_id()))));
 CREATE POLICY "Public edges are viewable by everyone" ON public."edges" FOR SELECT TO anon, authenticated USING (true);
 CREATE POLICY "Authenticated users can read school climate" ON public."edu_school_climate" FOR SELECT TO authenticated USING (true);
 CREATE POLICY "Allow authenticated read access to school contacts" ON public."edu_school_contacts" FOR SELECT USING ((auth.role() = 'authenticated'::text));
@@ -13712,24 +20597,27 @@ CREATE POLICY "Allow public read access to school contacts" ON public."edu_schoo
 CREATE POLICY "Authenticated users can create pulse logs" ON public."edu_school_pulse_logs" FOR INSERT TO authenticated WITH CHECK (true);
 CREATE POLICY "Allow public read access to school stats" ON public."edu_school_registry_stats" FOR SELECT USING (true);
 CREATE POLICY "Allow public read access to schooling factual data" ON public."edu_schools" FOR SELECT USING (true);
+CREATE POLICY "Students and guardians can view their fee assessments" ON public."educational_fee_assessments" FOR SELECT TO authenticated USING (((student_id = get_my_id()) OR (EXISTS ( SELECT 1
+   FROM guardian_bonds gb
+  WHERE ((gb.guardian_user_id = get_my_id()) AND (gb.ward_student_id = educational_fee_assessments.student_id) AND (gb.status = 'verified'::text))))));
 CREATE POLICY "Users can manage their own energy forecasts" ON public."energy_forecasts" FOR ALL TO authenticated USING ((get_my_id() = user_id));
-CREATE POLICY "Users can insert own usage logs" ON public."feature_usage_log" FOR INSERT TO authenticated WITH CHECK ((user_id = COALESCE(get_my_id(), auth.uid())));
-CREATE POLICY "Users can view own usage logs" ON public."feature_usage_log" FOR SELECT TO authenticated USING ((user_id = COALESCE(get_my_id(), auth.uid())));
+CREATE POLICY "Users can insert own usage logs" ON public."feature_usage_log" FOR INSERT TO authenticated WITH CHECK ((user_id = COALESCE(get_my_id(), get_my_id())));
+CREATE POLICY "Users can view own usage logs" ON public."feature_usage_log" FOR SELECT TO authenticated USING ((user_id = COALESCE(get_my_id(), get_my_id())));
 CREATE POLICY "financial_transactions_platform_admin" ON public."financial_transactions" FOR ALL TO authenticated USING ((EXISTS ( SELECT 1
    FROM bonds b
-  WHERE ((b.user_id = auth.uid()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text))))) WITH CHECK ((EXISTS ( SELECT 1
+  WHERE ((b.user_id = get_my_id()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text))))) WITH CHECK ((EXISTS ( SELECT 1
    FROM bonds b
-  WHERE ((b.user_id = auth.uid()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text)))));
+  WHERE ((b.user_id = get_my_id()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text)))));
 CREATE POLICY "Users can manage their own fire journal" ON public."fire_journal" FOR ALL TO authenticated USING ((get_my_id() = user_id));
 CREATE POLICY "fire_journal_privacy" ON public."fire_journal" FOR ALL TO authenticated USING ((user_id = get_my_id())) WITH CHECK ((user_id = get_my_id()));
-CREATE POLICY "Anyone can submit a response" ON public."form_responses" FOR INSERT WITH CHECK ((EXISTS ( SELECT 1
-   FROM form_templates
-  WHERE ((form_templates.id = form_responses.template_id) AND (form_templates.is_published = true)))));
+CREATE POLICY "Anyone can submit a response" ON public."form_responses" FOR INSERT WITH CHECK ((((responder_id IS NULL) OR (responder_id = ( SELECT get_my_id() AS get_my_id))) AND (EXISTS ( SELECT 1
+   FROM form_templates template
+  WHERE ((template.id = form_responses.template_id) AND (template.is_published = true))))));
 CREATE POLICY "Owners can see responses to their templates" ON public."form_responses" FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
-   FROM form_templates
-  WHERE ((form_templates.id = form_responses.template_id) AND (form_templates.owner_id = auth.uid())))));
+   FROM form_templates template
+  WHERE ((template.id = form_responses.template_id) AND (template.owner_id = get_my_id())))));
 CREATE POLICY "Public can read published templates" ON public."form_templates" FOR SELECT USING ((is_published = true));
-CREATE POLICY "Users can manage their own templates" ON public."form_templates" FOR ALL TO authenticated USING ((auth.uid() = owner_id)) WITH CHECK ((auth.uid() = owner_id));
+CREATE POLICY "Users can manage their own templates" ON public."form_templates" FOR ALL TO authenticated USING ((get_my_id() = owner_id)) WITH CHECK ((get_my_id() = owner_id));
 CREATE POLICY "Public Read Access" ON public."geo_datasets" FOR SELECT USING (true);
 CREATE POLICY "Allow public read access to geo metadata" ON public."geo_districts" FOR SELECT USING (true);
 CREATE POLICY "Allow public read access to geo metadata" ON public."geo_ds_divisions" FOR SELECT USING (true);
@@ -13738,13 +20626,35 @@ CREATE POLICY "Allow public read access to geo metadata" ON public."geo_gn_divis
 CREATE POLICY "Allow public read access to geo metadata" ON public."geo_postal_towns" FOR SELECT USING (true);
 CREATE POLICY "Allow public read access to geo metadata" ON public."geo_provinces" FOR SELECT USING (true);
 CREATE POLICY "Users can see their redeemed gift codes" ON public."gift_codes" FOR SELECT TO authenticated USING ((get_my_id() = redeemed_by));
+CREATE POLICY "grade_class_subjects_authorized_write" ON public."grade_class_subjects" FOR ALL TO authenticated USING ((EXISTS ( SELECT 1
+   FROM grade_classes c
+  WHERE ((c.id = grade_class_subjects.grade_class_id) AND (academic_lifecycle_is_leader(c.school_id) OR academic_lifecycle_is_assigned_teacher(c.id, grade_class_subjects.subject_id)))))) WITH CHECK ((EXISTS ( SELECT 1
+   FROM grade_classes c
+  WHERE ((c.id = grade_class_subjects.grade_class_id) AND (academic_lifecycle_is_leader(c.school_id) OR academic_lifecycle_is_assigned_teacher(c.id, grade_class_subjects.subject_id))))));
+CREATE POLICY "grade_class_subjects_member_read" ON public."grade_class_subjects" FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
+   FROM grade_classes c
+  WHERE ((c.id = grade_class_subjects.grade_class_id) AND academic_lifecycle_is_school_member(c.school_id)))));
+CREATE POLICY "grade_class_teacher_assignments_leader_write" ON public."grade_class_teacher_assignments" FOR ALL TO authenticated USING ((EXISTS ( SELECT 1
+   FROM grade_classes c
+  WHERE ((c.id = grade_class_teacher_assignments.grade_class_id) AND academic_lifecycle_is_leader(c.school_id))))) WITH CHECK ((EXISTS ( SELECT 1
+   FROM grade_classes c
+  WHERE ((c.id = grade_class_teacher_assignments.grade_class_id) AND academic_lifecycle_is_leader(c.school_id)))));
+CREATE POLICY "grade_class_teacher_assignments_member_read" ON public."grade_class_teacher_assignments" FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
+   FROM grade_classes c
+  WHERE ((c.id = grade_class_teacher_assignments.grade_class_id) AND academic_lifecycle_is_school_member(c.school_id)))));
+CREATE POLICY "grade_classes_leader_write" ON public."grade_classes" FOR ALL TO authenticated USING (academic_lifecycle_is_leader(school_id)) WITH CHECK (academic_lifecycle_is_leader(school_id));
+CREATE POLICY "grade_classes_member_read" ON public."grade_classes" FOR SELECT TO authenticated USING (academic_lifecycle_is_school_member(school_id));
 CREATE POLICY "Grade heads can manage grades" ON public."grade_levels" FOR ALL TO authenticated USING ((grade_head_id = get_my_id())) WITH CHECK ((grade_head_id = get_my_id()));
 CREATE POLICY "School leaders can create grades" ON public."grade_levels" FOR INSERT WITH CHECK ((has_capacity_in_school('principal'::text, school_id) OR has_capacity_in_school('section_head'::text, school_id) OR has_capacity_in_school('grade_head'::text, school_id) OR has_capacity('admin'::text, 'GLOBAL'::text)));
 CREATE POLICY "School leaders can delete grades" ON public."grade_levels" FOR DELETE USING ((has_capacity_in_school('principal'::text, school_id) OR has_capacity_in_school('section_head'::text, school_id) OR has_capacity('admin'::text, 'GLOBAL'::text)));
 CREATE POLICY "School leaders can update grades" ON public."grade_levels" FOR UPDATE USING ((has_capacity_in_school('principal'::text, school_id) OR has_capacity_in_school('section_head'::text, school_id) OR has_capacity_in_school('grade_head'::text, school_id) OR has_capacity('admin'::text, 'GLOBAL'::text))) WITH CHECK ((has_capacity_in_school('principal'::text, school_id) OR has_capacity_in_school('section_head'::text, school_id) OR has_capacity_in_school('grade_head'::text, school_id) OR has_capacity('admin'::text, 'GLOBAL'::text)));
 CREATE POLICY "School members can view grades" ON public."grade_levels" FOR SELECT USING ((has_capacity_in_school('student'::text, school_id) OR has_capacity_in_school('teacher'::text, school_id) OR has_capacity_in_school('principal'::text, school_id) OR has_capacity_in_school('section_head'::text, school_id) OR has_capacity_in_school('grade_head'::text, school_id) OR has_capacity('admin'::text, 'GLOBAL'::text)));
+CREATE POLICY "grade_marks_authorized_write" ON public."grade_marks" FOR ALL TO authenticated USING ((academic_lifecycle_is_leader(school_id) OR academic_lifecycle_is_assigned_teacher(grade_class_id, subject_id))) WITH CHECK ((academic_lifecycle_is_leader(school_id) OR academic_lifecycle_is_assigned_teacher(grade_class_id, subject_id)));
+CREATE POLICY "grade_marks_student_or_authorized_read" ON public."grade_marks" FOR SELECT TO authenticated USING (((student_id = get_my_id()) OR academic_lifecycle_is_leader(school_id) OR academic_lifecycle_is_assigned_teacher(grade_class_id, subject_id)));
 CREATE POLICY "Users can manage their own gratitude entries" ON public."gratitude_entries" FOR ALL TO authenticated USING ((get_my_id() = user_id));
 CREATE POLICY "Users can view their own received gifts" ON public."gratitude_gifts" FOR SELECT TO authenticated USING ((recipient_user_id = get_my_id()));
+CREATE POLICY "gratitude_gifts_recipient_or_sender_read" ON public."gratitude_gifts" FOR SELECT TO authenticated USING (((sender_user_id = get_my_id()) OR (recipient_user_id = get_my_id())));
+CREATE POLICY "gratitude_gifts_recipient_update" ON public."gratitude_gifts" FOR UPDATE TO authenticated USING ((recipient_user_id = get_my_id())) WITH CHECK ((recipient_user_id = get_my_id()));
 CREATE POLICY "group_messages_member_insert" ON public."group_messages" FOR INSERT WITH CHECK (((author_id = get_my_id()) AND (EXISTS ( SELECT 1
    FROM community_group_members m
   WHERE ((m.group_id = group_messages.group_id) AND (m.user_id = get_my_id()) AND (m.status = 'active'::text))))));
@@ -13753,44 +20663,66 @@ CREATE POLICY "group_messages_member_read" ON public."group_messages" FOR SELECT
   WHERE ((m.group_id = group_messages.group_id) AND (m.user_id = get_my_id()) AND (m.status = 'active'::text)))));
 CREATE POLICY "group_messages_own_delete" ON public."group_messages" FOR DELETE TO authenticated USING ((author_id = get_my_id()));
 CREATE POLICY "Authors can see their reports" ON public."group_reports" FOR SELECT TO authenticated USING ((get_my_id() = reporter_id));
-CREATE POLICY "Users can view their own growth events" ON public."growth_events" FOR SELECT TO authenticated USING ((get_my_id() = user_id));
+CREATE POLICY "guardian_assessment_permissions_self_read" ON public."guardian_assessment_permissions" FOR SELECT TO authenticated USING (((guardian_id = get_my_id()) AND (revoked_at IS NULL) AND (permission_key = 'assessment_results'::text) AND (access_level = 'read'::text) AND (EXISTS ( SELECT 1
+   FROM student_guardian_relationships sgr
+  WHERE ((sgr.id = guardian_assessment_permissions.relationship_id) AND (sgr.student_id = guardian_assessment_permissions.student_id) AND (sgr.guardian_id = get_my_id()))))));
+CREATE POLICY "Wards can view their guardian bonds" ON public."guardian_bonds" FOR SELECT TO authenticated USING ((ward_student_id = get_my_id()));
+CREATE POLICY "guardian_bonds_read_own" ON public."guardian_bonds" FOR SELECT TO authenticated USING ((guardian_user_id = get_my_id()));
+CREATE POLICY "guardian_bonds_request" ON public."guardian_bonds" FOR INSERT TO authenticated WITH CHECK (((guardian_user_id = get_my_id()) AND (status = 'pending'::text)));
+CREATE POLICY "guardian_bonds_withdraw" ON public."guardian_bonds" FOR DELETE TO authenticated USING ((guardian_user_id = get_my_id()));
 CREATE POLICY "Users can insert impact ripples" ON public."impact_ripples" FOR INSERT TO authenticated WITH CHECK ((get_my_id() = actor_user_id));
 CREATE POLICY "Users can view their own impact ripples" ON public."impact_ripples" FOR SELECT TO authenticated USING (((get_my_id() = recipient_user_id) OR (get_my_id() = actor_user_id)));
 CREATE POLICY "calendar_school_read" ON public."institutional_calendar" FOR SELECT TO authenticated USING ((is_public OR (get_my_active_school_id() = school_id)));
+CREATE POLICY "School admins can manage events" ON public."institutional_events" FOR ALL TO authenticated USING ((EXISTS ( SELECT 1
+   FROM bonds b
+  WHERE ((b.entity_id = (institutional_events.school_id)::text) AND (b.user_id = get_my_id()) AND (b.capacity = ANY (ARRAY['principal'::text, 'founder'::text, 'admin'::text, 'section_head'::text, 'teacher'::text])))))) WITH CHECK ((EXISTS ( SELECT 1
+   FROM bonds b
+  WHERE ((b.entity_id = (institutional_events.school_id)::text) AND (b.user_id = get_my_id()) AND (b.capacity = ANY (ARRAY['principal'::text, 'founder'::text, 'admin'::text, 'section_head'::text, 'teacher'::text]))))));
+CREATE POLICY "School members can view events" ON public."institutional_events" FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
+   FROM bonds b
+  WHERE ((b.entity_id = (institutional_events.school_id)::text) AND (b.user_id = get_my_id())))));
+CREATE POLICY "School admins can manage inventory assets" ON public."inventory_asset_items" FOR ALL TO authenticated USING ((EXISTS ( SELECT 1
+   FROM bonds b
+  WHERE ((b.entity_id = (inventory_asset_items.school_id)::text) AND (b.user_id = get_my_id()) AND (b.capacity = ANY (ARRAY['principal'::text, 'founder'::text, 'admin'::text, 'bursar'::text])))))) WITH CHECK ((EXISTS ( SELECT 1
+   FROM bonds b
+  WHERE ((b.entity_id = (inventory_asset_items.school_id)::text) AND (b.user_id = get_my_id()) AND (b.capacity = ANY (ARRAY['principal'::text, 'founder'::text, 'admin'::text, 'bursar'::text]))))));
+CREATE POLICY "School staff can view inventory assets" ON public."inventory_asset_items" FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
+   FROM bonds b
+  WHERE ((b.entity_id = (inventory_asset_items.school_id)::text) AND (b.user_id = get_my_id())))));
 CREATE POLICY "inventory_items_school_manage" ON public."inventory_items" FOR ALL TO authenticated USING (((EXISTS ( SELECT 1
    FROM bonds b
-  WHERE ((b.user_id = auth.uid()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text)))) OR (EXISTS ( SELECT 1
+  WHERE ((b.user_id = get_my_id()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text)))) OR (EXISTS ( SELECT 1
    FROM bonds b
-  WHERE ((b.user_id = auth.uid()) AND (b.entity_type = 'SCHOOL'::text) AND (b.entity_id = (inventory_items.school_id)::text) AND (b.capacity = ANY (ARRAY['principal'::text, 'teacher'::text]))))))) WITH CHECK (((EXISTS ( SELECT 1
+  WHERE ((b.user_id = get_my_id()) AND (b.entity_type = 'SCHOOL'::text) AND (b.entity_id = (inventory_items.school_id)::text) AND (b.capacity = ANY (ARRAY['principal'::text, 'teacher'::text]))))))) WITH CHECK (((EXISTS ( SELECT 1
    FROM bonds b
-  WHERE ((b.user_id = auth.uid()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text)))) OR (EXISTS ( SELECT 1
+  WHERE ((b.user_id = get_my_id()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text)))) OR (EXISTS ( SELECT 1
    FROM bonds b
-  WHERE ((b.user_id = auth.uid()) AND (b.entity_type = 'SCHOOL'::text) AND (b.entity_id = (inventory_items.school_id)::text) AND (b.capacity = ANY (ARRAY['principal'::text, 'teacher'::text])))))));
+  WHERE ((b.user_id = get_my_id()) AND (b.entity_type = 'SCHOOL'::text) AND (b.entity_id = (inventory_items.school_id)::text) AND (b.capacity = ANY (ARRAY['principal'::text, 'teacher'::text])))))));
 CREATE POLICY "inventory_items_school_read" ON public."inventory_items" FOR SELECT TO authenticated USING (((EXISTS ( SELECT 1
    FROM bonds b
-  WHERE ((b.user_id = auth.uid()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text)))) OR (EXISTS ( SELECT 1
+  WHERE ((b.user_id = get_my_id()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text)))) OR (EXISTS ( SELECT 1
    FROM bonds b
-  WHERE ((b.user_id = auth.uid()) AND (b.entity_type = 'SCHOOL'::text) AND (b.entity_id = (inventory_items.school_id)::text))))));
+  WHERE ((b.user_id = get_my_id()) AND (b.entity_type = 'SCHOOL'::text) AND (b.entity_id = (inventory_items.school_id)::text))))));
 CREATE POLICY "Teachers can manage their own requests" ON public."inventory_requests" FOR ALL TO authenticated USING ((get_my_id() = teacher_id));
 CREATE POLICY "Invite codes select active" ON public."invite_codes" FOR SELECT TO anon, authenticated USING ((is_active = true));
 CREATE POLICY "School leaders can create invite codes" ON public."invite_codes" FOR INSERT WITH CHECK ((has_capacity_in_school('principal'::text, school_id) OR has_capacity_in_school('section_head'::text, school_id) OR has_capacity('admin'::text, 'GLOBAL'::text)));
 CREATE POLICY "School leaders can delete invite codes" ON public."invite_codes" FOR DELETE USING ((has_capacity_in_school('principal'::text, school_id) OR has_capacity_in_school('section_head'::text, school_id) OR has_capacity('admin'::text, 'GLOBAL'::text)));
 CREATE POLICY "School leaders can update invite codes" ON public."invite_codes" FOR UPDATE USING ((has_capacity_in_school('principal'::text, school_id) OR has_capacity_in_school('section_head'::text, school_id) OR has_capacity('admin'::text, 'GLOBAL'::text))) WITH CHECK ((has_capacity_in_school('principal'::text, school_id) OR has_capacity_in_school('section_head'::text, school_id) OR has_capacity('admin'::text, 'GLOBAL'::text)));
-CREATE POLICY "invoices_customer_or_admin" ON public."invoices" FOR ALL TO authenticated USING (((customer_id = auth.uid()) OR (EXISTS ( SELECT 1
+CREATE POLICY "invoices_customer_or_admin" ON public."invoices" FOR ALL TO authenticated USING (((customer_id = get_my_id()) OR (EXISTS ( SELECT 1
    FROM bonds b
-  WHERE ((b.user_id = auth.uid()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text)))))) WITH CHECK (((customer_id = auth.uid()) OR (EXISTS ( SELECT 1
+  WHERE ((b.user_id = get_my_id()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text)))))) WITH CHECK (((customer_id = get_my_id()) OR (EXISTS ( SELECT 1
    FROM bonds b
-  WHERE ((b.user_id = auth.uid()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text))))));
+  WHERE ((b.user_id = get_my_id()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text))))));
 CREATE POLICY "journal_entries_privacy" ON public."journal_entries" FOR ALL TO authenticated USING ((user_id = get_my_id())) WITH CHECK ((user_id = get_my_id()));
-CREATE POLICY "Users can insert their own journeys" ON public."journeys" FOR INSERT WITH CHECK ((auth.uid() = user_id));
-CREATE POLICY "Users can update their own journeys" ON public."journeys" FOR UPDATE USING ((auth.uid() = user_id));
-CREATE POLICY "Users can view their own journeys" ON public."journeys" FOR SELECT USING ((auth.uid() = user_id));
+CREATE POLICY "Users can insert their own journeys" ON public."journeys" FOR INSERT WITH CHECK ((get_my_id() = user_id));
+CREATE POLICY "Users can update their own journeys" ON public."journeys" FOR UPDATE USING ((get_my_id() = user_id));
+CREATE POLICY "Users can view their own journeys" ON public."journeys" FOR SELECT USING ((get_my_id() = user_id));
 CREATE POLICY "Users can manage their own joy moments" ON public."joy_moments" FOR ALL TO authenticated USING ((get_my_id() = user_id));
 CREATE POLICY "ledger_entries_platform_admin" ON public."ledger_entries" FOR ALL TO authenticated USING ((EXISTS ( SELECT 1
    FROM bonds b
-  WHERE ((b.user_id = auth.uid()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text))))) WITH CHECK ((EXISTS ( SELECT 1
+  WHERE ((b.user_id = get_my_id()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text))))) WITH CHECK ((EXISTS ( SELECT 1
    FROM bonds b
-  WHERE ((b.user_id = auth.uid()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text)))));
+  WHERE ((b.user_id = get_my_id()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text)))));
 CREATE POLICY "Classroom members can view materials" ON public."lesson_materials" FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM (classrooms c
      LEFT JOIN classroom_students cs ON ((c.id = cs.classroom_id)))
@@ -13807,23 +20739,23 @@ CREATE POLICY "Users can view endorsements in their school" ON public."manifesto
    FROM sanctuary_manifestos m
   WHERE ((m.id = manifesto_endorsements.manifesto_id) AND (m.school_id = get_my_active_school_id())))));
 CREATE POLICY "Public can view map layers" ON public."map_layers" FOR SELECT TO anon, authenticated USING (true);
-CREATE POLICY "Owners can manage their own topologies" ON public."mapping_topologies" FOR ALL USING ((auth.uid() = owner_id));
-CREATE POLICY "Public can view public or shared topologies" ON public."mapping_topologies" FOR SELECT USING (((is_public = true) OR (share_token IS NOT NULL)));
+CREATE POLICY "Owners can manage their own topologies" ON public."mapping_topologies" FOR ALL USING ((get_my_id() = owner_id)) WITH CHECK ((get_my_id() = owner_id));
+CREATE POLICY "Public can view public or shared topologies" ON public."mapping_topologies" FOR SELECT USING (((is_public = true) OR ((share_token IS NOT NULL) AND ((share_token_expires_at IS NULL) OR (share_token_expires_at > now())))));
 CREATE POLICY "Users can manage their own mood logs" ON public."mood_logs" FOR ALL TO authenticated USING ((get_my_id() = user_id));
 CREATE POLICY "mood_logs_privacy" ON public."mood_logs" FOR ALL TO authenticated USING ((user_id = get_my_id())) WITH CHECK ((user_id = get_my_id()));
 CREATE POLICY "Public node_tags are viewable by everyone" ON public."node_tags" FOR SELECT USING (true);
 CREATE POLICY "Public library nodes are viewable by everyone" ON public."nodes" FOR SELECT TO anon, authenticated USING (((visibility = 'public'::text) OR (verified = true)));
-CREATE POLICY "nodes_community_insert" ON public."nodes" FOR INSERT TO authenticated WITH CHECK ((creator_id = auth.uid()));
-CREATE POLICY "nodes_creator_read_own" ON public."nodes" FOR SELECT TO authenticated USING ((creator_id = auth.uid()));
+CREATE POLICY "nodes_community_insert" ON public."nodes" FOR INSERT TO authenticated WITH CHECK ((creator_id = get_my_id()));
+CREATE POLICY "nodes_creator_read_own" ON public."nodes" FOR SELECT TO authenticated USING ((creator_id = get_my_id()));
 CREATE POLICY "Users can update own notifications" ON public."notifications" FOR UPDATE TO authenticated USING ((get_my_id() = user_id));
 CREATE POLICY "Users can view own notifications" ON public."notifications" FOR SELECT TO authenticated USING ((get_my_id() = user_id));
 CREATE POLICY "payment_intents_platform_admin" ON public."payment_intents" FOR ALL TO authenticated USING ((EXISTS ( SELECT 1
    FROM bonds b
-  WHERE ((b.user_id = auth.uid()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text))))) WITH CHECK ((EXISTS ( SELECT 1
+  WHERE ((b.user_id = get_my_id()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text))))) WITH CHECK ((EXISTS ( SELECT 1
    FROM bonds b
-  WHERE ((b.user_id = auth.uid()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text)))));
-CREATE POLICY "Users can read their own permission snapshots" ON public."permission_snapshots" FOR SELECT TO authenticated USING ((auth.uid() = user_id));
-CREATE POLICY "personal_classrooms_owner_access" ON public."personal_classrooms" FOR ALL USING ((auth.uid() = user_id));
+  WHERE ((b.user_id = get_my_id()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text)))));
+CREATE POLICY "Users can read their own permission snapshots" ON public."permission_snapshots" FOR SELECT TO authenticated USING ((get_my_id() = user_id));
+CREATE POLICY "personal_classrooms_owner_access" ON public."personal_classrooms" FOR ALL USING ((get_my_id() = user_id));
 CREATE POLICY "Users manage their own compasses" ON public."personal_compasses" FOR ALL TO authenticated USING ((user_id = get_my_id()));
 CREATE POLICY "Authenticated users can read policy version" ON public."policy_version" FOR SELECT TO authenticated USING (true);
 CREATE POLICY "pricing_manifest_admin_delete" ON public."pricing_manifest" FOR DELETE USING ((auth.role() = 'service_role'::text));
@@ -13833,65 +20765,71 @@ CREATE POLICY "pricing_manifest_select" ON public."pricing_manifest" FOR SELECT 
 CREATE POLICY "Principal governance same-school read" ON public."principal_governance_events" FOR SELECT TO authenticated USING ((get_my_active_school_id() = school_id));
 CREATE POLICY "Founders can view their principal's history" ON public."principal_governance_records" FOR SELECT USING ((EXISTS ( SELECT 1
    FROM school_memberships
-  WHERE ((school_memberships.school_id = principal_governance_records.school_id) AND (school_memberships.user_id = auth.uid()) AND (school_memberships.role = ANY (ARRAY['Founder'::text, 'Admin'::text]))))));
-CREATE POLICY "Principals can view their own history" ON public."principal_governance_records" FOR SELECT USING ((auth.uid() = principal_id));
+  WHERE ((school_memberships.school_id = principal_governance_records.school_id) AND (school_memberships.user_id = get_my_id()) AND (school_memberships.role = ANY (ARRAY['Founder'::text, 'Admin'::text]))))));
+CREATE POLICY "Principals can view their own history" ON public."principal_governance_records" FOR SELECT USING ((get_my_id() = principal_id));
 CREATE POLICY "principal_notes_delete" ON public."principal_notes" FOR DELETE TO authenticated USING ((author_id = get_my_id()));
 CREATE POLICY "principal_notes_insert" ON public."principal_notes" FOR INSERT TO authenticated WITH CHECK ((author_id = get_my_id()));
 CREATE POLICY "principal_notes_own_read" ON public."principal_notes" FOR SELECT TO authenticated USING ((author_id = get_my_id()));
 CREATE POLICY "principal_notes_update" ON public."principal_notes" FOR UPDATE TO authenticated USING ((author_id = get_my_id()));
 CREATE POLICY "observations_principal_own" ON public."principal_observations" FOR ALL TO authenticated USING (((get_my_id() = principal_id) AND (get_my_active_school_id() = school_id)));
-CREATE POLICY "Users can view their own profile" ON public."principal_profiles" FOR SELECT USING ((auth.uid() = user_id));
-CREATE POLICY "privacy_ledger_insert_own" ON public."privacy_ledger_entries" FOR INSERT TO authenticated WITH CHECK ((get_my_id() = user_id));
-CREATE POLICY "privacy_ledger_read_own" ON public."privacy_ledger_entries" FOR SELECT TO authenticated USING ((get_my_id() = user_id));
+CREATE POLICY "Users can view their own profile" ON public."principal_profiles" FOR SELECT USING ((get_my_id() = user_id));
 CREATE POLICY "pro_gifts_platform_admin" ON public."pro_gifts" FOR ALL TO authenticated USING ((EXISTS ( SELECT 1
    FROM bonds b
-  WHERE ((b.user_id = auth.uid()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text))))) WITH CHECK ((EXISTS ( SELECT 1
+  WHERE ((b.user_id = get_my_id()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text))))) WITH CHECK ((EXISTS ( SELECT 1
    FROM bonds b
-  WHERE ((b.user_id = auth.uid()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text)))));
+  WHERE ((b.user_id = get_my_id()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text)))));
 CREATE POLICY "Users can manage their own profile completion" ON public."profile_completion" FOR ALL TO authenticated USING ((get_my_id() = user_id));
 CREATE POLICY "Public read access for provinces" ON public."provinces" FOR SELECT USING (true);
 CREATE POLICY "Public can read marketing stats" ON public."public_site_stats" FOR SELECT TO anon USING (true);
 CREATE POLICY "receipts_platform_admin" ON public."receipts" FOR ALL TO authenticated USING ((EXISTS ( SELECT 1
    FROM bonds b
-  WHERE ((b.user_id = auth.uid()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text))))) WITH CHECK ((EXISTS ( SELECT 1
+  WHERE ((b.user_id = get_my_id()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text))))) WITH CHECK ((EXISTS ( SELECT 1
    FROM bonds b
-  WHERE ((b.user_id = auth.uid()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text)))));
+  WHERE ((b.user_id = get_my_id()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text)))));
+CREATE POLICY "Anyone can view regulatory notices" ON public."regulatory_notices" FOR SELECT TO authenticated USING (true);
 CREATE POLICY "Users can manage their own reminders" ON public."reminders" FOR ALL USING ((user_id = get_my_id())) WITH CHECK ((user_id = get_my_id()));
 CREATE POLICY "Users can manage own resource engagements" ON public."resource_engagements" FOR ALL TO authenticated USING ((user_id = get_my_id()));
 CREATE POLICY "Users can view manifestos in their school" ON public."sanctuary_manifestos" FOR SELECT TO authenticated USING ((get_my_active_school_id() = school_id));
+CREATE POLICY "Institutional members can read daily attendance summary" ON public."school_daily_attendance_summary" FOR SELECT TO authenticated USING (((EXISTS ( SELECT 1
+   FROM school_memberships sm
+  WHERE ((sm.school_id = school_daily_attendance_summary.school_id) AND (sm.user_id = get_my_id()) AND (sm.status = 'active'::text)))) OR (EXISTS ( SELECT 1
+   FROM bonds b
+  WHERE ((b.entity_id = (school_daily_attendance_summary.school_id)::text) AND (b.user_id = get_my_id()))))));
+CREATE POLICY "Authenticated users can verify active invite codes" ON public."school_invite_codes" FOR SELECT TO authenticated USING (((is_active = true) AND ((expires_at IS NULL) OR (expires_at > now()))));
+CREATE POLICY "School admins can manage invite codes" ON public."school_invite_codes" FOR ALL TO authenticated USING ((EXISTS ( SELECT 1
+   FROM bonds b
+  WHERE ((b.entity_id = (school_invite_codes.school_id)::text) AND (b.user_id = get_my_id()) AND (b.capacity = ANY (ARRAY['principal'::text, 'admin'::text, 'section_head'::text])))))) WITH CHECK ((EXISTS ( SELECT 1
+   FROM bonds b
+  WHERE ((b.entity_id = (school_invite_codes.school_id)::text) AND (b.user_id = get_my_id()) AND (b.capacity = ANY (ARRAY['principal'::text, 'admin'::text, 'section_head'::text]))))));
 CREATE POLICY "Users can view own school requests" ON public."school_join_requests" FOR SELECT TO authenticated USING ((get_my_id() = user_id));
 CREATE POLICY "Anyone in school can view school legacy" ON public."school_legacy_records" FOR SELECT USING ((EXISTS ( SELECT 1
    FROM school_memberships
-  WHERE ((school_memberships.school_id = school_legacy_records.school_id) AND (school_memberships.user_id = auth.uid())))));
-CREATE POLICY "Users can view their own memberships" ON public."school_memberships" FOR SELECT USING ((user_id = auth.uid()));
-CREATE POLICY "Owners can update school registry claims" ON public."school_registry_claims" FOR UPDATE USING (((auth.uid() = requested_by) OR (EXISTS ( SELECT 1
+  WHERE ((school_memberships.school_id = school_legacy_records.school_id) AND (school_memberships.user_id = get_my_id())))));
+CREATE POLICY "Users can view their own memberships" ON public."school_memberships" FOR SELECT USING ((user_id = get_my_id()));
+CREATE POLICY "school_mode_policies_member_read" ON public."school_mode_policies" FOR SELECT TO authenticated USING (academic_lifecycle_is_school_member(school_id));
+CREATE POLICY "Owners can update school registry claims" ON public."school_registry_claims" FOR UPDATE USING (((get_my_id() = requested_by) OR (EXISTS ( SELECT 1
    FROM bonds b
-  WHERE ((b.user_id = auth.uid()) AND (b.entity_id = (school_registry_claims.school_id)::text) AND (b.capacity = ANY (ARRAY['principal'::text, 'section_head'::text]))))) OR ((auth.jwt() ->> 'role'::text) = 'service_role'::text))) WITH CHECK (((auth.uid() = requested_by) OR (EXISTS ( SELECT 1
+  WHERE ((b.user_id = get_my_id()) AND (b.entity_id = (school_registry_claims.school_id)::text) AND (b.capacity = ANY (ARRAY['principal'::text, 'section_head'::text]))))) OR ((auth.jwt() ->> 'role'::text) = 'service_role'::text))) WITH CHECK (((get_my_id() = requested_by) OR (EXISTS ( SELECT 1
    FROM bonds b
-  WHERE ((b.user_id = auth.uid()) AND (b.entity_id = (school_registry_claims.school_id)::text) AND (b.capacity = ANY (ARRAY['principal'::text, 'section_head'::text]))))) OR ((auth.jwt() ->> 'role'::text) = 'service_role'::text)));
-CREATE POLICY "Users can create their school registry claims" ON public."school_registry_claims" FOR INSERT WITH CHECK ((auth.uid() = requested_by));
-CREATE POLICY "Users can read their school registry claims" ON public."school_registry_claims" FOR SELECT USING (((auth.uid() = requested_by) OR (EXISTS ( SELECT 1
+  WHERE ((b.user_id = get_my_id()) AND (b.entity_id = (school_registry_claims.school_id)::text) AND (b.capacity = ANY (ARRAY['principal'::text, 'section_head'::text]))))) OR ((auth.jwt() ->> 'role'::text) = 'service_role'::text)));
+CREATE POLICY "Users can create their school registry claims" ON public."school_registry_claims" FOR INSERT WITH CHECK ((get_my_id() = requested_by));
+CREATE POLICY "Users can read their school registry claims" ON public."school_registry_claims" FOR SELECT USING (((get_my_id() = requested_by) OR (EXISTS ( SELECT 1
    FROM bonds b
-  WHERE ((b.user_id = auth.uid()) AND (b.entity_id = (school_registry_claims.school_id)::text) AND (b.capacity = ANY (ARRAY['principal'::text, 'section_head'::text]))))) OR ((auth.jwt() ->> 'role'::text) = 'service_role'::text)));
+  WHERE ((b.user_id = get_my_id()) AND (b.entity_id = (school_registry_claims.school_id)::text) AND (b.capacity = ANY (ARRAY['principal'::text, 'section_head'::text]))))) OR ((auth.jwt() ->> 'role'::text) = 'service_role'::text)));
 CREATE POLICY "Allow public read access to school registry" ON public."school_registry_legacy" FOR SELECT USING (true);
-CREATE POLICY "School leaders can delete schools" ON public."schools" FOR DELETE USING (((created_by = auth.uid()) OR has_capacity_in_school('principal'::text, id) OR has_capacity('admin'::text, 'GLOBAL'::text)));
-CREATE POLICY "School leaders can update schools" ON public."schools" FOR UPDATE USING (((created_by = auth.uid()) OR has_capacity_in_school('principal'::text, id) OR has_capacity_in_school('section_head'::text, id) OR has_capacity('admin'::text, 'GLOBAL'::text))) WITH CHECK (((created_by = auth.uid()) OR has_capacity_in_school('principal'::text, id) OR has_capacity_in_school('section_head'::text, id) OR has_capacity('admin'::text, 'GLOBAL'::text)));
-CREATE POLICY "Users can create a school" ON public."schools" FOR INSERT TO authenticated WITH CHECK ((created_by = auth.uid()));
-CREATE POLICY "Users can view their own school" ON public."schools" FOR SELECT USING (((id = get_my_active_school_id()) OR (created_by = auth.uid()) OR has_capacity('admin'::text, 'GLOBAL'::text)));
+CREATE POLICY "School leaders can delete schools" ON public."schools" FOR DELETE USING (((created_by = get_my_id()) OR has_capacity_in_school('principal'::text, id) OR has_capacity('admin'::text, 'GLOBAL'::text)));
+CREATE POLICY "School leaders can update schools" ON public."schools" FOR UPDATE USING (((created_by = get_my_id()) OR has_capacity_in_school('principal'::text, id) OR has_capacity_in_school('section_head'::text, id) OR has_capacity('admin'::text, 'GLOBAL'::text))) WITH CHECK (((created_by = get_my_id()) OR has_capacity_in_school('principal'::text, id) OR has_capacity_in_school('section_head'::text, id) OR has_capacity('admin'::text, 'GLOBAL'::text)));
+CREATE POLICY "Users can create a school" ON public."schools" FOR INSERT TO authenticated WITH CHECK ((created_by = get_my_id()));
+CREATE POLICY "Users can view their own school" ON public."schools" FOR SELECT USING (((id = get_my_active_school_id()) OR (created_by = get_my_id()) OR has_capacity('admin'::text, 'GLOBAL'::text)));
 CREATE POLICY "School leaders can create sections" ON public."sections" FOR INSERT WITH CHECK ((has_capacity_in_school('principal'::text, school_id) OR has_capacity_in_school('section_head'::text, school_id) OR has_capacity('admin'::text, 'GLOBAL'::text)));
 CREATE POLICY "School leaders can delete sections" ON public."sections" FOR DELETE USING ((has_capacity_in_school('principal'::text, school_id) OR has_capacity('admin'::text, 'GLOBAL'::text)));
 CREATE POLICY "School leaders can update sections" ON public."sections" FOR UPDATE USING ((has_capacity_in_school('principal'::text, school_id) OR has_capacity_in_school('section_head'::text, school_id) OR has_capacity('admin'::text, 'GLOBAL'::text))) WITH CHECK ((has_capacity_in_school('principal'::text, school_id) OR has_capacity_in_school('section_head'::text, school_id) OR has_capacity('admin'::text, 'GLOBAL'::text)));
 CREATE POLICY "School members can view sections" ON public."sections" FOR SELECT USING ((has_capacity_in_school('student'::text, school_id) OR has_capacity_in_school('teacher'::text, school_id) OR has_capacity_in_school('principal'::text, school_id) OR has_capacity_in_school('section_head'::text, school_id) OR has_capacity('admin'::text, 'GLOBAL'::text)));
-CREATE POLICY "Users can insert their own security logs" ON public."security_audit_logs" FOR INSERT WITH CHECK ((account_id = get_my_id()));
-CREATE POLICY "Users can view their own security logs" ON public."security_audit_logs" FOR SELECT USING ((account_id = get_my_id()));
-CREATE POLICY "sentinel_audit_logs_platform_admin" ON public."sentinel_audit_logs" FOR ALL TO authenticated USING ((EXISTS ( SELECT 1
-   FROM bonds b
-  WHERE ((b.user_id = auth.uid()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text))))) WITH CHECK ((EXISTS ( SELECT 1
-   FROM bonds b
-  WHERE ((b.user_id = auth.uid()) AND (b.entity_type = 'PLATFORM'::text) AND (b.capacity = 'admin'::text)))));
+CREATE POLICY "security_audit_account_read" ON public."security_audit_logs" FOR SELECT TO authenticated USING ((account_id = ( SELECT get_my_id() AS get_my_id)));
+CREATE POLICY "security_audit_client_report_insert" ON public."security_audit_logs" FOR INSERT TO authenticated WITH CHECK (((account_id = ( SELECT get_my_id() AS get_my_id)) AND (event_source = 'client_report'::text)));
 CREATE POLICY "Users can manage their own sleep logs" ON public."sleep_logs" FOR ALL TO authenticated USING ((user_id = get_my_id())) WITH CHECK ((user_id = get_my_id()));
-CREATE POLICY "Users can insert their own snapshots" ON public."snapshot_moments" FOR INSERT WITH CHECK ((auth.uid() = user_id));
-CREATE POLICY "Users can view their own snapshots" ON public."snapshot_moments" FOR SELECT USING ((auth.uid() = user_id));
+CREATE POLICY "Users can insert their own snapshots" ON public."snapshot_moments" FOR INSERT WITH CHECK ((get_my_id() = user_id));
+CREATE POLICY "Users can view their own snapshots" ON public."snapshot_moments" FOR SELECT USING ((get_my_id() = user_id));
 CREATE POLICY "Users can view their own attendance" ON public."staff_attendance" FOR SELECT TO authenticated USING ((user_id = get_my_id()));
 CREATE POLICY "Users can manage their own leave requests" ON public."staff_leaves" FOR ALL TO authenticated USING ((user_id = get_my_id())) WITH CHECK ((user_id = get_my_id()));
 CREATE POLICY "authenticated can access staging" ON public."staging" FOR ALL TO authenticated USING (true) WITH CHECK (true);
@@ -13899,20 +20837,18 @@ CREATE POLICY "sar_staff_read_school" ON public."student_academic_records" FOR S
 CREATE POLICY "sar_staff_update" ON public."student_academic_records" FOR UPDATE TO authenticated USING ((get_my_active_school_id() = school_id));
 CREATE POLICY "sar_staff_write" ON public."student_academic_records" FOR INSERT TO authenticated WITH CHECK ((get_my_active_school_id() = school_id));
 CREATE POLICY "sar_student_read_own" ON public."student_academic_records" FOR SELECT TO authenticated USING ((student_id = get_my_id()));
+CREATE POLICY "student_grade_class_enrollments_authorized_write" ON public."student_grade_class_enrollments" FOR ALL TO authenticated USING ((academic_lifecycle_is_leader(school_id) OR academic_lifecycle_is_assigned_teacher(grade_class_id))) WITH CHECK ((academic_lifecycle_is_leader(school_id) OR academic_lifecycle_is_assigned_teacher(grade_class_id)));
+CREATE POLICY "student_grade_class_enrollments_self_or_school_read" ON public."student_grade_class_enrollments" FOR SELECT TO authenticated USING (((student_id = get_my_id()) OR academic_lifecycle_is_school_member(school_id)));
 CREATE POLICY "Students can view their own grades" ON public."student_grades" FOR SELECT TO authenticated USING ((get_my_id() = student_id));
 CREATE POLICY "Teachers can manage grades in their classrooms" ON public."student_grades" FOR ALL TO authenticated USING ((EXISTS ( SELECT 1
    FROM classrooms
   WHERE ((classrooms.id = student_grades.classroom_id) AND (classrooms.teacher_id = get_my_id())))));
-CREATE POLICY "guardians_self_manage" ON public."student_guardian_relationships" FOR ALL USING ((auth.uid() = guardian_id));
-CREATE POLICY "students_see_guardians" ON public."student_guardian_relationships" FOR SELECT USING ((auth.uid() = student_id));
-CREATE POLICY "Student longitudinal self or elevated read" ON public."student_longitudinal_events" FOR SELECT TO authenticated USING (((student_id = get_my_id()) OR (EXISTS ( SELECT 1
-   FROM student_guardian_relationships sgr
-  WHERE ((sgr.student_id = student_longitudinal_events.student_id) AND (sgr.guardian_id = get_my_id())))) OR (EXISTS ( SELECT 1
-   FROM bonds b
-  WHERE ((b.user_id = get_my_id()) AND (b.entity_id = (student_longitudinal_events.school_id)::text) AND (b.capacity = ANY (ARRAY['principal'::text, 'section_head'::text, 'grade_head'::text, 'teacher'::text]))))) OR has_capacity('admin'::text)));
-CREATE POLICY "Students can view their own analyses" ON public."student_potential_analysis" FOR SELECT USING ((auth.uid() = student_id));
-CREATE POLICY "Teachers can manage their own analyses" ON public."student_potential_analysis" FOR ALL USING ((auth.uid() = teacher_id)) WITH CHECK ((auth.uid() = teacher_id));
-CREATE POLICY "Students can view own profile" ON public."student_profiles" FOR SELECT USING ((auth.uid() = user_id));
+CREATE POLICY "sgr_read_own" ON public."student_guardian_relationships" FOR SELECT TO authenticated USING (((guardian_id = plan_bridge_viewer_id()) OR (student_id = plan_bridge_viewer_id())));
+CREATE POLICY "sgr_request_link" ON public."student_guardian_relationships" FOR INSERT TO authenticated WITH CHECK (((guardian_id = plan_bridge_viewer_id()) AND (verification_status = 'pending'::text) AND (verified_by IS NULL) AND (verified_at IS NULL)));
+CREATE POLICY "sgr_withdraw_own" ON public."student_guardian_relationships" FOR DELETE TO authenticated USING ((guardian_id = plan_bridge_viewer_id()));
+CREATE POLICY "Students can view their own analyses" ON public."student_potential_analysis" FOR SELECT USING ((get_my_id() = student_id));
+CREATE POLICY "Teachers can manage their own analyses" ON public."student_potential_analysis" FOR ALL USING ((get_my_id() = teacher_id)) WITH CHECK ((get_my_id() = teacher_id));
+CREATE POLICY "Students can view own profile" ON public."student_profiles" FOR SELECT USING ((get_my_id() = user_id));
 CREATE POLICY "Users can view their own student profile" ON public."student_profiles" FOR SELECT USING (((get_my_id() = user_id) OR has_capacity('admin'::text) OR (EXISTS ( SELECT 1
    FROM (bonds b
      JOIN users u ON ((u.id = student_profiles.user_id)))
@@ -13940,46 +20876,60 @@ CREATE POLICY "Teachers can read submissions in their classrooms" ON public."sub
   WHERE ((a.id = submissions.assignment_id) AND (c.teacher_id = get_my_id())))));
 CREATE POLICY "Users can view their own subscriptions" ON public."subscriptions" FOR SELECT TO authenticated USING ((get_my_id() = user_id));
 CREATE POLICY "Public tags are viewable by everyone" ON public."tags" FOR SELECT USING (true);
+CREATE POLICY "teacher_attendance_sessions_self_or_leader_read" ON public."teacher_attendance_sessions" FOR SELECT TO authenticated USING (((teacher_id = get_my_id()) OR academic_lifecycle_is_leader(school_id)));
+CREATE POLICY "teacher_attendance_sessions_self_or_leader_write" ON public."teacher_attendance_sessions" FOR ALL TO authenticated USING (((teacher_id = get_my_id()) OR academic_lifecycle_is_leader(school_id))) WITH CHECK (((teacher_id = get_my_id()) OR academic_lifecycle_is_leader(school_id)));
+CREATE POLICY "teacher_daily_attendance_self_or_leader_read" ON public."teacher_daily_attendance" FOR SELECT TO authenticated USING (((teacher_id = get_my_id()) OR academic_lifecycle_is_leader(school_id)));
+CREATE POLICY "teacher_daily_attendance_self_or_leader_write" ON public."teacher_daily_attendance" FOR ALL TO authenticated USING (((teacher_id = get_my_id()) OR academic_lifecycle_is_leader(school_id))) WITH CHECK (((teacher_id = get_my_id()) OR academic_lifecycle_is_leader(school_id)));
 CREATE POLICY "Teacher insight lifecycle private-aware read" ON public."teacher_insight_events" FOR SELECT TO authenticated USING ((get_my_active_school_id() = school_id));
+CREATE POLICY "teacher_notes_delete_own" ON public."teacher_notes" FOR DELETE TO authenticated USING ((teacher_id = get_my_id()));
+CREATE POLICY "teacher_notes_insert_own" ON public."teacher_notes" FOR INSERT TO authenticated WITH CHECK ((teacher_id = get_my_id()));
+CREATE POLICY "teacher_notes_read_own" ON public."teacher_notes" FOR SELECT TO authenticated USING ((teacher_id = get_my_id()));
+CREATE POLICY "teacher_notes_update_own" ON public."teacher_notes" FOR UPDATE TO authenticated USING ((teacher_id = get_my_id())) WITH CHECK ((teacher_id = get_my_id()));
 CREATE POLICY "School staff can view relevant history" ON public."teacher_professional_records" FOR SELECT USING ((EXISTS ( SELECT 1
    FROM school_memberships
-  WHERE ((school_memberships.school_id = teacher_professional_records.school_id) AND (school_memberships.user_id = auth.uid()) AND (school_memberships.role = ANY (ARRAY['Principal'::text, 'Admin'::text, 'Founder'::text]))))));
-CREATE POLICY "Teachers can view their own history" ON public."teacher_professional_records" FOR SELECT USING ((auth.uid() = teacher_id));
+  WHERE ((school_memberships.school_id = teacher_professional_records.school_id) AND (school_memberships.user_id = get_my_id()) AND (school_memberships.role = ANY (ARRAY['Principal'::text, 'Admin'::text, 'Founder'::text]))))));
+CREATE POLICY "Teachers can view their own history" ON public."teacher_professional_records" FOR SELECT USING ((get_my_id() = teacher_id));
 CREATE POLICY "Principals can view staff profiles" ON public."teacher_profiles" FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM principal_profiles pp
-  WHERE ((pp.user_id = auth.uid()) AND (pp.school_id = teacher_profiles.school_id) AND (pp.deleted_at IS NULL)))));
-CREATE POLICY "Teachers can view own profile" ON public."teacher_profiles" FOR SELECT USING ((auth.uid() = user_id));
+  WHERE ((pp.user_id = get_my_id()) AND (pp.school_id = teacher_profiles.school_id) AND (pp.deleted_at IS NULL)))));
+CREATE POLICY "Teachers can view own profile" ON public."teacher_profiles" FOR SELECT USING ((get_my_id() = user_id));
 CREATE POLICY "Users can view their own teacher profile" ON public."teacher_profiles" FOR SELECT USING (((get_my_id() = user_id) OR has_capacity('admin'::text) OR has_capacity_in_school('principal'::text, school_id)));
-CREATE POLICY "Users can view their own summaries" ON public."temporal_summaries" FOR SELECT USING ((auth.uid() = user_id));
+CREATE POLICY "Users can view their own summaries" ON public."temporal_summaries" FOR SELECT USING ((get_my_id() = user_id));
 CREATE POLICY "anyone_reads_unclaimed" ON public."thuthimal_gifts" FOR SELECT TO authenticated USING ((claimed = false));
 CREATE POLICY "gifter_creates_gift" ON public."thuthimal_gifts" FOR INSERT TO authenticated WITH CHECK ((gifter_id = get_my_id()));
 CREATE POLICY "gifter_reads_own_gifts" ON public."thuthimal_gifts" FOR SELECT TO authenticated USING ((gifter_id = get_my_id()));
 CREATE POLICY "Users manage own timetable" ON public."timetable" FOR ALL TO authenticated USING ((user_id = get_my_id()));
+CREATE POLICY "Tutors can manage their own batches" ON public."tuition_batches" FOR ALL TO authenticated USING ((tutor_user_id = get_my_id())) WITH CHECK ((tutor_user_id = get_my_id()));
+CREATE POLICY "Users can view active tuition batches" ON public."tuition_batches" FOR SELECT TO authenticated USING (((is_active = true) OR (tutor_user_id = get_my_id())));
+CREATE POLICY "Tutors can manage institutes they created" ON public."tuition_institutes" FOR ALL TO authenticated USING ((created_by = get_my_id())) WITH CHECK ((created_by = get_my_id()));
+CREATE POLICY "Users can view tuition institutes" ON public."tuition_institutes" FOR SELECT TO authenticated USING (true);
 CREATE POLICY "user_blocks_delete_own" ON public."user_blocks" FOR DELETE TO authenticated USING ((get_my_id() = blocker_id));
 CREATE POLICY "user_blocks_insert_own" ON public."user_blocks" FOR INSERT TO authenticated WITH CHECK ((get_my_id() = blocker_id));
 CREATE POLICY "user_blocks_read_own" ON public."user_blocks" FOR SELECT TO authenticated USING ((get_my_id() = blocker_id));
-CREATE POLICY "user_entitlement_grants_select" ON public."user_entitlement_grants" FOR SELECT USING (((auth.uid() = user_id) OR (auth.role() = 'service_role'::text)));
+CREATE POLICY "reward_balance_owner_read" ON public."user_energy_balances" FOR SELECT TO authenticated USING ((user_id = ( SELECT get_my_id() AS get_my_id)));
+CREATE POLICY "user_entitlement_grants_select" ON public."user_entitlement_grants" FOR SELECT USING (((get_my_id() = user_id) OR (auth.role() = 'service_role'::text)));
 CREATE POLICY "user_entitlement_grants_service_write" ON public."user_entitlement_grants" FOR ALL USING ((auth.role() = 'service_role'::text)) WITH CHECK ((auth.role() = 'service_role'::text));
 CREATE POLICY "Users can manage their own growth state" ON public."user_growth_state" FOR ALL TO authenticated USING ((get_my_id() = user_id)) WITH CHECK ((get_my_id() = user_id));
 CREATE POLICY "Users can view their own growth state" ON public."user_growth_state" FOR SELECT TO authenticated USING ((get_my_id() = user_id));
-CREATE POLICY "Users can read own growth history" ON public."user_growth_state_versions" FOR SELECT TO authenticated USING ((user_id = auth.uid()));
+CREATE POLICY "Users can read own growth history" ON public."user_growth_state_versions" FOR SELECT TO authenticated USING ((user_id = get_my_id()));
 CREATE POLICY "Users can manage their own preferences" ON public."user_preferences" FOR ALL TO authenticated USING ((get_my_id() = user_id));
 CREATE POLICY "Service role can manage all push tokens" ON public."user_push_tokens" FOR ALL TO authenticated USING (((auth.jwt() ->> 'role'::text) = 'service_role'::text)) WITH CHECK (((auth.jwt() ->> 'role'::text) = 'service_role'::text));
-CREATE POLICY "Users can manage their own push tokens" ON public."user_push_tokens" FOR ALL TO authenticated USING ((auth.uid() = user_id)) WITH CHECK ((auth.uid() = user_id));
+CREATE POLICY "Users can manage their own push tokens" ON public."user_push_tokens" FOR ALL TO authenticated USING ((get_my_id() = user_id)) WITH CHECK ((get_my_id() = user_id));
 CREATE POLICY "Anon can manage own rewards" ON public."user_rewards" FOR ALL TO anon USING ((user_id = get_my_id())) WITH CHECK ((user_id = get_my_id()));
 CREATE POLICY "Service role manages rewards" ON public."user_rewards" FOR ALL TO service_role USING (true);
-CREATE POLICY "Users can insert own rewards" ON public."user_rewards" FOR INSERT TO authenticated WITH CHECK ((user_id = COALESCE(get_my_id(), auth.uid())));
+CREATE POLICY "Users can insert own rewards" ON public."user_rewards" FOR INSERT TO authenticated WITH CHECK ((user_id = COALESCE(get_my_id(), get_my_id())));
 CREATE POLICY "Users can manage own rewards" ON public."user_rewards" FOR ALL TO authenticated USING ((user_id = get_my_id())) WITH CHECK ((user_id = get_my_id()));
-CREATE POLICY "Users can update own rewards" ON public."user_rewards" FOR UPDATE TO authenticated USING ((user_id = COALESCE(get_my_id(), auth.uid()))) WITH CHECK ((user_id = COALESCE(get_my_id(), auth.uid())));
-CREATE POLICY "Users can view own rewards" ON public."user_rewards" FOR SELECT TO authenticated USING ((user_id = COALESCE(get_my_id(), auth.uid())));
-CREATE POLICY "Users can read own rewards history" ON public."user_rewards_versions" FOR SELECT TO authenticated USING ((user_id = COALESCE(get_my_id(), auth.uid())));
+CREATE POLICY "Users can update own rewards" ON public."user_rewards" FOR UPDATE TO authenticated USING ((user_id = COALESCE(get_my_id(), get_my_id()))) WITH CHECK ((user_id = COALESCE(get_my_id(), get_my_id())));
+CREATE POLICY "Users can view own rewards" ON public."user_rewards" FOR SELECT TO authenticated USING ((user_id = COALESCE(get_my_id(), get_my_id())));
+CREATE POLICY "Users can read own rewards history" ON public."user_rewards_versions" FOR SELECT TO authenticated USING ((user_id = COALESCE(get_my_id(), get_my_id())));
 CREATE POLICY "Anyone can view public social links" ON public."user_social_links" FOR SELECT TO authenticated USING (((is_public = true) OR (user_id = get_my_id())));
 CREATE POLICY "Users can manage their own social links" ON public."user_social_links" FOR ALL TO authenticated USING ((user_id = get_my_id())) WITH CHECK ((user_id = get_my_id()));
-CREATE POLICY "user_self_social_access" ON public."user_social_state" FOR SELECT USING ((auth.uid() = user_id));
-CREATE POLICY "Users can delete own workspace layouts" ON public."user_workspace_layouts" FOR DELETE TO authenticated USING ((user_id = auth.uid()));
-CREATE POLICY "Users can insert own workspace layouts" ON public."user_workspace_layouts" FOR INSERT TO authenticated WITH CHECK ((user_id = auth.uid()));
-CREATE POLICY "Users can read own workspace layouts" ON public."user_workspace_layouts" FOR SELECT TO authenticated USING ((user_id = auth.uid()));
-CREATE POLICY "Users can update own workspace layouts" ON public."user_workspace_layouts" FOR UPDATE TO authenticated USING ((user_id = auth.uid())) WITH CHECK ((user_id = auth.uid()));
+CREATE POLICY "user_self_social_access" ON public."user_social_state" FOR SELECT USING ((get_my_id() = user_id));
+CREATE POLICY "Users can read own wallpaper assets" ON public."user_wallpaper_assets" FOR SELECT TO authenticated USING ((user_id = get_my_id()));
+CREATE POLICY "Users can read own workspace layouts" ON public."user_workspace_layouts" FOR SELECT TO authenticated USING ((user_id = get_my_id()));
+CREATE POLICY "Admins can view users in their school" ON public."users" FOR SELECT TO authenticated USING (((school_id IS NOT NULL) AND (EXISTS ( SELECT 1
+   FROM current_viewer_school_scope() viewer(school_id, capacity)
+  WHERE ((viewer.school_id = users.school_id) AND (viewer.capacity = ANY (ARRAY['admin'::text, 'principal'::text, 'founder'::text, 'developer'::text])))))));
 CREATE POLICY "Allow anon to insert their own profile" ON public."users" FOR INSERT TO anon WITH CHECK ((get_my_id() = id));
 CREATE POLICY "Users can update safe profile fields" ON public."users" FOR UPDATE TO authenticated USING ((id = get_my_id())) WITH CHECK (((id = get_my_id()) AND (NOT (capacity IS DISTINCT FROM ( SELECT users_1.capacity
    FROM users users_1
@@ -13995,23 +20945,44 @@ CREATE POLICY "Users can view their own profile" ON public."users" FOR SELECT TO
 CREATE POLICY "user_insert_own" ON public."users" FOR INSERT TO anon, authenticated WITH CHECK ((id = get_my_id()));
 CREATE POLICY "user_select_own" ON public."users" FOR SELECT TO anon, authenticated USING ((id = get_my_id()));
 CREATE POLICY "user_update_own" ON public."users" FOR UPDATE TO anon, authenticated USING ((id = get_my_id())) WITH CHECK ((id = get_my_id()));
+CREATE POLICY "service_role_all" ON public."web_evidence_cache" FOR ALL TO service_role USING (true) WITH CHECK (true);
 CREATE POLICY "Users can manage their own whispered moments" ON public."whispered_moments" FOR ALL TO authenticated USING ((get_my_id() = user_id));
 CREATE POLICY "Users can view their own whispered moments" ON public."whispered_moments" FOR SELECT TO authenticated USING ((get_my_id() = user_id));
 CREATE POLICY "Users can manage their own wisdom notes" ON public."wisdom_notes" FOR ALL TO authenticated USING ((get_my_id() = user_id));
 
 -- ─── Enable RLS ───
+ALTER TABLE public."academic_cycle_leadership_assignments" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."academic_cycles" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."academic_grade_levels" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."academic_subjects" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."academic_terms" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."account_deletion_requests" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."accounts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."ai_messages" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."ad_reward_transactions" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."announcements" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."api_command_audit" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."api_command_denials" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."api_request_budgets" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."api_sensitive_reads" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."assignments" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."attendance" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."attendance_sessions" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."audit_log" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."audit_logs" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."auth_identities" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."bonds" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."budgets" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."calendar_events" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."channel_ai_proposals" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."channel_consent_grants" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."channel_delegations" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."channel_delivery_intents" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."channel_identities" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."channel_ingress_events" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."channel_link_attempts" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."channel_media_jobs" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."chargeable_schedules" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."classroom_grade_classes" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."classroom_grading_settings" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."classroom_join_requests" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."classroom_legacy_records" ENABLE ROW LEVEL SECURITY;
@@ -14035,20 +21006,35 @@ ALTER TABLE public."community_reports" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."contextual_challenges" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."contextual_moments" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."conversation_settings" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."daily_attendance" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."daily_content" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."daily_prep_items" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."decision_journals" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."device_accounts" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."device_registry" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."direct_conversations" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."direct_messages" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."districts" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."durable_agent_run_events" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."durable_agent_runs" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."edges" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."editorial_authors" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."editorial_contributions" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."editorial_distribution_deliveries" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."editorial_events" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."editorial_rights_agreements" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."editorial_submissions" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."editorial_versions" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."editorial_works" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."edu_school_climate" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."edu_school_contacts" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."edu_school_pulse_logs" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."edu_school_registry_stats" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."edu_schools" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."educational_fee_assessments" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."energy_forecasts" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."external_effect_intents" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."facility_reservations" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."feature_usage_log" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."financial_transactions" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."fire_journal" ENABLE ROW LEVEL SECURITY;
@@ -14062,16 +21048,27 @@ ALTER TABLE public."geo_gn_divisions" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."geo_postal_towns" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."geo_provinces" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."gift_codes" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."grade_class_subjects" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."grade_class_teacher_assignments" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."grade_classes" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."grade_levels" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."grade_marks" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."gratitude_entries" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."gratitude_gifts" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."group_messages" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."group_reports" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."growth_events" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."guardian_assessment_permissions" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."guardian_assessment_read_audit_events" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."guardian_bonds" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."household_wards" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."household_welfare_profiles" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."impact_ripples" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."institutional_calendar" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."institutional_events" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."inventory_asset_items" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."inventory_items" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."inventory_requests" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."inventory_stock_movements" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."invite_codes" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."invoices" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."journal_entries" ENABLE ROW LEVEL SECURITY;
@@ -14088,10 +21085,12 @@ ALTER TABLE public."mood_logs" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."node_tags" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."nodes" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."notifications" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."operation_receipts" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."payment_intents" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."permission_snapshots" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."personal_classrooms" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."personal_compasses" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."platform_worker_events" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."policy_version" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."pricing_manifest" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."principal_governance_events" ENABLE ROW LEVEL SECURITY;
@@ -14099,35 +21098,43 @@ ALTER TABLE public."principal_governance_records" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."principal_notes" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."principal_observations" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."principal_profiles" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."privacy_ledger_entries" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."pro_gifts" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."profile_completion" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."provinces" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."public_site_stats" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."receipts" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."record_corrections" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."record_holds" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."record_tombstones" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."record_versions" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."regulatory_notices" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."relief_assignments" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."reminders" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."resource_engagements" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."sanctuary_manifestos" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."school_daily_attendance_summary" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."school_forest_state" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."school_invite_codes" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."school_join_requests" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."school_legacy_records" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."school_memberships" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."school_mode_policies" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."school_mode_usage_daily" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."school_notice_events" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."school_registry_claims" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."school_registry_legacy" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."schools" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."sections" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."security_audit_logs" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."sentinel_audit_logs" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."sharing_grants" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."sleep_logs" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."snapshot_moments" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."staff_attendance" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."staff_leaves" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."staging" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."student_academic_records" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."student_grade_class_enrollments" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."student_grades" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."student_guardian_relationships" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public."student_longitudinal_events" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."student_potential_analysis" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."student_profiles" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."student_record_access_grants" ENABLE ROW LEVEL SECURITY;
@@ -14135,13 +21142,19 @@ ALTER TABLE public."students" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."submissions" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."subscriptions" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."tags" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."teacher_attendance_sessions" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."teacher_daily_attendance" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."teacher_insight_events" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."teacher_notes" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."teacher_professional_records" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."teacher_profiles" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."temporal_summaries" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."thuthimal_gifts" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."timetable" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."tuition_batches" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."tuition_institutes" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."user_blocks" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."user_energy_balances" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."user_entitlement_grants" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."user_growth_state" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."user_growth_state_versions" ENABLE ROW LEVEL SECURITY;
@@ -14152,7 +21165,10 @@ ALTER TABLE public."user_rewards" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."user_rewards_versions" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."user_social_links" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."user_social_state" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."user_wallpaper_assets" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."user_workspace_layouts" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."users" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."web_evidence_cache" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."whispered_moments" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."wisdom_notes" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public."workspace_mutation_receipts" ENABLE ROW LEVEL SECURITY;
