@@ -16,12 +16,19 @@ const INDEX_PATH = path.join(ROOT, 'docs', 'infra', 'index.yaml');
 const MONOREPO_MAP_PATH = path.join(ROOT, 'docs', 'architecture', 'ontology', 'instances', 'monorepo-map.yaml');
 const SCHEMA_JSON_PATH = path.join(ROOT, 'docs', 'architecture', 'ontology', 'generated', 'gurudevi.schema.json');
 
+import { parse as parseYaml } from 'yaml';
+
 function loadYamlAsJson(filePath) {
-  const raw = execFileSync('yq', ['-o=json', filePath], {
-    cwd: ROOT,
-    encoding: 'utf8',
-  });
-  return JSON.parse(raw);
+  try {
+    const raw = execFileSync('yq', ['-o=json', filePath], {
+      cwd: ROOT,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    return JSON.parse(raw);
+  } catch {
+    return parseYaml(fs.readFileSync(filePath, 'utf8'));
+  }
 }
 
 const index = loadYamlAsJson(INDEX_PATH);

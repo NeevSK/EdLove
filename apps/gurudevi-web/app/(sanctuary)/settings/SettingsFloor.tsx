@@ -285,15 +285,9 @@ interface DangerZoneProps {
 }
 
 function DangerZoneSection({ isExplore, displayName }: DangerZoneProps) {
-  let hasRouterAndClient = false;
-  try {
-    const router = useRouter();
-    if (typeof router?.options?.context?.sources?.accountDeletion === 'function') {
-      hasRouterAndClient = true;
-    }
-  } catch {
-    hasRouterAndClient = false;
-  }
+  const router = useRouter({ warn: false });
+  const hasRouterAndClient =
+    typeof router?.options?.context?.sources?.accountDeletion === 'function';
 
   return (
     <section className={styles.dangerZoneSection} aria-labelledby="danger-zone-title">
@@ -341,20 +335,47 @@ export function SettingsFloor({
 }: Readonly<SettingsFloorProps>) {
   const { t, locale, setLocale } = useTranslation();
   const { world, mode, resolvedMode, setWorld, setMode } = useWorldTheme();
-  const [motion, setMotion] = useState<WorkspaceAppearanceMotion>('subtle');
-  const [language, setLanguage] = useState<'en' | 'si' | 'ta'>(locale);
+  const readStoredString = (key: string): string | null => {
+    if (typeof window === 'undefined') return null;
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  };
+  const readStoredBool = (key: string, fallback: boolean): boolean => {
+    const val = readStoredString(key);
+    return val === null ? fallback : val === 'true';
+  };
+
+  const [motion, setMotion] = useState<WorkspaceAppearanceMotion>(
+    () => (readStoredString('gurudevi_motion_preset') as WorkspaceAppearanceMotion | null) || 'subtle',
+  );
+  const [language, setLanguage] = useState<'en' | 'si' | 'ta'>(
+    () => (readStoredString('gurudevi_language') as 'en' | 'si' | 'ta' | null) || locale,
+  );
   const [highContrast, setHighContrast] = useState(false);
-  const [telemetryConsent, setTelemetryConsent] = useState(true);
+  const [telemetryConsent, setTelemetryConsent] = useState(() =>
+    typeof window === 'undefined' ? true : getClientConsentStatus() === 'granted',
+  );
   const [savedNotification, setSavedNotification] = useState<string | null>(null);
-  const [navigationLayout, setNavigationLayout] = useState<'horizontal' | 'side'>('horizontal');
+  const [navigationLayout, setNavigationLayout] = useState<'horizontal' | 'side'>(() =>
+    readStoredString('gurudevi_navigation_layout_v1') === 'side' ? 'side' : 'horizontal',
+  );
   const fidelity = useWebFidelity();
 
   // Sensory & Notification preferences (aligned with mobile AppSettingsScreen.shared)
-  const [soundEnabled, setSoundEnabled] = useState(true);
-  const [quietMode, setQuietMode] = useState(false);
-  const [pushNotifications, setPushNotifications] = useState(true);
-  const [dailyReflections, setDailyReflections] = useState(true);
-  const [communityAlerts, setCommunityAlerts] = useState(true);
+  const [soundEnabled, setSoundEnabled] = useState(() => readStoredBool('gurudevi_sound_enabled', true));
+  const [quietMode, setQuietMode] = useState(() => readStoredBool('gurudevi_quiet_mode', false));
+  const [pushNotifications, setPushNotifications] = useState(() =>
+    readStoredBool('gurudevi_notif_push', true),
+  );
+  const [dailyReflections, setDailyReflections] = useState(() =>
+    readStoredBool('gurudevi_notif_reflections', true),
+  );
+  const [communityAlerts, setCommunityAlerts] = useState(() =>
+    readStoredBool('gurudevi_notif_community', true),
+  );
 
   // Safe Session Actions state
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -427,39 +448,6 @@ export function SettingsFloor({
   };
 
   useEffect(() => {
-    try {
-      setNavigationLayout(
-        localStorage.getItem('gurudevi_navigation_layout_v1') === 'side' ? 'side' : 'horizontal',
-      );
-    } catch {
-      setNavigationLayout('horizontal');
-    }
-    const savedMotion = localStorage.getItem(
-      'gurudevi_motion_preset',
-    ) as WorkspaceAppearanceMotion | null;
-    if (savedMotion) {
-      setMotion(savedMotion);
-    }
-    const savedLang = localStorage.getItem('gurudevi_language') as 'en' | 'si' | 'ta' | null;
-    if (savedLang) {
-      setLanguage(savedLang);
-    }
-
-    // Sensory & notification local storage cache
-    const savedSound = localStorage.getItem('gurudevi_sound_enabled');
-    if (savedSound !== null) setSoundEnabled(savedSound === 'true');
-    const savedQuiet = localStorage.getItem('gurudevi_quiet_mode');
-    if (savedQuiet !== null) setQuietMode(savedQuiet === 'true');
-    const savedPush = localStorage.getItem('gurudevi_notif_push');
-    if (savedPush !== null) setPushNotifications(savedPush === 'true');
-    const savedReflect = localStorage.getItem('gurudevi_notif_reflections');
-    if (savedReflect !== null) setDailyReflections(savedReflect === 'true');
-    const savedCommunity = localStorage.getItem('gurudevi_notif_community');
-    if (savedCommunity !== null) setCommunityAlerts(savedCommunity === 'true');
-
-    // Read PDPA consent status
-    setTelemetryConsent(getClientConsentStatus() === 'granted');
-
     const handleConsentEvent = (event: Event) => {
       const customEvent = event as CustomEvent<{ status: string }>;
       setTelemetryConsent(customEvent.detail?.status === 'granted');
@@ -509,7 +497,7 @@ export function SettingsFloor({
     return () => {
       window.removeEventListener(PDPA_CONSENT_EVENT, handleConsentEvent);
     };
-  }, [isExplore, accountId]);
+  }, [isExplore, accountId, setWorld, setMode]);
 
   const handleNavigationLayoutChange = (layout: 'horizontal' | 'side') => {
     setNavigationLayout(layout);

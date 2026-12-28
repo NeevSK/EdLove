@@ -82,8 +82,3 @@ architecture:
         (Render, Cloudflare Pages, EAS, Google OAuth, local .env) or why non-default flags exist.
       tradeoffs:
         - External dashboards (Render, Cloudflare Pages, PowerSync, Google Cloud Console) still require explicit sync.
-
-quickQueries:
-  checkDrift: node scripts/infra-doctor.mjs
-  allManualSteps: yq '.. | select(has(\"manualSteps\")) | .manualSteps[]' (Get-ChildItem docs/infra/tools/*.yaml)
-  allCriticalConfigs: yq '.. | select(has(\"criticalConfigs\")) | .criticalConfigs[] | .key' (Get-ChildItem docs/infra/tools/*.yaml)

@@ -2,16 +2,7 @@ import { hapticError } from '@repo/ui/utils/haptics';
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { Platform, Text as RNText, StyleSheet, View, Pressable } from '@repo/ui/primitives';
 
-let Sentry: {
-  setTag?: (k: string, v: string) => void;
-  setExtra?: (k: string, v: unknown) => void;
-  captureException?: (e: Error, o: any) => void;
-} | null = null;
-try {
-  Sentry = require('@sentry/react-native');
-} catch {
-  // Sentry not installed - error boundaries still work without it
-}
+import { captureException } from '@repo/core/monitoring/sentry';
 
 type JourneyType = 'auth' | 'onboarding' | 'create' | 'sync' | 'general';
 
@@ -75,14 +66,11 @@ export class JourneyErrorBoundary extends Component<
     hapticError();
     this.props.onError?.(error, errorInfo);
 
-    if (Sentry) {
-      Sentry.setTag?.('journey', this.props.journey);
-      Sentry.setExtra?.('componentStack', errorInfo.componentStack);
-      Sentry.captureException?.(error, {
-        mechanism: { type: 'react_error_boundary', handled: true },
-        tags: { journey: this.props.journey },
-      });
-    }
+    captureException(error, {
+      journey: this.props.journey,
+      componentStack: errorInfo.componentStack,
+      mechanism: { type: 'react_error_boundary', handled: true },
+    });
   }
 
   private handleReset = () => {

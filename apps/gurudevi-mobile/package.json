@@ -79,7 +79,7 @@
     "@expo/fingerprint": "~0.23.0",
     "@expo/metro-runtime": "~59.0.3",
     "@expo/ui": "~59.0.4",
-    "@intuitui-labs/a11y-gate": "link:C:/projects/packages/a11y-gate",
+    "@intuitui-labs/a11y-gate": "^0.3.0",
     "@journeyapps/wa-sqlite": "^1.7.2",
     "@legendapp/list": "4.0.0-next.6",
     "@lottiefiles/dotlottie-react": "^0.22.3",

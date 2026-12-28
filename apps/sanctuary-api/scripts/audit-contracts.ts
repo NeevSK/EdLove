@@ -1,8 +1,8 @@
 import { writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { ProcedureContract } from '@orpc/contract';
-import { API_V1_PREFIX } from '../../../packages/core/src/api/v1/client';
-import { appContract } from '../../../packages/core/src/api/v1/contract';
+import { API_V1_PREFIX } from '@repo/core/api/v1/client';
+import { appContract } from '@repo/core/api/v1/contract';
 
 const { values } = parseArgs({
   options: { stdout: { type: 'boolean' }, output: { type: 'string' } },

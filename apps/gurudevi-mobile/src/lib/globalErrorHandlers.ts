@@ -6,7 +6,7 @@
  */
 
 import { leaveBreadcrumb } from '@repo/core/monitoring/breadcrumbs';
-import * as Sentry from '@sentry/react-native';
+import { captureException } from '@repo/core/monitoring/sentry';
 import { Platform } from 'react-native';
 
 import { recordDevError } from './devErrorPipeline';
@@ -34,7 +34,7 @@ export function installGlobalErrorHandlers() {
         stack,
       });
 
-      Sentry.captureException(reason instanceof Error ? reason : new Error(message), {
+      captureException(reason instanceof Error ? reason : new Error(message), {
         mechanism: { type: 'unhandled Promise rejection', handled: false },
       });
     });
@@ -55,7 +55,7 @@ export function installGlobalErrorHandlers() {
         colno: event.colno,
       });
 
-      Sentry.captureException(new Error(message), {
+      captureException(new Error(message), {
         mechanism: { type: 'global error', handled: false },
       });
     });
@@ -90,7 +90,7 @@ export function installGlobalErrorHandlers() {
         stack,
       });
 
-      Sentry.captureException(error instanceof Error ? error : new Error(message), {
+      captureException(error instanceof Error ? error : new Error(message), {
         mechanism: { type: 'ErrorUtils.setGlobalHandler', handled: !isFatal },
       });
 

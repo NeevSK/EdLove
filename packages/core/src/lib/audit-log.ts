@@ -14,6 +14,7 @@
  */
 
 import { ORPCError } from '@orpc/client';
+import { trackEvent } from '../monitoring/posthog';
 
 // Local type to avoid cross-package dependency
 interface ORPCContext {
@@ -71,21 +72,6 @@ function getUserAgent(context: ORPCContext): string {
   return context.userAgent || 'unknown';
 }
 
-let posthog: any = null;
-if (typeof process !== 'undefined' && process.env.POSTHOG_API_KEY && process.env.POSTHOG_HOST) {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { PostHog } = require('posthog-node');
-    posthog = new PostHog(process.env.POSTHOG_API_KEY, {
-      host: process.env.POSTHOG_HOST,
-      flushAt: 1,
-      flushInterval: 5000,
-    });
-  } catch (e) {
-    console.warn('PostHog not available:', e);
-  }
-}
-
 async function logAudit(entry: any): Promise<void> {
   const auditId = `audit_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
@@ -98,23 +84,18 @@ async function logAudit(entry: any): Promise<void> {
   // Store in memory for development
   auditLogStore.set(auditId, logEntry);
 
-  // Send to PostHog for analytics
-  if (posthog) {
-    posthog.capture({
-      distinctId: entry.userId,
-      event: `audit.${entry.action}`,
-      properties: {
-        resource_type: entry.resourceType,
-        resource_id: entry.resourceId,
-        school_id: entry.schoolId,
-        request_id: entry.requestId,
-        trace_id: entry.traceId,
-        duration_ms: entry.metadata?.durationMs,
-        status: entry.statusCode,
-      },
-      timestamp: entry.timestamp,
-    });
-  }
+  // Send via platform-agnostic PostHog monitoring adapter
+  trackEvent(`audit.${entry.action}`, {
+    distinct_id: entry.userId,
+    resource_type: entry.resourceType,
+    resource_id: entry.resourceId,
+    school_id: entry.schoolId,
+    request_id: entry.requestId,
+    trace_id: entry.traceId,
+    duration_ms: entry.metadata?.durationMs,
+    status: entry.statusCode,
+    timestamp: entry.timestamp,
+  });
 
   console.log(
     '[AUDIT]',

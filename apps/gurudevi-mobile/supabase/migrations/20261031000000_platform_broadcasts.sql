@@ -17,6 +17,10 @@ CREATE TABLE IF NOT EXISTS public.platform_broadcasts (
 -- Enable Row Level Security
 ALTER TABLE public.platform_broadcasts ENABLE ROW LEVEL SECURITY;
 
+-- Explicit table grants aligned with RLS policies (authenticated select/insert only)
+REVOKE ALL ON TABLE public.platform_broadcasts FROM PUBLIC, anon, authenticated;
+GRANT SELECT, INSERT ON TABLE public.platform_broadcasts TO authenticated;
+
 -- Helper Function: Calculate Current Session Trust Tier (0..4)
 -- Tier 0: Anonymous / No account
 -- Tier 1: Soft / Standard (Local install identity only, unlinked)

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import { z } from 'zod';
-import { getConsistentIdempotencyKey } from '../../../../packages/core/src/lib/sync/idempotency';
+import { getConsistentIdempotencyKey } from '@repo/core/sync/idempotency';
 
 // z.json's record parser strips own __proto__ keys. Validate without replacing
 // the value, so a fingerprint cannot silently omit valid JSON payload fields.

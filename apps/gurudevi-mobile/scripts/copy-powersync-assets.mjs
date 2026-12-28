@@ -8,5 +8,12 @@ const target = path.resolve('public', '@powersync');
 // both try to create the same directory and one exits with EEXIST. A present
 // target means the workspace already has the generated worker assets.
 if (!existsSync(target)) {
-  execFileSync('powersync-web', ['copy-assets'], { stdio: 'inherit' });
+  const binName = process.platform === 'win32' ? 'powersync-web.cmd' : 'powersync-web';
+  const candidates = [
+    path.resolve('node_modules', '.bin', binName),
+    path.resolve('..', '..', 'node_modules', '.bin', binName),
+    path.resolve('..', '..', 'node_modules', '.pnpm', 'node_modules', '.bin', binName),
+  ];
+  const powersyncBin = candidates.find((p) => existsSync(p)) ?? binName;
+  execFileSync(powersyncBin, ['copy-assets'], { stdio: 'inherit' });
 }

@@ -608,8 +608,8 @@ importers:
         specifier: ^5.3.1
         version: 5.3.1
       '@intuitui-labs/a11y-gate':
-        specifier: link:C:/projects/packages/a11y-gate
-        version: link:../../../projects/packages/a11y-gate
+        specifier: ^0.3.0
+        version: 0.3.0(@opentelemetry/api@1.10.0)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vitest@5.1.2)
       '@repo/editorial':
         specifier: workspace:*
         version: link:../../packages/editorial
@@ -671,8 +671,8 @@ importers:
         specifier: ^11.0.22
         version: 11.0.22(@aws-sdk/credential-provider-web-identity@3.972.80)(@types/react@19.3.3)(@types/ws@8.18.1)(astro@7.5.1(@azure/identity@4.14.1(supports-color@10.2.2))(@azure/storage-blob@12.31.0(supports-color@10.2.2))(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(@vercel/blob@2.9.0)(@vercel/functions@3.11.3(@aws-sdk/credential-provider-web-identity@3.972.80)(@types/ws@8.18.1)(ws@8.23.0))(esbuild@0.28.2)(idb-keyval@6.3.0)(jiti@2.7.0)(terser@5.49.2)(tsx@4.23.16)(yaml@2.9.1))(react@19.3.1)(rollup@4.67.5)(supports-color@10.2.2)(svelte@5.61.0(@typescript-eslint/types@8.75.0))(vue@3.5.45(typescript@7.1.1-rc))(ws@8.23.0)
       '@intuitui-labs/a11y-gate':
-        specifier: link:C:/projects/packages/a11y-gate
-        version: link:../../../projects/packages/a11y-gate
+        specifier: ^0.3.0
+        version: 0.3.0(@opentelemetry/api@1.10.0)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vitest@5.1.2)
       '@repo/editorial':
         specifier: workspace:*
         version: link:../../packages/editorial
@@ -753,8 +753,8 @@ importers:
         specifier: ~59.0.4
         version: 59.0.4(360b6a0fa74a2da92f454406b42a5990)
       '@intuitui-labs/a11y-gate':
-        specifier: link:C:/projects/packages/a11y-gate
-        version: link:../../../projects/packages/a11y-gate
+        specifier: ^0.3.0
+        version: 0.3.0(@opentelemetry/api@1.9.1)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vitest@5.1.2)
       '@journeyapps/wa-sqlite':
         specifier: ^1.7.2
         version: 1.7.2
@@ -1481,8 +1481,8 @@ importers:
         specifier: ^3.2.2
         version: 3.2.2(@types/react@19.3.3)(react@19.3.1)
       '@intuitui-labs/a11y-gate':
-        specifier: link:C:/projects/packages/a11y-gate
-        version: link:../../../projects/packages/a11y-gate
+        specifier: ^0.3.0
+        version: 0.3.0(@opentelemetry/api@1.9.1)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vitest@5.1.2)
       '@marp-team/marp-core':
         specifier: ^4.4.0
         version: 4.4.0
@@ -3384,8 +3384,8 @@ importers:
         specifier: ^3.2.2
         version: 3.2.2(@types/react@19.3.3)(react@19.3.1)
       '@intuitui-labs/a11y-gate':
-        specifier: link:C:/projects/packages/a11y-gate
-        version: link:../../../projects/packages/a11y-gate
+        specifier: ^0.3.0
+        version: 0.3.0(@opentelemetry/api@1.9.1)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vitest@5.1.2)
       '@react-native-async-storage/async-storage':
         specifier: 3.1.1
         version: 3.1.1(@types/react@19.3.3)(react-native@0.89.1(@babel/core@7.29.7(@types/babel__core@7.20.5)(supports-color@10.2.2))(@react-native/metro-config@0.89.1(@babel/core@7.29.7(@types/babel__core@7.20.5)(supports-color@10.2.2))(@types/babel__core@7.20.5)(supports-color@10.2.2))(@types/babel__core@7.20.5)(@types/react@19.3.3)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1)
@@ -7301,6 +7301,18 @@ packages:
 
   '@internationalized/number@3.6.9':
     resolution: {integrity: sha512-GgWy2caO/+hV9sT/oCTWGHvbjmJMPT9kkXzoKRLnkEq7adghhR7UprhvY9sXrKfrp3NcDfhF6QQHXR1KfQbB8g==}
+
+  '@intuitui-labs/a11y-gate@0.3.0':
+    resolution: {integrity: sha512-j77zt1TgjeggQETD4K2JVAnHSstw2Cp7BXpOSNoLLWLQpdbg7Q7+4e05jb9S/ZVZHS0mfRjWr8lKE5p63OLYZQ==}
+    hasBin: true
+    peerDependencies:
+      '@types/vitest': '*'
+      vitest: '>=1.0.0'
+    peerDependenciesMeta:
+      '@types/vitest':
+        optional: true
+      vitest:
+        optional: true
 
   '@intuitui-labs/editorial@0.1.1':
     resolution: {integrity: sha512-nKbWHXkDh5CBkps/3EIlJLtYHpiQb1Z6Foc/hB9elwGRvCH9iro9jDEwzCfgAVdmJLtAYTJAZVMI0i7IJiKqhg==}
@@ -19966,6 +19978,7 @@ packages:
 
   expo-video-thumbnails@58.0.3:
     resolution: {integrity: sha512-gYWxxEyrRyXQpiUOmiffnBmnfNrbpY0M4djNaLft1ue4k0r8OgC4bQgJhYv+Y+XNsyaoVIlNT3bd61pJqr9pDA==}
+    deprecated: expo-video-thumbnails is deprecated. Use generateThumbnailsAsync from expo-video instead.
     peerDependencies:
       '@types/expo': '*'
       expo: ~59.0.5
@@ -33964,6 +33977,22 @@ snapshots:
   '@internationalized/number@3.6.9':
     dependencies:
       '@swc/helpers': 0.5.23
+
+  '@intuitui-labs/a11y-gate@0.3.0(@opentelemetry/api@1.10.0)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vitest@5.1.2)':
+    optionalDependencies:
+      vitest: 5.1.2(@edge-runtime/vm@3.2.0)(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.3(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.49.2)(tsx@4.23.16)(yaml@2.9.1))
+    transitivePeerDependencies:
+      - '@opentelemetry/api'
+      - '@vitest/coverage-v8'
+      - '@vitest/ui'
+
+  '@intuitui-labs/a11y-gate@0.3.0(@opentelemetry/api@1.9.1)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vitest@5.1.2)':
+    optionalDependencies:
+      vitest: 5.1.2(@edge-runtime/vm@3.2.0)(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.3(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.49.2)(tsx@4.23.16)(yaml@2.9.1))
+    transitivePeerDependencies:
+      - '@opentelemetry/api'
+      - '@vitest/coverage-v8'
+      - '@vitest/ui'
 
   '@intuitui-labs/editorial@0.1.1':
     dependencies:
