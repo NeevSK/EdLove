@@ -1,0 +1,375 @@
+id: https://gurudevi.app/ontology/deps
+name: gurudevi_deps_ontology
+title: Gurudevi (EdLove) App-First & Layer-Aware Dependency Ontology
+description: >
+  Plane 1 formal metamodel unifying external npm dependencies, app/client runtime surfaces,
+  within-repo code tiers (T0-T6/C/F), dependency cohorts, dialect rules, global tools,
+  and rn-terrain compatibility intelligence.
+version: 1.0.0
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  deps: https://gurudevi.app/ontology/deps/
+
+default_prefix: deps
+default_range: string
+
+imports:
+  - linkml:types
+
+enums:
+  RuntimeSurfaceKind:
+    permissible_values:
+      mobile_native:
+        description: Native Expo/React Native mobile client (apps/gurudevi-mobile)
+      web_spa:
+        description: Browser SPA client (apps/gurudevi-web)
+      web_public:
+        description: Static Astro public sites (apps/gurudevi-public, apps/edlove-web)
+      api_server:
+        description: Server Node/Hono/oRPC runtime (apps/sanctuary-api)
+      shared_isomorphic:
+        description: Platform-neutral shared domain/UI-theme/schema packages
+      dev_tooling:
+        description: Development, build, lint, test, typecheck, and CLI tooling
+
+  DependencyRole:
+    permissible_values:
+      runtime_substrate:
+        description: Core JS/native runtime substrate (react, react-native, hermes, metro)
+      navigation:
+        description: Screen routing, URL handling, deep linking (expo-router, @tanstack/react-router)
+      animation:
+        description: Animation engines and worklet runtimes (reanimated, worklets, lottie)
+      gesture:
+        description: Touch input, gesture recognition, haptics (gesture-handler)
+      native_bridge:
+        description: JS-to-native bridge and codegen (nitro-modules, expo-modules-core)
+      storage:
+        description: Device or local persistence (mmkv, sqlite, async-storage)
+      styling:
+        description: Visual appearance, Tailwind, NativeWind, CSS engines, icons
+      ui_primitives:
+        description: Low-level layout, safe areas, screen containers, portals
+      ui_components:
+        description: Reusable UI widgets, charts, graphics, SVG, Skia
+      lists:
+        description: High-FPS virtualized list and scroll-collection engines (@legendapp/list, flash-list, react-virtual)
+      state:
+        description: Client state machines, stores, query caches (zustand, xstate, tanstack-query)
+      platform_services:
+        description: OS/hardware wrappers and Expo capabilities (camera, location, notifications)
+      observability:
+        description: Error tracking, analytics, structured logging, telemetry
+      api_transport:
+        description: HTTP/RPC servers, clients, contracts, OpenAPI, MCP
+      validation_contracts:
+        description: Schema validation, typing contracts, serialization (zod, linkml)
+      auth_security:
+        description: Identity, JWT/JWKS, OAuth, Cedar policy, crypto
+      data_sync_orm:
+        description: Postgres/Supabase, PowerSync, Drizzle, ZenStack ORM
+      ai_agent:
+        description: AI SDKs, MCP servers/clients, LLM providers
+      build_tooling:
+        description: Bundlers, compilers, linters, formatters, and CLI utilities
+      testing:
+        description: Test runners, E2E browsers, assertions, accessibility gates, and coverage tools (vitest, playwright, testing-library)
+
+  GovernancePolicy:
+    permissible_values:
+      sacred_inviolable:
+        description: Inviolable New Arch / compiler pin; upgrades forbidden without explicit human sign-off
+      framework_matrix:
+        description: Coupled framework release matrix (Expo SDK 58, Bedrock Babel 7)
+      monorepo_universal:
+        description: Must stay aligned across every workspace manifest (React 19, oRPC, ZenStack, Zod)
+      held:
+        description: Intentionally held at current range awaiting upstream convergence
+      waived:
+        description: Standalone package pinned via an explicit reviewable waiver
+      standard:
+        description: Standard dependency governed by runtime surface and tier rules
+
+  DepSection:
+    permissible_values:
+      dependencies:
+        description: Production runtime dependency
+      devDependencies:
+        description: Development/test/build-only dependency
+      peerDependencies:
+        description: Peer compatibility contract
+      overrides:
+        description: Workspace-level resolution override in pnpm-workspace.yaml
+
+  ComboStatus:
+    permissible_values:
+      compatible:
+        description: Verified working combination
+      breaks:
+        description: Known runtime, native build, or layout breakage
+      requires_co_upgrade:
+        description: Upgrading one package forces co-upgrading the paired package
+
+  DialectSeverity:
+    permissible_values:
+      CRITICAL:
+        description: Removed or crashing API in current runtime
+      HIGH:
+        description: Deprecated/legacy pattern causing major regressions or warnings
+      MEDIUM:
+        description: Deprecated API with direct modern replacement
+      LOW:
+        description: Advisory or style modernization rule
+
+classes:
+  DepsModel:
+    tree_root: true
+    description: Root container for the Gurudevi / EdLove dependency, runtime-surface, and code-tier ontology (ABox).
+    attributes:
+      version:
+        required: true
+      updatedAt:
+        required: true
+      runtimes:
+        range: RuntimeTarget
+        multivalued: true
+        inlined_as_list: true
+      codeTiers:
+        range: CodeTier
+        multivalued: true
+        inlined_as_list: true
+      cohorts:
+        range: DependencyCohort
+        multivalued: true
+        inlined_as_list: true
+      globalTools:
+        range: GlobalTool
+        multivalued: true
+        inlined_as_list: true
+      dependencies:
+        range: ExternalDependency
+        multivalued: true
+        inlined_as_list: true
+      dialectRules:
+        range: DialectRule
+        multivalued: true
+        inlined_as_list: true
+      compatibilityCombos:
+        range: CompatibilityCombo
+        multivalued: true
+        inlined_as_list: true
+
+  RuntimeTarget:
+    description: Client, server, shared, or tooling execution surface that admits or forbids dependencies.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      kind:
+        range: RuntimeSurfaceKind
+        required: true
+      description:
+        required: true
+      appIds:
+        multivalued: true
+      forbiddenRoles:
+        range: DependencyRole
+        multivalued: true
+
+  CodeTier:
+    description: Within-repo architectural tier (T0-T6, C, F) enforcing clean dependency direction and I/O isolation.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      rank:
+        range: float
+        required: true
+      key:
+        required: true
+      name:
+        required: true
+      icon:
+        required: true
+      allowedTierImports:
+        range: CodeTier
+        multivalued: true
+      forbiddenDepPatterns:
+        multivalued: true
+        description: Regex pattern strings (without slashes) banned from direct import in this tier.
+      parseAllowed:
+        range: boolean
+        required: false
+
+  DependencyCohort:
+    description: Coupled architectural cohort whose packages must stay version-aligned across manifests.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      name:
+        required: true
+      governance:
+        range: GovernancePolicy
+        required: true
+      guidance:
+        required: true
+      runtimes:
+        range: RuntimeSurfaceKind
+        multivalued: true
+
+  DepWaiver:
+    description: Explicit time-bound or milestone-bound pin waiver for a standalone dependency.
+    attributes:
+      pinnedVersion:
+        required: true
+      reason:
+        required: true
+      milestone:
+        required: true
+
+  RnTerrainMeta:
+    description: Enriched compatibility/vitality metadata synced from c:/projects/rn-terrain (optional local feed).
+    attributes:
+      stackLayer:
+        required: false
+      tierScore:
+        range: float
+        required: false
+      tier:
+        range: integer
+        required: false
+      auditStatus:
+        required: false
+      newArchReady:
+        range: boolean
+        required: false
+
+  ExternalDependency:
+    description: Tracked external npm package classified by app/client runtime surface, role, cohort, and tier constraints.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      role:
+        range: DependencyRole
+        required: true
+      secondaryRole:
+        range: DependencyRole
+        required: false
+      runtimes:
+        range: RuntimeSurfaceKind
+        multivalued: true
+        required: true
+      cohort:
+        range: DependencyCohort
+        required: false
+      governance:
+        range: GovernancePolicy
+        required: true
+      pinnedVersion:
+        required: false
+      declaredVersions:
+        multivalued: true
+      resolvedVersion:
+        required: false
+      sections:
+        range: DepSection
+        multivalued: true
+      declaredIn:
+        multivalued: true
+      allowedInLayers:
+        multivalued: true
+      forbiddenInLayers:
+        multivalued: true
+      allowedInTiers:
+        range: CodeTier
+        multivalued: true
+      forbiddenInTiers:
+        range: CodeTier
+        multivalued: true
+      dependsOnDeps:
+        multivalued: true
+      peerDeps:
+        multivalued: true
+      conflictsWith:
+        multivalued: true
+      composesWith:
+        multivalued: true
+      supersedes:
+        multivalued: true
+      purpose:
+        required: false
+      notes:
+        required: false
+      waiver:
+        range: DepWaiver
+        inlined: true
+        required: false
+      rnTerrain:
+        range: RnTerrainMeta
+        inlined: true
+        required: false
+
+  GlobalTool:
+    description: Non-npm runtime, CLI, or build tool managed via mise/system (node, pnpm, gradle, rust, etc.).
+    attributes:
+      id:
+        identifier: true
+        required: true
+      category:
+        required: true
+      purpose:
+        required: true
+      notes:
+        required: false
+
+  DialectRule:
+    description: Framework dialect or legacy API deprecation guardrail enforced across source code.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      category:
+        required: true
+      packageRef:
+        range: ExternalDependency
+        required: false
+      name:
+        required: true
+      pattern:
+        required: true
+      severity:
+        range: DialectSeverity
+        required: true
+      message:
+        required: true
+
+  CompatibilityCombo:
+    description: Cross-package version compatibility or breakage claim (synced from rn-terrain TCDI).
+    attributes:
+      id:
+        identifier: true
+        required: true
+      title:
+        required: true
+      packageA:
+        required: true
+      rangeA:
+        required: true
+      packageB:
+        required: false
+      rangeB:
+        required: false
+      status:
+        range: ComboStatus
+        required: true
+      whatBroke:
+        required: false
+      forcesOrBreaks:
+        required: false
+      fixedIn:
+        required: false
+      sourceUrl:
+        required: false

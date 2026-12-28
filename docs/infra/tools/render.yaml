@@ -1,0 +1,62 @@
+tool: render
+role: Containerized HTTP API host (apps/sanctuary-api)
+provenance:
+  verifiedAt: "2026-12-14"
+  verifiedBy: "render-cli@2.31.0 + REST API + live /health/ready"
+  evidence: "srv-dbgndsvlk1mc73914n0g not_suspended, singapore free, /health/ready -> ready"
+configuration:
+  ownerHint: "Founder personal account (see password manager)"
+  serviceName: sanctuary-api
+  serviceId: srv-dbgndsvlk1mc73914n0g
+  projectId: prj-dbgni0vlk1mc7391dcdg
+  plan: free
+  region: singapore
+  runtime: docker
+  url: https://sanctuary-api-tpj7.onrender.com
+  healthLivePath: /health/live
+  healthReadyPath: /health/ready
+
+locations:
+  blueprint: render.yaml
+  dockerfile: apps/sanctuary-api/Dockerfile
+  deploymentDocs: apps/sanctuary-api/docs/infra/2026-10-28-production-hosted-api-render-deployment.md
+  managedEnvKeys:
+    - DATABASE_URL
+    - SUPABASE_URL
+    - SUPABASE_JWT_ISSUER
+    - SUPABASE_ANON_KEY
+    - SUPABASE_PUBLISHABLE_KEY
+    - POWERSYNC_URL
+    - POWERSYNC_SIGNING_JWK
+    - BYOK_ENCRYPTION_SECRET
+
+guidance:
+  - "Free Web Services renew 750 instance hours/month indefinitely with no card required (unlike Free Postgres which expires in 30 days)."
+  - "Render CLI does not mutate env vars; update via Render REST API (PUT /v1/services/{id}/env-vars/{key}) using RENDER_API_KEY from Doppler dev."
+
+commands:
+  serviceStatus: render services get srv-dbgndsvlk1mc73914n0g -o json
+  restart: render restart srv-dbgndsvlk1mc73914n0g --confirm
+  deploy: render deploys create srv-dbgndsvlk1mc73914n0g --confirm
+  healthReady: Invoke-RestMethod -Uri https://sanctuary-api-tpj7.onrender.com/health/ready
+
+subsystems:
+  dockerBuild:
+    criticalConfigs:
+      - key: dockerContext
+        value: "."
+        intent: Resolve monorepo workspace dependencies (@repo/core, @repo/shared-types).
+        rationale: Setting rootDir to apps/sanctuary-api breaks pnpm workspace symlink resolution.
+        impactIfChanged: Docker build fails on missing workspace packages.
+  ingress:
+    criticalConfigs:
+      - key: autoDeploy
+        value: false
+        intent: Prevent unreviewed or prompt-injected commits from auto-deploying to production.
+        rationale: Threat model control requiring explicit manual/CLI deploy triggers.
+        impactIfChanged: Unverified branch commits deploy automatically.
+      - key: RATE_LIMIT_TRUSTED_PROXY_HEADER
+        value: CF-Connecting-IP
+        intent: Prevent rate-limit bucket exhaustion via spoofed IP headers.
+        rationale: Render ingress sits behind Cloudflare, which overwrites CF-Connecting-IP with the real client IP.
+        impactIfChanged: Attackers can rotate arbitrary headers to bypass rate limits.

@@ -1,0 +1,1631 @@
+{
+    "$defs": {
+        "ActorMapping": {
+            "additionalProperties": false,
+            "description": "Maps Step 1 RealPerson or RoleCapacity IDs (with Bond requirements) to Plane 2 PJC actor names and context scope.",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "operatorOnly": {
+                    "type": [
+                        "boolean",
+                        "null"
+                    ]
+                },
+                "pjcActorNames": {
+                    "description": "Matching actor field strings in packages/core/src/flows/pjc/*.yaml.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "realitySubject": {
+                    "description": "RealPerson (\"person\") or RoleCapacity (\"role-*\") ID in reality-domain.yaml (omit when operatorOnly is true).",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "realizedInContexts": {
+                    "description": "RealContext IDs where this capacity or person operates.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "viaBonds": {
+                    "description": "BondArchetype IDs conferring this role (empty for unbonded person or operatorOnly).",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "id"
+            ],
+            "title": "ActorMapping",
+            "type": "object"
+        },
+        "AnchorKind": {
+            "description": "",
+            "enum": [
+                "sql_migration",
+                "api_handler",
+                "domain_logic",
+                "integration_test",
+                "unit_test",
+                "pjc_journey",
+                "schema_model",
+                "doc_spec"
+            ],
+            "title": "AnchorKind",
+            "type": "string"
+        },
+        "AppSurface": {
+            "additionalProperties": false,
+            "description": "Deployable application under apps/.",
+            "properties": {
+                "dependsOn": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "forbiddenNpmDeps": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "framework": {
+                    "type": "string"
+                },
+                "hostedOn": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "layer": {
+                    "type": "string"
+                },
+                "lifecycleStatus": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/ModuleStatus"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "path": {
+                    "type": "string"
+                },
+                "targetRuntimes": {
+                    "items": {
+                        "$ref": "#/$defs/RuntimeSurfaceKind"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "usesNpmDeps": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "path",
+                "layer",
+                "framework"
+            ],
+            "title": "AppSurface",
+            "type": "object"
+        },
+        "ArchitectureLayer": {
+            "additionalProperties": false,
+            "description": "Architectural tier with strict dependency direction.",
+            "properties": {
+                "allowedDependencies": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "kind": {
+                    "$ref": "#/$defs/LayerKind"
+                },
+                "plane": {
+                    "$ref": "#/$defs/PlaneKind"
+                }
+            },
+            "required": [
+                "id",
+                "kind",
+                "plane",
+                "description"
+            ],
+            "title": "ArchitectureLayer",
+            "type": "object"
+        },
+        "BoundaryRule": {
+            "additionalProperties": false,
+            "description": "Enforced architectural boundary invariant with verification gate link.",
+            "properties": {
+                "enforcedBy": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "forbiddenTargets": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "plane": {
+                    "$ref": "#/$defs/PlaneKind"
+                },
+                "rationale": {
+                    "type": "string"
+                },
+                "sourceTargets": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                }
+            },
+            "required": [
+                "id",
+                "plane",
+                "sourceTargets",
+                "forbiddenTargets",
+                "rationale"
+            ],
+            "title": "BoundaryRule",
+            "type": "object"
+        },
+        "CapabilityModule": {
+            "additionalProperties": false,
+            "description": "Declared platform or domain module (from apps/sanctuary-api/src/modules/catalog.ts).",
+            "properties": {
+                "foundationOrder": {
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "ownedByPackages": {
+                    "description": "Shared packages implementing this capability's contracts, hooks, or UI.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "pjcFeatures": {
+                    "description": "Plane 2 PJC feature IDs realizing this capability.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "realizes": {
+                    "description": "Reality ontology IDs (capacities, relations, or worldLaws) realized by this capability.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "$ref": "#/$defs/ModuleStatus"
+                }
+            },
+            "required": [
+                "id",
+                "status"
+            ],
+            "title": "CapabilityModule",
+            "type": "object"
+        },
+        "ChannelSurface": {
+            "additionalProperties": false,
+            "description": "Client or integration channel declared in apps/sanctuary-api/src/modules/catalog.ts.",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "status": {
+                    "$ref": "#/$defs/ModuleStatus"
+                }
+            },
+            "required": [
+                "id",
+                "status"
+            ],
+            "title": "ChannelSurface",
+            "type": "object"
+        },
+        "CodeTier": {
+            "additionalProperties": false,
+            "description": "Within-repo architectural tier (T0-T6, C, F) enforcing clean dependency direction and I/O isolation.",
+            "properties": {
+                "allowedTierImports": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "forbiddenDepPatterns": {
+                    "description": "Regex pattern strings (without slashes) banned from direct import in this tier.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "icon": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "key": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "parseAllowed": {
+                    "type": [
+                        "boolean",
+                        "null"
+                    ]
+                },
+                "rank": {
+                    "type": "number"
+                }
+            },
+            "required": [
+                "id",
+                "rank",
+                "key",
+                "name",
+                "icon"
+            ],
+            "title": "CodeTier",
+            "type": "object"
+        },
+        "ComboStatus": {
+            "description": "",
+            "enum": [
+                "compatible",
+                "breaks",
+                "requires_co_upgrade"
+            ],
+            "title": "ComboStatus",
+            "type": "string"
+        },
+        "CompatibilityCombo": {
+            "additionalProperties": false,
+            "description": "Cross-package version compatibility or breakage claim (synced from rn-terrain TCDI).",
+            "properties": {
+                "fixedIn": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "forcesOrBreaks": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "packageA": {
+                    "type": "string"
+                },
+                "packageB": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "rangeA": {
+                    "type": "string"
+                },
+                "rangeB": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "sourceUrl": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "$ref": "#/$defs/ComboStatus"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "whatBroke": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "title",
+                "packageA",
+                "rangeA",
+                "status"
+            ],
+            "title": "CompatibilityCombo",
+            "type": "object"
+        },
+        "ConstellationKind": {
+            "description": "",
+            "enum": [
+                "foundation",
+                "arm",
+                "mode",
+                "product_instance",
+                "builder",
+                "web_surface",
+                "retired_surface"
+            ],
+            "title": "ConstellationKind",
+            "type": "string"
+        },
+        "ConstellationNode": {
+            "additionalProperties": false,
+            "description": "EdLove Foundation constellation entity, arm, mode, builder, or canonical web surface.",
+            "properties": {
+                "backedByApp": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "builtBy": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "canonicalUrl": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "description": {
+                    "type": "string"
+                },
+                "feedsEvidenceTo": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "kind": {
+                    "$ref": "#/$defs/ConstellationKind"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "parentNode": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "roles": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "kind",
+                "name",
+                "description"
+            ],
+            "title": "ConstellationNode",
+            "type": "object"
+        },
+        "DecisionRecord": {
+            "additionalProperties": false,
+            "description": "ADR-style rationale and tradeoffs attached to architectural choices.",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "impactIfChanged": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "intent": {
+                    "type": "string"
+                },
+                "rationale": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "tradeoffs": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "title",
+                "intent",
+                "rationale"
+            ],
+            "title": "DecisionRecord",
+            "type": "object"
+        },
+        "DepSection": {
+            "description": "",
+            "enum": [
+                "dependencies",
+                "devDependencies",
+                "peerDependencies",
+                "overrides"
+            ],
+            "title": "DepSection",
+            "type": "string"
+        },
+        "DepWaiver": {
+            "additionalProperties": false,
+            "description": "Explicit time-bound or milestone-bound pin waiver for a standalone dependency.",
+            "properties": {
+                "milestone": {
+                    "type": "string"
+                },
+                "pinnedVersion": {
+                    "type": "string"
+                },
+                "reason": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "pinnedVersion",
+                "reason",
+                "milestone"
+            ],
+            "title": "DepWaiver",
+            "type": "object"
+        },
+        "DependencyCohort": {
+            "additionalProperties": false,
+            "description": "Coupled architectural cohort whose packages must stay version-aligned across manifests.",
+            "properties": {
+                "governance": {
+                    "$ref": "#/$defs/GovernancePolicy"
+                },
+                "guidance": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "runtimes": {
+                    "items": {
+                        "$ref": "#/$defs/RuntimeSurfaceKind"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "name",
+                "governance",
+                "guidance"
+            ],
+            "title": "DependencyCohort",
+            "type": "object"
+        },
+        "DependencyRole": {
+            "description": "",
+            "enum": [
+                "runtime_substrate",
+                "navigation",
+                "animation",
+                "gesture",
+                "native_bridge",
+                "storage",
+                "styling",
+                "ui_primitives",
+                "ui_components",
+                "state",
+                "platform_services",
+                "observability",
+                "api_transport",
+                "validation_contracts",
+                "auth_security",
+                "data_sync_orm",
+                "ai_agent",
+                "build_tooling"
+            ],
+            "title": "DependencyRole",
+            "type": "string"
+        },
+        "DepsModel": {
+            "additionalProperties": false,
+            "description": "Root container for the Gurudevi / EdLove dependency, runtime-surface, and code-tier ontology (ABox).",
+            "properties": {
+                "codeTiers": {
+                    "items": {
+                        "$ref": "#/$defs/CodeTier"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "cohorts": {
+                    "items": {
+                        "$ref": "#/$defs/DependencyCohort"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "compatibilityCombos": {
+                    "items": {
+                        "$ref": "#/$defs/CompatibilityCombo"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "dependencies": {
+                    "items": {
+                        "$ref": "#/$defs/ExternalDependency"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "dialectRules": {
+                    "items": {
+                        "$ref": "#/$defs/DialectRule"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "globalTools": {
+                    "items": {
+                        "$ref": "#/$defs/GlobalTool"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "runtimes": {
+                    "items": {
+                        "$ref": "#/$defs/RuntimeTarget"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "updatedAt": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "version",
+                "updatedAt"
+            ],
+            "title": "DepsModel",
+            "type": "object"
+        },
+        "DialectRule": {
+            "additionalProperties": false,
+            "description": "Framework dialect or legacy API deprecation guardrail enforced across source code.",
+            "properties": {
+                "category": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "packageRef": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "pattern": {
+                    "type": "string"
+                },
+                "severity": {
+                    "$ref": "#/$defs/DialectSeverity"
+                }
+            },
+            "required": [
+                "id",
+                "category",
+                "name",
+                "pattern",
+                "severity",
+                "message"
+            ],
+            "title": "DialectRule",
+            "type": "object"
+        },
+        "DialectSeverity": {
+            "description": "",
+            "enum": [
+                "CRITICAL",
+                "HIGH",
+                "MEDIUM",
+                "LOW"
+            ],
+            "title": "DialectSeverity",
+            "type": "string"
+        },
+        "DomainModule": {
+            "additionalProperties": false,
+            "description": "Domain subdomain module declared in apps/sanctuary-api/src/modules/catalog.ts.",
+            "properties": {
+                "domain": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "ownedByPackages": {
+                    "description": "Shared packages implementing this domain module's contracts, hooks, or UI.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "pjcFeatures": {
+                    "description": "Plane 2 PJC feature IDs realizing this domain module.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "realizes": {
+                    "description": "Reality ontology IDs (capacities, relations, or worldLaws) realized by this domain module.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "$ref": "#/$defs/ModuleStatus"
+                }
+            },
+            "required": [
+                "id",
+                "domain",
+                "status"
+            ],
+            "title": "DomainModule",
+            "type": "object"
+        },
+        "EnforcementAnchor": {
+            "additionalProperties": false,
+            "description": "Concrete file-level enforcement or verification point on disk.",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "kind": {
+                    "$ref": "#/$defs/AnchorKind"
+                },
+                "mustMatchRegex": {
+                    "description": "Optional regex checked read-only against file contents to catch silent constant or policy drift.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "path": {
+                    "type": "string"
+                },
+                "symbolOrPolicy": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "path",
+                "kind",
+                "symbolOrPolicy",
+                "description"
+            ],
+            "title": "EnforcementAnchor",
+            "type": "object"
+        },
+        "ExternalDependency": {
+            "additionalProperties": false,
+            "description": "Tracked external npm package classified by app/client runtime surface, role, cohort, and tier constraints.",
+            "properties": {
+                "allowedInLayers": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "allowedInTiers": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "cohort": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "composesWith": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "conflictsWith": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "declaredIn": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "declaredVersions": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "dependsOnDeps": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "forbiddenInLayers": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "forbiddenInTiers": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "governance": {
+                    "$ref": "#/$defs/GovernancePolicy"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "notes": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "peerDeps": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "pinnedVersion": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "purpose": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "resolvedVersion": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "rnTerrain": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/RnTerrainMeta"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "role": {
+                    "$ref": "#/$defs/DependencyRole"
+                },
+                "runtimes": {
+                    "items": {
+                        "$ref": "#/$defs/RuntimeSurfaceKind"
+                    },
+                    "type": "array"
+                },
+                "secondaryRole": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/DependencyRole"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "sections": {
+                    "items": {
+                        "$ref": "#/$defs/DepSection"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "supersedes": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "waiver": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/DepWaiver"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "role",
+                "runtimes",
+                "governance"
+            ],
+            "title": "ExternalDependency",
+            "type": "object"
+        },
+        "GlobalTool": {
+            "additionalProperties": false,
+            "description": "Non-npm runtime, CLI, or build tool managed via mise/system (node, pnpm, gradle, rust, etc.).",
+            "properties": {
+                "category": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "notes": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "purpose": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "category",
+                "purpose"
+            ],
+            "title": "GlobalTool",
+            "type": "object"
+        },
+        "GovernancePolicy": {
+            "description": "",
+            "enum": [
+                "sacred_inviolable",
+                "framework_matrix",
+                "monorepo_universal",
+                "held",
+                "waived",
+                "standard"
+            ],
+            "title": "GovernancePolicy",
+            "type": "string"
+        },
+        "LawBinding": {
+            "additionalProperties": false,
+            "description": "Links a Step 1 Reality WorldLaw or invariant to concrete downstream enforcement anchors.",
+            "properties": {
+                "anchors": {
+                    "items": {
+                        "$ref": "#/$defs/EnforcementAnchor"
+                    },
+                    "type": "array"
+                },
+                "expectedThreshold": {
+                    "description": "Expected normative threshold mirrored from Reality for drift checking (e.g. \"k >= 5\").",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "realityLaw": {
+                    "description": "ID in reality-domain.yaml (WorldLaw, RealCapacity, or RealRelation).",
+                    "type": "string"
+                },
+                "realizedByModules": {
+                    "description": "CapabilityModule or DomainModule IDs responsible for enforcing this law.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "realityLaw",
+                "anchors"
+            ],
+            "title": "LawBinding",
+            "type": "object"
+        },
+        "LayerKind": {
+            "description": "",
+            "enum": [
+                "domain",
+                "ui_theme",
+                "ui_kit_native",
+                "ui_kit_web",
+                "app_mobile",
+                "app_web",
+                "app_public",
+                "api",
+                "infra",
+                "control_plane",
+                "tooling"
+            ],
+            "title": "LayerKind",
+            "type": "string"
+        },
+        "ModuleStatus": {
+            "description": "",
+            "enum": [
+                "skeleton",
+                "admitted",
+                "experimental",
+                "retired"
+            ],
+            "title": "ModuleStatus",
+            "type": "string"
+        },
+        "PlaneKind": {
+            "description": "",
+            "enum": [
+                "plane_1_domain",
+                "plane_2_topology",
+                "plane_3_surface",
+                "cross_plane_ratchet"
+            ],
+            "title": "PlaneKind",
+            "type": "string"
+        },
+        "Provenance": {
+            "additionalProperties": false,
+            "description": "Empirical verification stamp preventing silent staleness.",
+            "properties": {
+                "evidence": {
+                    "type": "string"
+                },
+                "verifiedAt": {
+                    "type": "string"
+                },
+                "verifiedBy": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "verifiedAt",
+                "verifiedBy",
+                "evidence"
+            ],
+            "title": "Provenance",
+            "type": "object"
+        },
+        "RnTerrainMeta": {
+            "additionalProperties": false,
+            "description": "Enriched compatibility/vitality metadata synced from c:/projects/rn-terrain (optional local feed).",
+            "properties": {
+                "auditStatus": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "newArchReady": {
+                    "type": [
+                        "boolean",
+                        "null"
+                    ]
+                },
+                "stackLayer": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "tier": {
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "tierScore": {
+                    "type": [
+                        "number",
+                        "null"
+                    ]
+                }
+            },
+            "title": "RnTerrainMeta",
+            "type": "object"
+        },
+        "RuntimeSurfaceKind": {
+            "description": "",
+            "enum": [
+                "mobile_native",
+                "web_spa",
+                "web_public",
+                "api_server",
+                "shared_isomorphic",
+                "dev_tooling"
+            ],
+            "title": "RuntimeSurfaceKind",
+            "type": "string"
+        },
+        "RuntimeTarget": {
+            "additionalProperties": false,
+            "description": "Client, server, shared, or tooling execution surface that admits or forbids dependencies.",
+            "properties": {
+                "appIds": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "description": {
+                    "type": "string"
+                },
+                "forbiddenRoles": {
+                    "items": {
+                        "$ref": "#/$defs/DependencyRole"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "kind": {
+                    "$ref": "#/$defs/RuntimeSurfaceKind"
+                }
+            },
+            "required": [
+                "id",
+                "kind",
+                "description"
+            ],
+            "title": "RuntimeTarget",
+            "type": "object"
+        },
+        "SystemModel": {
+            "additionalProperties": false,
+            "description": "Root container for the Gurudevi (EdLove) Three-Plane ontology facts (ABox).",
+            "properties": {
+                "actorMappings": {
+                    "items": {
+                        "$ref": "#/$defs/ActorMapping"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "apps": {
+                    "items": {
+                        "$ref": "#/$defs/AppSurface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "boundaryRules": {
+                    "items": {
+                        "$ref": "#/$defs/BoundaryRule"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "capabilities": {
+                    "items": {
+                        "$ref": "#/$defs/CapabilityModule"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "channels": {
+                    "items": {
+                        "$ref": "#/$defs/ChannelSurface"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "constellation": {
+                    "items": {
+                        "$ref": "#/$defs/ConstellationNode"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "decisions": {
+                    "items": {
+                        "$ref": "#/$defs/DecisionRecord"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "domainModules": {
+                    "items": {
+                        "$ref": "#/$defs/DomainModule"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "gates": {
+                    "items": {
+                        "$ref": "#/$defs/VerificationGate"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "infraToolRefs": {
+                    "description": "Paths to per-tool infrastructure YAML specs (docs/infra/tools/*.yaml).",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "lawBindings": {
+                    "items": {
+                        "$ref": "#/$defs/LawBinding"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "layers": {
+                    "items": {
+                        "$ref": "#/$defs/ArchitectureLayer"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "packages": {
+                    "items": {
+                        "$ref": "#/$defs/WorkspacePackage"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "updatedAt": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "version",
+                "updatedAt"
+            ],
+            "title": "SystemModel",
+            "type": "object"
+        },
+        "VerificationGate": {
+            "additionalProperties": false,
+            "description": "Pluggable deterministic check or ratchet belonging to a Plane.",
+            "properties": {
+                "command": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "enabled": {
+                    "type": "boolean"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "jsonCapable": {
+                    "type": [
+                        "boolean",
+                        "null"
+                    ]
+                },
+                "plane": {
+                    "$ref": "#/$defs/PlaneKind"
+                },
+                "ratchetFile": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "plane",
+                "command",
+                "description",
+                "enabled"
+            ],
+            "title": "VerificationGate",
+            "type": "object"
+        },
+        "WorkspacePackage": {
+            "additionalProperties": false,
+            "description": "Shared monorepo package under packages/.",
+            "properties": {
+                "dependsOn": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "forbiddenNpmDeps": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "layer": {
+                    "type": "string"
+                },
+                "lifecycleStatus": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/ModuleStatus"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "path": {
+                    "type": "string"
+                },
+                "targetRuntimes": {
+                    "items": {
+                        "$ref": "#/$defs/RuntimeSurfaceKind"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "usesNpmDeps": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "path",
+                "layer"
+            ],
+            "title": "WorkspacePackage",
+            "type": "object"
+        }
+    },
+    "$id": "https://gurudevi.app/ontology/gurudevi",
+    "$schema": "https://json-schema.org/draft/2019-09/schema",
+    "additionalProperties": false,
+    "description": "Root container for the Gurudevi / EdLove dependency, runtime-surface, and code-tier ontology (ABox).",
+    "metamodel_version": "1.12.0",
+    "properties": {
+        "codeTiers": {
+            "items": {
+                "$ref": "#/$defs/CodeTier"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "cohorts": {
+            "items": {
+                "$ref": "#/$defs/DependencyCohort"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "compatibilityCombos": {
+            "items": {
+                "$ref": "#/$defs/CompatibilityCombo"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "dependencies": {
+            "items": {
+                "$ref": "#/$defs/ExternalDependency"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "dialectRules": {
+            "items": {
+                "$ref": "#/$defs/DialectRule"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "globalTools": {
+            "items": {
+                "$ref": "#/$defs/GlobalTool"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "runtimes": {
+            "items": {
+                "$ref": "#/$defs/RuntimeTarget"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "updatedAt": {
+            "type": "string"
+        },
+        "version": {
+            "type": "string"
+        }
+    },
+    "required": [
+        "version",
+        "updatedAt"
+    ],
+    "title": "gurudevi_ontology",
+    "type": "object",
+    "version": "1.0.0"
+}
+

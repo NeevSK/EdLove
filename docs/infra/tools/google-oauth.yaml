@@ -1,0 +1,24 @@
+tool: googleOAuth
+role: OAuth identity provider for Supabase Auth
+provenance:
+  verifiedAt: "2026-12-14"
+  verifiedBy: "config-derived"
+  evidence: "Callback URL derived from ciuxikhybuglejyxwrec; Google Cloud Console redirect URI update is manual"
+configuration:
+  supabaseCallbackUrl: https://ciuxikhybuglejyxwrec.supabase.co/auth/v1/callback
+
+locations:
+  dopplerKey: EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID
+
+manualSteps:
+  - id: google-oauth-redirect-uri
+    where: "Google Cloud Console -> APIs & Services -> Credentials -> OAuth 2.0 Client IDs"
+    cue: "Add https://ciuxikhybuglejyxwrec.supabase.co/auth/v1/callback to Authorized Redirect URIs (keep old URI until Mumbai project is retired)."
+    whyManual: "Google Cloud OAuth client allowlists are managed in GCP Console."
+
+criticalConfigs:
+  - key: external_redirect_uri_sync
+    value: https://ciuxikhybuglejyxwrec.supabase.co/auth/v1/callback
+    intent: Keep Google Sign-In working after Supabase project migration.
+    rationale: Redirect URIs and client secrets live in Google Cloud Console + Supabase Dashboard outside Doppler.
+    impactIfChanged: Google OAuth login fails with redirect_uri_mismatch.

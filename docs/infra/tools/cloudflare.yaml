@@ -1,0 +1,28 @@
+tool: cloudflare
+role: Static edge hosting ($0) & proxy
+provenance:
+  verifiedAt: "2026-12-14"
+  verifiedBy: "repo-audit"
+  evidence: "useGeoData.ts and tests/setup.ts updated to ciuxikhybuglejyxwrec; Cloudflare Pages dashboard env vars still manual"
+configuration:
+  webAppDomains: [sanctuary.gurudevi.app, explore.gurudevi.app]
+  publicSiteDomains: [gurudevi.app]
+
+locations:
+  testSetup: apps/gurudevi-web/tests/setup.ts
+  geoHook: packages/graphics/src/hooks/useGeoData.ts
+
+subsystems:
+  webApp:
+    configuration:
+      appDir: apps/gurudevi-web
+      framework: Vite + React + TanStack Router
+    manualSteps:
+      - id: cloudflare-pages-web-env
+        where: "Cloudflare Dashboard -> Workers & Pages -> gurudevi-web -> Settings -> Environment Variables"
+        cue: "Update VITE_SUPABASE_URL / EXPO_PUBLIC_SUPABASE_URL and publishable key to match Doppler prd, then trigger a Production deployment."
+        whyManual: "Public client env vars are baked at Cloudflare Pages build time."
+  publicSite:
+    configuration:
+      appDir: apps/gurudevi-public
+      framework: Astro (static)

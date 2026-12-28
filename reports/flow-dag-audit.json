@@ -1,47 +1,31 @@
 {
   "version": "1.0.0",
-  "timestamp": "2026-10-31T07:44:27.169Z",
-  "elapsedMs": 261,
+  "timestamp": "2026-12-14T15:08:55.220Z",
+  "elapsedMs": 159,
   "inventory": {
-    "totalWebRoutes": 76,
-    "totalMobileRoutes": 92,
+    "totalWebRoutes": 0,
+    "totalMobileRoutes": 40,
     "modularFlowDefinitions": 16,
-    "declaredFlowFiles": 1
+    "declaredFlowFiles": 3
   },
   "sampleRoutes": {
-    "web": [
-      "/authors/[id]",
-      "/journal",
-      "/journal/[slug]",
-      "/faq",
-      "/status",
-      "/thuthimal",
-      "/delete-account",
-      "/guidelines",
-      "/privacy",
-      "/terms",
-      "/support",
-      "/about",
-      "/",
-      "/account-recovery",
-      "/admin/analytics"
-    ],
+    "web": [],
     "mobile": [
-      "/(modal)/app-settings",
+      "/(dev)/kit",
+      "/(dev)/kit/KitGalleryNative",
       "/(modal)/create-form",
-      "/(modal)/create-group",
-      "/(modal)/create-post",
-      "/(tabs)/community/announcements",
-      "/(tabs)/community/chat/[conversationId]",
-      "/(tabs)/community/direct-messages/[conversationId]",
-      "/(tabs)/community/direct-messages",
-      "/(tabs)/community/groups/[groupId]",
-      "/(tabs)/community/groups",
       "/(tabs)/community",
-      "/(tabs)/community/profile/[id]",
-      "/(tabs)/library/collections/[id]",
-      "/(tabs)/library/contribute",
-      "/(tabs)/library/document/[resourceId]"
+      "/(tabs)/library",
+      "/(tabs)/notifications",
+      "/(tabs)/profile",
+      "/(tabs)/self",
+      "/(tabs)/self/wisdom/[id]",
+      "/(tabs)/settings",
+      "/(tabs)/workspace/atlas",
+      "/(tabs)/workspace/commercial/[batchId]",
+      "/(tabs)/workspace/demo-fee",
+      "/(tabs)/workspace/events",
+      "/(tabs)/workspace"
     ]
   },
   "findings": []

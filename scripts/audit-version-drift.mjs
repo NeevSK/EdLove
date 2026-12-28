@@ -17,12 +17,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execSync, spawnSync } from 'node:child_process';
 import { DEPENDENCY_COHORTS, getCohortLookup, getWaiver } from './lib/dependency-cohorts.mjs';
+import { getDependencyAnnotations, getDialectRules } from './lib/ontology-deps.mjs';
 import { classifyDependencyReachability } from './lib/reachability.mjs';
 
 const ROOT_DIR = process.cwd();
-const DOCS_DIR = path.join(ROOT_DIR, 'docs', 'stack-map', 'landscape');
-const DEPS_ANNOTATIONS_FILE = path.join(DOCS_DIR, 'dependency-annotations.yaml');
-const DIALECT_ANNOTATIONS_FILE = path.join(DOCS_DIR, 'dialect-annotations.yaml');
 const REPORT_FILE = path.join(ROOT_DIR, 'reports', 'version-drift-report.md');
 
 const APPROVED_LIVE_DEPRECATION_WAIVERS = new Set([
@@ -61,28 +59,22 @@ function parseMiniYaml(source) {
   return root;
 }
 
-/** Dynamically load dependency annotations from Stack Map (single source of truth) */
+/** Dynamically load dependency annotations from Plane 1 Dependency Ontology */
 function loadDependencyAnnotations() {
-  if (!fs.existsSync(DEPS_ANNOTATIONS_FILE)) return {};
   try {
-    const raw = fs.readFileSync(DEPS_ANNOTATIONS_FILE, 'utf8');
-    const parsed = parseMiniYaml(raw);
-    return parsed.dependency_entries || {};
+    return getDependencyAnnotations(ROOT_DIR).dependency_entries || {};
   } catch (err) {
-    console.error(`[Warning] Failed to parse ${DEPS_ANNOTATIONS_FILE}:`, err.message);
+    console.error('[Warning] Failed to load ontology dependency annotations:', err.message);
     return {};
   }
 }
 
-/** Dynamically load dialect deprecation rules from Stack Map (single source of truth) */
+/** Dynamically load dialect deprecation rules from Plane 1 Dependency Ontology */
 function loadDialectRules() {
-  if (!fs.existsSync(DIALECT_ANNOTATIONS_FILE)) return [];
   try {
-    const raw = fs.readFileSync(DIALECT_ANNOTATIONS_FILE, 'utf8');
-    const parsed = parseMiniYaml(raw);
-    return Object.values(parsed.dialect_rules || {});
+    return getDialectRules(ROOT_DIR);
   } catch (err) {
-    console.error(`[Warning] Failed to parse ${DIALECT_ANNOTATIONS_FILE}:`, err.message);
+    console.error('[Warning] Failed to load ontology dialect rules:', err.message);
     return [];
   }
 }
@@ -197,7 +189,7 @@ function auditDependencies(majorLagThreshold) {
           status = 'SACRED_PIN';
           note = `Sacred pin (${sacredVer}) in AGENTS.md`;
         }
-      } else if (cohortInfo.cohortId === 'EXPO_SDK_58_MATRIX') {
+      } else if (cohortInfo.cohortId.startsWith('EXPO_SDK_')) {
         status = 'EXPO_SDK_MANAGED';
         note = cohortInfo.guidance;
       } else if (cohortInfo.governance === 'MONOREPO_UNIVERSAL') {

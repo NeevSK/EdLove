@@ -1,0 +1,900 @@
+version: "1.0.0"
+updatedAt: "2026-12-15"
+description: >
+  Pure Knowledge Organization Spine anchored directly onto verified URIs parsed from downloaded upstream
+  standards (BFO 2020, DOLCEbasic/DOLCEepistemic, ILC2 SKOS, MSC2020 SKOS, OpenAlex 4-tier Topics).
+  Contains zero Education/Curriculum structures and zero System Dynamics equations.
+
+strataMappings:
+  - id: stratum-0-formal
+    stratum: formal_structural
+    ilc2ClassUris:
+      - "http://www.iskoi.org/ilc/2/class/a"
+      - "http://www.iskoi.org/ilc/2/class/al"
+      - "http://www.iskoi.org/ilc/2/class/am"
+      - "http://www.iskoi.org/ilc/2/class/an"
+      - "http://www.iskoi.org/ilc/2/class/aq"
+    bfoDefaultCategory: generically_dependent_continuant
+    openAlexDomainUris:
+      - "https://openalex.org/fields/26"
+      - "https://openalex.org/fields/17"
+    description: Abstract structural forms, numbers, relations, formal languages, logic, and computation (note OpenAlex buries Math under Physical Sciences).
+
+  - id: stratum-1-physical
+    stratum: physical_cosmological
+    ilc2ClassUris:
+      - "http://www.iskoi.org/ilc/2/class/b"
+      - "http://www.iskoi.org/ilc/2/class/d"
+      - "http://www.iskoi.org/ilc/2/class/e"
+      - "http://www.iskoi.org/ilc/2/class/f"
+      - "http://www.iskoi.org/ilc/2/class/g"
+      - "http://www.iskoi.org/ilc/2/class/h"
+      - "http://www.iskoi.org/ilc/2/class/i"
+    bfoDefaultCategory: continuant
+    openAlexDomainUris:
+      - "https://openalex.org/domains/3"
+    description: Spacetime, energy, atoms, molecules, continuum bodies, rocks, and cosmological systems (enabling lower substrate).
+
+  - id: stratum-2-biological
+    stratum: biological_ecological
+    ilc2ClassUris:
+      - "http://www.iskoi.org/ilc/2/class/k"
+      - "http://www.iskoi.org/ilc/2/class/l"
+      - "http://www.iskoi.org/ilc/2/class/m"
+      - "http://www.iskoi.org/ilc/2/class/mU"
+      - "http://www.iskoi.org/ilc/2/class/n"
+    bfoDefaultCategory: occurrent
+    openAlexDomainUris:
+      - "https://openalex.org/domains/1"
+      - "https://openalex.org/domains/4"
+    description: Living genes, cells, organisms, human somatic physiology, populations, and somatic health processes.
+
+  - id: stratum-3-psychological
+    stratum: psychological_conscious
+    ilc2ClassUris:
+      - "http://www.iskoi.org/ilc/2/class/o"
+      - "http://www.iskoi.org/ilc/2/class/p"
+      - "http://www.iskoi.org/ilc/2/class/pc"
+      - "http://www.iskoi.org/ilc/2/class/pe"
+      - "http://www.iskoi.org/ilc/2/class/pj"
+      - "http://www.iskoi.org/ilc/2/class/pl"
+      - "http://www.iskoi.org/ilc/2/class/po"
+    bfoDefaultCategory: occurrent
+    openAlexDomainUris:
+      - "https://openalex.org/fields/32"
+    description: Instincts, perception, emotion, cognition, awareness, and embodied biographical psyche.
+
+  - id: stratum-4a-micro-family
+    stratum: micro_kinship_family
+    ilc2ClassUris:
+      - "http://www.iskoi.org/ilc/2/class/sf"
+      - "http://www.iskoi.org/ilc/2/class/sg"
+    bfoDefaultCategory: continuant
+    openAlexDomainUris:
+      - "https://openalex.org/domains/2"
+    description: Hidden Middle (Micro) — family, kinship, household care, and face-to-face attachment bonds.
+
+  - id: stratum-4b-meso-community
+    stratum: meso_community_convivial
+    ilc2ClassUris:
+      - "http://www.iskoi.org/ilc/2/class/q"
+      - "http://www.iskoi.org/ilc/2/class/r"
+      - "http://www.iskoi.org/ilc/2/class/s"
+      - "http://www.iskoi.org/ilc/2/class/so"
+      - "http://www.iskoi.org/ilc/2/class/tk"
+    bfoDefaultCategory: generically_dependent_continuant
+    openAlexDomainUris:
+      - "https://openalex.org/domains/2"
+      - "https://openalex.org/subfields/1203"
+    description: Hidden Middle (Meso) — living language, rituals, face-to-face communities, civil society, and convivial polities.
+
+  - id: stratum-4c-macro-society
+    stratum: macro_society_institutional
+    ilc2ClassUris:
+      - "http://www.iskoi.org/ilc/2/class/sp"
+      - "http://www.iskoi.org/ilc/2/class/t"
+      - "http://www.iskoi.org/ilc/2/class/tt"
+      - "http://www.iskoi.org/ilc/2/class/u"
+      - "http://www.iskoi.org/ilc/2/class/v"
+    bfoDefaultCategory: continuant
+    openAlexDomainUris:
+      - "https://openalex.org/domains/2"
+      - "https://openalex.org/fields/20"
+    description: Macro institutional structures — public institutions, polities, nation-states, enterprises, and technologies.
+
+  - id: stratum-4d-mega-global
+    stratum: mega_civilizational_global
+    ilc2ClassUris:
+      - "http://www.iskoi.org/ilc/2/class/sy"
+      - "http://www.iskoi.org/ilc/2/class/tu"
+      - "http://www.iskoi.org/ilc/2/class/tw"
+    bfoDefaultCategory: occurrent
+    openAlexDomainUris:
+      - "https://openalex.org/domains/2"
+    description: Civilizational epochs, colonial legacies, supranational unions, and global geopolitical/economic systems.
+
+  - id: stratum-4e-planetary-biosphere
+    stratum: planetary_biosphere
+    ilc2ClassUris:
+      - "http://www.iskoi.org/ilc/2/class/j"
+      - "http://www.iskoi.org/ilc/2/class/ny"
+    bfoDefaultCategory: occurrent
+    openAlexDomainUris:
+      - "https://openalex.org/fields/19"
+      - "https://openalex.org/fields/23"
+    description: Planetary land, climate, monsoons, ecosystems, and thermodynamic carrying capacity.
+
+  - id: stratum-5-meta-epistemic
+    stratum: meta_epistemic_reflective
+    ilc2ClassUris:
+      - "http://www.iskoi.org/ilc/2/class/y"
+      - "http://www.iskoi.org/ilc/2/class/yc"
+      - "http://www.iskoi.org/ilc/2/class/ye"
+      - "http://www.iskoi.org/ilc/2/class/yi"
+      - "http://www.iskoi.org/ilc/2/class/yl"
+      - "http://www.iskoi.org/ilc/2/class/yx"
+    bfoDefaultCategory: generically_dependent_continuant
+    openAlexDomainUris:
+      - "https://openalex.org/subfields/1211"
+    description: Concepts, theories, disciplines, epistemic schools, formal ontologies, and second-order knowledge reflection.
+
+phenomena:
+  - id: phenom-quantity-and-formal-order
+    stratum: formal_structural
+    participatingStrata: [formal_structural]
+    stratumScope: intra_stratum
+    bhaskarDepth: real_mechanism
+    bfoCategory: generically_dependent_continuant
+    ilc2Uri: "http://www.iskoi.org/ilc/2/class/an"
+    wikidataUri: "https://www.wikidata.org/wiki/Q395"
+    description: Abstract discrete and continuous magnitudes, ratios, algebraic invariants, and deductive order.
+
+  - id: phenom-physical-motion-and-energy
+    stratum: physical_cosmological
+    participatingStrata: [physical_cosmological, formal_structural]
+    stratumScope: oligo_stratum
+    bhaskarDepth: real_mechanism
+    bfoCategory: occurrent
+    ilc2Uri: "http://www.iskoi.org/ilc/2/class/d"
+    description: Conservation laws, kinematics, thermodynamics, and physical transformation across spacetime.
+
+  - id: phenom-string-and-spacetime-foundations
+    stratum: physical_cosmological
+    participatingStrata: [formal_structural, physical_cosmological, planetary_biosphere]
+    stratumScope: oligo_stratum
+    bhaskarDepth: real_mechanism
+    bfoCategory: generically_dependent_continuant
+    ilc2Uri: "http://www.iskoi.org/ilc/2/class/c"
+    wikidataUri: "https://www.wikidata.org/wiki/Q33198"
+    description: Extended high-energy branes, quantum gravitation, and foundational dualities linking mathematical topology with physical spacetime.
+
+  - id: phenom-somatic-and-ayurvedic-wellbeing
+    stratum: biological_ecological
+    participatingStrata: [physical_cosmological, biological_ecological, psychological_conscious, micro_kinship_family, meso_community_convivial, planetary_biosphere]
+    stratumScope: inter_stratum_interaction
+    bhaskarDepth: real_mechanism
+    bfoCategory: occurrent
+    ilc2Uri: "http://www.iskoi.org/ilc/2/class/vmd"
+    wikidataUri: "https://www.wikidata.org/wiki/Q132325"
+    description: Whole-organism metabolic homeostasis, seasonal/dietary rhythm, somatic balance, and mind-body harmony spanning biomedical and classical Ayurvedic phenomena.
+
+  - id: phenom-human-psyche-and-suffering
+    stratum: psychological_conscious
+    participatingStrata: [biological_ecological, psychological_conscious, micro_kinship_family, meso_community_convivial, macro_society_institutional]
+    stratumScope: inter_stratum_interaction
+    bhaskarDepth: real_mechanism
+    bfoCategory: occurrent
+    ilc2Uri: "http://www.iskoi.org/ilc/2/class/p"
+    wikidataUri: "https://www.wikidata.org/wiki/Q9418"
+    description: Lived embodied human mental experience spanning somatic exhaustion, unconscious conflict, family attachment, community belonging, cognitive threat appraisal, and contemplative awareness.
+
+  - id: phenom-human-language-and-diglossia
+    stratum: meso_community_convivial
+    participatingStrata: [psychological_conscious, micro_kinship_family, meso_community_convivial, macro_society_institutional]
+    stratumScope: inter_stratum_interaction
+    bhaskarDepth: actual_event
+    bfoCategory: generically_dependent_continuant
+    ilc2Uri: "http://www.iskoi.org/ilc/2/class/q"
+    wikidataUri: "https://www.wikidata.org/wiki/Q315"
+    description: Spoken and written linguistic expression bridging intimate home speech, convivial community discourse, and institutional literary norms (e.g. spoken vs literary Sinhala).
+
+  - id: phenom-laminated-human-stress-and-flourishing
+    stratum: psychological_conscious
+    participatingStrata: [physical_cosmological, biological_ecological, psychological_conscious, micro_kinship_family, meso_community_convivial, macro_society_institutional, planetary_biosphere]
+    stratumScope: inter_stratum_interaction
+    bhaskarDepth: real_mechanism
+    bfoCategory: occurrent
+    ilc2Uri: "http://www.iskoi.org/ilc/2/class/mU"
+    description: Cross-stratum phenomenon generated strictly by the interaction between ambient climate/nutrition, somatic metabolism, embodied psyche, family load, convivial community buffers, and macro institutional pressure.
+
+  - id: phenom-epistemic-classification-and-truth
+    stratum: meta_epistemic_reflective
+    participatingStrata: [formal_structural, meso_community_convivial, macro_society_institutional, meta_epistemic_reflective]
+    stratumScope: inter_stratum_interaction
+    bhaskarDepth: empirical_record
+    bfoCategory: generically_dependent_continuant
+    ilc2Uri: "http://www.iskoi.org/ilc/2/class/yx"
+    description: How human communities carve, standardize, translate, critique, and re-ground knowledge systems across incompatible DSLs without collapsing sign into referent.
+
+  - id: phenom-human-decision-and-choice-under-constraints
+    stratum: macro_society_institutional
+    participatingStrata: [formal_structural, psychological_conscious, micro_kinship_family, meso_community_convivial, macro_society_institutional]
+    stratumScope: inter_stratum_interaction
+    bhaskarDepth: real_mechanism
+    bfoCategory: occurrent
+    ilc2Uri: "http://www.iskoi.org/ilc/2/class/te"
+    description: How bounded agents, households, and institutions search, evaluate, adopt innovations, and choose under finite time, computation, and structural risk.
+
+  - id: phenom-civilizational-and-geopolitical-order
+    stratum: mega_civilizational_global
+    participatingStrata: [macro_society_institutional, mega_civilizational_global, planetary_biosphere]
+    stratumScope: inter_stratum_interaction
+    bhaskarDepth: real_mechanism
+    bfoCategory: occurrent
+    ilc2Uri: "http://www.iskoi.org/ilc/2/class/sy"
+    description: Long-run civilizational trajectories, global economic regimes, language families, and transnational institutional treaties.
+
+epistemicTraditions:
+  - id: kt-mathematics
+    scale: metadiscipline
+    aboutPhenomena: [phenom-quantity-and-formal-order]
+    stratumScope: intra_stratum
+    targetStrata: [formal_structural]
+    blindStrata: [biological_ecological, psychological_conscious, micro_kinship_family, meso_community_convivial, macro_society_institutional]
+    epistemicStances: [formalize_axiom, classify_describe]
+    producedByOrigin: ["Babylonian/Greek/Indian/Islamic/Bourbaki mathematical lineages"]
+    lexicalDialectName: Symbolic Axiomatic & Proof Notation (ZFC / Type Theory / MSC2020)
+    coreMechanisms: Deductive derivation of invariant theorems from explicit axioms, structures, and morphisms.
+    problemsSolved: Unifies abstract quantity, space, continuity, and symmetry independent of physical medium; partitioned into 6,603 MSC2020 nodes.
+    scopeBoundaries: Valid only where premises/axioms hold; deductive consistency does not decide empirical causality or lived human meaning.
+    calibrationMechanism: Formal counterexamples, paradoxes (e.g. Russell), and type-checker rejection.
+    externalRegistryUris:
+      - "https://openalex.org/fields/26"
+      - "http://msc2020.org/resources/MSC/msc2020/00-XX"
+      - "http://msc2020.org/resources/MSC/msc2020/03-XX"
+      - "https://www.wikidata.org/wiki/Q395"
+    canonicalSources: ["Nicolas Bourbaki — Elements of Mathematics (1939)", "MSC2020 (zbMATH / AMS)"]
+    description: Deductive science of abstract structures federated cleanly via the 6,603-node MSC2020 concept hierarchy.
+
+  - id: kt-arithmetic
+    scale: discipline
+    parentTradition: kt-mathematics
+    aboutPhenomena: [phenom-quantity-and-formal-order]
+    stratumScope: intra_stratum
+    targetStrata: [formal_structural]
+    blindStrata: [biological_ecological, psychological_conscious, micro_kinship_family, meso_community_convivial, macro_society_institutional, planetary_biosphere]
+    epistemicStances: [formalize_axiom, optimize_control]
+    producedByOrigin: ["Hindu-Arabic place-value tradition", "Brahmagupta (628 CE)", "Peano (1889)"]
+    lexicalDialectName: Base-10 Positional Numeration & Elementary Ring Operations
+    coreMechanisms: Positional base-b digits with closed/semi-closed operations (+, -, x, /) and divisibility rules.
+    problemsSolved: Discrete counting, ratio sharing, accounting balance, and constructive calculation.
+    scopeBoundaries: Undefined at division by zero; breaks under irrational continuity (sqrt(2)), unbounded uncertainty, and IEEE-754 finite floating-point rounding.
+    calibrationMechanism: Algebraic counterexamples, division-by-zero traps, and floating-point precision loss in physical/financial computation.
+    externalRegistryUris:
+      - "http://msc2020.org/resources/MSC/msc2020/11-XX"
+      - "http://msc2020.org/resources/MSC/msc2020/11Axx"
+      - "http://www.iskoi.org/ilc/2/class/an"
+    canonicalSources: ["Brahmasphutasiddhanta", "MSC2020 11Axx Elementary number theory"]
+    description: Constructive number operations sitting inside Number Theory (11-XX), presupposed across sciences yet bounded at limits and continuity.
+
+  - id: kt-mathematical-logic-and-foundations
+    scale: sub_discipline
+    parentTradition: kt-mathematics
+    aboutPhenomena: [phenom-quantity-and-formal-order, phenom-epistemic-classification-and-truth]
+    stratumScope: oligo_stratum
+    targetStrata: [formal_structural, meta_epistemic_reflective]
+    blindStrata: [biological_ecological, psychological_conscious, micro_kinship_family, meso_community_convivial, macro_society_institutional, planetary_biosphere]
+    epistemicStances: [formalize_axiom]
+    producedByOrigin: ["Frege", "Russell", "Gödel", "Church", "Turing", "Martin-Löf"]
+    lexicalDialectName: First-Order / Dependent Type Calculus & Proof DAGs
+    coreMechanisms: Syntactic deduction rules, model-theoretic satisfaction, decidability bounds, and computer-checked proof terms.
+    problemsSolved: Grounds valid inference across mathematical theories and underpins modern theorem provers (Lean 4 Mathlib, OpenMath, MMT).
+    scopeBoundaries: Gödel incompleteness bounds sufficiently expressive consistent systems; formal proofs do not resolve empirical/hermeneutic disputes.
+    calibrationMechanism: Proof assistant kernel rejection, undecidability theorems, and model-theoretic counterexamples.
+    externalRegistryUris:
+      - "http://msc2020.org/resources/MSC/msc2020/03-XX"
+      - "http://msc2020.org/resources/MSC/msc2020/03A05"
+      - "http://www.iskoi.org/ilc/2/class/aj"
+    canonicalSources: ["Bourbaki", "Lean 4 Mathlib", "Kohlhase OMDoc/MMT"]
+    description: Foundational formal logic specifying inference, decidability, and cross-theory morphisms.
+
+  - id: kt-newtonian-mechanics
+    scale: discipline
+    aboutPhenomena: [phenom-physical-motion-and-energy]
+    stratumScope: oligo_stratum
+    targetStrata: [formal_structural, physical_cosmological]
+    blindStrata: [biological_ecological, psychological_conscious, micro_kinship_family, meso_community_convivial]
+    epistemicStances: [explain_cause, predict_simulate]
+    producedByOrigin: ["Galileo", "Isaac Newton (Principia, 1687)", "Euler", "Lagrange"]
+    lexicalDialectName: Vector Calculus Kinematics, Force & Momentum Conservation
+    coreMechanisms: Coupled ordinary differential equations (F = dp/dt) over Euclidean 3-space and absolute time.
+    problemsSolved: Predicts macroscopic trajectories, structural statics, and celestial mechanics accurately across everyday speeds and scales.
+    scopeBoundaries: Breaks down near light speed (Relativity), at subatomic scales (Quantum Mechanics), and across strongly chaotic many-body turbulence.
+    calibrationMechanism: Experimental measurement anomalies (perihelion precession, blackbody divergence) forcing regime revision.
+    kullupamaMinimumDistinction: Force-momentum balance and conservation across macroscopic inertial frames before relativistic/quantum corrections dominate.
+    stackLayer: layer_4_siloed_dsl
+    externalRegistryUris:
+      - "http://www.iskoi.org/ilc/2/class/d"
+      - "https://openalex.org/subfields/2610"
+      - "http://www.ontologyportal.org/SUMO.owl#Physical"
+    canonicalSources: ["Isaac Newton — Philosophiae Naturalis Principia Mathematica (1687)"]
+    description: Classical physical dynamics bounded cleanly at relativistic and quantum regimes.
+
+  - id: kt-theoretical-string-physics
+    scale: sub_discipline
+    aboutPhenomena: [phenom-string-and-spacetime-foundations, phenom-quantity-and-formal-order]
+    stratumScope: oligo_stratum
+    targetStrata: [formal_structural, physical_cosmological, planetary_biosphere]
+    blindStrata: [biological_ecological, psychological_conscious, micro_kinship_family, meso_community_convivial]
+    epistemicStances: [formalize_axiom, explain_cause]
+    producedByOrigin: ["Nambu", "Susskind", "Green-Schwarz", "Witten", "Maldacena"]
+    lexicalDialectName: Perturbative Worldsheet, Brane Dualities & Calabi-Yau Compactification
+    coreMechanisms: Relativistic 1D string excitations, AdS/CFT holographic dualities, and geometric topology uniting gauge fields with gravity.
+    problemsSolved: Bridges mathematical topology (MSC2020 81T30/83E30) and theoretical high-energy physics (APS PhySH), exposing where generalist trees miss frontier physics.
+    scopeBoundaries: Lacks direct low-energy empirical confirmation; strictly Complicated/Formal domain with zero applicability outside fundamental physics.
+    calibrationMechanism: Mathematical anomaly cancellation and high-energy collider/cosmological consistency bounds.
+    kullupamaMinimumDistinction: Dualities and UV-complete consistency across quantum gravity and gauge limits.
+    stackLayer: layer_4_siloed_dsl
+    externalRegistryUris:
+      - "https://doi.org/10.29172/a1083ad2-a154-449d-a9ff-59bf46db1c7f"
+      - "https://doi.org/10.29172/9413f345-56f8-47f5-b146-35fc466bc174"
+      - "http://msc2020.org/resources/MSC/msc2020/81T30"
+      - "http://msc2020.org/resources/MSC/msc2020/83E30"
+      - "http://id.loc.gov/authorities/subjects/sh85129017"
+      - "https://www.wikidata.org/wiki/Q33198"
+    canonicalSources: ["APS PhySH SKOS", "MSC2020 81T30 & 83E30", "Polchinski — String Theory"]
+    description: Frontier theoretical physics anchored across PhySH and MSC2020 (closing OpenAlex's 0-title blindspot).
+
+  - id: kt-psychology
+    scale: metadiscipline
+    aboutPhenomena: [phenom-human-psyche-and-suffering]
+    stratumScope: oligo_stratum
+    targetStrata: [biological_ecological, psychological_conscious, micro_kinship_family]
+    blindStrata: [physical_cosmological, macro_society_institutional, mega_civilizational_global, planetary_biosphere]
+    epistemicStances: [explain_cause, interpret_meaning, classify_describe]
+    producedByOrigin: ["Wundt", "James", "Freud", "Beck", "Nyanaponika / Nikāya contemplative lineages"]
+    lexicalDialectName: Fragmented Multi-School Psychological Terminologies
+    coreMechanisms: Umbrella enclosing incompatible schools observing perception, emotion, cognition, unconscious conflict, and awareness.
+    problemsSolved: Maps empirical behavioral regularities alongside clinical suffering and contemplative insight.
+    scopeBoundaries: Fractured across silos; single-school models collapse if mistaking one epistemic lens for the whole person.
+    calibrationMechanism: Cross-school clinical failure, ecological validity breakdown, and phenomenological contrast across traditions.
+    externalRegistryUris:
+      - "https://openalex.org/fields/32"
+      - "http://www.iskoi.org/ilc/2/class/p"
+      - "https://www.wikidata.org/wiki/Q9418"
+    description: Broad umbrella over mental life fractured into competing observer traditions with incompatible DSLs.
+
+  - id: kt-psychoanalysis
+    scale: school_of_thought
+    parentTradition: kt-psychology
+    aboutPhenomena: [phenom-human-psyche-and-suffering]
+    stratumScope: oligo_stratum
+    targetStrata: [psychological_conscious, micro_kinship_family]
+    blindStrata: [physical_cosmological, macro_society_institutional, planetary_biosphere]
+    epistemicStances: [interpret_meaning, cultivate_awareness]
+    producedByOrigin: ["Sigmund Freud", "Melanie Klein", "D.W. Winnicott", "Jacques Lacan"]
+    lexicalDialectName: Psychodynamic Depth Lexicon (Id/Ego/Repression/Transference)
+    coreMechanisms: Unconscious affect defense, symbolic displacement, early relational attachment imprints, and therapeutic transference.
+    problemsSolved: Makes intelligible irrational repetition compulsions, somatic symptoms, and unspoken psychic conflict missed by surface checklists.
+    scopeBoundaries: Low experimental falsifiability in classical formulations; can over-interpret material deprivation or medical problems as purely intrapsychic.
+    calibrationMechanism: Clinical transference resistance, recurring symptom return, and lived relational transformation.
+    externalRegistryUris:
+      - "https://openalex.org/T11132"
+      - "https://openalex.org/T12864"
+      - "https://openalex.org/T12889"
+      - "http://www.iskoi.org/ilc/2/class/pj"
+    canonicalSources: ["Sigmund Freud — The Interpretation of Dreams (1899)", "D.W. Winnicott — Playing and Reality (1971)"]
+    description: Depth-hermeneutic school anchored onto ILC2 unconscious mind (ilc:pj) and scattered across Clinical Psychology & Cultural Studies in OpenAlex.
+
+  - id: kt-cbt-psychology
+    scale: school_of_thought
+    parentTradition: kt-psychology
+    aboutPhenomena: [phenom-human-psyche-and-suffering, phenom-laminated-human-stress-and-flourishing]
+    stratumScope: oligo_stratum
+    targetStrata: [biological_ecological, psychological_conscious]
+    blindStrata: [micro_kinship_family, meso_community_convivial, macro_society_institutional, mega_civilizational_global]
+    epistemicStances: [explain_cause, optimize_control]
+    producedByOrigin: ["Aaron T. Beck", "Albert Ellis", "David H. Barlow"]
+    lexicalDialectName: Cognitive-Behavioral Protocol Lexicon (Appraisal/Avoidance/Exposure)
+    coreMechanisms: Feedback reinforcement between automatic threat appraisals, avoidance conditioning, and physiological arousal.
+    problemsSolved: Provides measurable, time-bounded behavioral exposure and cognitive reappraisal reducing acute panic and phobia.
+    scopeBoundaries: Risks reducing deep existential grief or structural social entrapment to mere 'irrational beliefs' needing symptom suppression.
+    calibrationMechanism: Pre/post behavioral avoidance outcomes and relapse rates under unchanged structural deprivation.
+    externalRegistryUris:
+      - "https://openalex.org/subfields/3205"
+      - "https://openalex.org/T10853"
+      - "http://www.iskoi.org/ilc/2/class/po"
+    canonicalSources: ["Aaron T. Beck — Cognitive Therapy and the Emotional Disorders (1976)"]
+    description: Empirical cognitive/behavioral intervention tradition centered on appraisal loops and exposure conditioning.
+
+  - id: kt-buddhist-sati-psychology
+    scale: school_of_thought
+    parentTradition: kt-psychology
+    aboutPhenomena: [phenom-human-psyche-and-suffering, phenom-laminated-human-stress-and-flourishing]
+    stratumScope: oligo_stratum
+    targetStrata: [biological_ecological, psychological_conscious, meso_community_convivial]
+    blindStrata: [macro_society_institutional, mega_civilizational_global]
+    epistemicStances: [cultivate_awareness, explain_cause]
+    producedByOrigin: ["Early Pāli Nikāyas (Satipaṭṭhāna)", "Abhidhamma", "Nyanaponika Thera"]
+    lexicalDialectName: Contemplative Phenomenology (Vedanā / Saññā / Upādāna / Yoniso Manasikāra)
+    coreMechanisms: Non-reactive bare attention to dependent arising of sensory contact, hedonic feeling-tone, craving/clinging, and release.
+    problemsSolved: Untangles egoic identification with transient thoughts/emotions and cultivates equanimous somatic presence.
+    scopeBoundaries: Vulnerable to 'spiritual bypassing' if invoked to pacify acute bodily malnutrition, abuse, or structural injustice.
+    calibrationMechanism: Direct first-person somatic observation (kāyānupassanā / vedanānupassanā) and cessation of dukkha in lived practice.
+    externalRegistryUris:
+      - "https://openalex.org/T10708"
+      - "http://www.iskoi.org/ilc/2/class/pl"
+      - "http://www.iskoi.org/ilc/2/class/pe"
+    canonicalSources: ["Satipaṭṭhāna Sutta (MN 10)", "Nyanaponika Thera — The Heart of Buddhist Meditation (1962)"]
+    description: First-person contemplative phenomenology mapped to ILC2 awareness (ilc:pl) and OpenAlex Mindfulness interventions (T10708).
+
+  - id: kt-psychometrics
+    scale: sub_discipline
+    parentTradition: kt-psychology
+    aboutPhenomena: [phenom-human-psyche-and-suffering, phenom-quantity-and-formal-order]
+    stratumScope: intra_stratum
+    targetStrata: [formal_structural, psychological_conscious]
+    blindStrata: [biological_ecological, micro_kinship_family, meso_community_convivial, macro_society_institutional, planetary_biosphere]
+    epistemicStances: [optimize_control, classify_describe]
+    producedByOrigin: ["Francis Galton", "Charles Spearman", "Georg Rasch", "Frederic Lord"]
+    lexicalDialectName: Latent Trait & Test Theory (IQ, Z-Score, IRT, Cronbach's Alpha)
+    coreMechanisms: Statistical factor extraction and Item Response Theory scaling human performance into comparable numbers.
+    problemsSolved: Measures instrument reliability, item bias, and population-level statistical screening when properly constrained.
+    scopeBoundaries: High reification & Goodhart hazard; collapsing living human depth into one ranking scalar destroys validity when high stakes distort behavior.
+    calibrationMechanism: Goodhart's Law gaming, predictive validity collapse across socio-economic strata, and floor/ceiling effects.
+    externalRegistryUris:
+      - "https://openalex.org/T10467"
+      - "https://openalex.org/subfields/1803"
+    canonicalSources: ["Frederic M. Lord — Applications of Item Response Theory (1980)"]
+    description: Quantitative latent-trait measurement notably filed under Decision Sciences / OR in OpenAlex (T10467), exposing journal classification bias.
+
+  - id: kt-sinhala-prescriptive-grammar
+    scale: school_of_thought
+    aboutPhenomena: [phenom-human-language-and-diglossia]
+    stratumScope: intra_stratum
+    targetStrata: [macro_society_institutional]
+    blindStrata: [psychological_conscious, micro_kinship_family, meso_community_convivial]
+    epistemicStances: [formalize_axiom, govern_normatively]
+    producedByOrigin: ["Sidat Sangarā tradition (13th century)", "Munidasa Cumaratunga", "classical Hela grammar"]
+    lexicalDialectName: Classical Literary Grammar (Nāma/Kriyā/Vibhakti/Sandhi/Uktākhyāta)
+    coreMechanisms: Explicit morphological, phonological (sandhi), and subject-verb concord rules governing formal written prose.
+    problemsSolved: Preserves literary clarity, orthographic consistency, and diachronic continuity across centuries of texts.
+    scopeBoundaries: Breaks when treated as exhaustive of natural spoken Sinhala; struggles to formalize living colloquial pragmatics cleanly.
+    calibrationMechanism: Breakdown of comprehension and naturalness when applied rigidly to everyday spoken discourse.
+    externalRegistryUris:
+      - "https://openalex.org/subfields/1203"
+      - "http://www.iskoi.org/ilc/2/class/q"
+      - "http://www.iskoi.org/ilc/2/class/qt"
+    canonicalSources: ["Sidat Sangarāva (13th century)"]
+    description: Prescriptive literary standardization tradition observing formal text artifacts.
+
+  - id: kt-sinhala-living-sociolinguistics
+    scale: school_of_thought
+    aboutPhenomena: [phenom-human-language-and-diglossia]
+    stratumScope: inter_stratum_interaction
+    targetStrata: [psychological_conscious, micro_kinship_family, meso_community_convivial, macro_society_institutional]
+    blindStrata: [biological_ecological, physical_cosmological]
+    epistemicStances: [explain_cause, classify_describe]
+    producedByOrigin: ["Charles Ferguson (Diglossia, 1959)", "James W. Gair", "modern descriptive linguistics"]
+    lexicalDialectName: Descriptive Diglossia & Discourse Variation (H-register vs L-register)
+    coreMechanisms: Empirical corpus analysis of spoken colloquial syntax, register switching, bilingual code-mixing, and social stratification.
+    problemsSolved: Explains actual spoken fluency, comprehension barriers caused by rigid diglossia, and regional linguistic shifts.
+    scopeBoundaries: Pure description alone does not forge shared civic or literary orthographic standards.
+    calibrationMechanism: Corpus recordings, comprehension field tests, and spontaneous code-switching telemetry.
+    externalRegistryUris:
+      - "https://openalex.org/subfields/1203"
+      - "https://openalex.org/T10034"
+      - "http://www.iskoi.org/ilc/2/class/qv"
+      - "https://glottolog.org/resource/languoid/id/sinh1246"
+      - "https://glottolog.org/resource/languoid/id/tami1289"
+      - "https://glottolog.org/resource/languoid/id/pali1273"
+      - "http://id.loc.gov/authorities/subjects/sh85037991"
+      - "http://id.loc.gov/authorities/subjects/sh85122876"
+      - "https://www.wikidata.org/wiki/Q13267"
+    canonicalSources: ["James W. Gair — Studies in South Asian Linguistics: Sinhala and Other South Asian Languages"]
+    description: Empirical linguistic tradition capturing spoken/literary diglossia missed by purely prescriptive grammars.
+
+  - id: kt-ayurveda
+    scale: school_of_thought
+    aboutPhenomena: [phenom-somatic-and-ayurvedic-wellbeing, phenom-laminated-human-stress-and-flourishing]
+    stratumScope: inter_stratum_interaction
+    targetStrata: [physical_cosmological, biological_ecological, psychological_conscious, micro_kinship_family, planetary_biosphere]
+    blindStrata: [macro_society_institutional, mega_civilizational_global]
+    epistemicStances: [explain_cause, cultivate_awareness, interpret_meaning]
+    producedByOrigin: ["Charaka Saṃhitā", "Suśruta Saṃhitā", "Aṣṭāṅga Hṛdaya", "Sri Lankan Deshiya Chikitsa & Ayurvedic lineages"]
+    lexicalDialectName: Tridoṣa, Agni, Dhātu, Prakṛti & Ṛtucaryā Inter-Stratum Lexicon
+    coreMechanisms: Dynamic equilibrium across constitutional types (Vāta/Pitta/Kapha), digestive fire (Agni), circadian/seasonal planetary alignment (Dinacaryā/Ṛtucaryā), and sensory-mental clarity (Sattva/Rajas/Tamas).
+    problemsSolved: Integrates diet, climate/season, digestion, lifestyle rhythm, and mental state across biological-ecological-planetary strata without artificially separating organ from environment.
+    scopeBoundaries: Requires empirical clinical verification for acute infectious/surgical emergencies; distorted when commercialized or stripped of ecological lifestyle context.
+    calibrationMechanism: Somatic vitality response, seasonal mismatch friction, pulse/clinical observation, and longitudinal tolerance.
+    kullupamaMinimumDistinction: Constitution-season-agni balance tracking before chronic metabolic and psychosomatic imbalance crosses clinical thresholds.
+    stackLayer: layer_5_transdisciplinary_synthesis
+    externalRegistryUris:
+      - "http://www.iskoi.org/ilc/2/class/vmd"
+      - "http://id.nlm.nih.gov/mesh/D008515"
+      - "http://id.loc.gov/authorities/subjects/sh85083119"
+      - "https://www.wikidata.org/wiki/Q132325"
+    canonicalSources: ["Charaka Saṃhitā", "NLM MeSH D008515", "ILC2 vmd"]
+    description: Classical South Asian whole-person health science omitted by OpenAlex titles (subsumed under TCM) yet cleanly anchored in ILC2, NLM MeSH, LCSH, and Wikidata.
+
+  - id: kt-allopathic-biomedical-psychiatry
+    scale: discipline
+    aboutPhenomena: [phenom-somatic-and-ayurvedic-wellbeing, phenom-human-psyche-and-suffering]
+    stratumScope: oligo_stratum
+    targetStrata: [biological_ecological, psychological_conscious]
+    blindStrata: [micro_kinship_family, meso_community_convivial, mega_civilizational_global, planetary_biosphere]
+    epistemicStances: [explain_cause, classify_describe, optimize_control]
+    producedByOrigin: ["Modern clinical epidemiology", "Kraepelin", "NLM MeSH / ICD clinical taxonomies"]
+    lexicalDialectName: Diagnostic Pathology, Neurochemistry & Randomized Clinical Endpoint DSL
+    coreMechanisms: Pathogen/lesion localization, receptor pharmacology, randomized controlled trials, and standardized diagnostic criteria.
+    problemsSolved: Acute trauma, emergency intervention, infectious disease, and population-scale biomedical classification via 1,479+ NLM MeSH health descriptors.
+    scopeBoundaries: Tends toward pharmacological/symptom-level reductionism when family, work stress, diet ecology, or cultural alienation drive chronic suffering.
+    calibrationMechanism: Randomized clinical trials, adverse event pharmacovigilance, and relapse endpoints.
+    kullupamaMinimumDistinction: Verified diagnostic rule-out of acute physiological/neurological pathology before purely interpretive care.
+    stackLayer: layer_4_siloed_dsl
+    externalRegistryUris:
+      - "http://id.nlm.nih.gov/mesh/D008603"
+      - "https://openalex.org/domains/4"
+      - "https://openalex.org/subfields/2738"
+      - "http://www.iskoi.org/ilc/2/class/vm"
+      - "http://www.iskoi.org/ilc/2/class/vn"
+    canonicalSources: ["NLM MeSH RDF (F Psychiatry / N Health Care)"]
+    description: Standardized biomedical and psychiatric health tradition providing deep clinical nomenclature complementary to Ayurvedic ecology.
+
+  - id: kt-systems-thinking
+    scale: discipline
+    aboutPhenomena: [phenom-epistemic-classification-and-truth, phenom-laminated-human-stress-and-flourishing]
+    stratumScope: inter_stratum_interaction
+    targetStrata: [formal_structural, physical_cosmological, biological_ecological, psychological_conscious, micro_kinship_family, meso_community_convivial, macro_society_institutional, mega_civilizational_global, planetary_biosphere, meta_epistemic_reflective]
+    blindStrata: []
+    epistemicStances: [explain_cause, interpret_meaning, predict_simulate]
+    producedByOrigin: ["Ludwig von Bertalanffy", "W. Ross Ashby", "Donella Meadows", "Niklas Luhmann", "Stafford Beer"]
+    lexicalDialectName: Boundary-Distinction, Feedback, Stock-Flow, Emergence & Viability Lexicon
+    coreMechanisms: Traces non-linear feedback loops, delays, emergent whole properties, observer distinctions (Luhmann), and cross-scale Panarchy dynamics.
+    problemsSolved: Bridges disconnected silos across laminated strata while exposing why global standards completely omitted 'systems thinking' (0 hits across OpenAlex/ILC2/MSC2020/ISCED-F).
+    scopeBoundaries: Risk of 'systems-washing' heaps or passive tools as living systems if Bhaskar/Cynefin distinctions are ignored.
+    calibrationMechanism: Empirical intervention surprise, policy resistance, and open spiral discrepancy against causal pushback.
+    kullupamaMinimumDistinction: Naming observer boundary, feedback polarity, and non-linear threshold before prescribing intervention.
+    stackLayer: layer_5_transdisciplinary_synthesis
+    externalRegistryUris:
+      - "http://www.iskoi.org/ilc/2/class/awad"
+      - "https://www.wikidata.org/wiki/Q1340474"
+      - "https://www.wikidata.org/wiki/Q2167061"
+      - "https://www.wikidata.org/wiki/Q598451"
+      - "http://www.ontologyportal.org/SUMO.owl#Process"
+    canonicalSources: ["Meadows — Thinking in Systems (2008)", "Wikidata Q1340474 & Q598451", "ILC2 awad"]
+    description: Integrative systems science tradition closing the 0/0/0/0 blindspot observed across generalist bibliometric and SKOS trees.
+
+  - id: kt-knowledge-organization-science
+    scale: discipline
+    aboutPhenomena: [phenom-epistemic-classification-and-truth, phenom-laminated-human-stress-and-flourishing]
+    stratumScope: inter_stratum_interaction
+    targetStrata: [formal_structural, physical_cosmological, biological_ecological, psychological_conscious, micro_kinship_family, meso_community_convivial, macro_society_institutional, mega_civilizational_global, planetary_biosphere, meta_epistemic_reflective]
+    blindStrata: []
+    epistemicStances: [formalize_axiom, classify_describe, interpret_meaning]
+    producedByOrigin: ["S.R. Ranganathan (PMEST, 1933)", "Claudio Gnoli (ILC2)", "Barry Smith (BFO 2020)", "Nicola Guarino (DOLCE)"]
+    lexicalDialectName: Ontological & Faceted Semantics (Continuant/Occurrent/Facet/SKOS/OWL)
+    coreMechanisms: Stratifies reality into emergent phenomena, types concepts orthogonally by role/process/observer-claim, and validates graph invariants.
+    problemsSolved: Prevents conceptual drift across incompatible fields and turns dispersed documentation into queryable multi-perspective truth.
+    scopeBoundaries: Maps structural meaning and observer distinctions; does not replace empirical observation or dynamic simulation math.
+    calibrationMechanism: Empirical URI resolution checks, cross-standard discrepancy audits, and causal friction from downstream domains.
+    externalRegistryUris:
+      - "http://www.iskoi.org/ilc/2/class/yx"
+      - "http://purl.obolibrary.org/obo/BFO_0000001"
+      - "https://w3id.org/DOLCE/OWL/DOLCEepistemic#Concept"
+      - "http://www.ontologyportal.org/SUMO.owl#Entity"
+      - "http://www.ontologyportal.org/SUMO.owl#Proposition"
+    canonicalSources: ["BFO 2020 (ISO/IEC 21838-2)", "DOLCE (ISO/IEC 21838-3)", "Gnoli — Integrative Levels Classification (ILC2)", "IEEE SUMO"]
+    description: Reflexive discipline studying how all human concepts, phenomena, and ontologies organize cleanly (Stratum 5 / ILC2 'yx').
+
+  - id: kt-decision-and-rationality-studies
+    scale: discipline
+    aboutPhenomena: [phenom-human-decision-and-choice-under-constraints, phenom-human-psyche-and-suffering]
+    stratumScope: inter_stratum_interaction
+    targetStrata: [formal_structural, psychological_conscious, micro_kinship_family, meso_community_convivial, macro_society_institutional]
+    blindStrata: [physical_cosmological, planetary_biosphere]
+    epistemicStances: [explain_cause, interpret_meaning, predict_simulate]
+    producedByOrigin: ["Herbert A. Simon (1955)", "Daniel Kahneman & Amos Tversky", "Everett Rogers (Diffusion of Innovations)", "Gerd Gigerenzer"]
+    lexicalDialectName: Bounded Rationality, Satisficing, Heuristics & Diffusion Adoption Lexicon
+    coreMechanisms: Finite-time search stopping rules (aspiration/satisficing), Bayesian/ecological heuristic cues, and social network adoption curves.
+    problemsSolved: Explains why real human actors and organizations stop at good-enough choices and adopt practices unevenly instead of solving intractable global optima.
+    scopeBoundaries: Empirical heuristics require institutional/resource context so structural scarcity is not misframed as cognitive bias.
+    calibrationMechanism: Empirical decision-stopping telemetry, choice overload collapse, and real-world adoption residuals.
+    kullupamaMinimumDistinction: Aspiration threshold + stopping criterion under finite attention before invoking costly optimization.
+    stackLayer: layer_4_siloed_dsl
+    externalRegistryUris:
+      - "http://zbw.eu/stw/descriptor/19216-3"
+      - "http://zbw.eu/beta/external_identifiers/jel#D8"
+      - "http://zbw.eu/beta/external_identifiers/jel#D83"
+      - "http://msc2020.org/resources/MSC/msc2020/91B06"
+      - "https://openalex.org/fields/18"
+    canonicalSources: ["Herbert Simon — Models of Bounded Rationality", "ZBW STW 19216-3", "ZBW JEL D83"]
+    description: Behavioral and institutional decision science bridging mathematical choice theory with lived cognitive and social bounds.
+
+  - id: kt-operations-research-and-optimization
+    scale: discipline
+    aboutPhenomena: [phenom-human-decision-and-choice-under-constraints, phenom-quantity-and-formal-order]
+    stratumScope: oligo_stratum
+    targetStrata: [formal_structural, macro_society_institutional]
+    blindStrata: [psychological_conscious, micro_kinship_family, planetary_biosphere, meta_epistemic_reflective]
+    epistemicStances: [optimize_control, predict_simulate, formalize_axiom]
+    producedByOrigin: ["George Dantzig", "John von Neumann", "Oskar Morgenstern", "Russell Ackoff (OR critique)"]
+    lexicalDialectName: Linear Programming, Queueing, Game Equilibria & Scheduling DSL
+    coreMechanisms: Constrained convex/combinatorial optimization, minimax/Nash equilibria, and stochastic network queues.
+    problemsSolved: Allocates scarce logistics, transport, timetables, and network capacity cleanly once objective functions and constraints are settled.
+    scopeBoundaries: Blind to framing controversies and messy value conflicts (Russell Ackoff's 'messes' vs well-posed mathematical problems).
+    calibrationMechanism: Constraint infeasibility, Goodhart gaming on scalarized KPIs, and shadow-price distortion.
+    kullupamaMinimumDistinction: Explicit objective function + hard feasibility constraint separation before solver optimization.
+    stackLayer: layer_4_siloed_dsl
+    externalRegistryUris:
+      - "http://zbw.eu/stw/descriptor/15483-0"
+      - "http://zbw.eu/beta/external_identifiers/jel#C7"
+      - "http://msc2020.org/resources/MSC/msc2020/90B10"
+      - "https://openalex.org/subfields/1803"
+    canonicalSources: ["MSC2020 90Bxx / 91Axx", "ZBW STW 15483-0", "ZBW JEL C7"]
+    description: Mathematical optimization and game theory tradition anchored across MSC2020, ZBW STW/JEL, and OpenAlex.
+
+  - id: kt-relational-data-theory
+    scale: sub_discipline
+    parentTradition: kt-mathematical-logic-and-foundations
+    aboutPhenomena: [phenom-quantity-and-formal-order, phenom-epistemic-classification-and-truth]
+    stratumScope: intra_stratum
+    targetStrata: [formal_structural]
+    blindStrata: [physical_cosmological, biological_ecological, psychological_conscious, micro_kinship_family, meso_community_convivial]
+    epistemicStances: [formalize_axiom, classify_describe]
+    producedByOrigin: ["Edgar F. Codd (1970)", "Alfred Tarski (Relation Algebras)", "Chris Date"]
+    lexicalDialectName: Relational Algebra, Tuple Calculus & Functional Normalization DSL
+    coreMechanisms: Set-closed algebraic operators (selection, projection, join, union, difference) over typed n-ary predicates with normal forms.
+    problemsSolved: Decouples logical data invariants from physical storage layout while preventing update anomalies.
+    scopeBoundaries: Expresses fixed schema predicates; non-relational graph traversal and fuzzy hermeneutic ambiguity require complementary lenses.
+    calibrationMechanism: Relational completeness checks, functional dependency proofs, and join-lossless decomposition invariants.
+    kullupamaMinimumDistinction: Physical-logical data independence and closure under algebraic operators.
+    stackLayer: layer_4_siloed_dsl
+    externalRegistryUris:
+      - "https://dl.acm.org/ccs#10002951.10002952.10002953.10002955"
+      - "https://dl.acm.org/ccs#10002951.10002952.10003197.10010822"
+      - "http://msc2020.org/resources/MSC/msc2020/03G15"
+    canonicalSources: ["E.F. Codd (1970)", "ACM CCS 2012", "MSC2020 03G15"]
+    description: Formal computing foundation linking Tarski relation algebras (MSC2020 03G15) and ACM CCS database models.
+
+  - id: kt-world-systems-and-geopolitical-economy
+    scale: discipline
+    aboutPhenomena: [phenom-civilizational-and-geopolitical-order]
+    stratumScope: inter_stratum_interaction
+    targetStrata: [macro_society_institutional, mega_civilizational_global, planetary_biosphere]
+    blindStrata: [micro_kinship_family]
+    epistemicStances: [explain_cause, interpret_meaning]
+    producedByOrigin: ["Fernand Braudel", "Immanuel Wallerstein", "ZBW STW Macro Policy taxonomies"]
+    lexicalDialectName: Longue-Durée Core-Periphery, Trade Regimes & Civilizational Institutions DSL
+    coreMechanisms: Structural core/periphery capital flows, treaty architectures, language standardization, and biosphere resource bounds.
+    problemsSolved: Bridges nation-level policy silos with multi-century civilizational and geopolitical dependencies (Stratum 4d).
+    scopeBoundaries: Can overlook intimate household agency and local convivial micro-mechanisms unless laminated with 4a/4b.
+    calibrationMechanism: Macroeconomic balance-of-payments shocks, migration flows, and ecological carrying-capacity breaches.
+    kullupamaMinimumDistinction: Cross-border core-periphery asymmetry and multi-decade institutional inertia.
+    stackLayer: layer_5_transdisciplinary_synthesis
+    externalRegistryUris:
+      - "http://www.iskoi.org/ilc/2/class/sy"
+      - "http://zbw.eu/stw/descriptor/10012-1"
+      - "https://glottolog.org/resource/languoid/id/sinh1246"
+    canonicalSources: ["ILC2 sy Civilizations", "ZBW STW International Economics", "Glottolog Macroareas"]
+    description: Mega-scale historical-economic lens closing the Stratum 4d phenomenon gap cleanly inside Pure KO.
+
+concepts:
+  - id: concept-arith-base10-division
+    term: Division & Undefined Zero Quotient
+    inTradition: kt-arithmetic
+    aboutPhenomenon: phenom-quantity-and-formal-order
+    dolceEpistemicType: basic_content
+    externalUris: ["http://msc2020.org/resources/MSC/msc2020/11Axx"]
+    definition: Inverse multiplicative partitioning closed over non-zero rationals; undefined when divisor equals additive identity zero.
+    boundaryNote: Forces extension beyond integers to rationals, and fails if divisor approaches zero without limit calculus.
+
+  - id: concept-psy-repression
+    term: Repression / Unconscious Defense
+    inTradition: kt-psychoanalysis
+    aboutPhenomenon: phenom-human-psyche-and-suffering
+    dolceEpistemicType: temporalized_classification
+    externalUris: ["http://www.iskoi.org/ilc/2/class/pj", "https://openalex.org/T11132"]
+    definition: Motivated exclusion of threatening wishes, memories, or grief from conscious symbolization while continuing to exert somatic/behavioral pressure.
+    boundaryNote: Hermeneutic clinical construct inferred through dreams/transference rather than direct psychometric measurement.
+
+  - id: concept-cbt-experiential-avoidance
+    term: Experiential Avoidance & Threat Conditioning
+    inTradition: kt-cbt-psychology
+    aboutPhenomenon: phenom-human-psyche-and-suffering
+    dolceEpistemicType: observation
+    externalUris: ["http://www.iskoi.org/ilc/2/class/po", "https://openalex.org/T10853"]
+    definition: Learned avoidance of anxiety-triggering thoughts or situations that gives immediate short-term relief while reinforcing long-term threat sensitivity.
+    boundaryNote: Tracks observable stimulus-response reinforcement loops; omits deeper biographical meaning unless integrated carefully.
+
+  - id: concept-sati-upadana
+    term: Vedanā -> Taṇhā -> Upādāna (Feeling to Clinging)
+    inTradition: kt-buddhist-sati-psychology
+    aboutPhenomenon: phenom-human-psyche-and-suffering
+    dolceEpistemicType: concept
+    externalUris: ["http://www.iskoi.org/ilc/2/class/pl", "https://openalex.org/T10708"]
+    definition: First-person experiential sequence where hedonic feeling tone triggers reactive grasping or aversion unless intercepted by non-judgmental mindfulness (sati).
+    boundaryNote: Phenomenological praxis concept, not a clinical billing diagnosis or psychometric index.
+
+  - id: concept-psychometrics-latent-trait
+    term: Latent Trait / Z-Score Scaling
+    inTradition: kt-psychometrics
+    aboutPhenomenon: phenom-human-psyche-and-suffering
+    dolceEpistemicType: complex_content
+    externalUris: ["https://openalex.org/T10467"]
+    definition: Statistical factor or normalized distance representing relative test performance across a reference cohort.
+    boundaryNote: Reification risk if scalar rank is mistaken for intrinsic human ability across unstandardized backgrounds.
+
+  - id: concept-sinhala-diglossia
+    term: Spoken vs Literary Diglossia (L/H Registers)
+    inTradition: kt-sinhala-living-sociolinguistics
+    aboutPhenomenon: phenom-human-language-and-diglossia
+    dolceEpistemicType: temporalized_classification
+    externalUris: ["http://www.iskoi.org/ilc/2/class/qv", "https://openalex.org/subfields/1203"]
+    definition: Structural split in Sinhala between formal written subject-verb concord rules (H) and natural everyday conversational grammar (L).
+    boundaryNote: Explains literacy acquisition friction ignored when only classical literary rules are treated as valid language.
+
+  - id: concept-ayurveda-tridosha-agni
+    term: Tridoṣa, Agni & Ṛtucaryā Equilibrium
+    inTradition: kt-ayurveda
+    aboutPhenomenon: phenom-somatic-and-ayurvedic-wellbeing
+    dolceEpistemicType: complex_content
+    externalUris: ["http://www.iskoi.org/ilc/2/class/vmd", "http://id.nlm.nih.gov/mesh/D008515", "https://www.wikidata.org/wiki/Q132325"]
+    definition: Functional biological-ecological homeostatic state coupling constitutional tendencies (Vāta/Pitta/Kapha), digestive metabolism (Agni), and seasonal/climate alignment.
+    boundaryNote: Functional relational DSL, not an atomic biochemical molecular target.
+
+  - id: concept-physh-string-duality
+    term: String / Brane Compactification & Duality
+    inTradition: kt-theoretical-string-physics
+    aboutPhenomenon: phenom-string-and-spacetime-foundations
+    dolceEpistemicType: complex_content
+    externalUris: ["https://doi.org/10.29172/a1083ad2-a154-449d-a9ff-59bf46db1c7f", "http://msc2020.org/resources/MSC/msc2020/81T30"]
+    definition: Mathematical correspondence relating quantized 1-dimensional string/brane excitations across dual geometric spacetimes.
+    boundaryNote: Mathematically rigorous across Calabi-Yau/AdS limits; unverified experimentally at Planck energies.
+
+  - id: concept-systhink-feedback-emergence
+    term: Observer Boundary, Delayed Feedback & Laminated Emergence
+    inTradition: kt-systems-thinking
+    aboutPhenomenon: phenom-epistemic-classification-and-truth
+    dolceEpistemicType: concept
+    externalUris: ["http://www.iskoi.org/ilc/2/class/awad", "https://www.wikidata.org/wiki/Q1340474", "https://www.wikidata.org/wiki/Q598451"]
+    definition: Meta-construct tracking how coupled stocks, delays, observer cuts, and inter-stratum interactions produce macro behavior irreducible to isolated parts.
+    boundaryNote: Heuristic systemic synthesis requiring real domain observables and Bhaskar depth calibration to avoid systems-washing.
+
+  - id: concept-bounded-rationality-satisficing
+    term: Bounded Rationality & Satisficing
+    inTradition: kt-decision-and-rationality-studies
+    aboutPhenomenon: phenom-human-decision-and-choice-under-constraints
+    dolceEpistemicType: concept
+    externalUris: ["http://zbw.eu/stw/descriptor/19216-3", "http://zbw.eu/beta/external_identifiers/jel#D83"]
+    definition: Stopping search upon reaching a good-enough aspiration threshold rather than computing intractable global expected-utility maxima.
+    boundaryNote: Contrast with neoclassical homo economicus; aspiration thresholds adapt dynamically to institutional stress and experience.
+
+  - id: concept-relational-algebra
+    term: Relational Algebra & Codd Closure
+    inTradition: kt-relational-data-theory
+    aboutPhenomenon: phenom-quantity-and-formal-order
+    dolceEpistemicType: basic_content
+    externalUris: ["https://dl.acm.org/ccs#10002951.10002952.10002953.10002955", "http://msc2020.org/resources/MSC/msc2020/03G15"]
+    definition: Closed set-theoretic query algebra (selection, projection, join, union, difference) over typed relations guaranteeing logical data independence.
+    boundaryNote: Captures formal relational structure in ACM CCS & MSC2020; distinct from fuzzy graph traversal.
+
+  - id: concept-innovation-diffusion
+    term: Innovation Diffusion & Social Adoption Curve
+    inTradition: kt-decision-and-rationality-studies
+    aboutPhenomenon: phenom-human-decision-and-choice-under-constraints
+    dolceEpistemicType: temporalized_classification
+    externalUris: ["http://id.nlm.nih.gov/mesh/D004059", "http://zbw.eu/stw/descriptor/18082-3", "https://openalex.org/T12659"]
+    definition: S-curve propagation of ideas, technologies, or norms through heterogeneous social strata mediated by trust networks, compatibility, and institutional friction.
+    boundaryNote: Empirical adoption in MeSH D004059 & STW 18082-3; differs sharply from physical Fickian diffusion despite shared word.
+
+  - id: concept-meadows-leverage-points
+    term: Leverage Points (12-Band System Intervention Hierarchy)
+    inTradition: kt-systems-thinking
+    aboutPhenomenon: phenom-epistemic-classification-and-truth
+    dolceEpistemicType: concept
+    externalUris: ["http://www.iskoi.org/ilc/2/class/awad", "https://www.wikidata.org/wiki/Q1340474"]
+    definition: Donella Meadows' 12 ordered places to intervene in a complex system, spanning shallow parameter tweaks (12-10) up through feedback delays, information flows, rules, goals, and paradigm transcendence (2-1).
+    boundaryNote: Absent from OpenAlex, ILC2, MSC2020, STW, MeSH, and WordNet; curated explicitly in Spine to close systemic-intervention blindspots.
+
+  - id: concept-conditional-causality
+    term: Conditional Causality & Context-Gated Generative Mechanisms
+    inTradition: kt-systems-thinking
+    aboutPhenomenon: phenom-epistemic-classification-and-truth
+    dolceEpistemicType: observation
+    externalUris: ["http://purl.obolibrary.org/obo/BFO_0000015", "http://www.ontologyportal.org/SUMO.owl#Process", "http://www.iskoi.org/ilc/2/class/awad"]
+    definition: Causal production where mechanism X generates tendency Y strictly conditional on enabling laminated context conditions and absence of overriding countervailing mechanisms (Bhaskar stratified causality).
+    boundaryNote: Absent as a phrase across generalist & lexical standards; bridges formal counterfactual/econometric causality with stratified realism.
+
+relations:
+  - id: rel-arith-specializes-math
+    sourceId: kt-arithmetic
+    targetId: kt-mathematics
+    relationKind: specializes
+    sharedPhenomenon: phenom-quantity-and-formal-order
+    rationale: Arithmetic instantiates formal discrete counting and ring operations inside Mathematics (MSC2020 11-XX).
+
+  - id: rel-logic-premise-for-math
+    sourceId: kt-mathematics
+    targetId: kt-mathematical-logic-and-foundations
+    relationKind: depends_on_premise
+    sharedPhenomenon: phenom-quantity-and-formal-order
+    rationale: Formal consistency, set theory, and proof verification underpin rigorous mathematical structures (MSC2020 03-XX).
+
+  - id: rel-newton-depends-on-arith-and-math
+    sourceId: kt-newtonian-mechanics
+    targetId: kt-mathematics
+    relationKind: depends_on_premise
+    differenceAxis: Mathematical calculus formalizes physical differential change
+    rationale: Classical kinematics relies on quantitative rates, vector spaces, and integration.
+
+  - id: rel-repression-vs-avoidance-bridge
+    sourceId: concept-psy-repression
+    targetId: concept-cbt-experiential-avoidance
+    relationKind: same_phenomenon_different_dsl
+    sharedPhenomenon: phenom-human-psyche-and-suffering
+    differenceAxis: Unconscious hermeneutic defense vs behavioral conditioning loop
+    rationale: Both describe turning away from painful psychic material while inadvertently amplifying downstream distress.
+
+  - id: rel-avoidance-vs-upadana-bridge
+    sourceId: concept-cbt-experiential-avoidance
+    targetId: concept-sati-upadana
+    relationKind: same_phenomenon_different_dsl
+    sharedPhenomenon: phenom-human-psyche-and-suffering
+    differenceAxis: Behavioral exposure protocol vs first-person contemplative observation of craving/aversion
+    rationale: Both diagnose reactive flight from unpleasant feeling tone as the mechanism sustaining suffering.
+
+  - id: rel-psychoanalysis-contrasts-psychometrics
+    sourceId: kt-psychoanalysis
+    targetId: kt-psychometrics
+    relationKind: contrasts_with
+    sharedPhenomenon: phenom-human-psyche-and-suffering
+    differenceAxis: Singular historical meaning vs population scalar ranking
+    rationale: Depth interpretation insists on irreducible personal history, whereas psychometrics normalizes cohorts into ordinal statistics.
+
+  - id: rel-diglossia-critiques-prescriptive
+    sourceId: kt-sinhala-living-sociolinguistics
+    targetId: kt-sinhala-prescriptive-grammar
+    relationKind: critiques_refutes
+    sharedPhenomenon: phenom-human-language-and-diglossia
+    differenceAxis: Living spoken diglossia vs classical written normativity
+    rationale: Descriptive sociolinguistics demonstrates that treating only classical written concord as real Sinhala erases spoken native competence.
+
+  - id: rel-ayurveda-vs-allopathic-health
+    sourceId: kt-ayurveda
+    targetId: kt-allopathic-biomedical-psychiatry
+    relationKind: same_phenomenon_different_dsl
+    sharedPhenomenon: phenom-somatic-and-ayurvedic-wellbeing
+    differenceAxis: Constitutional/ecological/seasonal rhythm (Inter-Stratum) vs localized lesion/neurochemical pathology (Oligo-Stratum)
+    rationale: Both address human somatic and mental illness/vitality while prioritizing mutually complementary laminated strata.
+
+  - id: rel-string-extends-newtonian
+    sourceId: kt-theoretical-string-physics
+    targetId: kt-newtonian-mechanics
+    relationKind: develops_extends
+    differenceAxis: Classical macroscopic spacetime vs quantized relativistic branes & topological dualities
+    rationale: Extends physical dynamics past Newtonian speed/scale boundaries using advanced topology and quantum field theory.
+
+  - id: rel-systems-thinking-bounds-ko
+    sourceId: kt-systems-thinking
+    targetId: kt-knowledge-organization-science
+    relationKind: bounds_domain
+    sharedPhenomenon: phenom-epistemic-classification-and-truth
+    differenceAxis: Dynamic open calibration & observer distinction vs static taxonomy carving
+    rationale: Prevents KO from hardening into closed self-referential dogma (Semiotic Trap) by insisting on feedback and real-world pushback.
+
+  - id: rel-satisficing-contrasts-optimization
+    sourceId: kt-decision-and-rationality-studies
+    targetId: kt-operations-research-and-optimization
+    relationKind: contrasts_with
+    sharedPhenomenon: phenom-human-decision-and-choice-under-constraints
+    differenceAxis: Finite cognitive aspiration satisficing (Inter-Stratum) vs closed mathematical optimum (Oligo-Stratum)
+    rationale: Bounded rationality models human/institutional decision stopping under ignorance and overload, whereas OR computes ideal optima given clean fixed objectives.
+
+  - id: rel-relational-algebra-depends-logic
+    sourceId: kt-relational-data-theory
+    targetId: kt-mathematical-logic-and-foundations
+    relationKind: depends_on_premise
+    sharedPhenomenon: phenom-quantity-and-formal-order
+    differenceAxis: Typed tuple calculus vs pure predicate deduction
+    rationale: Codd's relational algebra operationalizes first-order predicate logic and Tarski relation algebras inside computational storage.

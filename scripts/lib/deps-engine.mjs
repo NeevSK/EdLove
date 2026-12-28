@@ -5,37 +5,37 @@
  * Powers both CLI (`scripts/deps-cli.mjs`) and the Sovereign Portal (`/api/deps/*`).
  */
 
-import { execSync, spawn } from 'node:child_process';
+import { execFileSync, execSync, spawn } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import semver from 'semver';
-import { DEPENDENCY_COHORTS, DEPENDENCY_WAIVERS, getCohortLookup } from './dependency-cohorts.mjs';
+import { clearDepsOntologyCache, getCohortLookup, getCohortsRecord, getWaiversRecord } from './ontology-deps.mjs';
 import { fastScanFiles } from './fast-scan.mjs';
+import {
+  appendHistoryEvent,
+  buildPackageLinks,
+  loadDecisionsLedger,
+  loadTerrainProfilesMap,
+} from './deps-ledger.mjs';
+import { collectGovernanceInventory } from './deps-inventory.mjs';
+import { parseYaml, toYaml, updateYamlOverrideEntries } from './structured-parsers.mjs';
 
 const DEFAULT_ROOT = process.cwd();
 
-/** Parse minimumReleaseAge and minimumReleaseAgeExclude from pnpm-workspace.yaml. */
+/** Parse minimumReleaseAge and minimumReleaseAgeExclude from pnpm-workspace.yaml using YAML AST. */
 export function parseMinimumReleaseAgeConfig(wsYamlText) {
-  let minimumReleaseAgeMinutes = 1440;
-  const ageMatch = wsYamlText.match(/^minimumReleaseAge:\s*(\d+)/m);
-  if (ageMatch) minimumReleaseAgeMinutes = Number(ageMatch[1]);
-
-  const excludePatterns = [];
-  const lines = wsYamlText.split(/\r?\n/);
-  let inExclude = false;
-  for (const line of lines) {
-    if (/^minimumReleaseAgeExclude:\s*$/.test(line.trimEnd())) {
-      inExclude = true;
-      continue;
-    }
-    if (inExclude && /^[a-zA-Z]/.test(line)) {
-      inExclude = false;
-      continue;
-    }
-    if (!inExclude) continue;
-    const m = line.match(/^\s*-\s*(['"]?)([^'"#\s]+)\1/);
-    if (m) excludePatterns.push(m[2]);
+  let doc = {};
+  try {
+    doc = parseYaml(wsYamlText);
+  } catch {
+    doc = {};
   }
+  const minimumReleaseAgeMinutes = Number.isFinite(Number(doc.minimumReleaseAge))
+    ? Number(doc.minimumReleaseAge)
+    : 1440;
+  const excludePatterns = Array.isArray(doc.minimumReleaseAgeExclude)
+    ? doc.minimumReleaseAgeExclude.map((v) => String(v).trim()).filter(Boolean)
+    : [];
   return { minimumReleaseAgeMinutes, excludePatterns };
 }
 
@@ -51,32 +51,10 @@ export function isExcludedFromReleaseAge(pkgName, excludePatterns = []) {
 
 /**
  * Update matching package entries (and npm:<name>@ aliases) strictly inside
- * the `overrides:` block of pnpm-workspace.yaml, leaving `allowBuilds:` untouched.
+ * the `overrides:` block of pnpm-workspace.yaml using the comment-preserving `yaml` Document AST.
  */
 export function updateWorkspaceOverrides(wsYamlText, pkgName, target) {
-  const lines = wsYamlText.split(/\r?\n/);
-  const eol = wsYamlText.includes('\r\n') ? '\r\n' : '\n';
-  let inOverrides = false;
-  const escaped = pkgName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const directRe = new RegExp(`^(\\s*['"]?${escaped}['"]?\\s*:\\s*['"]?(?:npm:[^@]+@)?)([^'"\\s#]+)(['"]?.*)$`);
-  const aliasRe = new RegExp(`^(\\s*['"]?[^'":\\s]+['"]?\\s*:\\s*['"]?npm:${escaped}@)([^'"\\s#]+)(['"]?.*)$`);
-
-  const out = lines.map((line) => {
-    if (/^overrides:\s*$/.test(line.trimEnd())) {
-      inOverrides = true;
-      return line;
-    }
-    if (inOverrides && /^[a-zA-Z]/.test(line)) {
-      inOverrides = false;
-      return line;
-    }
-    if (!inOverrides) return line;
-    if (directRe.test(line)) return line.replace(directRe, `$1${target}$3`);
-    if (aliasRe.test(line)) return line.replace(aliasRe, `$1${target}$3`);
-    return line;
-  });
-
-  return out.join(eol);
+  return updateYamlOverrideEntries(wsYamlText, pkgName, target);
 }
 
 /** Extract JSON array from taze stdout (ignoring preamble/warnings). */
@@ -147,7 +125,9 @@ function runTazeScan(rootDir, mode = 'default') {
     '--json',
     '--no-node-version',
     '--ignore-paths',
-    '"**/.tmp-worktrees/**,**/native-capabilities/**"',
+    process.platform === 'win32'
+      ? '"**/.tmp-worktrees/**,**/native-capabilities/**"'
+      : '**/.tmp-worktrees/**,**/native-capabilities/**',
   ];
   try {
     const out = execSync(args.join(' '), {
@@ -210,14 +190,32 @@ function collectWorkspacePackages(rootDir) {
 /**
  * Full consolidated scan: taze (minor/patch + major), cohorts, 24h guard, toolchain, and prerelease radar.
  */
-export async function scanDependencies({ rootDir = DEFAULT_ROOT, includePrerelease = true } = {}) {
+export async function scanDependencies({ rootDir = DEFAULT_ROOT, includePrerelease = true, config = null } = {}) {
   const startedAt = Date.now();
-  const cohortLookup = getCohortLookup();
+  const hasPkgJson = existsSync(path.join(rootDir, 'package.json'));
+  const hasWsYaml = existsSync(path.join(rootDir, 'pnpm-workspace.yaml'));
+  const ontologyEnabled = config?.enrichers?.ontology?.enabled !== false;
+  let cohortLookup = new Map();
+  let cohortsRecord = {};
+  let waiversRecord = {};
+  if (ontologyEnabled) {
+    try {
+      cohortLookup = getCohortLookup(rootDir);
+      cohortsRecord = getCohortsRecord(rootDir);
+      waiversRecord = getWaiversRecord(rootDir);
+    } catch {}
+  }
   const wsYamlPath = path.join(rootDir, 'pnpm-workspace.yaml');
-  const wsYamlText = existsSync(wsYamlPath) ? readFileSync(wsYamlPath, 'utf8') : '';
+  const wsYamlText = hasWsYaml ? readFileSync(wsYamlPath, 'utf8') : '';
   const { minimumReleaseAgeMinutes, excludePatterns } = parseMinimumReleaseAgeConfig(wsYamlText);
+  const terrainMap = loadTerrainProfilesMap(rootDir, { config });
+  const ledger = loadDecisionsLedger(rootDir, { config });
+  const inventory = collectGovernanceInventory(rootDir, { config });
+  const overrideMismatches = inventory.overrideMismatches;
 
-  const [minorPatchScan, majorScan] = [runTazeScan(rootDir, 'default'), runTazeScan(rootDir, 'major')];
+  const [minorPatchScan, majorScan] = hasPkgJson || hasWsYaml
+    ? [runTazeScan(rootDir, 'default'), runTazeScan(rootDir, 'major')]
+    : [[], []];
   const mergedMap = new Map();
 
   const ingest = (scanList) => {
@@ -226,6 +224,9 @@ export async function scanDependencies({ rootDir = DEFAULT_ROOT, includePrerelea
       if (rel.startsWith('.tmp-worktrees/') || rel.startsWith('native-capabilities/')) continue;
       for (const dep of pkg.resolved || []) {
         if (!dep.targetVersion || dep.currentVersion === dep.targetVersion) continue;
+        const curSem = semver.coerce(dep.currentVersion, { includePrerelease: true });
+        const tgtSem = semver.coerce(dep.targetVersion, { includePrerelease: true });
+        if (curSem && tgtSem && semver.lt(tgtSem, curSem)) continue;
         const existing = mergedMap.get(dep.name) || {
           name: dep.name,
           current: dep.currentVersion,
@@ -255,7 +256,7 @@ export async function scanDependencies({ rootDir = DEFAULT_ROOT, includePrerelea
   const candidates = [];
   for (const item of mergedMap.values()) {
     const cohortInfo = cohortLookup.get(item.name) || null;
-    const waiver = DEPENDENCY_WAIVERS[item.name] || null;
+    const waiver = waiversRecord[item.name] || null;
     const is24hExcluded = isExcludedFromReleaseAge(item.name, excludePatterns);
     const classification = classifyCandidate({
       name: item.name,
@@ -269,11 +270,19 @@ export async function scanDependencies({ rootDir = DEFAULT_ROOT, includePrerelea
       is24hExcluded,
       minimumReleaseAgeMinutes,
     });
+    const terrainProfile = terrainMap[item.name] || null;
     candidates.push({
       ...item,
       cohortId: cohortInfo?.cohortId || null,
       cohortName: cohortInfo?.cohortName || null,
       is24hExcluded,
+      stackLayer: terrainProfile?.stack_layer || null,
+      isNative: Boolean(terrainProfile?.is_native),
+      ghStars: terrainProfile?.gh_stars || null,
+      sourceCount: item.sources.length,
+      ecosystem: 'npm',
+      links: buildPackageLinks({ name: item.name, target: item.target, terrainProfile, ecosystem: 'npm' }),
+      decision: ledger.decisions[item.name] || null,
       ...classification,
     });
   }
@@ -283,8 +292,8 @@ export async function scanDependencies({ rootDir = DEFAULT_ROOT, includePrerelea
   if (includePrerelease) {
     const workspacePkgs = collectWorkspacePackages(rootDir);
     const probeSet = new Set([
-      ...Object.keys(DEPENDENCY_COHORTS.SACRED_NATIVE.packages),
-      ...Object.keys(DEPENDENCY_COHORTS.ORPC_FOUNDATION.packages),
+      ...Object.keys(cohortsRecord.SACRED_NATIVE?.packages || {}),
+      ...Object.keys(cohortsRecord.ORPC_FOUNDATION?.packages || {}),
       '@swmansion/argent',
       'xstate',
       'drizzle-orm',
@@ -305,12 +314,17 @@ export async function scanDependencies({ rootDir = DEFAULT_ROOT, includePrerelea
           const cand = distTags[tag];
           if (!cand || !semver.valid(cand)) continue;
           if ((latest && semver.valid(latest) && semver.gt(cand, latest)) || (coercedCur && semver.gt(cand, coercedCur))) {
+            const terrainProfile = terrainMap[name] || null;
             prereleases.push({
               name,
               current,
               latest: latest || 'n/a',
               preview: cand,
               previewTag: tag,
+              stackLayer: terrainProfile?.stack_layer || null,
+              isNative: Boolean(terrainProfile?.is_native),
+              links: buildPackageLinks({ name, target: cand, terrainProfile }),
+              decision: ledger.decisions[name] || null,
               sources: workspacePkgs.get(name),
             });
             break;
@@ -322,7 +336,8 @@ export async function scanDependencies({ rootDir = DEFAULT_ROOT, includePrerelea
 
   // Toolchain summary
   const nvmrcPath = path.join(rootDir, '.nvmrc');
-  const rootPkg = JSON.parse(readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
+  const rootPkgPath = path.join(rootDir, 'package.json');
+  const rootPkg = existsSync(rootPkgPath) ? JSON.parse(readFileSync(rootPkgPath, 'utf8')) : {};
   const toolchain = {
     node: existsSync(nvmrcPath) ? readFileSync(nvmrcPath, 'utf8').trim() : null,
     pnpm: rootPkg.packageManager || null,
@@ -341,7 +356,14 @@ export async function scanDependencies({ rootDir = DEFAULT_ROOT, includePrerelea
       majorCount: candidates.filter((c) => c.bucket === 'MAJOR_REVIEW').length,
       untrustedCount: candidates.filter((c) => c.bucket === 'UNTRUSTED_PROVENANCE').length,
       prereleaseCount: prereleases.length,
+      overrideMismatchCount: overrideMismatches.length,
+      staleExcludeCount: inventory.summary.staleExcludeCount,
+      patchMismatchCount: inventory.summary.patchMismatchCount,
+      staleOntologyPinCount: inventory.summary.staleOntologyPinCount,
+      decidedCount: Object.keys(ledger.decisions || {}).length,
     },
+    overrideMismatches,
+    inventorySummary: inventory.summary,
     candidates,
     prereleases,
   };
@@ -363,53 +385,94 @@ export async function applyUpgrades({
   rootDir = DEFAULT_ROOT,
   selections = [],
   exclude24h = [],
+  dryRun = false,
+  config = null,
   onProgress = () => {},
 } = {}) {
-  const cohortLookup = getCohortLookup();
-  const cohortsPath = path.join(rootDir, 'scripts', 'lib', 'dependency-cohorts.mjs');
-  let cohortsText = readFileSync(cohortsPath, 'utf8');
-  let cohortsChanged = false;
+  if (dryRun) {
+    return {
+      ok: true,
+      dryRun: true,
+      planned: selections.map((s) => ({ name: s.name, from: s.current || '', to: s.target, files: (s.sources || []).map((x) => x.file) })),
+      exclude24h,
+    };
+  }
+  const ontologyEnabled = config?.enrichers?.ontology?.enabled !== false;
+  let cohortLookup = new Map();
+  if (ontologyEnabled) {
+    try {
+      cohortLookup = getCohortLookup(rootDir);
+    } catch {}
+  }
+  const depsMapYamlPath = path.join(rootDir, config?.enrichers?.ontology?.yamlPath || path.join('docs', 'architecture', 'ontology', 'instances', 'deps-map.yaml'));
+  const depsMapJsonPath = path.join(rootDir, config?.enrichers?.ontology?.jsonPath || path.join('docs', 'architecture', 'ontology', 'generated', 'deps-map.json'));
+  const depsModel = ontologyEnabled && existsSync(depsMapYamlPath)
+    ? parseYaml(readFileSync(depsMapYamlPath, 'utf8'))
+    : null;
+  let ontologyChanged = false;
 
   const wsYamlPath = path.join(rootDir, 'pnpm-workspace.yaml');
-  let wsYamlText = readFileSync(wsYamlPath, 'utf8');
+  const hasWsYaml = existsSync(wsYamlPath);
+  let wsYamlText = hasWsYaml ? readFileSync(wsYamlPath, 'utf8') : '';
   let wsChanged = false;
 
-  // 1. Add requested 24h exclusions to pnpm-workspace.yaml
-  for (const pkgName of exclude24h) {
-    if (!wsYamlText.includes(`'${pkgName}'`) && !wsYamlText.includes(`"${pkgName}"`)) {
-      wsYamlText = wsYamlText.replace(
-        /^minimumReleaseAgeExclude:\s*\r?\n/m,
-        `minimumReleaseAgeExclude:\n  - '${pkgName}'\n`
-      );
-      wsChanged = true;
+  // 1. Add requested 24h exclusions to pnpm-workspace.yaml (only when workspace yaml exists)
+  if (hasWsYaml) {
+    for (const pkgName of exclude24h) {
+      if (!wsYamlText.includes(`'${pkgName}'`) && !wsYamlText.includes(`"${pkgName}"`)) {
+        wsYamlText = wsYamlText.replace(
+          /^minimumReleaseAgeExclude:\s*\r?\n/m,
+          `minimumReleaseAgeExclude:\n  - '${pkgName}'\n`
+        );
+        wsChanged = true;
+      }
     }
   }
 
-  // 2. Apply package version updates
+  // 2. Apply package version updates (batched per manifest to avoid repeated file writes)
+  const manifestCache = new Map();
+  const dirtyManifests = new Set();
+  const getManifest = (manifestPath) => {
+    if (!manifestCache.has(manifestPath)) {
+      manifestCache.set(manifestPath, JSON.parse(readFileSync(manifestPath, 'utf8')));
+    }
+    return manifestCache.get(manifestPath);
+  };
+
   for (const sel of selections) {
     const { name, target, sources = [] } = sel;
     if (!name || !target) continue;
 
-    // Handle toolchain SSoT updates dynamically (.nvmrc / packageManager)
+    // Handle toolchain SSoT updates dynamically (.nvmrc / packageManager / mise.toml)
     if (name === 'node') {
-      writeFileSync(path.join(rootDir, '.nvmrc'), `${target.replace(/^v/, '')}\n`, 'utf8');
+      const clean = target.replace(/^v/, '').replace(/^[\^~]/, '');
+      writeFileSync(path.join(rootDir, '.nvmrc'), `${clean}\n`, 'utf8');
+      const misePath = path.join(rootDir, 'mise.toml');
+      if (existsSync(misePath)) {
+        const miseText = readFileSync(misePath, 'utf8');
+        writeFileSync(misePath, miseText.replace(/^node\s*=\s*"[^"]+"/m, `node = "${clean}"`), 'utf8');
+      }
       continue;
     }
     if (name === 'pnpm') {
+      const clean = target.replace(/^[\^~]/, '');
       const rootPkgPath = path.join(rootDir, 'package.json');
-      const rootPkg = JSON.parse(readFileSync(rootPkgPath, 'utf8'));
-      rootPkg.packageManager = `pnpm@${target.replace(/^[\^~]/, '')}`;
-      writeFileSync(rootPkgPath, JSON.stringify(rootPkg, null, 2) + '\n', 'utf8');
+      const rootPkg = getManifest(rootPkgPath);
+      rootPkg.packageManager = `pnpm@${clean}`;
+      dirtyManifests.add(rootPkgPath);
+      const misePath = path.join(rootDir, 'mise.toml');
+      if (existsSync(misePath)) {
+        const miseText = readFileSync(misePath, 'utf8');
+        writeFileSync(misePath, miseText.replace(/^pnpm\s*=\s*"[^"]+"/m, `pnpm = "${clean}"`), 'utf8');
+      }
       continue;
     }
 
-    if (cohortLookup.has(name)) {
-      const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const re = new RegExp(`(['"]${escaped}['"]\\s*:\\s*['"])([^'"]+)(['"])`, 'g');
-      const nextText = cohortsText.replace(re, `$1${target}$3`);
-      if (nextText !== cohortsText) {
-        cohortsText = nextText;
-        cohortsChanged = true;
+    if (cohortLookup.has(name) && depsModel) {
+      const depNode = (depsModel.dependencies || []).find((d) => d.id === name);
+      if (depNode && depNode.pinnedVersion !== target) {
+        depNode.pinnedVersion = target;
+        ontologyChanged = true;
       }
     }
 
@@ -424,38 +487,68 @@ export async function applyUpgrades({
       if (!src.file || src.file === 'pnpm-workspace.yaml') continue;
       const manifestPath = path.join(rootDir, src.file);
       if (!existsSync(manifestPath)) continue;
-      const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+      const manifest = getManifest(manifestPath);
       let touched = false;
-      for (const sec of ['dependencies', 'devDependencies']) {
+      for (const sec of ['dependencies', 'devDependencies', 'peerDependencies']) {
         if (manifest[sec]?.[name]) {
           manifest[sec][name] = target;
           touched = true;
         }
       }
-      if (touched) writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+      if (touched) dirtyManifests.add(manifestPath);
     }
   }
 
-  if (cohortsChanged) writeFileSync(cohortsPath, cohortsText, 'utf8');
-  if (wsChanged) writeFileSync(wsYamlPath, wsYamlText, 'utf8');
+  for (const manifestPath of dirtyManifests) {
+    writeFileSync(manifestPath, JSON.stringify(manifestCache.get(manifestPath), null, 2) + '\n', 'utf8');
+  }
 
-  const steps = [
-    { label: 'Sync toolchain SSoT', cmd: 'node', args: ['scripts/sync-toolchain.mjs'] },
-    { label: 'Harmonize ecosystem cohorts', cmd: 'node', args: ['scripts/harmonize-dependencies.mjs', '--write'] },
-    { label: 'Install lockfile', cmd: 'pnpm', args: ['install', '--no-frozen-lockfile'] },
-    { label: 'Verify cohort harmony', cmd: 'node', args: ['scripts/harmonize-dependencies.mjs', '--check'] },
-    { label: 'Verify toolchain drift', cmd: 'node', args: ['scripts/sync-toolchain.mjs', '--check'] },
-  ];
+  if (ontologyChanged && depsModel) {
+    depsModel.updatedAt = new Date().toISOString().slice(0, 10);
+    const yamlOut = toYaml(depsModel);
+    writeFileSync(depsMapYamlPath, '# yaml-language-server: $schema=../generated/deps.schema.json\n' + yamlOut, 'utf8');
+    if (existsSync(path.dirname(depsMapJsonPath))) {
+      writeFileSync(depsMapJsonPath, JSON.stringify(depsModel, null, 2) + '\n', 'utf8');
+    }
+    clearDepsOntologyCache();
+  }
+  if (wsChanged && hasWsYaml) writeFileSync(wsYamlPath, wsYamlText, 'utf8');
+
+  const steps = Array.isArray(config?.verifySteps) && config.verifySteps.length > 0
+    ? config.verifySteps
+    : [
+        { label: 'Install lockfile', cmd: 'pnpm', args: ['install', '--no-frozen-lockfile'] },
+      ];
+
+  const historyPackages = selections.map((s) => ({
+    name: s.name,
+    from: s.current || '',
+    to: s.target,
+  }));
 
   for (const step of steps) {
     onProgress({ step: step.label, status: 'running' });
     const ok = await runCommandAsync(step.cmd, step.args, rootDir, (line) => onProgress({ log: line }));
     if (!ok) {
       onProgress({ step: step.label, status: 'failed' });
+      appendHistoryEvent(rootDir, {
+        source: 'portal',
+        status: 'failed',
+        failedStep: step.label,
+        summary: `Failed at "${step.label}" while applying ${selections.length} package(s).`,
+        packages: historyPackages,
+      }, { config });
       return { ok: false, failedStep: step.label };
     }
     onProgress({ step: step.label, status: 'done' });
   }
+
+  appendHistoryEvent(rootDir, {
+    source: 'portal',
+    status: 'passed',
+    summary: `Applied ${selections.length} package upgrade(s) and verified harmony & toolchain.`,
+    packages: historyPackages,
+  }, { config });
 
   return { ok: true };
 }

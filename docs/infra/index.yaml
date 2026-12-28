@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=https://json-schema.org/draft/2020-12/schema
+version: "3.1.0"
+updatedAt: "2026-12-14"
+description: >
+  Modular, 4-level, override-first infrastructure registry for Gurudevi.
+  Standard defaults (~90%) remain compact key-values; only load-bearing or
+  non-default settings (~10%) carry ADR fields (intent, rationale, tradeoffs, impactIfChanged).
+
+ontology:
+  summary: "Four-layer separation of runtime substrate, secret values, non-secret topology/ADRs, and drift verification."
+  layers:
+    - name: substrate
+      owns: "Live runtime execution & data (Supabase SG, Render API, Cloudflare Pages, PowerSync, Google OAuth, WSL Postgres)."
+      sourceOfTruth: "Provider platforms + database state"
+    - name: secretStore
+      owns: "Encrypted credential values (DATABASE_URL, API keys, tokens) across dev/dev_personal/stg/prd."
+      sourceOfTruth: "Doppler (gurudevi-mobile)"
+    - name: registry
+      owns: "Non-secret topology, locations, manualSteps, provenance, and ADR rationale (intent, tradeoffs, impactIfChanged)."
+      sourceOfTruth: "docs/infra/index.yaml + docs/infra/tools/*.yaml"
+    - name: verification
+      owns: "Empirical drift, PII/secret-leakage, and provenance-freshness checks."
+      sourceOfTruth: "scripts/infra-doctor.mjs (pnpm run infra:doctor)"
+
+conventions:
+  levels:
+    - "Level 1 (architecture.decisions in index.yaml): Cross-tool ADRs."
+    - "Level 2 (tools/<name>.yaml): Tool baseline configuration (~90% defaults), locations, guidance, commands."
+    - "Level 3 (subsystems.<part>): Distinct sub-components where a tool has specialized surfaces."
+    - "Level 4 (criticalConfigs[]): Load-bearing / non-default overrides (~10%) with intent, rationale, impactIfChanged."
+  rules:
+    - "Never store plaintext secrets or personal email addresses in YAML; use generic ownerHint strings and store secrets only in Doppler."
+    - "Read only the specific docs/infra/tools/<tool>.yaml file needed for a task (progressive disclosure)."
+    - "Every tool file must include provenance (verifiedAt, verifiedBy, evidence) so stale entries are obvious."
+
+cutoverSmokeTest:
+  - "1. API health: GET https://sanctuary-api-tpj7.onrender.com/health/ready -> {\"status\":\"ready\",\"service\":\"sanctuary-api\"}"
+  - "2. Auth flow: Test Google OAuth + email sign-in on web/mobile against ciuxikhybuglejyxwrec."
+  - "3. Data flow: Complete one authenticated read/write roundtrip before retiring qzoawolfkuwiuyaoiybz."
+
+backupArchive:
+  note: "Copy gurudevi_mumbai_aligned.dump from Antigravity scratch/ to permanent personal backup storage before deleting qzoawolfkuwiuyaoiybz."
+
+quickQueries:
+  checkDrift: node scripts/infra-doctor.mjs
+  allManualSteps: 'yq ''.. | select(has("manualSteps")) | .manualSteps[]'' (Get-ChildItem docs/infra/tools/*.yaml)'
+  allCriticalConfigs: 'yq ''.. | select(has("criticalConfigs")) | .criticalConfigs[] | .key'' (Get-ChildItem docs/infra/tools/*.yaml)'
+  allProvenance: 'yq ''{.tool: .provenance}'' (Get-ChildItem docs/infra/tools/*.yaml)'
+
+toolFiles:
+  - docs/infra/tools/supabase.yaml
+  - docs/infra/tools/render.yaml
+  - docs/infra/tools/doppler.yaml
+  - docs/infra/tools/wsl-postgres.yaml
+  - docs/infra/tools/cloudflare.yaml
+  - docs/infra/tools/powersync.yaml
+  - docs/infra/tools/google-oauth.yaml
+
+# ==============================================================================
+# LEVEL 1: Architecture & Cross-Tool Decisions
+# ==============================================================================
+architecture:
+  decisions:
+    - id: adr-hosting-singapore-co-location
+      title: Co-locate Render Free (singapore) with Supabase Free (ap-southeast-1)
+      intent: Eliminate cross-region API<->DB latency while maintaining a hard $0/month ceiling with zero card risk.
+      rationale: >
+        Render Free Web Services renew 750 instance hours/month indefinitely with no card
+        required and hard-sleep at limits. GCP Cloud Run Mumbai (asia-south1) has a generous
+        Always Free tier, but requires a card on file without an automatic hard $0 cutoff.
+        Moving Supabase from Mumbai (ap-south-1) to Singapore (ap-southeast-1) removes the
+        ~60-80ms cross-region DB hop while keeping both services at $0.
+      tradeoffs:
+        - Render Free spins down after 15 min inactivity (~50s cold start) unless kept warm.
+        - Supabase Free allows max 2 active projects; retired Mumbai project (qzoawolfkuwiuyaoiybz) must be paused/deleted after soak.
+
+    - id: adr-secrets-vs-topology-split
+      title: Separate secret values (Doppler) from topology & ADR metadata (YAML Registry)
+      intent: Prevent secret leakage in Git while giving humans and coding agents a single queryable SSOT.
+      rationale: >
+        Doppler stores encrypted key-value secrets, but cannot record where each key is consumed
+        (Render, Cloudflare Pages, EAS, Google OAuth, local .env) or why non-default flags exist.
+      tradeoffs:
+        - External dashboards (Render, Cloudflare Pages, PowerSync, Google Cloud Console) still require explicit sync.
+
+quickQueries:
+  checkDrift: node scripts/infra-doctor.mjs
+  allManualSteps: yq '.. | select(has(\"manualSteps\")) | .manualSteps[]' (Get-ChildItem docs/infra/tools/*.yaml)
+  allCriticalConfigs: yq '.. | select(has(\"criticalConfigs\")) | .criticalConfigs[] | .key' (Get-ChildItem docs/infra/tools/*.yaml)

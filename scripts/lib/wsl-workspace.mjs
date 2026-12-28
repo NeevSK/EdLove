@@ -8,15 +8,15 @@ export const repoRoot = path.resolve(scriptsDir, '..', '..');
  * Resolve the Linux-ext4 working copy inside WSL2.
  *
  * Contributors differ in username, distro and layout, so nothing may be
- * hardcoded to a single machine. Override with `POLYMATH_WSL_DIR` when your
+ * hardcoded to a single machine. Override with `EDLOVE_WSL_DIR` (or legacy `POLYMATH_WSL_DIR`) when your
  * workspace lives elsewhere, e.g.
- *   POLYMATH_WSL_DIR=~/src/polymath pnpm run build:android
+ *   EDLOVE_WSL_DIR=~/src/edlove pnpm run build:android
  *
  * The default deliberately mirrors this repo's documented convention
  * (`~/projects/<repo>`) rather than any individual's home directory.
  */
 export function resolveWslWorkspace() {
-  return process.env.POLYMATH_WSL_DIR || '$HOME/projects/polymath-platform';
+  return process.env.EDLOVE_WSL_DIR || process.env.POLYMATH_WSL_DIR || '$HOME/projects/edlove';
 }
 
 /**

@@ -1,0 +1,1138 @@
+# yaml-language-server: $schema=../generated/gurudevi.schema.json
+version: "1.0.0"
+updatedAt: "2026-12-14"
+
+layers:
+  - id: layer-domain
+    kind: domain
+    plane: plane_1_domain
+    description: Shared platform-neutral business logic, schemas, auth, and API clients.
+    allowedDependencies: []
+
+  - id: layer-ui-theme
+    kind: ui_theme
+    plane: plane_3_surface
+    description: Platform-neutral world engine, tokens, and sky/phase math.
+    allowedDependencies: []
+
+  - id: layer-ui-kit-web
+    kind: ui_kit_web
+    plane: plane_3_surface
+    description: Owned DOM UI kit consuming @repo/ui/theme and tokens.
+    allowedDependencies: [layer-ui-theme]
+
+  - id: layer-ui-kit-native
+    kind: ui_kit_native
+    plane: plane_3_surface
+    description: Owned React Native UI kit consuming @repo/ui/theme and tokens.
+    allowedDependencies: [layer-ui-theme]
+
+  - id: layer-api
+    kind: api
+    plane: plane_1_domain
+    description: Sanctuary HTTP API (Node/Hono/oRPC/Cedar WASM) on Render Singapore.
+    allowedDependencies: [layer-domain]
+
+  - id: layer-app-web
+    kind: app_web
+    plane: plane_2_topology
+    description: Gurudevi web SPA (Vite + React + TanStack Router) on Cloudflare Pages.
+    allowedDependencies: [layer-domain, layer-ui-theme, layer-ui-kit-web]
+
+  - id: layer-app-public
+    kind: app_public
+    plane: plane_3_surface
+    description: Public Astro marketing/SEO site on Cloudflare Pages.
+    allowedDependencies: [layer-ui-theme, layer-ui-kit-web]
+
+  - id: layer-app-mobile
+    kind: app_mobile
+    plane: plane_2_topology
+    description: Flagship Expo 58 / React Native 0.88 mobile app.
+    allowedDependencies: [layer-domain, layer-ui-theme, layer-ui-kit-native]
+
+  - id: layer-control-plane
+    kind: control_plane
+    plane: plane_1_domain
+    description: Sovereign MCP gateway and deterministic CLI verification rails.
+    allowedDependencies: []
+
+  - id: layer-tooling
+    kind: tooling
+    plane: plane_1_domain
+    description: Shared lint, TS configs, shims, and helper scripts.
+    allowedDependencies: []
+
+packages:
+  - id: "@repo/accounting"
+    path: packages/accounting
+    layer: layer-domain
+    lifecycleStatus: skeleton
+    targetRuntimes: [shared_isomorphic]
+    dependsOn: ["@repo/core"]
+    forbiddenNpmDeps: [react-native, expo, react-native-mmkv]
+
+  - id: "@repo/admin"
+    path: packages/admin
+    layer: layer-domain
+    lifecycleStatus: admitted
+    targetRuntimes: [mobile_native, web_spa]
+    dependsOn: ["@repo/ai", "@repo/analytics", "@repo/community", "@repo/core", "@repo/graphics", "@repo/library", "@repo/people", "@repo/profile", "@repo/scanner-kit", "@repo/self", "@repo/ui"]
+
+  - id: "@repo/ai"
+    path: packages/ai
+    layer: layer-domain
+    lifecycleStatus: admitted
+    targetRuntimes: [shared_isomorphic]
+    dependsOn: ["@repo/core", "@repo/ui"]
+
+  - id: "@repo/analytics"
+    path: packages/analytics
+    layer: layer-domain
+    lifecycleStatus: admitted
+    targetRuntimes: [shared_isomorphic]
+    dependsOn: ["@repo/core", "@repo/graphics", "@repo/ui"]
+
+  - id: "@repo/classroom"
+    path: packages/classroom
+    layer: layer-domain
+    lifecycleStatus: admitted
+    targetRuntimes: [mobile_native, web_spa]
+    dependsOn: ["@repo/admin", "@repo/ai", "@repo/analytics", "@repo/community", "@repo/core", "@repo/graphics", "@repo/library", "@repo/people", "@repo/profile", "@repo/scanner-kit", "@repo/self", "@repo/ui"]
+
+  - id: "@repo/community"
+    path: packages/community
+    layer: layer-domain
+    lifecycleStatus: admitted
+    targetRuntimes: [mobile_native, web_spa]
+    dependsOn: ["@repo/core", "@repo/library", "@repo/profile", "@repo/scanner-kit", "@repo/self", "@repo/ui"]
+
+  - id: "@repo/core"
+    path: packages/core
+    layer: layer-domain
+    lifecycleStatus: admitted
+    targetRuntimes: [shared_isomorphic]
+    dependsOn: ["@repo/database", "@repo/policies", "@repo/schema", "@repo/verger-core"]
+    forbiddenNpmDeps: [react-native, expo, react-native-mmkv, "@powersync/react-native"]
+
+  - id: "@repo/database"
+    path: packages/database
+    layer: layer-domain
+    lifecycleStatus: admitted
+    targetRuntimes: [shared_isomorphic]
+    dependsOn: ["@repo/schema"]
+    forbiddenNpmDeps: [react-native, expo, react-native-mmkv]
+
+  - id: "@repo/editorial"
+    path: packages/editorial
+    layer: layer-domain
+    lifecycleStatus: admitted
+    targetRuntimes: [shared_isomorphic]
+    dependsOn: []
+    forbiddenNpmDeps: [react-native, expo, react-native-mmkv]
+
+  - id: "@repo/eslint-config"
+    path: packages/eslint-config
+    layer: layer-tooling
+    lifecycleStatus: admitted
+    targetRuntimes: [dev_tooling]
+    dependsOn: []
+
+  - id: "@repo/form-builder"
+    path: packages/form-builder
+    layer: layer-ui-theme
+    lifecycleStatus: admitted
+    targetRuntimes: [mobile_native, web_spa]
+    dependsOn: ["@repo/ui"]
+
+  - id: "@repo/graphics"
+    path: packages/graphics
+    layer: layer-ui-theme
+    lifecycleStatus: admitted
+    targetRuntimes: [mobile_native, web_spa]
+    dependsOn: ["@repo/core", "@repo/ui"]
+
+  - id: "@repo/knowledge"
+    path: packages/knowledge
+    layer: layer-domain
+    lifecycleStatus: admitted
+    targetRuntimes: [api_server, web_spa, dev_tooling]
+    dependsOn: []
+    forbiddenNpmDeps: [react-native, expo, react-native-mmkv]
+
+  - id: "@repo/library"
+    path: packages/library
+    layer: layer-domain
+    lifecycleStatus: admitted
+    targetRuntimes: [mobile_native, web_spa]
+    dependsOn: ["@repo/core", "@repo/graphics", "@repo/ui"]
+
+  - id: "@repo/payments"
+    path: packages/payments
+    layer: layer-domain
+    lifecycleStatus: skeleton
+    targetRuntimes: [shared_isomorphic]
+    dependsOn: ["@repo/accounting", "@repo/core"]
+    forbiddenNpmDeps: [react-native, expo, react-native-mmkv]
+
+  - id: "@repo/people"
+    path: packages/people
+    layer: layer-domain
+    lifecycleStatus: admitted
+    targetRuntimes: [shared_isomorphic]
+    dependsOn: ["@repo/core", "@repo/ui"]
+    forbiddenNpmDeps: [react-native, expo, react-native-mmkv]
+
+  - id: "@repo/platform-mcp"
+    path: packages/platform-mcp
+    layer: layer-control-plane
+    lifecycleStatus: admitted
+    targetRuntimes: [api_server, dev_tooling]
+    dependsOn: ["@repo/knowledge"]
+    forbiddenNpmDeps: [react-native, expo]
+
+  - id: "@repo/policies"
+    path: packages/policies
+    layer: layer-domain
+    lifecycleStatus: admitted
+    targetRuntimes: [shared_isomorphic]
+    dependsOn: []
+    forbiddenNpmDeps: [react-native, expo, react-native-mmkv]
+
+  - id: "@repo/profile"
+    path: packages/profile
+    layer: layer-domain
+    lifecycleStatus: admitted
+    targetRuntimes: [mobile_native, web_spa]
+    dependsOn: ["@repo/core", "@repo/database", "@repo/people", "@repo/scanner-kit", "@repo/ui"]
+
+  - id: "@repo/scanner-kit"
+    path: packages/scanner-kit
+    layer: layer-domain
+    lifecycleStatus: admitted
+    targetRuntimes: [mobile_native, web_spa]
+    dependsOn: ["@repo/core", "@repo/ui"]
+
+  - id: "@repo/schema"
+    path: packages/schema
+    layer: layer-domain
+    lifecycleStatus: admitted
+    targetRuntimes: [shared_isomorphic]
+    dependsOn: []
+    forbiddenNpmDeps: [react-native, expo, react-native-mmkv]
+
+  - id: "packages-scripts"
+    path: packages/scripts
+    layer: layer-tooling
+    lifecycleStatus: admitted
+    targetRuntimes: [dev_tooling]
+    dependsOn: []
+
+  - id: "@repo/self"
+    path: packages/self
+    layer: layer-domain
+    lifecycleStatus: admitted
+    targetRuntimes: [mobile_native, web_spa]
+    dependsOn: ["@repo/core", "@repo/profile", "@repo/ui"]
+
+  - id: "@repo/types-shim"
+    path: packages/types-shim
+    layer: layer-tooling
+    lifecycleStatus: admitted
+    targetRuntimes: [dev_tooling]
+    dependsOn: []
+
+  - id: "@repo/typescript-config"
+    path: packages/typescript-config
+    layer: layer-tooling
+    lifecycleStatus: admitted
+    targetRuntimes: [dev_tooling]
+    dependsOn: []
+
+  - id: "@repo/ui"
+    path: packages/ui
+    layer: layer-ui-theme
+    lifecycleStatus: admitted
+    targetRuntimes: [mobile_native, web_spa, web_public]
+    dependsOn: ["@repo/core", "@repo/verger-react"]
+
+  - id: "@repo/verger-android"
+    path: packages/verger-android
+    layer: layer-ui-kit-native
+    lifecycleStatus: admitted
+    targetRuntimes: [mobile_native]
+    dependsOn: ["@repo/verger-core"]
+
+  - id: "@repo/verger-core"
+    path: packages/verger-core
+    layer: layer-domain
+    lifecycleStatus: admitted
+    targetRuntimes: [shared_isomorphic]
+    dependsOn: []
+    forbiddenNpmDeps: [react-native, expo, react-native-mmkv]
+
+  - id: "@repo/verger-react"
+    path: packages/verger-react
+    layer: layer-ui-theme
+    lifecycleStatus: admitted
+    targetRuntimes: [mobile_native, web_spa, web_public]
+    dependsOn: ["@repo/verger-core"]
+    forbiddenNpmDeps: [react-native, expo, react-native-mmkv]
+
+  - id: "@repo/verger-react-native"
+    path: packages/verger-react-native
+    layer: layer-ui-kit-native
+    lifecycleStatus: admitted
+    targetRuntimes: [mobile_native]
+    dependsOn: ["@repo/verger-core", "@repo/verger-react"]
+
+  - id: "@repo/verger-web"
+    path: packages/verger-web
+    layer: layer-ui-kit-web
+    lifecycleStatus: admitted
+    targetRuntimes: [web_spa]
+    dependsOn: ["@repo/verger-core", "@repo/verger-react"]
+    forbiddenNpmDeps: [react-native, expo, react-native-mmkv]
+
+  - id: "@repo/workforce"
+    path: packages/workforce
+    layer: layer-domain
+    lifecycleStatus: admitted
+    targetRuntimes: [shared_isomorphic]
+    dependsOn: ["@repo/core", "@repo/ui"]
+    forbiddenNpmDeps: [react-native, expo, react-native-mmkv]
+
+apps:
+  - id: gurudevi-web
+    path: apps/gurudevi-web
+    layer: layer-app-web
+    lifecycleStatus: admitted
+    targetRuntimes: [web_spa]
+    framework: "Vite + React 19 + TanStack Router"
+    dependsOn: ["@repo/core", "@repo/knowledge", "@repo/library", "@repo/self", "@repo/ui", "@repo/verger-core", "@repo/verger-react", "@repo/verger-web", "@repo/workforce"]
+    hostedOn: [cloudflare]
+    forbiddenNpmDeps: [react-native, expo, react-native-mmkv, "@powersync/react-native"]
+
+  - id: apps-gurudevi-public
+    path: apps/gurudevi-public
+    layer: layer-app-public
+    lifecycleStatus: admitted
+    targetRuntimes: [web_public]
+    framework: "Astro (static)"
+    dependsOn: ["@repo/core", "@repo/ui"]
+    hostedOn: [cloudflare]
+    forbiddenNpmDeps: [react-native, expo, react-native-mmkv]
+
+  - id: gurudevi-mobile
+    path: apps/gurudevi-mobile
+    layer: layer-app-mobile
+    lifecycleStatus: admitted
+    targetRuntimes: [mobile_native]
+    framework: "Expo 58 + React Native 0.88"
+    dependsOn: ["@repo/accounting", "@repo/admin", "@repo/ai", "@repo/analytics", "@repo/classroom", "@repo/community", "@repo/core", "@repo/form-builder", "@repo/library", "@repo/payments", "@repo/people", "@repo/profile", "@repo/scanner-kit", "@repo/self", "@repo/ui", "@repo/verger-android", "@repo/verger-core", "@repo/verger-react", "@repo/verger-react-native", "@repo/workforce"]
+    hostedOn: [supabase, powersync]
+    forbiddenNpmDeps: []
+
+  - id: apps-edlove-web
+    path: apps/edlove-web
+    layer: layer-app-public
+    lifecycleStatus: admitted
+    targetRuntimes: [web_public]
+    framework: "Astro / Web (edlove.org)"
+    dependsOn: ["@repo/editorial"]
+    hostedOn: [cloudflare]
+    forbiddenNpmDeps: [react-native, expo, react-native-mmkv]
+
+  - id: "@repo/sanctuary-api"
+    path: apps/sanctuary-api
+    layer: layer-api
+    lifecycleStatus: admitted
+    targetRuntimes: [api_server]
+    framework: "Node.js + Hono + oRPC + Cedar WASM"
+    dependsOn: ["@repo/core", "@repo/policies"]
+    hostedOn: [render, supabase]
+    forbiddenNpmDeps: [react-native, expo]
+
+  - id: gurudevi-flutter
+    path: apps/gurudevi-flutter
+    layer: layer-app-mobile
+    lifecycleStatus: experimental
+    targetRuntimes: []
+    framework: "Flutter (experimental spike)"
+    dependsOn: []
+    hostedOn: []
+    forbiddenNpmDeps: []
+
+  - id: apps-gurudevi-marketing-web
+    path: apps/gurudevi-marketingWeb
+    layer: layer-app-public
+    lifecycleStatus: retired
+    targetRuntimes: [web_public]
+    framework: "Legacy Next/Vite marketing web (superseded by gurudevi-public)"
+    dependsOn: ["@repo/editorial"]
+    hostedOn: []
+    forbiddenNpmDeps: [react-native, expo, react-native-mmkv]
+
+capabilities:
+  - id: identity
+    status: admitted
+    foundationOrder: 1
+    realizes: [law-no-role-without-bond, law-person-owns-personal-record, law-revocation-preserves-personal-history]
+    ownedByPackages: ["@repo/core"]
+    pjcFeatures: [feature:api.foundation]
+  - id: authority
+    status: admitted
+    foundationOrder: 2
+    realizes: [law-no-role-without-bond, law-bond-scoped-authority]
+    ownedByPackages: ["@repo/core", "@repo/policies"]
+    pjcFeatures: [feature:api.foundation]
+  - id: operations
+    status: skeleton
+    foundationOrder: 3
+    ownedByPackages: ["@repo/core"]
+  - id: budgets
+    status: skeleton
+    foundationOrder: 4
+    ownedByPackages: ["@repo/accounting"]
+  - id: audit
+    status: skeleton
+    foundationOrder: 5
+    realizes: [law-dignity-and-anonymity, law-fiduciary-scoped-and-no-confiscation, law-normative-burden-and-vsm-closure]
+    ownedByPackages: ["@repo/core"]
+  - id: records
+    status: skeleton
+    foundationOrder: 6
+    realizes: [law-person-owns-personal-record, law-content-portable-across-containers]
+    ownedByPackages: ["@repo/core"]
+  - id: consent
+    status: skeleton
+    foundationOrder: 7
+    realizes: [law-verified-guardianship-consent, law-dignity-and-anonymity, law-spatial-privacy-and-territory, law-consent-delegation-and-minor-handoff]
+    ownedByPackages: ["@repo/core", "@repo/policies"]
+  - id: calendar
+    status: skeleton
+    foundationOrder: 8
+    realizes: [law-spacetime-valid-time-and-timezone]
+    ownedByPackages: ["@repo/core", "@repo/admin"]
+  - id: devices
+    status: skeleton
+    foundationOrder: 9
+  - id: notify
+    status: skeleton
+    foundationOrder: 10
+    realizes: [law-communication-quiet-and-minor-safe]
+    ownedByPackages: ["@repo/core"]
+  - id: files
+    status: skeleton
+    foundationOrder: 11
+    realizes: [law-content-portable-across-containers]
+    ownedByPackages: ["@repo/core", "@repo/library"]
+  - id: exports
+    status: skeleton
+    foundationOrder: 12
+  - id: search
+    status: skeleton
+  - id: entitlements
+    status: skeleton
+    realizes: [law-fiduciary-scoped-and-no-confiscation]
+    ownedByPackages: ["@repo/payments"]
+  - id: integrations
+    status: skeleton
+
+domainModules:
+  - { id: wellbeing.mood, domain: wellbeing, status: skeleton, realizes: [cap-personal-reflection-and-wellbeing], ownedByPackages: ["@repo/self"], pjcFeatures: [feature:self.learner_growth] }
+  - { id: wellbeing.journal, domain: wellbeing, status: skeleton, realizes: [cap-personal-reflection-and-wellbeing], ownedByPackages: ["@repo/self"], pjcFeatures: [feature:self.learner_growth] }
+  - { id: wellbeing.reflection, domain: wellbeing, status: skeleton, realizes: [cap-personal-reflection-and-wellbeing], ownedByPackages: ["@repo/self"], pjcFeatures: [feature:self.learner_growth] }
+  - { id: wellbeing.practice, domain: wellbeing, status: skeleton, realizes: [cap-personal-reflection-and-wellbeing], ownedByPackages: ["@repo/self"], pjcFeatures: [feature:self.learner_growth] }
+  - { id: learning.classrooms, domain: learning, status: skeleton, realizes: [cap-teaching-and-assessment, rel-teaning-tsr], ownedByPackages: ["@repo/classroom"], pjcFeatures: [feature:classroom.teaching_loop, feature:classroom.teacher_first_workspace] }
+  - { id: learning.relations, domain: learning, status: skeleton, realizes: [rel-teaning-tsr, cap-student-learning-and-echo, law-teacher-feedback-k5-shroud], ownedByPackages: ["@repo/classroom", "@repo/core"] }
+  - { id: learning.lessons, domain: learning, status: skeleton, realizes: [cap-teaching-and-assessment, law-content-portable-across-containers], ownedByPackages: ["@repo/classroom"], pjcFeatures: [feature:classroom.teaching_loop] }
+  - { id: learning.assignments, domain: learning, status: skeleton, realizes: [cap-teaching-and-assessment, cap-student-learning-and-echo], ownedByPackages: ["@repo/classroom"], pjcFeatures: [feature:classroom.teaching_loop] }
+  - { id: learning.assessments, domain: learning, status: skeleton, realizes: [cap-teaching-and-assessment, cap-student-learning-and-echo], ownedByPackages: ["@repo/classroom"] }
+  - { id: learning.grading, domain: learning, status: skeleton, realizes: [cap-teaching-and-assessment], ownedByPackages: ["@repo/classroom"] }
+  - { id: learning.notes, domain: learning, status: skeleton, realizes: [cap-teaching-and-assessment], ownedByPackages: ["@repo/classroom"] }
+  - { id: ops.institutions, domain: ops, status: admitted, realizes: [cap-institution-stewardship, rel-institution-membership, law-org-sphere-and-provenance, law-spacetime-valid-time-and-timezone, law-spatial-privacy-and-territory, law-knowledge-independent-of-school-and-file], ownedByPackages: ["@repo/admin", "@repo/core"], pjcFeatures: [feature:admin.school_operations, feature:admin.school_connection, feature:school.founder_invitation] }
+  - { id: ops.enrolment, domain: ops, status: skeleton, realizes: [rel-institution-membership], ownedByPackages: ["@repo/admin", "@repo/people"], pjcFeatures: [feature:admin.school_operations] }
+  - { id: ops.timetables, domain: ops, status: skeleton, realizes: [cap-institution-stewardship, law-spacetime-valid-time-and-timezone, law-method-respects-cynefin-boundary], ownedByPackages: ["@repo/admin", "@repo/self"], pjcFeatures: [feature:admin.school_operations, feature:self.learner_growth] }
+  - { id: ops.attendance, domain: ops, status: skeleton, realizes: [cap-teaching-and-assessment, law-spacetime-valid-time-and-timezone], ownedByPackages: ["@repo/classroom"], pjcFeatures: [feature:classroom.teaching_loop] }
+  - { id: ops.staff, domain: ops, status: skeleton, realizes: [cap-institution-stewardship, law-labor-voluntary-and-convivial], ownedByPackages: ["@repo/admin", "@repo/workforce"] }
+  - { id: ops.welfare, domain: ops, status: skeleton, realizes: [cap-institution-stewardship, cap-edkind-material-giving, law-endeavor-dignity-and-program-stewardship], ownedByPackages: ["@repo/admin"] }
+  - { id: ops.inventory, domain: ops, status: skeleton, realizes: [cap-institution-stewardship, law-endeavor-dignity-and-program-stewardship], ownedByPackages: ["@repo/admin"] }
+  - { id: ops.events, domain: ops, status: skeleton, realizes: [cap-institution-stewardship, law-labor-voluntary-and-convivial, law-endeavor-dignity-and-program-stewardship, law-normative-burden-and-vsm-closure], ownedByPackages: ["@repo/admin"] }
+  - { id: ops.finance, domain: ops, status: skeleton, realizes: [cap-institution-stewardship, law-fiduciary-scoped-and-no-confiscation], ownedByPackages: ["@repo/accounting", "@repo/payments"] }
+  - { id: ops.tutoring, domain: ops, status: skeleton, realizes: [cap-teaching-and-assessment], ownedByPackages: ["@repo/classroom"] }
+  - { id: family.verification, domain: family, status: skeleton, realizes: [rel-guardianship, law-verified-guardianship-consent], ownedByPackages: ["@repo/core", "@repo/people"] }
+  - { id: family.access, domain: family, status: skeleton, realizes: [cap-guardian-oversight, law-verified-guardianship-consent], ownedByPackages: ["@repo/core"] }
+  - { id: community.groups, domain: community, status: skeleton, realizes: [cap-library-and-commons-curation, law-communication-quiet-and-minor-safe], ownedByPackages: ["@repo/community"] }
+  - { id: community.posts, domain: community, status: skeleton, realizes: [cap-library-and-commons-curation], ownedByPackages: ["@repo/community"] }
+  - { id: community.conversations, domain: community, status: skeleton, realizes: [cap-library-and-commons-curation, law-communication-quiet-and-minor-safe], ownedByPackages: ["@repo/community"] }
+  - { id: community.notices, domain: community, status: skeleton, realizes: [cap-institution-stewardship, law-communication-quiet-and-minor-safe], ownedByPackages: ["@repo/community"] }
+  - { id: community.moderation, domain: community, status: skeleton, realizes: [law-dignity-and-anonymity], ownedByPackages: ["@repo/community"] }
+  - { id: library.resources, domain: library, status: skeleton, realizes: [cap-library-and-commons-curation, law-spatial-privacy-and-territory, law-knowledge-independent-of-school-and-file, law-content-portable-across-containers], ownedByPackages: ["@repo/library"] }
+  - { id: library.collections, domain: library, status: skeleton, realizes: [cap-library-and-commons-curation], ownedByPackages: ["@repo/library"] }
+  - { id: library.editorial, domain: library, status: skeleton, realizes: [rel-research-evidence-loop, law-content-portable-across-containers], ownedByPackages: ["@repo/library", "@repo/editorial"] }
+  - { id: library.media, domain: library, status: skeleton, realizes: [cap-library-and-commons-curation], ownedByPackages: ["@repo/library"] }
+  - { id: library.commons, domain: library, status: skeleton, realizes: [cap-library-and-commons-curation], ownedByPackages: ["@repo/library"] }
+  - { id: journey.profile, domain: journey, status: skeleton, realizes: [law-person-owns-personal-record], ownedByPackages: ["@repo/profile"], pjcFeatures: [feature:self.learner_growth] }
+  - { id: journey.record, domain: journey, status: skeleton, realizes: [law-person-owns-personal-record], ownedByPackages: ["@repo/profile", "@repo/self"] }
+  - { id: journey.achievements, domain: journey, status: skeleton, realizes: [law-person-owns-personal-record], ownedByPackages: ["@repo/profile"] }
+  - { id: journey.portfolio, domain: journey, status: skeleton, realizes: [law-person-owns-personal-record], ownedByPackages: ["@repo/profile"] }
+  - { id: journey.transitions, domain: journey, status: skeleton, realizes: [law-revocation-preserves-personal-history], ownedByPackages: ["@repo/core", "@repo/profile"] }
+  - { id: rewards.ledger, domain: rewards, status: skeleton, realizes: [cap-personal-reflection-and-wellbeing], ownedByPackages: ["@repo/self"] }
+  - { id: agents.assist, domain: agents, status: skeleton, realizes: [law-convivial-limit, law-method-respects-cynefin-boundary], ownedByPackages: ["@repo/ai"], pjcFeatures: [feature:ai.assistant_companion] }
+  - { id: agents.runs, domain: agents, status: skeleton, realizes: [law-convivial-limit], ownedByPackages: ["@repo/ai"], pjcFeatures: [feature:ai.assistant_companion] }
+  - { id: agents.delegation, domain: agents, status: skeleton, realizes: [law-bond-scoped-authority, law-consent-delegation-and-minor-handoff], ownedByPackages: ["@repo/ai", "@repo/core"] }
+  - { id: agents.memory, domain: agents, status: skeleton, realizes: [law-person-owns-personal-record], ownedByPackages: ["@repo/ai"] }
+
+channels:
+  - { id: app, status: admitted }
+  - { id: workers, status: skeleton }
+  - { id: bots, status: skeleton }
+  - { id: mcp, status: skeleton }
+  - { id: partners, status: skeleton }
+  - { id: operators, status: skeleton }
+
+boundaryRules:
+  - id: web-no-native-deps
+    plane: plane_1_domain
+    sourceTargets: [gurudevi-web, apps-gurudevi-public, "@repo/core", "@repo/classroom"]
+    forbiddenTargets: [react-native, expo, react-native-mmkv, "@powersync/react-native"]
+    rationale: Browser apps and shared domain packages must stay free of React Native / MMKV native bindings.
+    enforcedBy: gate-infra-doctor
+
+  - id: domain-no-direct-supabase
+    plane: plane_1_domain
+    sourceTargets: ["@repo/core"]
+    forbiddenTargets: ["@supabase/supabase-js outside adapter boundaries"]
+    rationale: Keep Supabase transport behind adapters and /api/v1 boundary.
+    enforcedBy: gate-supabase-boundaries
+
+  - id: ui-kit-boundary-and-worlds
+    plane: plane_3_surface
+    sourceTargets: ["@repo/ui"]
+    forbiddenTargets: [legacy phase-* classes, web-native cross-imports]
+    rationale: Native and web UI kits stay decoupled and read exclusively from world recipes.
+    enforcedBy: gate-ui-boundaries
+
+gates:
+  # Plane 1: Domain, Ontology, Architecture & Infra
+  - id: gate-infra-doctor
+    plane: plane_1_domain
+    command: "node scripts/infra-doctor.mjs"
+    description: "Validates docs/infra YAML files, PII/secret guardrails, provenance, and transitive dependency boundaries."
+    enabled: true
+    jsonCapable: false
+
+  - id: gate-likec4-validate
+    plane: plane_1_domain
+    command: "pnpm exec likec4 validate docs/architecture/model"
+    description: "Validates C4 architectural model (docs/architecture/model/gurudevi.c4)."
+    enabled: true
+    jsonCapable: false
+
+  - id: gate-supabase-boundaries
+    plane: plane_1_domain
+    command: "node scripts/check-supabase-boundaries.mjs --strict"
+    description: "Detects direct @supabase imports outside approved adapter boundaries."
+    enabled: true
+    jsonCapable: false
+
+  - id: gate-api-composition
+    plane: plane_1_domain
+    command: "node scripts/audit-api-composition.mjs"
+    description: "Audits Sanctuary API /api/v1 composition and capability conformance."
+    enabled: true
+    jsonCapable: false
+
+  # Plane 2: Interaction Topology (PJC, FlowDAG, useFlowNavigator, Routes)
+  - id: gate-pjc-check
+    plane: plane_2_topology
+    command: "pnpm exec tsx --tsconfig packages/core/tsconfig.json scripts/pjc.ts check"
+    description: "Validates PJC product & journey catalog specs."
+    enabled: true
+    jsonCapable: true
+
+  - id: gate-route-catalog
+    plane: plane_2_topology
+    command: "node scripts/route-catalog.mjs --check"
+    description: "Verifies typed route catalog matches actual mobile/web route files."
+    enabled: true
+    jsonCapable: false
+
+  - id: gate-flow-dag
+    plane: plane_2_topology
+    command: "node scripts/audit-flow-dag.mjs"
+    description: "Audits FlowDAG reachability across mobile and web routes."
+    enabled: true
+    jsonCapable: false
+
+  # Plane 3: Sensory Surface (UI Kit, Worlds, Web Stack, Verger)
+  - id: gate-ui-boundaries
+    plane: plane_3_surface
+    command: "node scripts/check-ui-boundaries.mjs"
+    description: "Enforces UI kit platform boundaries and legacy UI ratchet."
+    ratchetFile: tooling/ui-legacy-ratchet.json
+    enabled: true
+    jsonCapable: false
+
+  - id: gate-world-check
+    plane: plane_3_surface
+    command: "node scripts/check-world.mjs"
+    description: "Verifies world token usage against world-ratchet baseline."
+    ratchetFile: tooling/world-ratchet.json
+    enabled: true
+    jsonCapable: false
+
+  - id: gate-web-stack
+    plane: plane_3_surface
+    command: "node scripts/check-web-stack.mjs"
+    description: "Enforces Vite/Astro web stack rules against web-stack ratchet."
+    ratchetFile: tooling/web-stack-ratchet.json
+    enabled: true
+    jsonCapable: false
+
+  - id: gate-verger-check
+    plane: plane_3_surface
+    command: "node scripts/verger-check.mjs"
+    description: "Runs adaptive runtime (Verger) gate checks."
+    enabled: true
+    jsonCapable: false
+
+  # Cross-Plane Ratchets
+  - id: gate-architecture-ratchet
+    plane: cross_plane_ratchet
+    command: "node scripts/ratchet.mjs"
+    description: "Master Gurudevi (EdLove) architecture ratchet (any, .from() bypasses, LOC, ts-ignores, machine definitions)."
+    ratchetFile: tooling/ratchet.json
+    enabled: true
+    jsonCapable: false
+
+decisions:
+  - id: adr-three-plane-federation
+    title: Invert stack around Plane 1 LinkML Ontology + Plug-in CLI Gates
+    intent: Stop E-type architectural drift by validating structural invariants deterministically before UI/code edits.
+    rationale: >
+      LinkML models classes, boundaries, and verification gates in human/LLM-readable YAML
+      and compiles to JSON Schema (for Node CI) plus OWL/SHACL (for graph reasoning).
+      scripts/plane.mjs reads gates declaratively from monorepo-map.yaml so new tools plug in via YAML.
+    tradeoffs:
+      - Requires running scripts/compile-ontology.ps1 (via uvx) when modifying gurudevi.linkml.yaml.
+      - Generated artifacts (schema.json, owl.ttl, shacl.ttl) are committed so CI stays Node-only.
+
+constellation:
+  - id: edlove-foundation
+    kind: foundation
+    name: EdLove Foundation
+    canonicalUrl: https://www.edlove.org
+    backedByApp: apps-edlove-web
+    roles: ["Not-for-profit umbrella for all education work (Ed + Love)"]
+    description: Holds vision, philosophy (Process philosophy, Critical realism, Conviviality), and theories.
+
+  - id: edresearch
+    kind: arm
+    name: EdResearch
+    parentNode: edlove-foundation
+    roles: ["First-order education research (Teaning/TSR, Sri Lanka schooling)", "Second-order meta-research"]
+    description: EdLove holds research intent; Intuitui Labs provides technical and analytical support.
+
+  - id: edcare
+    kind: arm
+    name: EdCare
+    parentNode: edlove-foundation
+    roles: ["Outward giving arm"]
+    description: Divided into EdKind (material transfers) and EdLife (human capacity development).
+
+  - id: edkind
+    kind: mode
+    name: EdKind
+    parentNode: edcare
+    roles: ["Material support (what recipient has)"]
+    description: Non-cash giving, goods, and logistics.
+
+  - id: edlife
+    kind: mode
+    name: EdLife
+    parentNode: edcare
+    roles: ["Human development (what recipient can do)"]
+    description: Developmental teaching and grooming, distinct from charity.
+
+  - id: edtech
+    kind: arm
+    name: EdTech
+    parentNode: edlove-foundation
+    roles: ["Technological solutions arm"]
+    description: Houses Gurudevi as its product instance.
+
+  - id: intuitui-labs
+    kind: builder
+    name: Intuitui Labs
+    canonicalUrl: https://intuituilabs.studio
+    roles: ["Builder of Gurudevi", "Technical & analytical support for EdResearch"]
+    description: Separate technology firm; canonical phrasing 'Gurudevi, an EdLove initiative, built by Intuitui Labs.'
+
+  - id: gurudevi-product
+    kind: product_instance
+    name: Gurudevi
+    canonicalUrl: https://gurudevi.app
+    parentNode: edtech
+    builtBy: intuitui-labs
+    feedsEvidenceTo: edresearch
+    backedByApp: apps-gurudevi-public
+    roles: ["Design science intervention", "Ideological vehicle", "Research artefact feeding evidence back to EdResearch"]
+    description: Flagship EdTech platform spanning mobile (Expo), web SPA (sanctuary/explore), public site, and Sanctuary API.
+
+  - id: gurudevi-sanctuary-web
+    kind: web_surface
+    name: Gurudevi Sanctuary
+    canonicalUrl: https://sanctuary.gurudevi.app
+    parentNode: gurudevi-product
+    backedByApp: gurudevi-web
+    description: Authenticated web application.
+
+  - id: gurudevi-explore-web
+    kind: web_surface
+    name: Gurudevi Explore
+    canonicalUrl: https://explore.gurudevi.app
+    parentNode: gurudevi-product
+    backedByApp: gurudevi-web
+    description: No-auth museum/sandbox version for feedback.
+
+  - id: gurudevi-edlove-org
+    kind: retired_surface
+    name: Legacy gurudevi.edlove.org
+    canonicalUrl: https://gurudevi.edlove.org
+    parentNode: gurudevi-product
+    description: Retired subdomain; redirects to https://gurudevi.app.
+
+  - id: intuituilabs-edlove-org
+    kind: retired_surface
+    name: Legacy intuituilabs.edlove.org
+    canonicalUrl: https://intuituilabs.edlove.org
+    parentNode: intuitui-labs
+    description: Retired subdomain; canonical home is https://intuituilabs.studio.
+
+lawBindings:
+  - id: bind-no-role-without-bond
+    realityLaw: law-no-role-without-bond
+    realizedByModules: [identity, authority, ops.institutions, family.verification]
+    anchors:
+      - path: apps/gurudevi-mobile/supabase/migrations/20261106010000_server_owned_bonds_and_citizenship.sql
+        kind: sql_migration
+        symbolOrPolicy: "public.bonds.citizenship & server-owned writes"
+        mustMatchRegex: "add column citizenship text"
+        description: Enforces explicit citizenship stored on server-owned bonds, never on client-writable Person rows.
+      - path: apps/sanctuary-api/src/security/security.ts
+        kind: api_handler
+        symbolOrPolicy: "resolveScope & createInitialBond"
+        mustMatchRegex: "bond\\.citizenship"
+        description: Reads capacity and citizenship strictly from active bounded bonds in public.bonds.
+      - path: packages/core/src/types/Identity.ts
+        kind: domain_logic
+        symbolOrPolicy: "resolveBondCitizenship"
+        mustMatchRegex: "resolveBondCitizenship"
+        description: Derives THIRD_CLASS when unbonded and reads stored citizenship on an active Bond.
+      - path: packages/core/src/logic/schemas/identity.schema.ts
+        kind: schema_model
+        symbolOrPolicy: "BondSchema"
+        mustMatchRegex: "BondSchema"
+        description: Client Zod contract projecting Bond id, capacity, citizenship, status, and validity window.
+      - path: packages/schema/schema.zmodel
+        kind: schema_model
+        symbolOrPolicy: "model Bond"
+        mustMatchRegex: "model Bond"
+        description: Declarative ZModel schema for Bond & User relations (tracked for cross-layer drift).
+      - path: docs/architecture/arrive-journey.md
+        kind: doc_spec
+        symbolOrPolicy: "First bond and citizenship"
+        mustMatchRegex: "SECOND_CLASS"
+        description: Normative journey spec enforcing explicit bond creation and bond-scoped citizenship.
+
+  - id: bind-k5-shroud
+    realityLaw: law-teacher-feedback-k5-shroud
+    realizedByModules: [learning.relations]
+    expectedThreshold: "k >= 5"
+    anchors:
+      - path: apps/gurudevi-mobile/supabase/migrations/20261028030000_cybernetic_resonance_mesh.sql
+        kind: sql_migration
+        symbolOrPolicy: "Teachers read anonymized pulses in aggregate"
+        mustMatchRegex: "\\)\\s*>=\\s*5"
+        description: Enforces aggregate-only teacher read access once COUNT(*) >= 5 distinct pulses exist.
+
+  - id: bind-person-owns-personal-record
+    realityLaw: law-person-owns-personal-record
+    realizedByModules: [identity, records, journey.profile, journey.record, journey.achievements, journey.portfolio, agents.memory]
+    anchors:
+      - path: apps/sanctuary-api/src/records/records.ts
+        kind: api_handler
+        symbolOrPolicy: "recordLifecycle"
+        mustMatchRegex: "export function recordLifecycle"
+        description: Canonical record versioning and hold semantics owned per canonical account.
+      - path: apps/sanctuary-api/src/platform.integration.ts
+        kind: integration_test
+        symbolOrPolicy: "owner_id=public.get_my_id()"
+        mustMatchRegex: "owner_id=public\\.get_my_id\\(\\)"
+        description: Verifies personal record RLS ownership resolves through public.get_my_id().
+      - path: packages/core/src/flows/pjc/self.learner_growth.yaml
+        kind: pjc_journey
+        symbolOrPolicy: "feature:self.learner_growth"
+        mustMatchRegex: "feature:self\\.learner_growth"
+        description: Plane 2 learner personal sanctuary and growth journeys.
+
+  - id: bind-bond-scoped-authority
+    realityLaw: law-bond-scoped-authority
+    realizedByModules: [authority, agents.delegation]
+    anchors:
+      - path: apps/sanctuary-api/scripts/test-foundation-database.ts
+        kind: integration_test
+        symbolOrPolicy: "public.get_my_id() & public.bonds"
+        mustMatchRegex: "serverOwnedBonds"
+        description: Verifies server-owned bonds table and canonical account JWT resolution.
+      - path: apps/sanctuary-api/src/institutions/institutions.ts
+        kind: api_handler
+        symbolOrPolicy: "provisionInstitution"
+        mustMatchRegex: "export async function provisionInstitution"
+        description: Server-side institutional provisioning and membership scoping.
+      - path: docs/architecture/authority-model.md
+        kind: doc_spec
+        symbolOrPolicy: "Capacity / Bond authority model"
+        mustMatchRegex: "Capacity"
+        description: Normative bond/capacity authority rules across school contexts.
+
+  - id: bind-revocation-preserves-personal-history
+    realityLaw: law-revocation-preserves-personal-history
+    realizedByModules: [identity, journey.transitions]
+    anchors:
+      - path: apps/sanctuary-api/src/consent/grants.ts
+        kind: api_handler
+        symbolOrPolicy: "sharingGrants.revoke"
+        mustMatchRegex: "revoked_at=clock_timestamp\\(\\)"
+        description: Immediate transactional grant revocation without deleting personal history.
+      - path: apps/sanctuary-api/src/platform.integration.ts
+        kind: integration_test
+        symbolOrPolicy: "revoked-session and delegation revocation"
+        mustMatchRegex: "revoked"
+        description: Live integration proofs that revoking a session or delegation immediately denies access.
+
+  - id: bind-verified-guardianship-consent
+    realityLaw: law-verified-guardianship-consent
+    realizedByModules: [consent, family.verification, family.access]
+    anchors:
+      - path: apps/sanctuary-api/src/consent/grants.ts
+        kind: api_handler
+        symbolOrPolicy: "sharingGrants"
+        mustMatchRegex: "export function sharingGrants"
+        description: Purpose-bound consent grants with grantor control and expiry.
+      - path: packages/core/src/__tests__/scenarios/realWorldPerspectiveScenarios.test.ts
+        kind: unit_test
+        symbolOrPolicy: "guardianPerspective"
+        mustMatchRegex: "guardianPerspective"
+        description: Tests isolated guardian bond storage perspective without ambient leakage.
+      - path: docs/architecture/authority-model.md
+        kind: doc_spec
+        symbolOrPolicy: "guardian consent"
+        mustMatchRegex: "guardian consent"
+        description: Minor consent and age-based coming-of-age guardianship rules.
+
+  - id: bind-dignity-and-anonymity
+    realityLaw: law-dignity-and-anonymity
+    realizedByModules: [audit, consent, community.moderation]
+    anchors:
+      - path: apps/gurudevi-mobile/supabase/migrations/20261028030000_cybernetic_resonance_mesh.sql
+        kind: sql_migration
+        symbolOrPolicy: "public.resonance_pulses"
+        mustMatchRegex: "resonance_pulses"
+        description: Anonymized classroom pulse storage gated against de-anonymization.
+      - path: docs/architecture/2026-10-11-the-upstream-epistemic-and-systemic-invariants.md
+        kind: doc_spec
+        symbolOrPolicy: "Epistemic & Systemic Invariants"
+        description: Prohibits treating empirical surveillance metrics as real pedagogical truth.
+
+  - id: bind-convivial-limit
+    realityLaw: law-convivial-limit
+    realizedByModules: [agents.assist, agents.runs]
+    anchors:
+      - path: docs/architecture/2026-10-11-the-upstream-epistemic-and-systemic-invariants.md
+        kind: doc_spec
+        symbolOrPolicy: "Convivial Limit"
+        description: Enforces software as convivial tool lifting drudgery without enclosing life.
+      - path: packages/core/src/flows/pjc/self.learner_growth.yaml
+        kind: pjc_journey
+        symbolOrPolicy: "non-coercive learner rhythm"
+        mustMatchRegex: "non-coercive"
+        description: Learner growth invariant prohibiting coercive backlog pressure.
+      - path: packages/core/src/flows/pjc/classroom.teaching_loop.yaml
+        kind: pjc_journey
+        symbolOrPolicy: "feature:classroom.teaching_loop"
+        mustMatchRegex: "feature:classroom\\.teaching_loop"
+        description: Offline-first classroom support lifting teacher administrative roll-call burden.
+
+  - id: bind-org-sphere-and-provenance
+    realityLaw: law-org-sphere-and-provenance
+    realizedByModules: [ops.institutions, ops.enrolment, ops.timetables, ops.staff, community.groups]
+    anchors:
+      - path: apps/sanctuary-api/src/institutions/institutions.ts
+        kind: api_handler
+        symbolOrPolicy: "provisionInstitution"
+        mustMatchRegex: "export async function provisionInstitution"
+        description: Atomically provisions School, Community HQ group, and Founder Principal Bond in one transaction.
+      - path: packages/core/src/logic/schemas/school.schema.ts
+        kind: schema_model
+        symbolOrPolicy: "SchoolKindSchema & SchoolLevelSchema & EduSchoolSchema"
+        mustMatchRegex: "SchoolKindSchema"
+        description: Separates read-only national census EduSchool facts from SchoolKind / SchoolLevel inputs.
+      - path: packages/core/src/constants/SriLankanSchools.ts
+        kind: domain_logic
+        symbolOrPolicy: "SRI_LANKAN_SCHOOL_TYPES & SCHOOL_SECTIONS"
+        mustMatchRegex: "SRI_LANKAN_SCHOOL_TYPES"
+        description: Sri Lankan Ministry school classifications and primary/junior/senior section definitions.
+      - path: packages/schema/schema.zmodel
+        kind: schema_model
+        symbolOrPolicy: "model School, EduSchool, TuitionInstitute, AcademicCycle"
+        mustMatchRegex: "model School"
+        description: Declarative ZModel models for schools, sub-units, tuition institutes, and census registry.
+      - path: docs/architecture/domains/ops/institutions.md
+        kind: doc_spec
+        symbolOrPolicy: "ops.institutions"
+        mustMatchRegex: "ops\\.institutions"
+        description: Canonical subdomain ownership card for educational institutions.
+
+  - id: bind-spacetime-valid-time-and-timezone
+    realityLaw: law-spacetime-valid-time-and-timezone
+    realizedByModules: [calendar, ops.institutions, ops.timetables, ops.attendance]
+    anchors:
+      - path: packages/ui/src/theme/scene/resolveScene.ts
+        kind: domain_logic
+        symbolOrPolicy: "Scene & moonPhase/isPoya diurnal clock"
+        mustMatchRegex: "isPoya"
+        description: Pure platform-agnostic solar, lunar Poya, and seasonal clock independent of OS drift.
+      - path: apps/gurudevi-mobile/supabase/migrations/20261017210000_plan_bridge_calm_notices.sql
+        kind: sql_migration
+        symbolOrPolicy: "timezone & drafted_in_quiet_hours"
+        mustMatchRegex: "Asia/Colombo"
+        description: Resolves school dates and quiet-hours notice windows using explicit School.timezone.
+      - path: packages/core/src/logic/schemas/temporal.schema.ts
+        kind: schema_model
+        symbolOrPolicy: "StudentLongitudinalEventSchema"
+        mustMatchRegex: "StudentLongitudinalEventSchema"
+        description: Immutable append-only longitudinal timeline contract for a student across cycles.
+      - path: packages/schema/schema.zmodel
+        kind: schema_model
+        symbolOrPolicy: "model AcademicCycle, Term, DailyAttendance, AttendanceSession"
+        mustMatchRegex: "model AcademicCycle"
+        description: Explicit epoch boundaries and date-vs-instant attendance tracking in ZModel.
+
+  - id: bind-spatial-privacy-and-territory
+    realityLaw: law-spatial-privacy-and-territory
+    realizedByModules: [ops.institutions, library.resources, consent]
+    anchors:
+      - path: packages/schema/schema.zmodel
+        kind: schema_model
+        symbolOrPolicy: "model JurisdictionNode & model EduSchool"
+        mustMatchRegex: "model JurisdictionNode"
+        description: Sri Lankan civic territory hierarchy and public census PostGIS geometry separate from private user loci.
+      - path: packages/core/src/constants/SriLankanSchools.ts
+        kind: domain_logic
+        symbolOrPolicy: "SRI_LANKAN_PROVINCES & SRI_LANKAN_DISTRICTS"
+        mustMatchRegex: "SRI_LANKAN_PROVINCES"
+        description: Statutory 9 provinces and 25 districts territorial constants.
+
+  - id: bind-knowledge-independent-of-school-and-file
+    realityLaw: law-knowledge-independent-of-school-and-file
+    realizedByModules: [ops.institutions, library.resources]
+    anchors:
+      - path: packages/core/src/constants/SriLankanSchools.ts
+        kind: domain_logic
+        symbolOrPolicy: "SYLLABUS_VERSIONS & SRI_LANKAN_SUBJECTS_BY_LEVEL"
+        mustMatchRegex: "SYLLABUS_VERSIONS"
+        description: Statutory Sri Lankan legacy & 2026 reform syllabi plus subject lists by stage.
+      - path: packages/schema/schema.zmodel
+        kind: schema_model
+        symbolOrPolicy: "model Subject & model GradeClassSubject"
+        mustMatchRegex: "model Subject"
+        description: Institution-offered subjects mapped per school and term.
+
+  - id: bind-content-portable-across-containers
+    realityLaw: law-content-portable-across-containers
+    realizedByModules: [library.resources, library.editorial, learning.lessons, records, files]
+    anchors:
+      - path: docs/architecture/domains/library/resources.md
+        kind: doc_spec
+        symbolOrPolicy: "Work -> Version -> Variant -> Pack"
+        mustMatchRegex: "Content is authored by people"
+        description: Canonical ownership & immutable versioning spec prohibiting classroom ownership of content.
+      - path: packages/library/src/content/packManifest.ts
+        kind: domain_logic
+        symbolOrPolicy: "PACK_FORMAT & PackFile"
+        mustMatchRegex: "PACK_FORMAT"
+        description: Offline SHA-256 content-addressed pack manifest independent of classroom rows.
+      - path: packages/editorial/src/domain.ts
+        kind: domain_logic
+        symbolOrPolicy: "RightsAgreement & SubmissionStatus"
+        mustMatchRegex: "RightsAgreement"
+        description: Editorial review & attribution contract shared by EdLove and Gurudevi works.
+
+  - id: bind-endeavor-dignity-and-program-stewardship
+    realityLaw: law-endeavor-dignity-and-program-stewardship
+    realizedByModules: [ops.welfare, ops.inventory]
+    anchors:
+      - path: docs/edlove/Core/EdLove Constellation — Canonical Structure.md
+        kind: doc_spec
+        symbolOrPolicy: "EdCare (EdKind & EdLife), EdResearch, EdTech"
+        mustMatchRegex: "EdKind changes what the recipient"
+        description: Canonical constitutional boundary separating material aid (EdKind) from capacity development (EdLife).
+      - path: packages/schema/schema.zmodel
+        kind: schema_model
+        symbolOrPolicy: "model InventoryItem & model ThuthimalGift"
+        mustMatchRegex: "model InventoryItem"
+        description: Current school physical inventory and gift tables awaiting Program/Project domain models.
+
+  - id: bind-fiduciary-scoped-and-no-confiscation
+    realityLaw: law-fiduciary-scoped-and-no-confiscation
+    realizedByModules: [ops.finance, entitlements, audit]
+    anchors:
+      - path: packages/accounting/src/erpBridge.ts
+        kind: domain_logic
+        symbolOrPolicy: "convertAccrualInvoiceToTransaction"
+        mustMatchRegex: "convertAccrualInvoiceToTransaction"
+        description: Double-entry CoA ledger bridge covering SDS reserve, Ministry subsidies, and tuition revenue.
+      - path: packages/core/src/logic/billing/feeExemptionEngine.ts
+        kind: domain_logic
+        symbolOrPolicy: "SettlementJournalResult & Aswesuma"
+        mustMatchRegex: "Aswesuma"
+        description: Statutory fee caps and bitemporal Aswesuma hardship exemption calculations.
+      - path: packages/core/src/types/InstitutionalERP.ts
+        kind: domain_logic
+        symbolOrPolicy: "InstitutionalEvent & BoardOfSurvey"
+        mustMatchRegex: "InstitutionalEvent"
+        description: Sri Lankan school event BOM, SDS reserve, and Board of Survey domain contracts.
+      - path: packages/schema/schema.zmodel
+        kind: schema_model
+        symbolOrPolicy: "model Account & model PaymentIntent & model Invoice"
+        mustMatchRegex: "model Account"
+        description: Accounting ledger and LKR/global payment models (awaiting per-entity scoping).
+
+  - id: bind-labor-voluntary-and-convivial
+    realityLaw: law-labor-voluntary-and-convivial
+    realizedByModules: [ops.staff, ops.events]
+    anchors:
+      - path: packages/workforce/src/workforceService.ts
+        kind: domain_logic
+        symbolOrPolicy: "CANONICAL_FACULTY"
+        mustMatchRegex: "CANONICAL_FACULTY"
+        description: Institutional faculty and leave tracking across academic, food_service, wellbeing, and facilities teams.
+      - path: packages/profile/README.md
+        kind: doc_spec
+        symbolOrPolicy: "Development Over Competition"
+        mustMatchRegex: "Development Over Competition"
+        description: Non-humiliating recognition invariant prohibiting toxic zero-sum student competition leaderboards.
+
+  - id: bind-communication-quiet-and-minor-safe
+    realityLaw: law-communication-quiet-and-minor-safe
+    realizedByModules: [notify, community.notices, community.conversations, community.groups]
+    anchors:
+      - path: packages/schema/schema.zmodel
+        kind: schema_model
+        symbolOrPolicy: "model Announcement, SchoolNoticeEvent, DirectConversation"
+        mustMatchRegex: "model Announcement"
+        description: Quiet-hours notice release log alongside group/direct messaging models.
+
+  - id: bind-consent-delegation-and-minor-handoff
+    realityLaw: law-consent-delegation-and-minor-handoff
+    realizedByModules: [consent, agents.delegation]
+    anchors:
+      - path: apps/sanctuary-api/src/consent/grants.ts
+        kind: api_handler
+        symbolOrPolicy: "assertDelegation & sharingGrants"
+        mustMatchRegex: "assertDelegation"
+        description: Purpose-bound consent grants and time/capability-bounded AI/channel delegations.
+
+  - id: bind-method-respects-cynefin-boundary
+    realityLaw: law-method-respects-cynefin-boundary
+    realizedByModules: [ops.timetables, agents.assist]
+    anchors:
+      - path: docs/architecture/2026-10-11-the-upstream-epistemic-and-systemic-invariants.md
+        kind: doc_spec
+        symbolOrPolicy: "Automate the Clear & Bow Before the Complex"
+        mustMatchRegex: "Automate the Clear"
+        description: Layer 0 Cynefin guardrail confining optimization/automation strictly to Clear and Complicated domains.
+      - path: packages/verger-core/src/sim/closedLoop.ts
+        kind: domain_logic
+        symbolOrPolicy: "stepPlant & closed-loop simulator"
+        mustMatchRegex: "stepPlant"
+        description: Deterministic closed-loop discrete-time simulation pattern for bounded Clear/Complicated device physics.
+
+  - id: bind-normative-burden-and-vsm-closure
+    realityLaw: law-normative-burden-and-vsm-closure
+    realizedByModules: [audit, ops.events]
+    anchors:
+      - path: scripts/education-atlas/schema.sql
+        kind: schema_model
+        symbolOrPolicy: "resources.circular_number & gazette_date"
+        mustMatchRegex: "circular_number"
+        description: Existing flat catalog metadata tracking Sri Lankan circulars and gazettes awaiting executable Deontic rules.
+      - path: apps/sanctuary-api/src/modules/catalog.ts
+        kind: doc_spec
+        symbolOrPolicy: "platformModules & Cedar namespaces"
+        mustMatchRegex: "Cedar namespaces"
+        description: API skeleton registry linking module boundaries to Cedar policy enforcement namespaces.
+
+actorMappings:
+  - id: map-person
+    realitySubject: person
+    viaBonds: [bond-personal]
+    pjcActorNames: ["authenticated user (student, teacher, or community member)", "authenticated user or delegated agent"]
+    realizedInContexts: [ctx-personal-sanctuary, ctx-community-commons]
+  - id: map-role-student
+    realitySubject: role-student
+    viaBonds: [bond-school-learning, bond-personal]
+    pjcActorNames: ["student", "authenticated user (student, teacher, or community member)"]
+    realizedInContexts: [ctx-classroom, ctx-personal-sanctuary]
+  - id: map-role-teacher
+    realitySubject: role-teacher
+    viaBonds: [bond-school-teaching, bond-personal]
+    pjcActorNames: ["teacher", "authenticated user (student, teacher, or community member)"]
+    realizedInContexts: [ctx-classroom]
+  - id: map-role-guardian
+    realitySubject: role-guardian
+    viaBonds: [bond-family-guardianship, bond-personal]
+    pjcActorNames: []
+    realizedInContexts: [ctx-family-bond]
+  - id: map-role-principal
+    realitySubject: role-principal
+    viaBonds: [bond-school-leadership]
+    pjcActorNames: ["principal", "platform founder or authorized school founder"]
+    realizedInContexts: [ctx-school-institution]
+  - id: map-role-admin
+    realitySubject: role-admin
+    viaBonds: [bond-school-admin]
+    pjcActorNames: []
+    realizedInContexts: [ctx-school-institution]
+  - id: map-role-researcher
+    realitySubject: role-researcher
+    viaBonds: [bond-research-inquiry]
+    pjcActorNames: []
+    realizedInContexts: [ctx-community-commons]
+  - id: map-role-giver
+    realitySubject: role-giver
+    viaBonds: [bond-care-giving]
+    pjcActorNames: []
+    realizedInContexts: [ctx-care-exchange]
+  - id: map-operators-and-agents
+    operatorOnly: true
+    pjcActorNames:
+      - "founder"
+      - "platform founder or authorized school founder"
+      - "platform engineer or implementing agent"
+      - "API maintainer or deployment agent"
+      - "product owner or implementing agent"
+      - "product contributor or agent"
+      - "authenticated user or delegated agent"
+
+infraToolRefs:
+  - docs/infra/tools/supabase.yaml
+  - docs/infra/tools/render.yaml
+  - docs/infra/tools/doppler.yaml
+  - docs/infra/tools/wsl-postgres.yaml
+  - docs/infra/tools/cloudflare.yaml
+  - docs/infra/tools/powersync.yaml
+  - docs/infra/tools/google-oauth.yaml

@@ -1,0 +1,103 @@
+tool: supabase
+role: Primary PostgreSQL database, Auth (GoTrue), and Storage
+provenance:
+  verifiedAt: "2026-12-14"
+  verifiedBy: "supabase-cli@3.6.0 + wsl-psql@18.6"
+  evidence: "ciuxikhybuglejyxwrec ACTIVE_HEALTHY, 225 migrations aligned (0 drift), auth.users=367, public.users=299"
+configuration:
+  ownerHint: "Founder personal Google/GitHub account (see password manager)"
+  activeProjectName: Gurudevi-SG
+  projectRef: ciuxikhybuglejyxwrec
+  organizationId: sfnshjfypecctgugcraw
+  region: ap-southeast-1
+  postgresVersion: "17"
+  apiUrl: https://ciuxikhybuglejyxwrec.supabase.co
+  cliVersionPinned: "3.6.0"
+
+locations:
+  migrationsSsot: apps/gurudevi-mobile/supabase/migrations
+  configToml: apps/gurudevi-mobile/supabase/config.toml
+  edgeFunctionsSource: apps/gurudevi-mobile/supabase/functions
+  emailTemplates: apps/gurudevi-mobile/supabase/templates
+  schemaBackupScript: apps/gurudevi-mobile/scripts/backup-db-schema.mjs
+  linkedTempFiles:
+    - apps/gurudevi-mobile/supabase/.temp/linked-project.json
+    - apps/gurudevi-web/supabase/.temp/linked-project.json
+    - apps/sanctuary-api/supabase/.temp/linked-project.json
+    - supabase/.temp/linked-project.json
+
+retired:
+  - projectRef: qzoawolfkuwiuyaoiybz
+    name: Gurudevi
+    region: ap-south-1
+    status: fallback_before_deletion
+
+guidance:
+  - "Always run migration list and db push from --workdir apps/gurudevi-mobile (the SSOT)."
+  - "On Windows PowerShell, invoke node_modules\\.bin\\supabase.cmd directly rather than pnpm exec to avoid workspace install overhead."
+
+commands:
+  checkMigrations: node_modules\.bin\supabase.cmd migration list --remote --workdir apps/gurudevi-mobile
+  dryRunPush: node_modules\.bin\supabase.cmd db push --remote --dry-run --workdir apps/gurudevi-mobile
+  schemaBackup: node apps/gurudevi-mobile/scripts/backup-db-schema.mjs
+  readOnlyQuery: node_modules\.bin\supabase.cmd db query --remote --read-only --workdir apps/gurudevi-mobile "<SQL>"
+
+subsystems:
+  pooler:
+    configuration:
+      host: aws-1-ap-southeast-1.pooler.supabase.com
+      sessionPort: 5432
+      transactionPort: 6543
+    criticalConfigs:
+      - key: sessionPort_vs_transactionPort
+        value: "5432 (session) / 6543 (transaction)"
+        intent: Prevent connection exhaustion and pg_dump failures.
+        rationale: >
+          Port 5432 (Session Pooler) supports prepared statements, migrations, and pg_dump.
+          Port 6543 (Transaction Pooler) is required for serverless/high-concurrency clients.
+        impactIfChanged: Running pg_dump or migrations on 6543 fails; serverless on 5432 exhausts max_connections.
+
+  auth:
+    configuration:
+      issuer: https://ciuxikhybuglejyxwrec.supabase.co/auth/v1
+      jwksUrl: https://ciuxikhybuglejyxwrec.supabase.co/auth/v1/.well-known/jwks.json
+      oauthCallbackUrl: https://ciuxikhybuglejyxwrec.supabase.co/auth/v1/callback
+    manualSteps:
+      - id: supabase-auth-google-provider
+        where: "https://supabase.com/dashboard/project/ciuxikhybuglejyxwrec/auth/providers"
+        cue: "Enable Google provider -> paste Google OAuth Client ID & Client Secret -> Save."
+        whyManual: "OAuth provider secrets in Supabase Auth are not managed via CLI migrations."
+      - id: supabase-auth-urls
+        where: "https://supabase.com/dashboard/project/ciuxikhybuglejyxwrec/auth/url-configuration"
+        cue: "Set Site URL (https://sanctuary.gurudevi.app) and Redirect URLs (explore.gurudevi.app, exp:// / gurudevi:// schemes)."
+        whyManual: "Hosted Auth URL allowlist is configured in Supabase Dashboard."
+      - id: supabase-auth-smtp-templates
+        where: "https://supabase.com/dashboard/project/ciuxikhybuglejyxwrec/auth/templates"
+        cue: "Copy custom email templates & SMTP settings from retired project qzoawolfkuwiuyaoiybz before deleting it."
+        whyManual: "Hosted SMTP & dashboard email templates live outside Postgres."
+    criticalConfigs:
+      - key: publishable_vs_anon_key
+        value: "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_* / SUPABASE_ANON_KEY=JWT"
+        intent: Support both modern publishable client keys and legacy JWT verification.
+        rationale: Mobile/web clients use the sb_publishable_* key; sanctuary-api retains both keys.
+        impactIfChanged: Client auth or API token verification breaks if key types are swapped.
+
+  migrations:
+    criticalConfigs:
+      - key: cli_v3_remote_flag
+        value: "--remote --read-only"
+        intent: Keep CLI scripts compatible with Supabase CLI v3.x.
+        rationale: CLI v3.3+ removed --linked in favor of --remote (and requires --read-only for unprompted db query).
+        impactIfChanged: backup-db-schema.mjs and migration scripts fail with unknown flag errors.
+
+  backupRestore:
+    criticalConfigs:
+      - key: split_schema_and_auth_dump
+        value: "pg_dump public/audit/private separately from auth.*/storage.buckets"
+        intent: Guarantee clean cross-project restores without breaking Supabase-managed schemas.
+        rationale: >
+          In pg_dump, mixing --schema=public with --table=auth.* skips --schema=public.
+          Restoring auth/storage DDL over a fresh Supabase project conflicts with GoTrue/Storage
+          ownership, so public/audit/private are restored cleanly and auth.*/storage.buckets
+          are restored data-only with session_replication_role=replica + on_auth_user_created re-attached.
+        impactIfChanged: Silent empty public schema restore or auth schema ownership errors.

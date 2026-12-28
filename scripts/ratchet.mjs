@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Polymath Architecture Ratchet Gate (scripts/ratchet.mjs)
+ * EdLove / Gurudevi Architecture Ratchet Gate (scripts/ratchet.mjs)
  *
  * Implements Grok Deflation Plan WS-9 / EDLOVE_INTEGRATED_PLAN Section 7.
  * Enforces that architectural drift (any in src, direct .from() bypasses,

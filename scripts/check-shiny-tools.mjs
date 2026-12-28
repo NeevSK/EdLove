@@ -37,7 +37,7 @@ for (const [key, tool] of Object.entries(results)) {
       `${colors.red}❌${colors.reset} ${colors.bold}${tool.name.padEnd(10)}${colors.reset} | ${colors.yellow}MISSING${colors.reset}`,
     );
     console.log(`   ${colors.blue}└${colors.reset} Purpose: ${tool.purpose}`);
-    const installSuggestion = tool.wingetId ? `winget install --id ${tool.wingetId} -e` : (tool.npmPkg ? `npm install -g ${tool.npmPkg}` : 'see docs');
+    const installSuggestion = tool.wingetId ? `winget install --id ${tool.wingetId} -e` : (tool.npmPkg ? `pnpm add -g ${tool.npmPkg}` : 'see docs');
     console.log(`   ${colors.blue}└${colors.reset} Install: ${colors.cyan}${installSuggestion}${colors.reset}`);
   }
 }

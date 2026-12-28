@@ -1,0 +1,292 @@
+{
+  "generatedAt": "2026-12-15T10:21:37.106Z",
+  "storageDir": "data/knowledge-standards (gitignored)",
+  "artifacts": [
+    {
+      "id": "bfo-2020-ttl",
+      "system": "BFO 2020 (ISO/IEC 21838-2)",
+      "url": "https://raw.githubusercontent.com/BFO-ontology/BFO-2020/master/21838-2/owl/bfo-core.ttl",
+      "localPath": "data/knowledge-standards/bfo-2020/bfo-core.ttl",
+      "status": "cached",
+      "bytes": 109253,
+      "sha256": "a7f0385eb859e707fa81bad532ff252427dc3490e3896a929332016fc53d9ece"
+    },
+    {
+      "id": "bfo-2020-owl",
+      "system": "BFO 2020 (ISO/IEC 21838-2)",
+      "url": "https://raw.githubusercontent.com/BFO-ontology/BFO-2020/master/21838-2/owl/bfo-core.owl",
+      "localPath": "data/knowledge-standards/bfo-2020/bfo-core.owl",
+      "status": "cached",
+      "bytes": 98418,
+      "sha256": "b65c817a7a25501499d287981aea972f2ce33146dcfb855915a459f6a051718d"
+    },
+    {
+      "id": "dolce-basic-owl",
+      "system": "DOLCE (ISO/IEC 21838-3)",
+      "url": "https://raw.githubusercontent.com/appliedontolab/DOLCE/main/OWL/DOLCEbasic.owl",
+      "localPath": "data/knowledge-standards/dolce/DOLCEbasic.owl",
+      "status": "cached",
+      "bytes": 156916,
+      "sha256": "589fb7908935f389add4089c6c62d26db84911f61a4612a4dd7d59762126d041"
+    },
+    {
+      "id": "dolce-epistemic-owl",
+      "system": "DOLCE Epistemic Module",
+      "url": "https://raw.githubusercontent.com/appliedontolab/DOLCE/main/OWL/DOLCEepistemic.owl",
+      "localPath": "data/knowledge-standards/dolce/DOLCEepistemic.owl",
+      "status": "cached",
+      "bytes": 28558,
+      "sha256": "1ee247f49c173e9e0c8b05efe02f2e64123b87874eb90f8ddfbfd98e73dc91c1"
+    },
+    {
+      "id": "dolce-sosa-alignment",
+      "system": "DOLCE SOSA Alignment",
+      "url": "https://raw.githubusercontent.com/appliedontolab/DOLCE/main/OWL/Alignments/sosa-dolce.md",
+      "localPath": "data/knowledge-standards/dolce/sosa-dolce.md",
+      "status": "cached",
+      "bytes": 109,
+      "sha256": "a4c09efd710e672881f0cfe8016a22ff29c495ae6836fdcc0b376e2cedaed4b8"
+    },
+    {
+      "id": "ilc2-skos-ttl",
+      "system": "Integrative Levels Classification (ILC2)",
+      "url": "https://www.iskoi.org/ilc/2/skos/ILC2.ttl",
+      "localPath": "data/knowledge-standards/ilc2/ILC2.ttl",
+      "status": "cached",
+      "bytes": 9563590,
+      "sha256": "84cfaafb98061d231ee8dbda4d1805f31bc771c3f13d667d12ecaeef9b0b1188"
+    },
+    {
+      "id": "msc2020-skos-ttl",
+      "system": "AMS/zbMATH MSC2020 SKOS Vocab Schema",
+      "url": "https://raw.githubusercontent.com/TIBHannover/MSC2020_SKOS/main/mscvocab-2020.ttl",
+      "localPath": "data/knowledge-standards/msc2020/mscvocab-2020.ttl",
+      "status": "cached",
+      "bytes": 9131,
+      "sha256": "2ef6944bfaae5b4b16ace02dd7a9d364c140322e7d72335fb89f70c062dabafe"
+    },
+    {
+      "id": "msc2020-concepts-ttl",
+      "system": "AMS/zbMATH MSC2020 Concepts Graph",
+      "url": "https://raw.githubusercontent.com/TIBHannover/MSC2020_SKOS/main/msc-2020-suggestion4.ttl",
+      "localPath": "data/knowledge-standards/msc2020/msc-2020-suggestion4.ttl",
+      "status": "cached",
+      "bytes": 5074747,
+      "sha256": "ee4afa1f198ffd0f5ea807377e46420c5fd7537991928c67c759fa44640421e9"
+    },
+    {
+      "id": "opencase-readme",
+      "system": "1EdTech OpenCASE Reference",
+      "url": "https://raw.githubusercontent.com/1EdTech/OpenCASE/main/README.md",
+      "localPath": "data/knowledge-standards/opencase/README.md",
+      "status": "cached",
+      "bytes": 3516,
+      "sha256": "ecbdf8d850d0337d30aa6a8db848ee1248250e6977d6f87aef2c1ee24e687dbb"
+    },
+    {
+      "id": "physh-skos-ttl",
+      "system": "APS Physics Subject Headings (PhySH CC0)",
+      "url": "https://raw.githubusercontent.com/physh-org/PhySH/master/physh_skos_compat.ttl",
+      "localPath": "data/knowledge-standards/physh/physh_skos_compat.ttl",
+      "status": "cached",
+      "bytes": 1414383,
+      "sha256": "b62c87cd8632f8566389ee406129419b6071691384f2bb77a91e73ef1bff7c90"
+    },
+    {
+      "id": "glottolog-languages-csv",
+      "system": "Glottolog CLDF Languoids",
+      "url": "https://raw.githubusercontent.com/glottolog/glottolog-cldf/master/cldf/languages.csv",
+      "localPath": "data/knowledge-standards/glottolog/languages.csv",
+      "status": "cached",
+      "bytes": 2486351,
+      "sha256": "ecadbfd440f3d0c28182f676b7e49c6e38fd3d40774c7ae3d90bf28ca137fe90"
+    },
+    {
+      "id": "sumo-merge-kif",
+      "system": "IEEE SUMO Upper Ontology (Merge.kif)",
+      "url": "https://raw.githubusercontent.com/ontologyportal/sumo/master/Merge.kif",
+      "localPath": "data/knowledge-standards/sumo/Merge.kif",
+      "status": "cached",
+      "bytes": 668691,
+      "sha256": "e55c005c049d3bbd7ce22aea7dcf8252373c06f58faf5a0ccabcc1a1c8f87213"
+    },
+    {
+      "id": "sumo-midlevel-kif",
+      "system": "IEEE SUMO Mid-Level Ontology",
+      "url": "https://raw.githubusercontent.com/ontologyportal/sumo/master/Mid-level-ontology.kif",
+      "localPath": "data/knowledge-standards/sumo/Mid-level-ontology.kif",
+      "status": "cached",
+      "bytes": 1197287,
+      "sha256": "c657b670cdf6c800191e6365c6c263581d584f2ed6efebaed55d3846f45d53bf"
+    },
+    {
+      "id": "acm-ccs-2012-xml",
+      "system": "ACM Computing Classification System (2012 SKOS/XML)",
+      "url": "https://dl.acm.org/pb-assets/dl_ccs/acm_ccs2012-1626988337597.xml",
+      "localPath": "data/knowledge-standards/acm-ccs/acm_ccs2012.xml",
+      "status": "cached",
+      "bytes": 613931,
+      "sha256": "49f7911725537408517d00a3a7fef2ab5600777a9e1c1b79d9a0925b868dc045"
+    },
+    {
+      "id": "chebi-lite-obo",
+      "system": "ChEBI Lite (Chemical Entities of Biological Interest)",
+      "url": "https://ftp.ebi.ac.uk/pub/databases/chebi/ontology/chebi_lite.obo.gz",
+      "localPath": "data/knowledge-standards/chebi/chebi_lite.obo.gz",
+      "status": "cached",
+      "bytes": 7867925,
+      "sha256": "9df29f6d5683322b5856ef6c6fff90e3654bf4c03c4a2dd150c231e4ff431d66"
+    },
+    {
+      "id": "go-basic-obo",
+      "system": "Gene Ontology (go-basic.obo)",
+      "url": "http://purl.obolibrary.org/obo/go/go-basic.obo",
+      "localPath": "data/knowledge-standards/go/go-basic.obo",
+      "status": "cached",
+      "bytes": 32227785,
+      "sha256": "b08d45b268b8c24ccb2513dbbbc7d4df9f6521c099b413f79eb31e06e0fa3bcc"
+    },
+    {
+      "id": "envo-basic-obo",
+      "system": "ENVO Environment Ontology (envo-basic.obo)",
+      "url": "http://purl.obolibrary.org/obo/envo/subsets/envo-basic.obo",
+      "localPath": "data/knowledge-standards/envo/envo-basic.obo",
+      "status": "cached",
+      "bytes": 2109689,
+      "sha256": "f19a56919092231371ccd6c0c675d877524a91d21575cb1016b47a5131cc3a70"
+    },
+    {
+      "id": "sweet-master-zip",
+      "system": "NASA / ESIPFed SWEET Earth & Environmental Ontology",
+      "url": "https://github.com/ESIPFed/sweet/archive/refs/heads/master.zip",
+      "localPath": "data/knowledge-standards/sweet/sweet-master.zip",
+      "status": "cached",
+      "bytes": 560627,
+      "sha256": "c06e1c5da98fb64f7a373275ae2471091012bd1b1a3d5f313ef5807a3e07910f"
+    },
+    {
+      "id": "nlm-mesh-full-nt-gz",
+      "system": "NLM MeSH Full RDF N-Triples (.nt.gz)",
+      "url": "https://nlmpubs.nlm.nih.gov/projects/mesh/rdf/mesh.nt.gz",
+      "localPath": "data/knowledge-standards/mesh/mesh.nt.gz",
+      "status": "cached",
+      "bytes": 2292636683,
+      "sha256": "5d4a4e71108c3214b1629a9d50a1d0dfa088c977f30fb2b85d4b7bb879701bdc"
+    },
+    {
+      "id": "loc-lcsh-full-skosrdf-nt-gz",
+      "system": "Library of Congress Subject Headings Full SKOS/RDF (.nt.gz)",
+      "url": "https://id.loc.gov/download/authorities/subjects.skosrdf.nt.gz",
+      "localPath": "data/knowledge-standards/lcsh/subjects.skosrdf.nt.gz",
+      "status": "error",
+      "error": "terminated"
+    },
+    {
+      "id": "zbw-jel-ttl-zip",
+      "system": "ZBW JEL Classification System (SKOS/Turtle)",
+      "url": "https://zbw.eu/beta/external_identifiers/jel/download/jel.ttl.zip",
+      "localPath": "data/knowledge-standards/jel/jel.ttl.zip",
+      "status": "cached",
+      "bytes": 106933,
+      "sha256": "42d9a29f53e23da8532e7e2b13e429dc5b32f4757caabb2184f30b93932999b8"
+    },
+    {
+      "id": "zbw-stw-ttl-zip",
+      "system": "ZBW STW Thesaurus for Economics (SKOS/Turtle)",
+      "url": "https://zbw.eu/stw/version/latest/download/stw.ttl.zip",
+      "localPath": "data/knowledge-standards/stw/stw.ttl.zip",
+      "status": "cached",
+      "bytes": 669695,
+      "sha256": "5d131e0c32e00e08a9db5d8c5b0efefb228cd964ab178a0dc069251834019a38"
+    },
+    {
+      "id": "english-wordnet-2026-json-zip",
+      "system": "Open English WordNet 2026 (Global WordNet JSON)",
+      "url": "https://github.com/globalwordnet/english-wordnet/releases/download/2026-edition/english-wordnet-2026-json.zip",
+      "localPath": "data/knowledge-standards/wordnet/english-wordnet-2026-json.zip",
+      "status": "cached",
+      "bytes": 9392609,
+      "sha256": "126d271824ccfb57a991bbdfdf4d73b2662bda54b461a010b1aed83eb2a04597"
+    },
+    {
+      "id": "openalex-domains",
+      "system": "OpenAlex",
+      "url": "https://api.openalex.org/domains",
+      "localPath": "data/knowledge-standards/openalex/domains.json",
+      "status": "cached",
+      "recordCount": 4,
+      "bytes": 7286,
+      "sha256": "edf54d4f77d0dfedf77bc65cd0ff9f55e93ead7aea924bd598dc41ea7e8f659d"
+    },
+    {
+      "id": "openalex-fields",
+      "system": "OpenAlex",
+      "url": "https://api.openalex.org/fields",
+      "localPath": "data/knowledge-standards/openalex/fields.json",
+      "status": "cached",
+      "recordCount": 26,
+      "bytes": 125505,
+      "sha256": "ad0cbbf32b215cf0b20813607481e5be1dec2509003194728aff76d70fcfe84e"
+    },
+    {
+      "id": "openalex-subfields",
+      "system": "OpenAlex",
+      "url": "https://api.openalex.org/subfields",
+      "localPath": "data/knowledge-standards/openalex/subfields.json",
+      "status": "cached",
+      "recordCount": 252,
+      "bytes": 8354155,
+      "sha256": "dc04e30626c0fef861490ff05412b9f0912a15350de5c6454c90981fad193521"
+    },
+    {
+      "id": "openalex-topics",
+      "system": "OpenAlex",
+      "url": "https://api.openalex.org/topics",
+      "localPath": "data/knowledge-standards/openalex/topics.json",
+      "status": "cached",
+      "recordCount": 4516,
+      "bytes": 51417895,
+      "sha256": "47d24d3cccc4b977d96a7c7fc8e3fc3177142cfc5d21c80bfbd98daa6aaf2316"
+    },
+    {
+      "id": "isced-f-sparql",
+      "system": "UNESCO ISCED-F (EU Vocabularies)",
+      "url": "https://publications.europa.eu/webapi/rdf/sparql",
+      "localPath": "data/knowledge-standards/isced-f/isced-f-2013.json",
+      "status": "cached",
+      "recordCount": 220,
+      "bytes": 70386,
+      "sha256": "a387fe62ee8dadb4afedb65a5f1e1c445927d68efe408efdb8917be6d15ddda8"
+    },
+    {
+      "id": "nlm-mesh-sparql-slice",
+      "system": "NLM MeSH RDF (Health, Psychiatry & Traditional Medicine)",
+      "url": "https://id.nlm.nih.gov/mesh/sparql",
+      "localPath": "data/knowledge-standards/mesh/mesh-health-psych-slice.json",
+      "status": "cached",
+      "recordCount": 1479,
+      "bytes": 230961,
+      "sha256": "817c1beb773f4f8e5f624773bd373395c8542fe8a801c2335c1bdb10334c5165"
+    },
+    {
+      "id": "wikidata-sparql-slice",
+      "system": "Wikidata Knowledge Graph (Cross-Domain + si/ta/en)",
+      "url": "https://query.wikidata.org/sparql",
+      "localPath": "data/knowledge-standards/wikidata/benchmark-concepts.json",
+      "status": "cached",
+      "recordCount": 65,
+      "bytes": 20186,
+      "sha256": "5571310c3155efcfdbf293fd8c8762a74189774e82678d74e46324d51d0b96b4"
+    },
+    {
+      "id": "loc-lcsh-slice",
+      "system": "Library of Congress Subject Headings (LCSH)",
+      "url": "https://id.loc.gov/authorities/subjects",
+      "localPath": "data/knowledge-standards/lcsh/subjects-slice.json",
+      "status": "cached",
+      "recordCount": 36,
+      "bytes": 5933,
+      "sha256": "53494b2462f852733f5f26dcb77a1501961f033f9d1a1c05b3d512211fa382f3"
+    }
+  ]
+}

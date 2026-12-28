@@ -1,0 +1,670 @@
+{
+  "name": "react-native-skia",
+  "aliases": [
+    "@shopify/react-native-skia"
+  ],
+  "gap": {
+    "kind": "minor-chain",
+    "from": "3.0.0",
+    "to": "3.15.0",
+    "diff": "minor"
+  },
+  "links": {
+    "npm": "https://www.npmjs.com/package/react-native-skia",
+    "github": "https://github.com/wcandillon/react-native-skia",
+    "releases": "https://github.com/wcandillon/react-native-skia/releases",
+    "changelog": "https://github.com/wcandillon/react-native-skia/releases",
+    "docs": "https://github.com/wcandillon/react-native-skia#readme",
+    "x": "https://x.com/search?q=%22react-native-skia%22%20(3.15.0%20OR%20release%20OR%20breaking%20OR%20changelog)&f=live",
+    "compare": "https://github.com/wcandillon/react-native-skia/compare/v3.0.0...v3.15.0"
+  },
+  "tiers": {
+    "tier1_local": {
+      "ontology": {
+        "role": "ui_components",
+        "governance": "sacred_inviolable",
+        "cohort": {
+          "id": "SACRED_NATIVE",
+          "name": "Sacred Native Architecture (AGENTS.md Section 2)",
+          "guidance": "Inviolable native pins for React Native New Architecture (Fabric/JSI/Nitro; live pin in package.json). Upgrades forbidden without human sign-off."
+        },
+        "stackLayer": "L3-UI-PRIMITIVES",
+        "waiver": null,
+        "runtimes": [
+          "dev_tooling",
+          "mobile_native"
+        ]
+      },
+      "terrain": {
+        "stackLayer": "L3-UI-PRIMITIVES",
+        "status": null,
+        "summary": null
+      },
+      "rnEvalHint": "node C:\\projects\\rn-terrain\\packages\\rn-terrain\\bin\\rn-terrain.js jump react-native-skia 3.0.0 3.15.0 --project C:\\x"
+    },
+    "tier2_releases": {
+      "fetched": true,
+      "reason": "ok",
+      "matchedCount": 41,
+      "totalBulletsParsed": 179,
+      "tags": [
+        {
+          "tag": "v3.15.0",
+          "date": "2026-12-21T12:42:35Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.15.0"
+        },
+        {
+          "tag": "v3.14.0",
+          "date": "2026-12-03T06:28:34Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.14.0"
+        },
+        {
+          "tag": "v3.13.1",
+          "date": "2026-11-25T13:16:35Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.13.1"
+        },
+        {
+          "tag": "v3.13.0",
+          "date": "2026-11-25T10:44:06Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.13.0"
+        },
+        {
+          "tag": "v3.12.0",
+          "date": "2026-11-24T16:33:37Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.12.0"
+        },
+        {
+          "tag": "v3.11.1",
+          "date": "2026-11-24T15:43:39Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.11.1"
+        },
+        {
+          "tag": "v3.11.0",
+          "date": "2026-11-22T10:54:19Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.11.0"
+        },
+        {
+          "tag": "v3.10.2",
+          "date": "2026-11-15T16:14:45Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.10.2"
+        },
+        {
+          "tag": "v3.10.1",
+          "date": "2026-11-13T07:42:53Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.10.1"
+        },
+        {
+          "tag": "v3.10.0",
+          "date": "2026-11-10T06:30:05Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.10.0"
+        },
+        {
+          "tag": "v3.9.2",
+          "date": "2026-11-08T17:11:35Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.9.2"
+        },
+        {
+          "tag": "v3.9.1",
+          "date": "2026-11-03T08:52:06Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.9.1"
+        },
+        {
+          "tag": "v3.9.0",
+          "date": "2026-11-02T14:30:51Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.9.0"
+        },
+        {
+          "tag": "v3.8.1",
+          "date": "2026-10-27T20:45:52Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.8.1"
+        },
+        {
+          "tag": "v3.8.0",
+          "date": "2026-10-24T13:49:18Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.8.0"
+        },
+        {
+          "tag": "v3.7.4",
+          "date": "2026-10-23T09:18:00Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.7.4"
+        },
+        {
+          "tag": "v3.7.3",
+          "date": "2026-10-22T06:43:37Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.7.3"
+        },
+        {
+          "tag": "v3.7.2",
+          "date": "2026-10-20T16:11:12Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.7.2"
+        },
+        {
+          "tag": "v3.7.1",
+          "date": "2026-10-19T08:34:45Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.7.1"
+        },
+        {
+          "tag": "v3.7.0",
+          "date": "2026-10-18T19:37:54Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.7.0"
+        },
+        {
+          "tag": "v3.6.3",
+          "date": "2026-10-17T16:48:22Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.6.3"
+        },
+        {
+          "tag": "v3.6.2",
+          "date": "2026-10-17T09:49:49Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.6.2"
+        },
+        {
+          "tag": "v3.6.1",
+          "date": "2026-10-15T20:44:17Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.6.1"
+        },
+        {
+          "tag": "v3.6.0",
+          "date": "2026-10-15T13:38:47Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.6.0"
+        },
+        {
+          "tag": "v3.5.0",
+          "date": "2026-10-15T09:28:48Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.5.0"
+        },
+        {
+          "tag": "v3.4.4",
+          "date": "2026-10-14T17:16:11Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.4.4"
+        },
+        {
+          "tag": "v3.4.3",
+          "date": "2026-10-14T11:15:31Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.4.3"
+        },
+        {
+          "tag": "v3.4.2",
+          "date": "2026-10-13T12:45:00Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.4.2"
+        },
+        {
+          "tag": "v3.4.1",
+          "date": "2026-10-12T03:57:18Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.4.1"
+        },
+        {
+          "tag": "v3.4.0",
+          "date": "2026-10-11T19:17:36Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.4.0"
+        },
+        {
+          "tag": "v3.3.0",
+          "date": "2026-10-08T17:30:55Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.3.0"
+        },
+        {
+          "tag": "v3.2.0",
+          "date": "2026-10-08T12:30:37Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.2.0"
+        },
+        {
+          "tag": "v3.1.0",
+          "date": "2026-10-07T19:55:31Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.1.0"
+        },
+        {
+          "tag": "v3.0.8",
+          "date": "2026-10-07T12:36:00Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.0.8"
+        },
+        {
+          "tag": "v3.0.7",
+          "date": "2026-10-07T09:20:24Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.0.7"
+        },
+        {
+          "tag": "v3.0.6",
+          "date": "2026-10-07T07:10:38Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.0.6"
+        },
+        {
+          "tag": "v3.0.5",
+          "date": "2026-10-06T13:39:00Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.0.5"
+        },
+        {
+          "tag": "v3.0.4",
+          "date": "2026-10-06T09:32:26Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.0.4"
+        },
+        {
+          "tag": "v3.0.3",
+          "date": "2026-10-05T13:59:19Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.0.3"
+        },
+        {
+          "tag": "v3.0.2",
+          "date": "2026-10-05T13:59:16Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.0.2"
+        },
+        {
+          "tag": "v3.0.1",
+          "date": "2026-10-05T13:59:13Z",
+          "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.0.1"
+        }
+      ],
+      "compressed": {
+        "breaking": [],
+        "deprecations": [
+          "[v3.5.0] **📏:** deprecate onSize ([#4244](https://github.com/wcandillon/react-native-skia/issues/4244))"
+        ],
+        "features": [
+          "[v3.15.0] **🔭:** expose adapter and device capabilities through Skia.getGpuCapabilities()",
+          "[v3.15.0] **🔭:** Skia.getGpuErrors() and Skia.gpu.isFallbackAdapter",
+          "[v3.15.0] expose frame timings and surface memory via CanvasRef.getStats()",
+          "[v3.15.0] Revert \"fix(🧪): add the missing Reanimated hooks to the jest mock\"",
+          "[v3.14.0] **⚡️:** turn on storage buffers and immediates in the Skia wasm build ([#4558](https://github.com/wcandillon/react-native-skia/issues/4558))",
+          "[v3.14.0] **💾:** expose the GPU memory budgets to JS ([#4556](https://github.com/wcandillon/react-native-skia/issues/4556)) ([#4557](https://github.com/wcandillon/react-native-skia/issues/4557))",
+          "[v3.14.0] **🖼️:** decode images off the JS thread with MakeFromEncodedAsync ([#4571](https://github.com/wcandillon/react-native-skia/issues/4571))",
+          "[v3.14.0] **🚨:** add named Skia errors and raise them from native code ([#4533](https://github.com/wcandillon/react-native-skia/issues/4533))",
+          "[v3.14.0] **🚨:** follow WebGPU on device loss and throw named errors from the GPU factories ([#4536](https://github.com/wcandillon/react-native-skia/issues/4536))",
+          "[v3.14.0] **🚨:** resolve the readbacks with data or reject with a named error ([#4535](https://github.com/wcandillon/react-native-skia/issues/4535))",
+          "[v3.14.0] **🚨:** throw named errors from the decoding and compiling factories ([#4534](https://github.com/wcandillon/react-native-skia/issues/4534))",
+          "[v3.13.0] **🎞️:** add Surface.flushAsync() ([#4532](https://github.com/wcandillon/react-native-skia/issues/4532))",
+          "[v3.13.0] **🗿:** one recorder per offscreen surface, add Skia.purgeGpuResources() ([#4520](https://github.com/wcandillon/react-native-skia/issues/4520))",
+          "[v3.12.0] **🍏:** download Apple binaries from GitHub releases (CocoaPods/SPM) ([#4521](https://github.com/wcandillon/react-native-skia/issues/4521))",
+          "[v3.11.0] **🤖:** download the Android binaries from GitHub releases ([#4484](https://github.com/wcandillon/react-native-skia/issues/4484))",
+          "[v3.10.0] **🔷:** SkShapeBlob and canvas.drawShapes ([#4413](https://github.com/wcandillon/react-native-skia/issues/4413))",
+          "[v3.10.0] **🧵:** expose pendingFrames on SkGraphiteContext ([#4412](https://github.com/wcandillon/react-native-skia/issues/4412))",
+          "[v3.9.0] **🎨:** bring back the colorSpace prop of the Canvas ([#4367](https://github.com/wcandillon/react-native-skia/issues/4367))",
+          "[v3.9.0] **🖼️:** asynchronous readbacks ([#4368](https://github.com/wcandillon/react-native-skia/issues/4368))",
+          "[v3.8.0] **🌠:** Remove SkiaPictureView ([#4327](https://github.com/wcandillon/react-native-skia/issues/4327))",
+          "[v3.7.0] **🤖:** name the Android backing view explicitly ([#4264](https://github.com/wcandillon/react-native-skia/issues/4264)) [#4192](https://github.com/wcandillon/react-native-skia/issues/4192)",
+          "[v3.6.0] **📸:** remove snapshot view API ([#4249](https://github.com/wcandillon/react-native-skia/issues/4249))",
+          "[v3.4.0] **🍏:** support tvOS for Skia Graphite and Dawn",
+          "[v3.3.0] **🍏:** support Mac Catalyst for Skia Graphite and Dawn ([#4164](https://github.com/wcandillon/react-native-skia/issues/4164)) ([#4175](https://github.com/wcandillon/react-native-skia/issues/4175))",
+          "[v3.2.0] **🖼️:** new snapshot API ([#4168](https://github.com/wcandillon/react-native-skia/issues/4168))",
+          "[v3.1.0] **🗿:** link Dawn from the react-native-webgpu-dawn package ([#4163](https://github.com/wcandillon/react-native-skia/issues/4163))"
+        ],
+        "fixesAndSecurity": [
+          "[v3.15.0] **🌐:** flatten the style of a <Canvas> on the web",
+          "[v3.15.0] **🌐:** place the glyphs of a <TextPath> by glyph id on the web",
+          "[v3.15.0] **🌐:** read #rgba colors on the web",
+          "[v3.15.0] **🎞️:** show each frame of an animated image for its own duration",
+          "[v3.15.0] **🎨:** anti-alias the inner shadows of a <Box> on the web",
+          "[v3.15.0] **🎨:** convert the int uniforms of a RuntimeShaderBuilder on native",
+          "[v3.15.0] **🎨:** don't truncate fractional arguments to integers on native",
+          "[v3.15.0] **🎨:** read every stroke option of a path on native",
+          "[v3.15.0] **🎨:** read every value of a Float32Array uniform on native",
+          "[v3.15.0] **🎨:** reject the custom blend modes in MakeBlend() on native",
+          "[v3.15.0] **🎨:** use the zIndex of a <Group> that has a layer",
+          "[v3.15.0] **🏞️:** don't drop the <ImageSVG> offset on native when x or y is -1",
+          "[v3.15.0] **🐛:** compare a path with the one given to equals() on native",
+          "[v3.15.0] **🐛:** dispose native objects with Symbol.dispose",
+          "[v3.15.0] **🐛:** dispose native objects with Symbol.dispose",
+          "[v3.15.0] **🐛:** don't add a line to the commands of a closed path on native",
+          "[v3.15.0] **🐛:** follow the new shared value in usePathInterpolation",
+          "[v3.15.0] **🐛:** keep the id of a <Canvas> when it is given a nativeID",
+          "[v3.15.0] **🐛:** read typed array views at their own offset on native",
+          "[v3.15.0] **🐛:** return null from ContourMeasureIter.next() at the end on native",
+          "[v3.15.0] **📐:** rotate a fitbox source that is not at the origin",
+          "[v3.15.0] **📝:** make a font without a typeface on native",
+          "[v3.15.0] **📝:** use the font families of a strut on native",
+          "[v3.15.0] **🔭:** bound GPU error storage and distinguish truncated messages",
+          "[v3.15.0] **🖼️:** ignore the load of a previous source in useImage and useFont",
+          "[v3.15.0] **🧪:** add the missing Reanimated hooks to the jest mock",
+          "[v3.15.0] **android:** allow Dawn PowerVR inter-stage limit workaround",
+          "[v3.14.0] **🌐:** build the React reconciler on the first render, not at import ([#4546](https://github.com/wcandillon/react-native-skia/issues/4546))",
+          "[v3.14.0] **🎨:** reject an invalid update of a prop that may be unset ([#4569](https://github.com/wcandillon/react-native-skia/issues/4569))",
+          "[v3.14.0] **🐛:** anti-alias Group clips on native, as the JS recorder does ([#4548](https://github.com/wcandillon/react-native-skia/issues/4548))",
+          "[v3.14.0] **🐛:** draw every glyph of a <TextPath> that fits on the path ([#4568](https://github.com/wcandillon/react-native-skia/issues/4568))",
+          "[v3.14.0] **🔤:** accept a TypefaceFontProvider wherever a FontMgr is expected ([#4541](https://github.com/wcandillon/react-native-skia/issues/4541))",
+          "[v3.14.0] **🖼️:** stop the Images and Gradients examples from throwing",
+          "[v3.14.0] **🤖:** render at the WebGPU compatibility level when there is no core adapter ([#4563](https://github.com/wcandillon/react-native-skia/issues/4563))",
+          "[v3.14.0] **🤖:** say why Dawn found no GPU adapter, and stop building the Null backend ([#4562](https://github.com/wcandillon/react-native-skia/issues/4562)) [#4488](https://github.com/wcandillon/react-native-skia/issues/4488)",
+          "[v3.14.0] **🧠:** run a render thread's idle task the delay after its first unserved request ([#4502](https://github.com/wcandillon/react-native-skia/issues/4502))",
+          "[v3.14.0] **🧵:** await readbacks and flushAsync() without waiting in Dawn ([#4576](https://github.com/wcandillon/react-native-skia/issues/4576))",
+          "[v3.14.0] **🎨:** keep animated values out of the recorder's commands ([#4559](https://github.com/wcandillon/react-native-skia/issues/4559))",
+          "[v3.13.1] **🍏:** don't name build stamps .signature (ITMS-91063) ([#4540](https://github.com/wcandillon/react-native-skia/issues/4540))",
+          "[v3.13.0] **🐛:** log lost surface recordings and keep outputImage without a snapshot ([#4531](https://github.com/wcandillon/react-native-skia/issues/4531))"
+        ],
+        "totalBulletsParsed": 179,
+        "examples": [],
+        "docLinks": []
+      }
+    },
+    "tier3_context7": {
+      "tier": 3,
+      "role": "optional-prose-fallback",
+      "libraryIdHint": "/wcandillon/react-native-skia",
+      "upgradeGuideCmd": "npx ctx7@latest get-upgrade-guide /wcandillon/react-native-skia 3.0.0 3.15.0",
+      "diffSymbolsCmd": "npx ctx7@latest diff /wcandillon/react-native-skia 3.0.0 3.15.0",
+      "queryDocsParams": {
+        "libraryId": "/wcandillon/react-native-skia",
+        "version": "3.15.0",
+        "query": "breaking changes deprecations migration guide 3.0.0 to 3.15.0"
+      }
+    }
+  },
+  "terrain": {
+    "stackLayer": "L3-UI-PRIMITIVES",
+    "status": null,
+    "summary": null
+  },
+  "context7": {
+    "tier": 3,
+    "role": "optional-prose-fallback",
+    "libraryIdHint": "/wcandillon/react-native-skia",
+    "upgradeGuideCmd": "npx ctx7@latest get-upgrade-guide /wcandillon/react-native-skia 3.0.0 3.15.0",
+    "diffSymbolsCmd": "npx ctx7@latest diff /wcandillon/react-native-skia 3.0.0 3.15.0",
+    "queryDocsParams": {
+      "libraryId": "/wcandillon/react-native-skia",
+      "version": "3.15.0",
+      "query": "breaking changes deprecations migration guide 3.0.0 to 3.15.0"
+    }
+  },
+  "releases": {
+    "fetched": true,
+    "reason": "ok",
+    "matchedCount": 41,
+    "totalBulletsParsed": 179,
+    "tags": [
+      {
+        "tag": "v3.15.0",
+        "date": "2026-12-21T12:42:35Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.15.0"
+      },
+      {
+        "tag": "v3.14.0",
+        "date": "2026-12-03T06:28:34Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.14.0"
+      },
+      {
+        "tag": "v3.13.1",
+        "date": "2026-11-25T13:16:35Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.13.1"
+      },
+      {
+        "tag": "v3.13.0",
+        "date": "2026-11-25T10:44:06Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.13.0"
+      },
+      {
+        "tag": "v3.12.0",
+        "date": "2026-11-24T16:33:37Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.12.0"
+      },
+      {
+        "tag": "v3.11.1",
+        "date": "2026-11-24T15:43:39Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.11.1"
+      },
+      {
+        "tag": "v3.11.0",
+        "date": "2026-11-22T10:54:19Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.11.0"
+      },
+      {
+        "tag": "v3.10.2",
+        "date": "2026-11-15T16:14:45Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.10.2"
+      },
+      {
+        "tag": "v3.10.1",
+        "date": "2026-11-13T07:42:53Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.10.1"
+      },
+      {
+        "tag": "v3.10.0",
+        "date": "2026-11-10T06:30:05Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.10.0"
+      },
+      {
+        "tag": "v3.9.2",
+        "date": "2026-11-08T17:11:35Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.9.2"
+      },
+      {
+        "tag": "v3.9.1",
+        "date": "2026-11-03T08:52:06Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.9.1"
+      },
+      {
+        "tag": "v3.9.0",
+        "date": "2026-11-02T14:30:51Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.9.0"
+      },
+      {
+        "tag": "v3.8.1",
+        "date": "2026-10-27T20:45:52Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.8.1"
+      },
+      {
+        "tag": "v3.8.0",
+        "date": "2026-10-24T13:49:18Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.8.0"
+      },
+      {
+        "tag": "v3.7.4",
+        "date": "2026-10-23T09:18:00Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.7.4"
+      },
+      {
+        "tag": "v3.7.3",
+        "date": "2026-10-22T06:43:37Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.7.3"
+      },
+      {
+        "tag": "v3.7.2",
+        "date": "2026-10-20T16:11:12Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.7.2"
+      },
+      {
+        "tag": "v3.7.1",
+        "date": "2026-10-19T08:34:45Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.7.1"
+      },
+      {
+        "tag": "v3.7.0",
+        "date": "2026-10-18T19:37:54Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.7.0"
+      },
+      {
+        "tag": "v3.6.3",
+        "date": "2026-10-17T16:48:22Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.6.3"
+      },
+      {
+        "tag": "v3.6.2",
+        "date": "2026-10-17T09:49:49Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.6.2"
+      },
+      {
+        "tag": "v3.6.1",
+        "date": "2026-10-15T20:44:17Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.6.1"
+      },
+      {
+        "tag": "v3.6.0",
+        "date": "2026-10-15T13:38:47Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.6.0"
+      },
+      {
+        "tag": "v3.5.0",
+        "date": "2026-10-15T09:28:48Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.5.0"
+      },
+      {
+        "tag": "v3.4.4",
+        "date": "2026-10-14T17:16:11Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.4.4"
+      },
+      {
+        "tag": "v3.4.3",
+        "date": "2026-10-14T11:15:31Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.4.3"
+      },
+      {
+        "tag": "v3.4.2",
+        "date": "2026-10-13T12:45:00Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.4.2"
+      },
+      {
+        "tag": "v3.4.1",
+        "date": "2026-10-12T03:57:18Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.4.1"
+      },
+      {
+        "tag": "v3.4.0",
+        "date": "2026-10-11T19:17:36Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.4.0"
+      },
+      {
+        "tag": "v3.3.0",
+        "date": "2026-10-08T17:30:55Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.3.0"
+      },
+      {
+        "tag": "v3.2.0",
+        "date": "2026-10-08T12:30:37Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.2.0"
+      },
+      {
+        "tag": "v3.1.0",
+        "date": "2026-10-07T19:55:31Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.1.0"
+      },
+      {
+        "tag": "v3.0.8",
+        "date": "2026-10-07T12:36:00Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.0.8"
+      },
+      {
+        "tag": "v3.0.7",
+        "date": "2026-10-07T09:20:24Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.0.7"
+      },
+      {
+        "tag": "v3.0.6",
+        "date": "2026-10-07T07:10:38Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.0.6"
+      },
+      {
+        "tag": "v3.0.5",
+        "date": "2026-10-06T13:39:00Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.0.5"
+      },
+      {
+        "tag": "v3.0.4",
+        "date": "2026-10-06T09:32:26Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.0.4"
+      },
+      {
+        "tag": "v3.0.3",
+        "date": "2026-10-05T13:59:19Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.0.3"
+      },
+      {
+        "tag": "v3.0.2",
+        "date": "2026-10-05T13:59:16Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.0.2"
+      },
+      {
+        "tag": "v3.0.1",
+        "date": "2026-10-05T13:59:13Z",
+        "url": "https://github.com/wcandillon/react-native-skia/releases/tag/v3.0.1"
+      }
+    ],
+    "compressed": {
+      "breaking": [],
+      "deprecations": [
+        "[v3.5.0] **📏:** deprecate onSize ([#4244](https://github.com/wcandillon/react-native-skia/issues/4244))"
+      ],
+      "features": [
+        "[v3.15.0] **🔭:** expose adapter and device capabilities through Skia.getGpuCapabilities()",
+        "[v3.15.0] **🔭:** Skia.getGpuErrors() and Skia.gpu.isFallbackAdapter",
+        "[v3.15.0] expose frame timings and surface memory via CanvasRef.getStats()",
+        "[v3.15.0] Revert \"fix(🧪): add the missing Reanimated hooks to the jest mock\"",
+        "[v3.14.0] **⚡️:** turn on storage buffers and immediates in the Skia wasm build ([#4558](https://github.com/wcandillon/react-native-skia/issues/4558))",
+        "[v3.14.0] **💾:** expose the GPU memory budgets to JS ([#4556](https://github.com/wcandillon/react-native-skia/issues/4556)) ([#4557](https://github.com/wcandillon/react-native-skia/issues/4557))",
+        "[v3.14.0] **🖼️:** decode images off the JS thread with MakeFromEncodedAsync ([#4571](https://github.com/wcandillon/react-native-skia/issues/4571))",
+        "[v3.14.0] **🚨:** add named Skia errors and raise them from native code ([#4533](https://github.com/wcandillon/react-native-skia/issues/4533))",
+        "[v3.14.0] **🚨:** follow WebGPU on device loss and throw named errors from the GPU factories ([#4536](https://github.com/wcandillon/react-native-skia/issues/4536))",
+        "[v3.14.0] **🚨:** resolve the readbacks with data or reject with a named error ([#4535](https://github.com/wcandillon/react-native-skia/issues/4535))",
+        "[v3.14.0] **🚨:** throw named errors from the decoding and compiling factories ([#4534](https://github.com/wcandillon/react-native-skia/issues/4534))",
+        "[v3.13.0] **🎞️:** add Surface.flushAsync() ([#4532](https://github.com/wcandillon/react-native-skia/issues/4532))",
+        "[v3.13.0] **🗿:** one recorder per offscreen surface, add Skia.purgeGpuResources() ([#4520](https://github.com/wcandillon/react-native-skia/issues/4520))",
+        "[v3.12.0] **🍏:** download Apple binaries from GitHub releases (CocoaPods/SPM) ([#4521](https://github.com/wcandillon/react-native-skia/issues/4521))",
+        "[v3.11.0] **🤖:** download the Android binaries from GitHub releases ([#4484](https://github.com/wcandillon/react-native-skia/issues/4484))",
+        "[v3.10.0] **🔷:** SkShapeBlob and canvas.drawShapes ([#4413](https://github.com/wcandillon/react-native-skia/issues/4413))",
+        "[v3.10.0] **🧵:** expose pendingFrames on SkGraphiteContext ([#4412](https://github.com/wcandillon/react-native-skia/issues/4412))",
+        "[v3.9.0] **🎨:** bring back the colorSpace prop of the Canvas ([#4367](https://github.com/wcandillon/react-native-skia/issues/4367))",
+        "[v3.9.0] **🖼️:** asynchronous readbacks ([#4368](https://github.com/wcandillon/react-native-skia/issues/4368))",
+        "[v3.8.0] **🌠:** Remove SkiaPictureView ([#4327](https://github.com/wcandillon/react-native-skia/issues/4327))",
+        "[v3.7.0] **🤖:** name the Android backing view explicitly ([#4264](https://github.com/wcandillon/react-native-skia/issues/4264)) [#4192](https://github.com/wcandillon/react-native-skia/issues/4192)",
+        "[v3.6.0] **📸:** remove snapshot view API ([#4249](https://github.com/wcandillon/react-native-skia/issues/4249))",
+        "[v3.4.0] **🍏:** support tvOS for Skia Graphite and Dawn",
+        "[v3.3.0] **🍏:** support Mac Catalyst for Skia Graphite and Dawn ([#4164](https://github.com/wcandillon/react-native-skia/issues/4164)) ([#4175](https://github.com/wcandillon/react-native-skia/issues/4175))",
+        "[v3.2.0] **🖼️:** new snapshot API ([#4168](https://github.com/wcandillon/react-native-skia/issues/4168))",
+        "[v3.1.0] **🗿:** link Dawn from the react-native-webgpu-dawn package ([#4163](https://github.com/wcandillon/react-native-skia/issues/4163))"
+      ],
+      "fixesAndSecurity": [
+        "[v3.15.0] **🌐:** flatten the style of a <Canvas> on the web",
+        "[v3.15.0] **🌐:** place the glyphs of a <TextPath> by glyph id on the web",
+        "[v3.15.0] **🌐:** read #rgba colors on the web",
+        "[v3.15.0] **🎞️:** show each frame of an animated image for its own duration",
+        "[v3.15.0] **🎨:** anti-alias the inner shadows of a <Box> on the web",
+        "[v3.15.0] **🎨:** convert the int uniforms of a RuntimeShaderBuilder on native",
+        "[v3.15.0] **🎨:** don't truncate fractional arguments to integers on native",
+        "[v3.15.0] **🎨:** read every stroke option of a path on native",
+        "[v3.15.0] **🎨:** read every value of a Float32Array uniform on native",
+        "[v3.15.0] **🎨:** reject the custom blend modes in MakeBlend() on native",
+        "[v3.15.0] **🎨:** use the zIndex of a <Group> that has a layer",
+        "[v3.15.0] **🏞️:** don't drop the <ImageSVG> offset on native when x or y is -1",
+        "[v3.15.0] **🐛:** compare a path with the one given to equals() on native",
+        "[v3.15.0] **🐛:** dispose native objects with Symbol.dispose",
+        "[v3.15.0] **🐛:** dispose native objects with Symbol.dispose",
+        "[v3.15.0] **🐛:** don't add a line to the commands of a closed path on native",
+        "[v3.15.0] **🐛:** follow the new shared value in usePathInterpolation",
+        "[v3.15.0] **🐛:** keep the id of a <Canvas> when it is given a nativeID",
+        "[v3.15.0] **🐛:** read typed array views at their own offset on native",
+        "[v3.15.0] **🐛:** return null from ContourMeasureIter.next() at the end on native",
+        "[v3.15.0] **📐:** rotate a fitbox source that is not at the origin",
+        "[v3.15.0] **📝:** make a font without a typeface on native",
+        "[v3.15.0] **📝:** use the font families of a strut on native",
+        "[v3.15.0] **🔭:** bound GPU error storage and distinguish truncated messages",
+        "[v3.15.0] **🖼️:** ignore the load of a previous source in useImage and useFont",
+        "[v3.15.0] **🧪:** add the missing Reanimated hooks to the jest mock",
+        "[v3.15.0] **android:** allow Dawn PowerVR inter-stage limit workaround",
+        "[v3.14.0] **🌐:** build the React reconciler on the first render, not at import ([#4546](https://github.com/wcandillon/react-native-skia/issues/4546))",
+        "[v3.14.0] **🎨:** reject an invalid update of a prop that may be unset ([#4569](https://github.com/wcandillon/react-native-skia/issues/4569))",
+        "[v3.14.0] **🐛:** anti-alias Group clips on native, as the JS recorder does ([#4548](https://github.com/wcandillon/react-native-skia/issues/4548))",
+        "[v3.14.0] **🐛:** draw every glyph of a <TextPath> that fits on the path ([#4568](https://github.com/wcandillon/react-native-skia/issues/4568))",
+        "[v3.14.0] **🔤:** accept a TypefaceFontProvider wherever a FontMgr is expected ([#4541](https://github.com/wcandillon/react-native-skia/issues/4541))",
+        "[v3.14.0] **🖼️:** stop the Images and Gradients examples from throwing",
+        "[v3.14.0] **🤖:** render at the WebGPU compatibility level when there is no core adapter ([#4563](https://github.com/wcandillon/react-native-skia/issues/4563))",
+        "[v3.14.0] **🤖:** say why Dawn found no GPU adapter, and stop building the Null backend ([#4562](https://github.com/wcandillon/react-native-skia/issues/4562)) [#4488](https://github.com/wcandillon/react-native-skia/issues/4488)",
+        "[v3.14.0] **🧠:** run a render thread's idle task the delay after its first unserved request ([#4502](https://github.com/wcandillon/react-native-skia/issues/4502))",
+        "[v3.14.0] **🧵:** await readbacks and flushAsync() without waiting in Dawn ([#4576](https://github.com/wcandillon/react-native-skia/issues/4576))",
+        "[v3.14.0] **🎨:** keep animated values out of the recorder's commands ([#4559](https://github.com/wcandillon/react-native-skia/issues/4559))",
+        "[v3.13.1] **🍏:** don't name build stamps .signature (ITMS-91063) ([#4540](https://github.com/wcandillon/react-native-skia/issues/4540))",
+        "[v3.13.0] **🐛:** log lost surface recordings and keep outputImage without a snapshot ([#4531](https://github.com/wcandillon/react-native-skia/issues/4531))"
+      ],
+      "totalBulletsParsed": 179,
+      "examples": [],
+      "docLinks": []
+    }
+  },
+  "procedure": [
+    "1. Check Tier 1 (local): ontology role/cohort/governance + rn-terrain profile / local .d.ts diff.",
+    "2. Check Tier 2 (free gh api): heading-aware compressed intermediate releases + compare link.",
+    "3. Run import-scoped impact scan on removed/deprecated symbols (zero comment noise).",
+    "4. Use Tier 3 (optional Context7): get-upgrade-guide / query-docs only when prose remains unclear.",
+    "5. Record decision (approve | hold | skip | watch) with scope in docs/infra/deps-decisions.json."
+  ],
+  "cache": {
+    "hit": false,
+    "path": null
+  }
+}

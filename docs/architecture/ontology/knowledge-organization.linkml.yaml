@@ -1,0 +1,358 @@
+id: https://edlove.org/ontology/knowledge-organization
+name: pure_knowledge_organization
+title: Pure Knowledge Organization Metamodel (Standards-Anchored, Domain-Pure)
+description: >
+  Standalone pure Knowledge Organization ontology grounded directly on downloaded upstream standards:
+  BFO 2020 (ISO/IEC 21838-2), DOLCEbasic & DOLCEepistemic (ISO/IEC 21838-3),
+  Integrative Levels Classification (ILC2 SKOS), AMS MSC2020 SKOS, and OpenAlex 4-tier Topics.
+  Strictly isolated from downstream Education/Curriculum and System Dynamics engines.
+version: 1.0.0
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  ko: https://edlove.org/ontology/knowledge-organization/
+  bfo: http://purl.obolibrary.org/obo/
+  dolce: https://w3id.org/DOLCE/OWL/DOLCEbasic#
+  dolceep: https://w3id.org/DOLCE/OWL/DOLCEepistemic#
+  ilc2: http://www.iskoi.org/ilc/2/class/
+  msc: http://msc2020.org/resources/MSC/msc2020/
+  openalex: https://openalex.org/
+  physh: https://doi.org/10.29172/
+  mesh: http://id.nlm.nih.gov/mesh/
+  lcsh: http://id.loc.gov/authorities/subjects/
+  glottolog: https://glottolog.org/resource/languoid/id/
+  sumo: http://www.ontologyportal.org/SUMO.owl#
+  wikidata: https://www.wikidata.org/wiki/
+  skos: http://www.w3.org/2004/02/skos/core#
+
+default_prefix: ko
+default_range: string
+
+imports:
+  - linkml:types
+
+enums:
+  IntegrativeStratum:
+    permissible_values:
+      formal_structural:
+        description: Abstract forms, logic, order, quantity, algebraic/combinatorial structures (ILC2 'a')
+      physical_cosmological:
+        description: Spacetime, energy, atoms, continuum bodies, celestial bodies, matter (ILC2 'b'..'i')
+      biological_ecological:
+        description: Genes, cells, organisms, human somatic physiology, populations, local ecology (ILC2 'k'..'n', 'mU')
+      psychological_conscious:
+        description: Mind, perception, emotion, unconscious processes, cognition, awareness, embodied biographical self (ILC2 'o', 'p')
+      micro_kinship_family:
+        description: Hidden Middle (Micro) — family, kinship, household care, domestic bonds (ILC2 'sf', 'sg')
+      meso_community_convivial:
+        description: Hidden Middle (Meso) — living language, rituals, face-to-face communities, civil society, communes (ILC2 'q', 'r', 's', 'so', 'tk')
+      macro_society_institutional:
+        description: Public institutions, states, law, enterprises, macroeconomic and technological infrastructure (ILC2 'sp', 't', 'tt', 'u', 'v')
+      mega_civilizational_global:
+        description: Civilizations, colonial/historical epochs, supranational unions, global markets (ILC2 'sy', 'tu', 'tw')
+      planetary_biosphere:
+        description: Earth-system land, climate, monsoons, ecosystems, thermodynamic carrying capacity (ILC2 'j', 'ny')
+      meta_epistemic_reflective:
+        description: Transitive Knowledge Systems — concepts, theories, disciplines, KO/KM, and siloed DSLs (ILC2 'y')
+
+  StratumScope:
+    permissible_values:
+      intra_stratum:
+        description: Phenomenon or knowledge system bounded primarily within a single IntegrativeStratum
+      oligo_stratum:
+        description: Phenomenon or knowledge system spanning 2-3 adjacent IntegrativeStrata
+      inter_stratum_interaction:
+        description: Cross-cutting phenomenon or synthesis whose generative mechanism IS the causal coupling across multiple or distant strata
+
+  BhaskarDepthDomain:
+    permissible_values:
+      real_mechanism:
+        description: Intransitive generative structures and causal powers operating independently of observation
+      actual_event:
+        description: Events and occurrences unfolding in spacetime (observed or unobserved)
+      empirical_record:
+        description: Transitive observer-recorded traces, perceptions, measurements, or database records
+
+  EpistemicStackLayer:
+    permissible_values:
+      layer_1_intransitive_real:
+        description: Intransitive stratified reality operating independently of signs
+      layer_2_epistemology:
+        description: Fallible transitive observation, retroduction, and open calibration spiral
+      layer_3_knowledge_system_ko_km:
+        description: Shared Knowledge Systems, Ontology Organization (KO), and Living Management (KM)
+      layer_4_siloed_dsl:
+        description: Compressed discipline-specific DSLs, clinical codings, mathematical notations, or schemas
+      layer_5_transdisciplinary_synthesis:
+        description: Phenomenon-anchored cross-DSL coordination respecting scopeBoundaries and hidden-middle strata
+
+  BfoUpperCategory:
+    permissible_values:
+      continuant:
+        description: BFO_0000002 — persists wholly at any time (objects, qualities, roles, generic information)
+      generically_dependent_continuant:
+        description: BFO_0000031 — shareable informational pattern/theory independent of single physical carrier
+      occurrent:
+        description: BFO_0000003 — process, event, or history unfolding through time
+
+  DolceEpistemicCategory:
+    permissible_values:
+      concept:
+        description: dolceep:Concept — mental/linguistic unit inside an epistemic description
+      basic_content:
+        description: dolceep:BCNConcept / BasicContent — elementary propositional content
+      complex_content:
+        description: dolceep:ComplexContent — composite theory/argument structure
+      observation:
+        description: dolceep:Observation (ObsAssertion / ObsDenial) — observer-recorded claim over reality
+      temporalized_classification:
+        description: dolceep:RRelTempClassification — time-bounded categorization by a community/observer
+
+  EpistemicStance:
+    permissible_values:
+      formalize_axiom:
+        description: Construct deductive structures, axiom systems, proofs, and formal grammars
+      explain_cause:
+        description: Identify generative physical, biological, psychological, or social causal mechanisms
+      predict_simulate:
+        description: Model trajectories, equilibria, delays, or probabilistic distributions over time
+      optimize_control:
+        description: Formulate constraints and objectives to steer, regulate, or allocate finite variables
+      interpret_meaning:
+        description: Hermeneutic, psychoanalytic, historical, or cultural interpretation of lived meaning
+      govern_normatively:
+        description: Specify deontic obligations, permissions, prohibitions, rights, and precedence
+      cultivate_awareness:
+        description: First-person, contemplative, therapeutic, or ethical self-transformation
+      classify_describe:
+        description: Taxonomic, descriptive, or empirical cataloging of phenomena
+
+  TraditionScale:
+    permissible_values:
+      metadiscipline:
+        description: Overarching domain cluster spanning multiple branches (e.g. Mathematics, Psychology)
+      discipline:
+        description: Established coherent field of inquiry
+      sub_discipline:
+        description: Specialized technical branch inside a discipline
+      school_of_thought:
+        description: Distinct theoretical/methodological paradigm or epistemic community within a phenomenon
+      theory_framework:
+        description: Bounded conceptual/formal apparatus (axiom set, model, grammar, clinical doctrine)
+
+  ConceptRelationKind:
+    permissible_values:
+      specializes:
+        description: Source is a narrower branch/refinement of target (aligns with skos:broader / rdfs:subClassOf)
+      depends_on_premise:
+        description: Source presupposes definitions, axioms, or mechanisms established by target (Mathlib DAG)
+      develops_extends:
+        description: Source historically/conceptually extends or generalizes target
+      critiques_refutes:
+        description: Source exposes empirical, logical, or scope failures in target
+      supersedes:
+        description: Source replaces target across specified regimes while preserving bounded validity
+      same_phenomenon_different_dsl:
+        description: Cross-silo translational bridge where two concepts/traditions address the same Phenomenon using distinct dialects
+      contrasts_with:
+        description: Explicit methodological, ontological, or stance opposition between traditions/concepts
+      bounds_domain:
+        description: Defines the regime boundary past which a tradition or model breaks down
+
+classes:
+  KnowledgeUniverse:
+    tree_root: true
+    description: Pure Knowledge Organization root aggregating standards-aligned Strata, Phenomena, Traditions, Concepts, and Relations.
+    attributes:
+      version:
+        required: true
+      updatedAt:
+        required: true
+      description:
+        required: true
+      strataMappings:
+        range: StratumMapping
+        multivalued: true
+        inlined_as_list: true
+      phenomena:
+        range: Phenomenon
+        multivalued: true
+        inlined_as_list: true
+      epistemicTraditions:
+        range: EpistemicTradition
+        multivalued: true
+        inlined_as_list: true
+      concepts:
+        range: ConceptNode
+        multivalued: true
+        inlined_as_list: true
+      relations:
+        range: ConceptRelation
+        multivalued: true
+        inlined_as_list: true
+
+  StratumMapping:
+    description: Anchors an emergent Integrative Stratum directly onto downloaded ILC2, BFO 2020, and DOLCE URIs.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      stratum:
+        range: IntegrativeStratum
+        required: true
+      ilc2ClassUris:
+        multivalued: true
+        required: true
+      bfoDefaultCategory:
+        range: BfoUpperCategory
+        required: true
+      openAlexDomainUris:
+        multivalued: true
+      description:
+        required: true
+
+  Phenomenon:
+    description: Intransitive real-world or formal structural referent existing independently of any single academic department or DSL.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      stratum:
+        range: IntegrativeStratum
+        required: true
+        description: Primary anchor stratum in the laminated hierarchy.
+      participatingStrata:
+        range: IntegrativeStratum
+        multivalued: true
+        required: false
+        description: All laminated strata co-determining this phenomenon (explicitly surfacing hidden-middle and lower-substrate strata).
+      stratumScope:
+        range: StratumScope
+        required: false
+        description: Whether the phenomenon is intra-stratum, oligo-stratum, or an inter-stratum interaction.
+      bhaskarDepth:
+        range: BhaskarDepthDomain
+        required: false
+        description: Primary Critical Realist depth domain (real_mechanism, actual_event, or empirical_record).
+      parentPhenomenon:
+        range: Phenomenon
+        required: false
+      bfoCategory:
+        range: BfoUpperCategory
+        required: true
+      ilc2Uri:
+        required: false
+      wikidataUri:
+        required: false
+      description:
+        required: true
+
+  EpistemicTradition:
+    description: >
+      Transitive observer-produced knowledge system, branch, discipline, or siloed DSL investigating shared Phenomena
+      with explicit stances, target/blind strata, calibration feedback, failure boundaries, and federated URIs.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      scale:
+        range: TraditionScale
+        required: true
+      parentTradition:
+        range: EpistemicTradition
+        required: false
+      aboutPhenomena:
+        range: Phenomenon
+        multivalued: true
+        required: true
+      stratumScope:
+        range: StratumScope
+        required: false
+        description: Whether this knowledge system/DSL operates intra-stratum, oligo-stratum, or across inter-stratum interactions.
+      targetStrata:
+        range: IntegrativeStratum
+        multivalued: true
+        required: false
+        description: Laminated strata explicitly visible to this tradition's DSL.
+      blindStrata:
+        range: IntegrativeStratum
+        multivalued: true
+        required: false
+        description: Laminated strata systematically omitted or flattened by this DSL (e.g. hidden-middle or somatic substrates).
+      epistemicStances:
+        range: EpistemicStance
+        multivalued: true
+        required: true
+      producedByOrigin:
+        multivalued: true
+        required: true
+      lexicalDialectName:
+        required: true
+      coreMechanisms:
+        required: true
+      problemsSolved:
+        required: true
+      scopeBoundaries:
+        required: true
+      calibrationMechanism:
+        required: false
+        description: How causal friction, breakdown, or practice feeds back from intransitive reality into this transitive DSL without closing the sign-referent gap.
+      kullupamaMinimumDistinction:
+        required: false
+        description: The Raft Principle threshold — minimum non-harmful distinction required for action before avoiding infinite semiotic regress.
+      stackLayer:
+        range: EpistemicStackLayer
+        required: false
+        description: Dominant position inside the 5-layer Epistemic-to-Systemic Stack.
+      externalRegistryUris:
+        multivalued: true
+        description: Direct URIs into downloaded OpenAlex, MSC2020, ILC2, PhySH, MeSH, Glottolog, SUMO, LCSH, or Wikidata standards.
+      canonicalSources:
+        multivalued: true
+      description:
+        required: true
+
+  ConceptNode:
+    description: Term or construct living inside an EpistemicTradition's local dialect (DSL), anchored to a Phenomenon and DOLCEepistemic category.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      term:
+        required: true
+      inTradition:
+        range: EpistemicTradition
+        required: true
+      aboutPhenomenon:
+        range: Phenomenon
+        required: false
+      dolceEpistemicType:
+        range: DolceEpistemicCategory
+        required: true
+      externalUris:
+        multivalued: true
+      definition:
+        required: true
+      boundaryNote:
+        required: false
+
+  ConceptRelation:
+    description: Typed structural, prerequisite, dialectical, or cross-DSL translational link across Traditions or ConceptNodes.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      sourceId:
+        required: true
+      targetId:
+        required: true
+      relationKind:
+        range: ConceptRelationKind
+        required: true
+      sharedPhenomenon:
+        range: Phenomenon
+        required: false
+      differenceAxis:
+        required: false
+      rationale:
+        required: true

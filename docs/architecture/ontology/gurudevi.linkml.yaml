@@ -1,0 +1,446 @@
+id: https://gurudevi.app/ontology/gurudevi
+name: gurudevi_ontology
+title: Gurudevi (EdLove) Three-Plane System Ontology
+description: >
+  Plane 1 formal metamodel unifying Gurudevi / EdLove monorepo layers, packages, apps,
+  capabilities, boundary invariants, pluggable verification gates/ratchets, and infrastructure tools.
+version: 1.0.0
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  gurudevi: https://gurudevi.app/ontology/gurudevi/
+  schema: http://schema.org/
+
+default_prefix: gurudevi
+default_range: string
+
+imports:
+  - linkml:types
+  - ./deps.linkml
+
+enums:
+  LayerKind:
+    permissible_values:
+      domain:
+        description: Shared platform-neutral domain logic (@repo/core, @repo/classroom)
+      ui_theme:
+        description: World engine and tokens (@repo/ui/theme, @repo/ui/tokens)
+      ui_kit_native:
+        description: Owned React Native UI components (@repo/ui/components/native)
+      ui_kit_web:
+        description: Owned DOM UI components (@repo/ui/components/web)
+      app_mobile:
+        description: Native Expo/React Native app (apps/gurudevi-mobile)
+      app_web:
+        description: Browser SPA (apps/gurudevi-web)
+      app_public:
+        description: Static Astro public site (apps/gurudevi-public)
+      api:
+        description: Sanctuary HTTP API (apps/sanctuary-api)
+      infra:
+        description: External cloud & runtime infrastructure tools
+      control_plane:
+        description: Agentic & verification control plane (@repo/platform-mcp, scripts)
+      tooling:
+        description: Shared build, lint, TS config, and shims (@repo/eslint-config, typescript-config, types-shim, scripts)
+
+  PlaneKind:
+    permissible_values:
+      plane_1_domain:
+        description: World Law — ontology, domain contracts, policies, infra invariants (slowest)
+      plane_2_topology:
+        description: Choreography — PJC flows, FlowDAG, useFlowNavigator, typed routes (medium)
+      plane_3_surface:
+        description: Sensory Surface — UI kit, world tokens, tactile motion (fastest)
+      cross_plane_ratchet:
+        description: Monotonic architectural debt & regression ratchets
+
+  ModuleStatus:
+    permissible_values:
+      skeleton:
+        description: Declared in catalog, awaiting full vertical admission
+      admitted:
+        description: Active and verified under foundation gates
+      experimental:
+        description: Exploratory or spike surface not yet admitted to production
+      retired:
+        description: Deprecated/replaced; kept only for reference or rollback
+
+  ConstellationKind:
+    permissible_values:
+      foundation:
+        description: Not-for-profit umbrella (EdLove Foundation)
+      arm:
+        description: Functional arm inheriting EdLove vision/philosophy (EdResearch, EdCare, EdTech)
+      mode:
+        description: Sub-mode inside an arm (EdKind, EdLife)
+      product_instance:
+        description: Concrete technological instance (Gurudevi)
+      builder:
+        description: Separate technology firm building instances and supporting research (Intuitui Labs)
+      web_surface:
+        description: Canonical public/app web address
+      retired_surface:
+        description: Legacy domain/app replaced by canonical address
+
+  AnchorKind:
+    permissible_values:
+      sql_migration:
+        description: Postgres / Supabase DDL or RLS policy in migrations
+      api_handler:
+        description: Sanctuary API domain/platform handler or oRPC router
+      domain_logic:
+        description: Shared @repo/core or @repo/classroom module
+      integration_test:
+        description: Live DB or API integration test suite
+      unit_test:
+        description: Vitest unit/scenario test
+      pjc_journey:
+        description: Plane 2 PJC feature/intent/journey YAML spec
+      schema_model:
+        description: ZModel / Zod data schema definition (schema.zmodel or identity.schema.ts)
+      doc_spec:
+        description: Authoritative architecture invariant specification
+
+classes:
+  SystemModel:
+    tree_root: true
+    description: Root container for the Gurudevi (EdLove) Three-Plane ontology facts (ABox).
+    attributes:
+      version:
+        required: true
+      updatedAt:
+        required: true
+      layers:
+        range: ArchitectureLayer
+        multivalued: true
+        inlined_as_list: true
+      packages:
+        range: WorkspacePackage
+        multivalued: true
+        inlined_as_list: true
+      apps:
+        range: AppSurface
+        multivalued: true
+        inlined_as_list: true
+      capabilities:
+        range: CapabilityModule
+        multivalued: true
+        inlined_as_list: true
+      domainModules:
+        range: DomainModule
+        multivalued: true
+        inlined_as_list: true
+      channels:
+        range: ChannelSurface
+        multivalued: true
+        inlined_as_list: true
+      boundaryRules:
+        range: BoundaryRule
+        multivalued: true
+        inlined_as_list: true
+      gates:
+        range: VerificationGate
+        multivalued: true
+        inlined_as_list: true
+      decisions:
+        range: DecisionRecord
+        multivalued: true
+        inlined_as_list: true
+      constellation:
+        range: ConstellationNode
+        multivalued: true
+        inlined_as_list: true
+      lawBindings:
+        range: LawBinding
+        multivalued: true
+        inlined_as_list: true
+      actorMappings:
+        range: ActorMapping
+        multivalued: true
+        inlined_as_list: true
+      infraToolRefs:
+        multivalued: true
+        description: Paths to per-tool infrastructure YAML specs (docs/infra/tools/*.yaml).
+
+  ArchitectureLayer:
+    description: Architectural tier with strict dependency direction.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      kind:
+        range: LayerKind
+        required: true
+      plane:
+        range: PlaneKind
+        required: true
+      description:
+        required: true
+      allowedDependencies:
+        range: ArchitectureLayer
+        multivalued: true
+
+  WorkspacePackage:
+    description: Shared monorepo package under packages/.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      path:
+        required: true
+      layer:
+        range: ArchitectureLayer
+        required: true
+      lifecycleStatus:
+        range: ModuleStatus
+        required: false
+      dependsOn:
+        range: WorkspacePackage
+        multivalued: true
+      targetRuntimes:
+        range: RuntimeSurfaceKind
+        multivalued: true
+      usesNpmDeps:
+        range: ExternalDependency
+        multivalued: true
+      forbiddenNpmDeps:
+        multivalued: true
+
+  AppSurface:
+    description: Deployable application under apps/.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      path:
+        required: true
+      layer:
+        range: ArchitectureLayer
+        required: true
+      lifecycleStatus:
+        range: ModuleStatus
+        required: false
+      framework:
+        required: true
+      dependsOn:
+        range: WorkspacePackage
+        multivalued: true
+      hostedOn:
+        multivalued: true
+      targetRuntimes:
+        range: RuntimeSurfaceKind
+        multivalued: true
+      usesNpmDeps:
+        range: ExternalDependency
+        multivalued: true
+      forbiddenNpmDeps:
+        multivalued: true
+
+  CapabilityModule:
+    description: Declared platform or domain module (from apps/sanctuary-api/src/modules/catalog.ts).
+    attributes:
+      id:
+        identifier: true
+        required: true
+      status:
+        range: ModuleStatus
+        required: true
+      foundationOrder:
+        range: integer
+      realizes:
+        multivalued: true
+        description: Reality ontology IDs (capacities, relations, or worldLaws) realized by this capability.
+      ownedByPackages:
+        range: WorkspacePackage
+        multivalued: true
+        description: Shared packages implementing this capability's contracts, hooks, or UI.
+      pjcFeatures:
+        multivalued: true
+        description: Plane 2 PJC feature IDs realizing this capability.
+
+  DomainModule:
+    description: Domain subdomain module declared in apps/sanctuary-api/src/modules/catalog.ts.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      domain:
+        required: true
+      status:
+        range: ModuleStatus
+        required: true
+      realizes:
+        multivalued: true
+        description: Reality ontology IDs (capacities, relations, or worldLaws) realized by this domain module.
+      ownedByPackages:
+        range: WorkspacePackage
+        multivalued: true
+        description: Shared packages implementing this domain module's contracts, hooks, or UI.
+      pjcFeatures:
+        multivalued: true
+        description: Plane 2 PJC feature IDs realizing this domain module.
+
+  ChannelSurface:
+    description: Client or integration channel declared in apps/sanctuary-api/src/modules/catalog.ts.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      status:
+        range: ModuleStatus
+        required: true
+
+  BoundaryRule:
+    description: Enforced architectural boundary invariant with verification gate link.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      plane:
+        range: PlaneKind
+        required: true
+      sourceTargets:
+        multivalued: true
+        required: true
+      forbiddenTargets:
+        multivalued: true
+        required: true
+      rationale:
+        required: true
+      enforcedBy:
+        range: VerificationGate
+
+  VerificationGate:
+    description: Pluggable deterministic check or ratchet belonging to a Plane.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      plane:
+        range: PlaneKind
+        required: true
+      command:
+        required: true
+      description:
+        required: true
+      ratchetFile:
+        required: false
+      enabled:
+        range: boolean
+        required: true
+      jsonCapable:
+        range: boolean
+        required: false
+
+  DecisionRecord:
+    description: ADR-style rationale and tradeoffs attached to architectural choices.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      title:
+        required: true
+      intent:
+        required: true
+      rationale:
+        required: true
+      tradeoffs:
+        multivalued: true
+      impactIfChanged:
+        required: false
+
+  Provenance:
+    description: Empirical verification stamp preventing silent staleness.
+    attributes:
+      verifiedAt:
+        required: true
+      verifiedBy:
+        required: true
+      evidence:
+        required: true
+
+  ConstellationNode:
+    description: EdLove Foundation constellation entity, arm, mode, builder, or canonical web surface.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      kind:
+        range: ConstellationKind
+        required: true
+      name:
+        required: true
+      canonicalUrl:
+        required: false
+      parentNode:
+        range: ConstellationNode
+      builtBy:
+        range: ConstellationNode
+      feedsEvidenceTo:
+        range: ConstellationNode
+      backedByApp:
+        range: AppSurface
+      roles:
+        multivalued: true
+      description:
+        required: true
+
+  LawBinding:
+    description: Links a Step 1 Reality WorldLaw or invariant to concrete downstream enforcement anchors.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      realityLaw:
+        required: true
+        description: ID in reality-domain.yaml (WorldLaw, RealCapacity, or RealRelation).
+      realizedByModules:
+        multivalued: true
+        description: CapabilityModule or DomainModule IDs responsible for enforcing this law.
+      expectedThreshold:
+        required: false
+        description: Expected normative threshold mirrored from Reality for drift checking (e.g. "k >= 5").
+      anchors:
+        range: EnforcementAnchor
+        multivalued: true
+        inlined_as_list: true
+        required: true
+
+  EnforcementAnchor:
+    description: Concrete file-level enforcement or verification point on disk.
+    attributes:
+      path:
+        required: true
+      kind:
+        range: AnchorKind
+        required: true
+      symbolOrPolicy:
+        required: true
+      mustMatchRegex:
+        required: false
+        description: Optional regex checked read-only against file contents to catch silent constant or policy drift.
+      description:
+        required: true
+
+  ActorMapping:
+    description: Maps Step 1 RealPerson or RoleCapacity IDs (with Bond requirements) to Plane 2 PJC actor names and context scope.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      realitySubject:
+        required: false
+        description: RealPerson ("person") or RoleCapacity ("role-*") ID in reality-domain.yaml (omit when operatorOnly is true).
+      viaBonds:
+        multivalued: true
+        description: BondArchetype IDs conferring this role (empty for unbonded person or operatorOnly).
+      operatorOnly:
+        range: boolean
+        required: false
+      pjcActorNames:
+        multivalued: true
+        description: Matching actor field strings in packages/core/src/flows/pjc/*.yaml.
+      realizedInContexts:
+        multivalued: true
+        description: RealContext IDs where this capacity or person operates.

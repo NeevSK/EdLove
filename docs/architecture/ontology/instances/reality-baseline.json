@@ -1,0 +1,3722 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-15",
+  "realityVersion": "2.0.0",
+  "collections": {
+    "persons": {
+      "person": {
+        "hash": "f5753747ea87fae7dff53cba524ed8ad0057e9250be6b120a97ad7a6fa14ba43",
+        "snapshot": {
+          "description": "One human individual across their whole life. Without a Bond, a human is just a Person (no role, no capacity, and no citizenship tier — even THIRD_CLASS belongs only to a Bond).\n",
+          "holdsManyBonds": true,
+          "id": "person",
+          "spatialLoci": [
+            "spatial-person-private-locus",
+            "spatial-civic-territory"
+          ],
+          "temporalDimensions": [
+            "time-diurnal-and-solar-phase",
+            "time-longitudinal-personal-stream"
+          ]
+        }
+      }
+    },
+    "roleCapacities": {
+      "role-student": {
+        "hash": "82d4959b0eb03dde96b2c22d1cf885c616c12e1a46212d5f427d0f505a8e38b7",
+        "snapshot": {
+          "acquiredViaBond": true,
+          "capacityKey": "student",
+          "description": "Learner capacity conferred by an active school/classroom or personal study Bond.",
+          "id": "role-student"
+        }
+      },
+      "role-teacher": {
+        "hash": "f7086d5eeb2cb8f331d5db57660199b441f14377fcb8a4e1cd7dd9d323c4f168",
+        "snapshot": {
+          "acquiredViaBond": true,
+          "capacityKey": "teacher",
+          "description": "Educator capacity conferred by an active teaching Bond in the Teacher-Student Relation.",
+          "id": "role-teacher"
+        }
+      },
+      "role-guardian": {
+        "hash": "66ab557fd90f412a13d96e0bc66e9df003b54ebe1676c548a8c39b86f260f2cd",
+        "snapshot": {
+          "acquiredViaBond": true,
+          "capacityKey": "guardian",
+          "description": "Parent or legal caretaker capacity conferred by a verified family/guardianship Bond.",
+          "id": "role-guardian"
+        }
+      },
+      "role-principal": {
+        "hash": "ea3be563cbcf056cbdd88c535bd22f7ae62ee80a861a3c8303f9b5bd5337528a",
+        "snapshot": {
+          "acquiredViaBond": true,
+          "capacityKey": "principal",
+          "description": "Head-of-school stewardship capacity conferred by an invite-only leadership Bond.",
+          "id": "role-principal"
+        }
+      },
+      "role-admin": {
+        "hash": "55496fadaae9b08a07773a50ad1ad0ab0b00213f66cd307d17064f2ead4484c4",
+        "snapshot": {
+          "acquiredViaBond": true,
+          "capacityKey": "admin",
+          "description": "Institutional operations or section/grade coordination capacity conferred by an institutional Bond.",
+          "id": "role-admin"
+        }
+      },
+      "role-researcher": {
+        "hash": "6495974893a94c9d0b091d349dd555f41bfba22a5eaf6e94ac19c869d538c8dd",
+        "snapshot": {
+          "acquiredViaBond": true,
+          "capacityKey": "researcher",
+          "description": "EdResearch inquirer capacity conferred by a research/platform Bond.",
+          "id": "role-researcher"
+        }
+      },
+      "role-giver": {
+        "hash": "5c956e3a9b84e050c2becbf2d57f9d50ccfdcfa62f97feb0710de5e3ce8ee0ba",
+        "snapshot": {
+          "acquiredViaBond": true,
+          "capacityKey": "giver",
+          "description": "Contributor capacity (EdKind / EdLife) conferred by an EdCare exchange Bond.",
+          "id": "role-giver"
+        }
+      }
+    },
+    "bondArchetypes": {
+      "bond-platform-guest": {
+        "hash": "696234616323728738066dafe1b203c0b36f28c65d39a4d15b70f804baf3a21d",
+        "snapshot": {
+          "cardinalityFromPerson": "0..1",
+          "citizenshipClass": "THIRD_CLASS",
+          "conferredRoles": [],
+          "description": "Lowest-tier explorer/guest/platform bond carrying THIRD_CLASS citizenship (even THIRD_CLASS belongs to a Bond, not to an unbonded Person).",
+          "governedBy": [
+            "law-no-role-without-bond",
+            "law-convivial-limit"
+          ],
+          "id": "bond-platform-guest",
+          "lifecycleStates": [
+            "invited",
+            "active",
+            "suspended",
+            "ended"
+          ],
+          "maxActivePerPerson": 1,
+          "persistsHistoryOnEnd": true,
+          "serverOwnedWritesOnly": true,
+          "targetKind": "PLATFORM"
+        }
+      },
+      "bond-personal": {
+        "hash": "28fa70b58a47107ed865fa54a9e37ef8af3ea847e3bcd5376010e3090502a50d",
+        "snapshot": {
+          "cardinalityFromPerson": "0..1",
+          "citizenshipClass": "SECOND_CLASS",
+          "conferredRoles": [
+            "role-teacher",
+            "role-student",
+            "role-guardian"
+          ],
+          "description": "Sovereign personal bond enabling self/wellbeing and chosen onboarding perspective.",
+          "governedBy": [
+            "law-no-role-without-bond",
+            "law-person-owns-personal-record",
+            "law-bond-scoped-authority"
+          ],
+          "id": "bond-personal",
+          "lifecycleStates": [
+            "invited",
+            "active",
+            "suspended",
+            "ended"
+          ],
+          "maxActivePerPerson": 1,
+          "persistsHistoryOnEnd": true,
+          "serverOwnedWritesOnly": true,
+          "targetKind": "PERSONAL"
+        }
+      },
+      "bond-school-teaching": {
+        "hash": "9e0838728e08b3c93462e8b66d723ac314d0866a6e0d48318e38f6ea71fae281",
+        "snapshot": {
+          "cardinalityFromPerson": "0..*",
+          "citizenshipClass": "FIRST_CLASS",
+          "conferredRoles": [
+            "role-teacher"
+          ],
+          "description": "Institutional teaching bond scoping a Person to act as Teacher at a school/classroom.",
+          "governedBy": [
+            "law-no-role-without-bond",
+            "law-bond-scoped-authority",
+            "law-revocation-preserves-personal-history",
+            "law-spacetime-valid-time-and-timezone"
+          ],
+          "id": "bond-school-teaching",
+          "lifecycleStates": [
+            "invited",
+            "active",
+            "suspended",
+            "ended"
+          ],
+          "persistsHistoryOnEnd": true,
+          "serverOwnedWritesOnly": true,
+          "spatialLoci": [
+            "spatial-institutional-campus"
+          ],
+          "targetKind": "SCHOOL",
+          "temporalPattern": "time-bond-validity-window"
+        }
+      },
+      "bond-school-learning": {
+        "hash": "32979127ba51d7b099cd5f5a315650ca66ee6f2731cef6b0a9b7ff50f0026683",
+        "snapshot": {
+          "cardinalityFromPerson": "0..*",
+          "citizenshipClass": "FIRST_CLASS",
+          "conferredRoles": [
+            "role-student"
+          ],
+          "description": "Institutional enrolment bond scoping a Person to act as Student in a school/classroom.",
+          "governedBy": [
+            "law-no-role-without-bond",
+            "law-bond-scoped-authority",
+            "law-revocation-preserves-personal-history",
+            "law-spacetime-valid-time-and-timezone"
+          ],
+          "id": "bond-school-learning",
+          "lifecycleStates": [
+            "invited",
+            "active",
+            "suspended",
+            "ended"
+          ],
+          "persistsHistoryOnEnd": true,
+          "serverOwnedWritesOnly": true,
+          "spatialLoci": [
+            "spatial-institutional-campus"
+          ],
+          "targetKind": "SCHOOL",
+          "temporalPattern": "time-bond-validity-window"
+        }
+      },
+      "bond-school-leadership": {
+        "hash": "0ce315c0825da848ef1358e2bd7b9736b90818a6e14297fed53c7133dd3e15db",
+        "snapshot": {
+          "cardinalityFromPerson": "0..*",
+          "citizenshipClass": "FIRST_CLASS",
+          "conferredRoles": [
+            "role-principal"
+          ],
+          "description": "Invite-only institutional leadership bond conferring Principal stewardship.",
+          "governedBy": [
+            "law-no-role-without-bond",
+            "law-bond-scoped-authority",
+            "law-revocation-preserves-personal-history"
+          ],
+          "id": "bond-school-leadership",
+          "lifecycleStates": [
+            "invited",
+            "active",
+            "suspended",
+            "ended"
+          ],
+          "persistsHistoryOnEnd": true,
+          "serverOwnedWritesOnly": true,
+          "targetKind": "SCHOOL"
+        }
+      },
+      "bond-school-admin": {
+        "hash": "dcf4dfa757e8651fbb267ce57779e63331a71282f2dde6d1e1bd8ba41f1fe94b",
+        "snapshot": {
+          "cardinalityFromPerson": "0..*",
+          "citizenshipClass": "FIRST_CLASS",
+          "conferredRoles": [
+            "role-admin"
+          ],
+          "description": "Institutional administration/coordinator bond.",
+          "governedBy": [
+            "law-no-role-without-bond",
+            "law-bond-scoped-authority"
+          ],
+          "id": "bond-school-admin",
+          "lifecycleStates": [
+            "invited",
+            "active",
+            "suspended",
+            "ended"
+          ],
+          "persistsHistoryOnEnd": true,
+          "serverOwnedWritesOnly": true,
+          "targetKind": "SCHOOL"
+        }
+      },
+      "bond-family-guardianship": {
+        "hash": "7f7a9bbab395cc8b9b836efe78da4b6e43a6738d6142a01e101e722fa88b80e4",
+        "snapshot": {
+          "cardinalityFromPerson": "0..*",
+          "citizenshipClass": "SECOND_CLASS",
+          "conferredRoles": [
+            "role-guardian"
+          ],
+          "description": "Verified parent/guardian bond linking a Person to a minor/ward Person.",
+          "governedBy": [
+            "law-no-role-without-bond",
+            "law-verified-guardianship-consent"
+          ],
+          "id": "bond-family-guardianship",
+          "lifecycleStates": [
+            "invited",
+            "active",
+            "suspended",
+            "ended"
+          ],
+          "persistsHistoryOnEnd": true,
+          "serverOwnedWritesOnly": true,
+          "targetKind": "FAMILY"
+        }
+      },
+      "bond-care-giving": {
+        "hash": "61f46c737fb43a4ec615acfbc2a5d1e902c5baed45e300f744c7b7aaa378e0eb",
+        "snapshot": {
+          "cardinalityFromPerson": "0..*",
+          "citizenshipClass": "SECOND_CLASS",
+          "conferredRoles": [
+            "role-giver"
+          ],
+          "description": "EdCare bond scoping material giving (EdKind) or mentorship (EdLife).",
+          "governedBy": [
+            "law-no-role-without-bond",
+            "law-convivial-limit"
+          ],
+          "id": "bond-care-giving",
+          "lifecycleStates": [
+            "invited",
+            "active",
+            "suspended",
+            "ended"
+          ],
+          "persistsHistoryOnEnd": true,
+          "serverOwnedWritesOnly": true,
+          "targetKind": "CARE_EXCHANGE"
+        }
+      },
+      "bond-research-inquiry": {
+        "hash": "e792a0f86ad31c977ef74996c360a7f52b3172d7765aeab9285e77ec68a0cd33",
+        "snapshot": {
+          "cardinalityFromPerson": "0..*",
+          "citizenshipClass": "SECOND_CLASS",
+          "conferredRoles": [
+            "role-researcher"
+          ],
+          "description": "EdResearch inquiry bond bound by anonymity and conviviality laws.",
+          "governedBy": [
+            "law-no-role-without-bond",
+            "law-dignity-and-anonymity",
+            "law-convivial-limit"
+          ],
+          "id": "bond-research-inquiry",
+          "lifecycleStates": [
+            "invited",
+            "active",
+            "suspended",
+            "ended"
+          ],
+          "persistsHistoryOnEnd": true,
+          "serverOwnedWritesOnly": true,
+          "targetKind": "PLATFORM"
+        }
+      }
+    },
+    "erdConstraints": {
+      "erd-person-to-bonds": {
+        "hash": "a8a3f5fcfc8c45cad26254fa7cc525f129bc070da54d5089ae09ebc458d1928e",
+        "snapshot": {
+          "cardinality": "1 : 0..*",
+          "id": "erd-person-to-bonds",
+          "leftEntity": "Person",
+          "rationale": "Separates permanent human identity from multi-context institutional/family roles.",
+          "rightEntity": "Bond",
+          "uniquenessRule": "One Person may hold 0 bonds (floating) or N concurrent active bonds across entities/capacities"
+        }
+      },
+      "erd-person-to-active-scope": {
+        "hash": "21ac97bea514b9eab5c5b5b0bb544a6f5b708b4382e16c9fb25e08f3c165f499",
+        "snapshot": {
+          "cardinality": "1 : 0..1",
+          "id": "erd-person-to-active-scope",
+          "leftEntity": "Person",
+          "rationale": "Prevents cross-school/cross-role privilege ambient leakage while switching contexts.",
+          "rightEntity": "ActiveBondScope",
+          "uniquenessRule": "At most 1 active bond selected per Person preference/request at a time"
+        }
+      },
+      "erd-person-to-personal-bond": {
+        "hash": "c29211773678bd3e9f8e4414b82b746ee26d287e3ad88a8bb1170a5b3a447127",
+        "snapshot": {
+          "cardinality": "1 : 0..1",
+          "id": "erd-person-to-personal-bond",
+          "leftEntity": "Person",
+          "rationale": "Single personal studio/sanctuary scope per individual life.",
+          "rightEntity": "PersonalBond",
+          "uniquenessRule": "At most 1 active PERSONAL bond per Person"
+        }
+      },
+      "erd-bond-tuple-uniqueness": {
+        "hash": "8f8da47ac75553a37dfc4ee1e774382ada945af7ed420e7a2002f33386ff5aab",
+        "snapshot": {
+          "cardinality": "N : 1",
+          "id": "erd-bond-tuple-uniqueness",
+          "leftEntity": "Bond",
+          "rationale": "Allows multiple capacities at one school (e.g. teacher + guardian) while preserving audit trail across lifecycles.",
+          "rightEntity": "Entity x Capacity",
+          "uniquenessRule": "UNIQUE active bond per (person, entity_id, capacity); ended bonds stay preserved for history"
+        }
+      },
+      "erd-guardian-to-ward": {
+        "hash": "d1c3262c7963350c0819c83adc68157f8b84a3e4e35fd35ab1f54027bc062afd",
+        "snapshot": {
+          "cardinality": "0..* : 0..*",
+          "id": "erd-guardian-to-ward",
+          "leftEntity": "Person(Guardian)",
+          "rationale": "One guardian can care for multiple children; a child can have multiple verified guardians.",
+          "rightEntity": "Person(Ward)",
+          "uniquenessRule": "UNIQUE active guardianship bond per (guardian_person, ward_person)"
+        }
+      },
+      "erd-person-to-personal-records": {
+        "hash": "c14930207eb9a44bbdbf8f0d0b280d1a5b74a97e1c7854b935b87f6439e39251",
+        "snapshot": {
+          "cardinality": "1 : 0..*",
+          "id": "erd-person-to-personal-records",
+          "leftEntity": "Person",
+          "rationale": "Enforces 13-to-40 year longitudinal continuity across schools and life stages.",
+          "rightEntity": "PersonalRecord",
+          "uniquenessRule": "Owned permanently by Person; ending any Bond deletes zero historical records"
+        }
+      },
+      "erd-eduschool-to-school": {
+        "hash": "616cd1c4219037af6c6a707bd62411bfbbdbe512ac3833e883dae7a4775d5725",
+        "snapshot": {
+          "cardinality": "1 : 0..*",
+          "id": "erd-eduschool-to-school",
+          "leftEntity": "OfficialRegistry (EduSchool)",
+          "rationale": "Prevents confusing read-only public national directory rows with active bonded institutional tenants.",
+          "rightEntity": "DigitalTenant (School)",
+          "uniquenessRule": "Public census record (census_no) is read-only civic reference; 0 or more tenant claims/connections map to it"
+        }
+      },
+      "erd-entity-recursive-nesting": {
+        "hash": "ff8a5657411a16cc2b0460a7bff88742f94e6e4105aa0eb785c719da5723699c",
+        "snapshot": {
+          "cardinality": "1 : 0..*",
+          "id": "erd-entity-recursive-nesting",
+          "leftEntity": "OrganizedEntity (Parent)",
+          "rationale": "Holonic consistency from Ministry/School down to Section, GradeClass, and Batch.",
+          "rightEntity": "OrganizedEntity (SubUnit)",
+          "uniquenessRule": "Sub-units (Section -> GradeLevel -> GradeClass / Classroom / Batch / Group) share temporal, event, and bond semantics inside parentEntity"
+        }
+      },
+      "erd-entity-event-history": {
+        "hash": "ba64a04fbf59bc5cca60e45a85c053b7e1481e1fe49b21fe891503ec707bc60e",
+        "snapshot": {
+          "cardinality": "1 : 1..*",
+          "id": "erd-entity-event-history",
+          "leftEntity": "OrganizedEntity",
+          "rationale": "Process philosophy + institutional stewardship across 13-to-40 year horizons.",
+          "rightEntity": "HistoricalEvent",
+          "uniquenessRule": "Every organized entity begins with a creation/founding event and keeps an append-only timeline even when dormant or dissolved"
+        }
+      },
+      "erd-school-to-academic-cycles": {
+        "hash": "256238275966e3504c644979d1bff699c81a8c666b437c7e03d9e18acf5815e7",
+        "snapshot": {
+          "cardinality": "1 : 0..*",
+          "id": "erd-school-to-academic-cycles",
+          "leftEntity": "School",
+          "rationale": "Temporal progression and longitudinal enrollment across academic years.",
+          "rightEntity": "AcademicCycle",
+          "uniquenessRule": "UNIQUE (school_id, name); each AcademicCycle contains 1..* ordered Terms"
+        }
+      },
+      "erd-school-to-hq-group": {
+        "hash": "7caad8b9cd24168ed8b0e65305e4820e43b26aadd99bf91a309f4949cfccc25e",
+        "snapshot": {
+          "cardinality": "1 : 1",
+          "id": "erd-school-to-hq-group",
+          "leftEntity": "School",
+          "rationale": "Ensures every newly provisioned institution has a bonded steward and community hub from inception.",
+          "rightEntity": "CommunityHQGroup",
+          "uniquenessRule": "Atomic transaction provisions School, HQ Community Group, and Founder Principal Bond together"
+        }
+      },
+      "erd-eduschool-to-jurisdiction": {
+        "hash": "cd52fae2821bf7a756d1b2a25c861939bc6eee8b61deda2514eafb02fbf59f64",
+        "snapshot": {
+          "cardinality": "0..* : 1",
+          "id": "erd-eduschool-to-jurisdiction",
+          "leftEntity": "EduSchool",
+          "rationale": "Separates administrative educational geography from physical GPS coordinates and virtual knowledge maps.",
+          "rightEntity": "JurisdictionNode",
+          "uniquenessRule": "Hierarchical territory: Country -> Province -> District -> Zone -> Division -> GN Division"
+        }
+      },
+      "erd-school-iana-timezone-scoping": {
+        "hash": "79f1a9ca89a28c6caa93823a24a17e524b5d8a9708df9991277ea1e4c95e1bae",
+        "snapshot": {
+          "cardinality": "1 : 0..*",
+          "id": "erd-school-iana-timezone-scoping",
+          "leftEntity": "School",
+          "rationale": "Prevents UTC midnight drift across offline clients and synchronized Sri Lankan school mornings.",
+          "rightEntity": "DailyAttendance / NoticeWindow",
+          "uniquenessRule": "Local calendar attendance_date and quiet hours evaluate under School.timezone (default Asia/Colombo)"
+        }
+      },
+      "erd-work-to-immutable-version-variant": {
+        "hash": "3a0511f15ac4969dcf2c3312e2aacdc351c01f5d5a6c974d2dc3d549cd404ae4",
+        "snapshot": {
+          "cardinality": "1 : 1..*",
+          "id": "erd-work-to-immutable-version-variant",
+          "leftEntity": "ContentWork",
+          "rationale": "Ensures classroom teardown never deletes authored lessons and learner attempts remain reproducible offline.",
+          "rightEntity": "Version -> Variant (si/ta/en + SHA-256 Pack)",
+          "uniquenessRule": "Published versions are immutable; learners/assessments cite exact version_id rather than container Classroom"
+        }
+      },
+      "erd-program-to-projects-activities": {
+        "hash": "25a9ea6afa2803c24606b6a73b5b2d07cba970f1a14d875b91307b232644d9ab",
+        "snapshot": {
+          "cardinality": "1 : 0..*",
+          "id": "erd-program-to-projects-activities",
+          "leftEntity": "Program",
+          "rationale": "Prevents reducing complex multi-actor care or research initiatives into ungrounded ad-hoc gift tokens.",
+          "rightEntity": "Project -> Activity",
+          "uniquenessRule": "Programs (EdKind, EdLife, EdResearch, EdTech) organize bounded Projects with explicit Bond stewardship"
+        }
+      },
+      "erd-fiduciary-double-entry-by-entity": {
+        "hash": "2fa0e376ccf84c02b187c9ae803829e9f48c9fccb81ea1fe9e9da54d43d6a44a",
+        "snapshot": {
+          "cardinality": "1 : 0..*",
+          "id": "erd-fiduciary-double-entry-by-entity",
+          "leftEntity": "OrganizedEntity",
+          "rationale": "Keeps school SDS reserves, Ministry grants, commercial tuition fees, and EdKind trusts strictly segregated.",
+          "rightEntity": "Account -> LedgerEntry / FinancialTransaction",
+          "uniquenessRule": "Every financial Account, Budget, Invoice, and PaymentIntent belongs to an explicit OrganizedEntity scope (no un-scoped global ledgers)"
+        }
+      },
+      "erd-append-only-event-and-exchange-log": {
+        "hash": "554d84788a1bc45638f373580a3c3f2c2cc1c43a857e5e8a9d079389f62cbb5f",
+        "snapshot": {
+          "cardinality": "1 : 1..*",
+          "id": "erd-append-only-event-and-exchange-log",
+          "leftEntity": "Event / Exchange",
+          "rationale": "Upholds Whiteheadian historical truth and statutory auditability (Board of Survey, Finance, Notices).",
+          "rightEntity": "Ledger / Custody / Notice AuditTrail",
+          "uniquenessRule": "Append-only provenance; cancellations, refunds, and write-offs emit new offsetting entries rather than silent deletion"
+        }
+      },
+      "erd-normative-instrument-provenance-and-supersedes": {
+        "hash": "c43da96021f9851d4e11bac17f260e2453c63ff2a3c147dd2ea31cf6d73923c5",
+        "snapshot": {
+          "cardinality": "1 : 0..*",
+          "id": "erd-normative-instrument-provenance-and-supersedes",
+          "leftEntity": "NormativeInstrument",
+          "rationale": "Makes conflicting circulars, outdated mandates, and S1 compliance burdens auditable across time.",
+          "rightEntity": "DeonticClause / SupersedesChain",
+          "uniquenessRule": "Every statutory/administrative rule carries issuingEntity, effective interval, and precedes/supersedes provenance (never an untyped PDF column alone)"
+        }
+      }
+    },
+    "sectorBoundaries": {
+      "sector-governmental": {
+        "hash": "b0f3f085426c2bfb299c3700b54f237cba05c8b21b4919a4e1daf493fec7f6bf",
+        "snapshot": {
+          "forbiddenCrossing": "May never be privately sold as commercial equity, monetized for ad targeting, or bypass official verification.",
+          "governedBy": [
+            "law-org-sphere-and-provenance",
+            "law-bond-scoped-authority"
+          ],
+          "id": "sector-governmental",
+          "ownershipModel": "Public-law authority (Ministry, Provincial/Zonal offices, state schools backed by census verification).",
+          "permittedPurpose": "Civic education, statutory administration, and public-interest stewardship.",
+          "sector": "governmental"
+        }
+      },
+      "sector-social": {
+        "hash": "1a3480ba194d37b47be4fc87c7cbc72aebc34babb06ebd23a04b49100388c4cb",
+        "snapshot": {
+          "forbiddenCrossing": "May never commodify minors, enclose gift recipients (EdCare), or override verified guardian consent.",
+          "governedBy": [
+            "law-verified-guardianship-consent",
+            "law-convivial-limit",
+            "law-org-sphere-and-provenance"
+          ],
+          "id": "sector-social",
+          "ownershipModel": "Non-commercial kinship, charitable trust, or voluntary commons stewardship.",
+          "permittedPurpose": "Kinship care (family), voluntary gift/research (foundation), spiritual/cultural schooling (pirivena), and community solidarity.",
+          "sector": "social"
+        }
+      },
+      "sector-business": {
+        "hash": "6ac079e14bc13f5fe775da1cab811dfae4eb675b03287751579d8bbb4981b4cb",
+        "snapshot": {
+          "forbiddenCrossing": "Market motives may never override student dignity (k >= 5 shroud), withhold personal records on fee disputes/exit, or claim state census endorsement falsely.",
+          "governedBy": [
+            "law-person-owns-personal-record",
+            "law-teacher-feedback-k5-shroud",
+            "law-org-sphere-and-provenance"
+          ],
+          "id": "sector-business",
+          "ownershipModel": "Private founder/corporate ownership operating under service contracts and transparent pricing.",
+          "permittedPurpose": "Owner-founded private/international schooling, paid tuition coaching, and independent technology engineering.",
+          "sector": "business"
+        }
+      },
+      "sector-hybrid": {
+        "hash": "e1763dd2962df0e010570a16ee37d54b3a0f5be0db8066bdf55558f64c01831f",
+        "snapshot": {
+          "forbiddenCrossing": "Must remain explicitly classified as hybrid rather than blurring governmental vs private accountability.",
+          "governedBy": [
+            "law-org-sphere-and-provenance",
+            "law-bond-scoped-authority"
+          ],
+          "id": "sector-hybrid",
+          "ownershipModel": "Joint state-grant accountability and private/trust campus stewardship.",
+          "permittedPurpose": "State-assisted / semi-government schooling bridging statutory oversight with trust or private management.",
+          "sector": "hybrid"
+        }
+      }
+    },
+    "organizations": {
+      "org-ministry-education": {
+        "hash": "821eccd2c077c41b3b5374df8ab0f300377dd70aa362bda2e73dbc95fd563983",
+        "snapshot": {
+          "boundaryLaws": [
+            "law-org-sphere-and-provenance"
+          ],
+          "description": "Sri Lankan Ministry of Education and provincial/zonal educational oversight hierarchy.",
+          "eventHistoryTypes": [
+            "statutory_mandate",
+            "policy_directive",
+            "census_update",
+            "zone_restructure"
+          ],
+          "existenceModes": [
+            "social_reality",
+            "official_registry"
+          ],
+          "hasTemporalSpan": true,
+          "id": "org-ministry-education",
+          "jurisdictionalHierarchy": "Country -> Province -> District -> Zone -> Division -> GN Division",
+          "kind": "ministry",
+          "lifecycleStates": [
+            "active"
+          ],
+          "presenceMode": "jurisdiction_wide",
+          "scale": "macro_regulator",
+          "sector": "governmental"
+        }
+      },
+      "org-edlove-foundation": {
+        "hash": "cb66f37e824d5f34c4574425faa90836aa4f37f023dc470af3f78cc3f7a1bce2",
+        "snapshot": {
+          "boundaryLaws": [
+            "law-convivial-limit",
+            "law-org-sphere-and-provenance"
+          ],
+          "description": "Not-for-profit educational umbrella holding EdResearch, EdCare (EdKind/EdLife), and EdTech (Gurudevi).",
+          "eventHistoryTypes": [
+            "founded",
+            "chartered",
+            "research_published",
+            "grant_disbursed"
+          ],
+          "existenceModes": [
+            "social_reality"
+          ],
+          "hasTemporalSpan": true,
+          "id": "org-edlove-foundation",
+          "kind": "foundation",
+          "lifecycleStates": [
+            "forming",
+            "active",
+            "dormant",
+            "dissolved"
+          ],
+          "presenceMode": "hybrid",
+          "scale": "institution",
+          "sector": "social"
+        }
+      },
+      "org-intuitui-labs": {
+        "hash": "6c577c21f3e526b56c975d9fbd396d4491d34b01816f5f2563164864b97dd7a7",
+        "snapshot": {
+          "boundaryLaws": [
+            "law-convivial-limit",
+            "law-org-sphere-and-provenance"
+          ],
+          "description": "Independent technology studio building Gurudevi and supporting EdResearch technically.",
+          "eventHistoryTypes": [
+            "incorporated",
+            "system_released",
+            "research_supported"
+          ],
+          "existenceModes": [
+            "social_reality"
+          ],
+          "hasTemporalSpan": true,
+          "id": "org-intuitui-labs",
+          "kind": "tech_partner",
+          "lifecycleStates": [
+            "forming",
+            "active",
+            "dormant",
+            "dissolved"
+          ],
+          "presenceMode": "hybrid",
+          "scale": "institution",
+          "sector": "business"
+        }
+      },
+      "org-sri-lanka-1ab": {
+        "hash": "2fc08e8b61d3c219df118327d7b106c8181b8b8ab6330ee98606ad2095994c21",
+        "snapshot": {
+          "boundaryLaws": [
+            "law-org-sphere-and-provenance",
+            "law-bond-scoped-authority",
+            "law-spacetime-valid-time-and-timezone",
+            "law-spatial-privacy-and-territory"
+          ],
+          "censusType": "1AB",
+          "description": "Sri Lankan government/national school up to GCE A/L Science, Commerce, and Arts.",
+          "eventHistoryTypes": [
+            "founded",
+            "census_registered",
+            "principal_bonded",
+            "cycle_started",
+            "inspected",
+            "archived"
+          ],
+          "existenceModes": [
+            "social_reality",
+            "official_registry",
+            "digital_tenant"
+          ],
+          "hasTemporalSpan": true,
+          "id": "org-sri-lanka-1ab",
+          "jurisdictionalHierarchy": "Province -> District -> Zone -> Division",
+          "kind": "school_1ab",
+          "lifecycleStates": [
+            "forming",
+            "active",
+            "dormant",
+            "dissolved"
+          ],
+          "overseenBy": "org-ministry-education",
+          "policyAttributes": [
+            "timezone",
+            "guardian_verification_policy",
+            "student_history_access",
+            "custom_branding"
+          ],
+          "presenceMode": "physical",
+          "recurringEpochs": [
+            "AcademicCycle",
+            "Term"
+          ],
+          "scale": "institution",
+          "sector": "governmental",
+          "spatialLoci": [
+            "spatial-civic-territory",
+            "spatial-public-census-geo",
+            "spatial-institutional-campus"
+          ],
+          "supportedStages": [
+            "primary",
+            "secondary",
+            "collegiate",
+            "k12"
+          ],
+          "temporalDimensions": [
+            "time-iana-local-calendar",
+            "time-academic-epoch",
+            "time-institutional-lifecycle-span"
+          ]
+        }
+      },
+      "org-sri-lanka-1c": {
+        "hash": "618b67426f18c42c5f2c86b0bcdb44dbdf910826336abf3412e6f066de27a5dd",
+        "snapshot": {
+          "boundaryLaws": [
+            "law-org-sphere-and-provenance",
+            "law-bond-scoped-authority"
+          ],
+          "censusType": "1C",
+          "description": "Sri Lankan school up to GCE A/L Arts and Commerce.",
+          "eventHistoryTypes": [
+            "founded",
+            "census_registered",
+            "principal_bonded",
+            "cycle_started"
+          ],
+          "existenceModes": [
+            "social_reality",
+            "official_registry",
+            "digital_tenant"
+          ],
+          "hasTemporalSpan": true,
+          "id": "org-sri-lanka-1c",
+          "jurisdictionalHierarchy": "Province -> District -> Zone -> Division",
+          "kind": "school_1c",
+          "lifecycleStates": [
+            "forming",
+            "active",
+            "dormant",
+            "dissolved"
+          ],
+          "overseenBy": "org-ministry-education",
+          "policyAttributes": [
+            "timezone",
+            "guardian_verification_policy",
+            "student_history_access"
+          ],
+          "presenceMode": "physical",
+          "recurringEpochs": [
+            "AcademicCycle",
+            "Term"
+          ],
+          "scale": "institution",
+          "sector": "governmental",
+          "supportedStages": [
+            "primary",
+            "secondary",
+            "collegiate",
+            "k12"
+          ]
+        }
+      },
+      "org-sri-lanka-type2": {
+        "hash": "fc27a0d95efef4e5e6974c268da85852c352594c738d0defff3bad752376dffc",
+        "snapshot": {
+          "boundaryLaws": [
+            "law-org-sphere-and-provenance",
+            "law-bond-scoped-authority"
+          ],
+          "censusType": "Type_2",
+          "description": "Sri Lankan school spanning Grades 1 to 11 (up to GCE O/L).",
+          "eventHistoryTypes": [
+            "founded",
+            "census_registered",
+            "principal_bonded",
+            "cycle_started"
+          ],
+          "existenceModes": [
+            "social_reality",
+            "official_registry",
+            "digital_tenant"
+          ],
+          "hasTemporalSpan": true,
+          "id": "org-sri-lanka-type2",
+          "kind": "school_type_2",
+          "lifecycleStates": [
+            "forming",
+            "active",
+            "dormant",
+            "dissolved"
+          ],
+          "overseenBy": "org-ministry-education",
+          "presenceMode": "physical",
+          "recurringEpochs": [
+            "AcademicCycle",
+            "Term"
+          ],
+          "scale": "institution",
+          "sector": "governmental",
+          "supportedStages": [
+            "primary",
+            "secondary"
+          ]
+        }
+      },
+      "org-sri-lanka-type3": {
+        "hash": "d6abcfff05f3a2fe969e57903182056b062962f4879aee1f136ced88cc38d046",
+        "snapshot": {
+          "boundaryLaws": [
+            "law-org-sphere-and-provenance",
+            "law-bond-scoped-authority"
+          ],
+          "censusType": "Type_3",
+          "description": "Sri Lankan primary school (Grades 1-5 or 1-8).",
+          "eventHistoryTypes": [
+            "founded",
+            "census_registered",
+            "principal_bonded",
+            "cycle_started"
+          ],
+          "existenceModes": [
+            "social_reality",
+            "official_registry",
+            "digital_tenant"
+          ],
+          "hasTemporalSpan": true,
+          "id": "org-sri-lanka-type3",
+          "kind": "school_type_3",
+          "lifecycleStates": [
+            "forming",
+            "active",
+            "dormant",
+            "dissolved"
+          ],
+          "overseenBy": "org-ministry-education",
+          "presenceMode": "physical",
+          "recurringEpochs": [
+            "AcademicCycle",
+            "Term"
+          ],
+          "scale": "institution",
+          "sector": "governmental",
+          "supportedStages": [
+            "primary"
+          ]
+        }
+      },
+      "org-semi-government": {
+        "hash": "389abe732c2f1e2174a046fe6e588c3dc1d4a40c3287ba4411228cb7b13d08a5",
+        "snapshot": {
+          "boundaryLaws": [
+            "law-org-sphere-and-provenance",
+            "law-bond-scoped-authority"
+          ],
+          "censusType": "semi_government",
+          "description": "State-assisted semi-government school bridging public funding and trust/private governance.",
+          "eventHistoryTypes": [
+            "founded",
+            "grant_renewed",
+            "principal_bonded",
+            "cycle_started"
+          ],
+          "existenceModes": [
+            "social_reality",
+            "official_registry",
+            "digital_tenant"
+          ],
+          "hasTemporalSpan": true,
+          "id": "org-semi-government",
+          "kind": "semi_government",
+          "lifecycleStates": [
+            "forming",
+            "active",
+            "dormant",
+            "dissolved"
+          ],
+          "overseenBy": "org-ministry-education",
+          "presenceMode": "physical",
+          "recurringEpochs": [
+            "AcademicCycle",
+            "Term"
+          ],
+          "scale": "institution",
+          "sector": "hybrid",
+          "supportedStages": [
+            "primary",
+            "secondary",
+            "k12"
+          ]
+        }
+      },
+      "org-pirivena": {
+        "hash": "b57e8e29bfdb1b078d008ec1eb7a1aa8aeecf79f7f6da2c0520568aa3bad2d68",
+        "snapshot": {
+          "boundaryLaws": [
+            "law-org-sphere-and-provenance",
+            "law-convivial-limit"
+          ],
+          "censusType": "pirivena",
+          "description": "Traditional Sri Lankan monastic/temple educational institution.",
+          "eventHistoryTypes": [
+            "founded",
+            "sangha_charter",
+            "cycle_started"
+          ],
+          "existenceModes": [
+            "social_reality",
+            "official_registry",
+            "digital_tenant"
+          ],
+          "hasTemporalSpan": true,
+          "id": "org-pirivena",
+          "kind": "pirivena",
+          "lifecycleStates": [
+            "forming",
+            "active",
+            "dormant",
+            "dissolved"
+          ],
+          "overseenBy": "org-ministry-education",
+          "presenceMode": "physical",
+          "recurringEpochs": [
+            "AcademicCycle",
+            "Term"
+          ],
+          "scale": "institution",
+          "sector": "social",
+          "supportedStages": [
+            "mixed"
+          ]
+        }
+      },
+      "org-private-or-international": {
+        "hash": "7c4e55132363be1d2f8af1cac334ddad8c09738e4cabdb6ecd43e9c2f97ce8f6",
+        "snapshot": {
+          "boundaryLaws": [
+            "law-org-sphere-and-provenance",
+            "law-person-owns-personal-record"
+          ],
+          "censusType": "private",
+          "description": "Owner-provisioned private or international curriculum school.",
+          "eventHistoryTypes": [
+            "provisioned",
+            "hq_group_created",
+            "principal_bonded",
+            "cycle_started"
+          ],
+          "existenceModes": [
+            "social_reality",
+            "digital_tenant"
+          ],
+          "hasTemporalSpan": true,
+          "id": "org-private-or-international",
+          "kind": "private_or_international",
+          "lifecycleStates": [
+            "forming",
+            "active",
+            "dormant",
+            "dissolved"
+          ],
+          "policyAttributes": [
+            "handle",
+            "timezone",
+            "guardian_verification_policy"
+          ],
+          "presenceMode": "hybrid",
+          "recurringEpochs": [
+            "AcademicCycle",
+            "Term"
+          ],
+          "scale": "institution",
+          "sector": "business",
+          "supportedStages": [
+            "pre_school",
+            "primary",
+            "secondary",
+            "collegiate",
+            "k12"
+          ]
+        }
+      },
+      "org-tuition-institute": {
+        "hash": "8f72898dbc13b87ef4a1733aa003c0aad0ababdf8aebdef1f8ee00f6f91b26cf",
+        "snapshot": {
+          "boundaryLaws": [
+            "law-org-sphere-and-provenance",
+            "law-person-owns-personal-record"
+          ],
+          "description": "Commercial shadow-education coaching institute or independent tutor studio.",
+          "eventHistoryTypes": [
+            "created",
+            "batch_opened",
+            "batch_closed"
+          ],
+          "existenceModes": [
+            "social_reality",
+            "digital_tenant"
+          ],
+          "hasTemporalSpan": true,
+          "id": "org-tuition-institute",
+          "kind": "tuition_institute",
+          "lifecycleStates": [
+            "forming",
+            "active",
+            "dormant",
+            "dissolved"
+          ],
+          "policyAttributes": [
+            "is_independent",
+            "city",
+            "address"
+          ],
+          "presenceMode": "hybrid",
+          "scale": "institution",
+          "sector": "business",
+          "supportedStages": [
+            "tuition_center"
+          ]
+        }
+      },
+      "org-preschool": {
+        "hash": "7769db995f95b4091bb3d84b5df3a64d5bb9fde3d20002cd24cd129209fac6a8",
+        "snapshot": {
+          "boundaryLaws": [
+            "law-org-sphere-and-provenance",
+            "law-verified-guardianship-consent"
+          ],
+          "description": "Early childhood Montessori or pre-school center.",
+          "existenceModes": [
+            "social_reality",
+            "digital_tenant"
+          ],
+          "hasTemporalSpan": true,
+          "id": "org-preschool",
+          "kind": "preschool",
+          "lifecycleStates": [
+            "forming",
+            "active",
+            "dormant",
+            "dissolved"
+          ],
+          "presenceMode": "physical",
+          "scale": "institution",
+          "sector": "business",
+          "supportedStages": [
+            "pre_school"
+          ]
+        }
+      },
+      "org-vocational": {
+        "hash": "647a378c5b9cae07a3ceada13b15a75a6ee43f023a9116d3e614faa510821721",
+        "snapshot": {
+          "boundaryLaws": [
+            "law-org-sphere-and-provenance"
+          ],
+          "description": "Technical and vocational skills academy.",
+          "existenceModes": [
+            "social_reality",
+            "digital_tenant"
+          ],
+          "hasTemporalSpan": true,
+          "id": "org-vocational",
+          "kind": "vocational_institute",
+          "lifecycleStates": [
+            "forming",
+            "active",
+            "dormant",
+            "dissolved"
+          ],
+          "presenceMode": "hybrid",
+          "scale": "institution",
+          "sector": "business",
+          "supportedStages": [
+            "vocational"
+          ]
+        }
+      },
+      "org-higher-ed": {
+        "hash": "4e9ef6946b99949819b4c7366775d4fd5000118dfe4f56843aac2f52f5df499b",
+        "snapshot": {
+          "boundaryLaws": [
+            "law-org-sphere-and-provenance"
+          ],
+          "description": "University or post-secondary higher education institution (schema model currently open/unbuilt).",
+          "existenceModes": [
+            "social_reality"
+          ],
+          "hasTemporalSpan": true,
+          "id": "org-higher-ed",
+          "kind": "higher_ed_institution",
+          "lifecycleStates": [
+            "forming",
+            "active",
+            "dormant",
+            "dissolved"
+          ],
+          "overseenBy": "org-ministry-education",
+          "presenceMode": "hybrid",
+          "scale": "institution",
+          "sector": "governmental",
+          "supportedStages": [
+            "higher_ed"
+          ]
+        }
+      },
+      "org-family": {
+        "hash": "1e73f1ac81ee359078fa5ef38e5c02f63691ccf945f4ea94ab8eeb3ea93b3e6a",
+        "snapshot": {
+          "boundaryLaws": [
+            "law-verified-guardianship-consent",
+            "law-person-owns-personal-record"
+          ],
+          "description": "Family / kinship network surrounding a student (social sphere).",
+          "eventHistoryTypes": [
+            "kinship_formed",
+            "guardianship_verified",
+            "minor_came_of_age"
+          ],
+          "existenceModes": [
+            "social_reality"
+          ],
+          "hasTemporalSpan": true,
+          "id": "org-family",
+          "kind": "family_household",
+          "lifecycleStates": [
+            "forming",
+            "active",
+            "dormant"
+          ],
+          "presenceMode": "physical",
+          "scale": "institution",
+          "sector": "social"
+        }
+      },
+      "org-unit-section": {
+        "hash": "6a55b66a37728957524ae8dd9f0b87a3ce109b419846f42ce80e9a0f04a3040e",
+        "snapshot": {
+          "boundaryLaws": [
+            "law-bond-scoped-authority"
+          ],
+          "description": "Institutional division (Primary 1-5, Junior 6-9, Senior 10-13) with bilingual names and section head.",
+          "eventHistoryTypes": [
+            "section_created",
+            "section_head_assigned",
+            "soft_deleted"
+          ],
+          "existenceModes": [
+            "social_reality",
+            "digital_tenant"
+          ],
+          "hasTemporalSpan": true,
+          "id": "org-unit-section",
+          "kind": "sub_unit_section",
+          "lifecycleStates": [
+            "forming",
+            "active",
+            "dormant"
+          ],
+          "parentEntity": "org-sri-lanka-1ab",
+          "scale": "division",
+          "sector": "governmental"
+        }
+      },
+      "org-unit-grade-level": {
+        "hash": "e6e54ed2ed17ce85f893073b2ea6ffe3dbdbf798d21c8a7f3a8549de05b155d5",
+        "snapshot": {
+          "description": "Grade cohort (Grades 1..13) scoped inside a Section and School.",
+          "existenceModes": [
+            "social_reality",
+            "digital_tenant"
+          ],
+          "hasTemporalSpan": true,
+          "id": "org-unit-grade-level",
+          "kind": "sub_unit_grade_level",
+          "lifecycleStates": [
+            "active"
+          ],
+          "parentEntity": "org-unit-section",
+          "scale": "cohort",
+          "sector": "governmental"
+        }
+      },
+      "org-unit-academic-cycle": {
+        "hash": "f6dbc93c199efcc0024d9dfaf9b97fee16da0ea13e12ed793864edda1592a4e0",
+        "snapshot": {
+          "description": "Annual or multi-month academic cycle governing term progression and leadership assignments.",
+          "eventHistoryTypes": [
+            "cycle_planned",
+            "cycle_activated",
+            "cycle_completed",
+            "cycle_archived"
+          ],
+          "existenceModes": [
+            "social_reality",
+            "digital_tenant"
+          ],
+          "hasTemporalSpan": true,
+          "id": "org-unit-academic-cycle",
+          "kind": "sub_unit_academic_cycle",
+          "lifecycleStates": [
+            "forming",
+            "active",
+            "dormant",
+            "dissolved"
+          ],
+          "parentEntity": "org-sri-lanka-1ab",
+          "recurringEpochs": [
+            "Term"
+          ],
+          "scale": "cohort",
+          "sector": "governmental"
+        }
+      },
+      "org-unit-term": {
+        "hash": "ac00a94808eb2de9cb79d47ce01d765b31fbcf59374500af66f45a9614efb958",
+        "snapshot": {
+          "description": "Ordered term or semester inside an AcademicCycle.",
+          "existenceModes": [
+            "social_reality",
+            "digital_tenant"
+          ],
+          "hasTemporalSpan": true,
+          "id": "org-unit-term",
+          "kind": "sub_unit_term",
+          "lifecycleStates": [
+            "forming",
+            "active",
+            "dormant"
+          ],
+          "parentEntity": "org-unit-academic-cycle",
+          "scale": "cohort",
+          "sector": "governmental"
+        }
+      },
+      "org-unit-grade-class": {
+        "hash": "c333738311ae6c3e3fd6321ea8ddf44557edcf1aff66a64ebf8f02fee884c182",
+        "snapshot": {
+          "description": "Named homeroom/class cohort inside a GradeLevel and AcademicCycle (e.g. 10-B).",
+          "eventHistoryTypes": [
+            "class_opened",
+            "teacher_assigned",
+            "student_enrolled",
+            "class_archived"
+          ],
+          "existenceModes": [
+            "social_reality",
+            "digital_tenant"
+          ],
+          "hasTemporalSpan": true,
+          "id": "org-unit-grade-class",
+          "kind": "sub_unit_grade_class",
+          "lifecycleStates": [
+            "active",
+            "dormant"
+          ],
+          "parentEntity": "org-unit-grade-level",
+          "scale": "operating_group",
+          "sector": "governmental"
+        }
+      },
+      "org-unit-classroom": {
+        "hash": "4182705afffdee4510fe9ecce7b7dbd36f54b232487b093b7fec1c63f9bbdbe3",
+        "snapshot": {
+          "description": "Living teaching/learning group linking Teachers and Students over lessons and assessments.",
+          "eventHistoryTypes": [
+            "classroom_created",
+            "teacher_linked",
+            "student_joined",
+            "pulse_recorded"
+          ],
+          "existenceModes": [
+            "social_reality",
+            "digital_tenant"
+          ],
+          "hasTemporalSpan": true,
+          "id": "org-unit-classroom",
+          "kind": "sub_unit_classroom",
+          "lifecycleStates": [
+            "active",
+            "dormant"
+          ],
+          "parentEntity": "org-sri-lanka-1ab",
+          "scale": "operating_group",
+          "sector": "governmental"
+        }
+      },
+      "org-unit-community-group": {
+        "hash": "7b152e834bb8e57cb1201f9cba7f2386a21f1dac666e2ddf22ad589267b16e3e",
+        "snapshot": {
+          "description": "Community group (HQ general, class, or interest) hosted inside an institution.",
+          "eventHistoryTypes": [
+            "hq_group_created",
+            "member_joined",
+            "post_published"
+          ],
+          "existenceModes": [
+            "social_reality",
+            "digital_tenant"
+          ],
+          "hasTemporalSpan": true,
+          "id": "org-unit-community-group",
+          "kind": "sub_unit_community_group",
+          "lifecycleStates": [
+            "active",
+            "dormant"
+          ],
+          "parentEntity": "org-sri-lanka-1ab",
+          "policyAttributes": [
+            "group_type",
+            "join_policy",
+            "is_public"
+          ],
+          "scale": "operating_group",
+          "sector": "social"
+        }
+      },
+      "org-unit-society-house": {
+        "hash": "341177fd7ccee878417d33038396899ea5ad7bfc6bcb8756e97101f0912dad0b",
+        "snapshot": {
+          "boundaryLaws": [
+            "law-org-sphere-and-provenance",
+            "law-fiduciary-scoped-and-no-confiscation",
+            "law-labor-voluntary-and-convivial"
+          ],
+          "description": "School club, society, sports house, prefect guild, or School Development Society (SDS) sub-unit governed by bonded office-bearers.",
+          "eventHistoryTypes": [
+            "chartered",
+            "office_bearers_appointed",
+            "meeting_held",
+            "event_hosted",
+            "audit_recorded"
+          ],
+          "existenceModes": [
+            "social_reality",
+            "digital_tenant"
+          ],
+          "hasTemporalSpan": true,
+          "id": "org-unit-society-house",
+          "kind": "sub_unit_society_house",
+          "lifecycleStates": [
+            "forming",
+            "active",
+            "dormant",
+            "dissolved"
+          ],
+          "parentEntity": "org-sri-lanka-1ab",
+          "policyAttributes": [
+            "society_kind",
+            "master_in_charge_bond",
+            "student_office_bearers",
+            "sub_budget_scope"
+          ],
+          "scale": "operating_group",
+          "sector": "social",
+          "spatialLoci": [
+            "spatial-institutional-campus"
+          ],
+          "temporalDimensions": [
+            "time-academic-epoch",
+            "time-institutional-lifecycle-span"
+          ]
+        }
+      },
+      "org-unit-tuition-batch": {
+        "hash": "32f0c5b22956b9f4f3c05cad19c373cdeca8948b1fdc789a65c1f19c44a7b8bd",
+        "snapshot": {
+          "description": "Recurring tuition class batch under a commercial TuitionInstitute or solo tutor.",
+          "eventHistoryTypes": [
+            "batch_opened",
+            "fee_updated",
+            "schedule_changed",
+            "batch_paused"
+          ],
+          "existenceModes": [
+            "social_reality",
+            "digital_tenant"
+          ],
+          "hasTemporalSpan": true,
+          "id": "org-unit-tuition-batch",
+          "kind": "sub_unit_tuition_batch",
+          "lifecycleStates": [
+            "active",
+            "dormant"
+          ],
+          "parentEntity": "org-tuition-institute",
+          "policyAttributes": [
+            "subject_name",
+            "grade_level",
+            "medium",
+            "format",
+            "monthly_fee"
+          ],
+          "presenceMode": "hybrid",
+          "scale": "operating_group",
+          "sector": "business"
+        }
+      }
+    },
+    "temporalPatterns": {
+      "time-diurnal-and-solar-phase": {
+        "hash": "b45b8f1abf6a8629ed8f2d3cc0f9fcb29181f5bb5305984fdcf378f5383e1881",
+        "snapshot": {
+          "appendOnly": false,
+          "appliesTo": [
+            "person",
+            "organization",
+            "context"
+          ],
+          "description": "Solar phase, lunar Poya calendar, seasonal palette, and calm quiet hours (Asia/Colombo).",
+          "governedBy": [
+            "law-convivial-limit",
+            "law-spacetime-valid-time-and-timezone"
+          ],
+          "id": "time-diurnal-and-solar-phase",
+          "kind": "diurnal_rhythm",
+          "precision": "coarse_epoch",
+          "timezoneScoped": true
+        }
+      },
+      "time-iana-local-calendar": {
+        "hash": "44883f4eb0d88e9f38872b080ba772f92627c282ee6d8c55da6733267b80ce4d",
+        "snapshot": {
+          "appendOnly": false,
+          "appliesTo": [
+            "organization",
+            "event",
+            "attendance"
+          ],
+          "description": "Explicit IANA timezone (default Asia/Colombo) resolving authentic local calendar dates and notice windows.",
+          "governedBy": [
+            "law-spacetime-valid-time-and-timezone"
+          ],
+          "id": "time-iana-local-calendar",
+          "kind": "instant",
+          "precision": "local_calendar_date",
+          "timezoneScoped": true
+        }
+      },
+      "time-bond-validity-window": {
+        "hash": "a8a1c450df9500378bfd8050982ca32e61b0458dfe1784c663548e6a6886c98a",
+        "snapshot": {
+          "appendOnly": false,
+          "appliesTo": [
+            "bond",
+            "delegation"
+          ],
+          "description": "Explicit valid_from..valid_until bounds determining live authority separately from audit history.",
+          "governedBy": [
+            "law-bond-scoped-authority",
+            "law-spacetime-valid-time-and-timezone"
+          ],
+          "id": "time-bond-validity-window",
+          "kind": "validity_window",
+          "precision": "exact_instant",
+          "timezoneScoped": false
+        }
+      },
+      "time-academic-epoch": {
+        "hash": "5e28aa0d5f5858cb09b9eff2014c93086196141a241f336336150775ff45a5f9",
+        "snapshot": {
+          "appendOnly": false,
+          "appliesTo": [
+            "organization",
+            "sub_unit",
+            "classroom",
+            "endeavor"
+          ],
+          "description": "Bounded calendar epochs (AcademicCycle, Term, ProjectPhase) with concrete starts_at..ends_at dates.",
+          "governedBy": [
+            "law-org-sphere-and-provenance",
+            "law-spacetime-valid-time-and-timezone"
+          ],
+          "id": "time-academic-epoch",
+          "kind": "bounded_epoch",
+          "precision": "cycle_bound",
+          "timezoneScoped": true
+        }
+      },
+      "time-recurring-schedule": {
+        "hash": "619b8eecd31154a7c6cccf6bc70a800677c2f3b5774e24cd7a515c4257d74576",
+        "snapshot": {
+          "appendOnly": false,
+          "appliesTo": [
+            "classroom",
+            "bond",
+            "person"
+          ],
+          "description": "Repeating weekly Timetable, TuitionBatch schedule, or personal cadence running inside a bounded_epoch to materialize occurrences.",
+          "governedBy": [
+            "law-spacetime-valid-time-and-timezone"
+          ],
+          "id": "time-recurring-schedule",
+          "kind": "recurring_schedule",
+          "precision": "local_calendar_date",
+          "timezoneScoped": true
+        }
+      },
+      "time-institutional-lifecycle-span": {
+        "hash": "db2f321f5f3e94714807a1f7db9003a8ad7332f619dce42f08d15c0b5354b2dc",
+        "snapshot": {
+          "appendOnly": true,
+          "appliesTo": [
+            "organization"
+          ],
+          "description": "Institutional lifecycle (forming -> active -> dormant -> dissolved) with append-only event chronicle.",
+          "governedBy": [
+            "law-org-sphere-and-provenance",
+            "law-spacetime-valid-time-and-timezone"
+          ],
+          "id": "time-institutional-lifecycle-span",
+          "kind": "longitudinal_stream",
+          "precision": "exact_instant",
+          "timezoneScoped": false
+        }
+      },
+      "time-longitudinal-personal-stream": {
+        "hash": "1124666cbddd3d3d1fc118b52d41170cbc8c98cc07077ad79fc8aab83108500d",
+        "snapshot": {
+          "appendOnly": true,
+          "appliesTo": [
+            "person"
+          ],
+          "description": "Person-owned 13-to-40 year educational and wellbeing history surviving institutional transitions.",
+          "governedBy": [
+            "law-person-owns-personal-record",
+            "law-revocation-preserves-personal-history",
+            "law-spacetime-valid-time-and-timezone"
+          ],
+          "id": "time-longitudinal-personal-stream",
+          "kind": "longitudinal_stream",
+          "precision": "exact_instant",
+          "timezoneScoped": true
+        }
+      }
+    },
+    "spatialLoci": {
+      "spatial-civic-territory": {
+        "hash": "9b031c7bd6d5f51119f68341965d458d203303cd5b27c33b991151a384a97893",
+        "snapshot": {
+          "appliesTo": [
+            "organization",
+            "person"
+          ],
+          "description": "Administrative educational geography across Sri Lanka (9 provinces, 25 districts, educational zones).",
+          "governedBy": [
+            "law-spatial-privacy-and-territory"
+          ],
+          "id": "spatial-civic-territory",
+          "jurisdictionLevels": [
+            "Country",
+            "Province",
+            "District",
+            "Zone",
+            "Division",
+            "GN_Division",
+            "PostalUnit"
+          ],
+          "kind": "civic_territory",
+          "privacyTier": "public_civic"
+        }
+      },
+      "spatial-public-census-geo": {
+        "hash": "b7b1a0874120aa07c4d3f2235491fc8695b321ab12dfb44b8506bc83c137d787",
+        "snapshot": {
+          "appliesTo": [
+            "organization"
+          ],
+          "description": "Public WGS84 geographic coordinates / campus footprint for registered institutions (EduSchool).",
+          "governedBy": [
+            "law-org-sphere-and-provenance",
+            "law-spatial-privacy-and-territory"
+          ],
+          "id": "spatial-public-census-geo",
+          "kind": "physical_geo",
+          "privacyTier": "public_civic"
+        }
+      },
+      "spatial-institutional-campus": {
+        "hash": "5382c0fc5e6ae8b3a805f91d5cabe4e42044a5e64c3be29d4a28be5ba7855244",
+        "snapshot": {
+          "appliesTo": [
+            "organization",
+            "bond",
+            "context"
+          ],
+          "description": "Campus grounds, classrooms, and scheduled spaces visible only to institutionally bonded Persons.",
+          "governedBy": [
+            "law-bond-scoped-authority",
+            "law-spatial-privacy-and-territory"
+          ],
+          "id": "spatial-institutional-campus",
+          "kind": "physical_geo",
+          "privacyTier": "institutional_operational"
+        }
+      },
+      "spatial-person-private-locus": {
+        "hash": "de7e431ea8f40280b8950fe3ce781215c33c396c104637e80e28f9c280a47c22",
+        "snapshot": {
+          "appliesTo": [
+            "person",
+            "bond"
+          ],
+          "description": "Private household or minor location protected by consent and coarse regional/k >= 5 shrouding.",
+          "governedBy": [
+            "law-verified-guardianship-consent",
+            "law-dignity-and-anonymity",
+            "law-spatial-privacy-and-territory"
+          ],
+          "id": "spatial-person-private-locus",
+          "kind": "physical_geo",
+          "privacyTier": "private_personal"
+        }
+      },
+      "spatial-virtual-knowledge-surface": {
+        "hash": "0e816492e3a2715c568fe571f5d764b5869a86e0ea2986b2770acba07790d264",
+        "snapshot": {
+          "appliesTo": [
+            "context",
+            "resource"
+          ],
+          "description": "Non-geographic virtual canvas and knowledge-island coordinates (map_x, map_y) and online meeting rooms.",
+          "governedBy": [
+            "law-spatial-privacy-and-territory"
+          ],
+          "id": "spatial-virtual-knowledge-surface",
+          "kind": "virtual_surface",
+          "privacyTier": "public_civic"
+        }
+      }
+    },
+    "knowledgeDomains": {
+      "kd-mathematics": {
+        "hash": "663b8a2a0bf9ec7d299f8321aa6fd052936d2bff156092592e9f914d131fd0bc",
+        "snapshot": {
+          "appliesToStages": [
+            "primary",
+            "secondary",
+            "collegiate",
+            "k12"
+          ],
+          "description": "Mathematical reasoning, numeracy, algebra, geometry, and statistics.",
+          "id": "kd-mathematics",
+          "scale": "discipline"
+        }
+      },
+      "kd-natural-sciences": {
+        "hash": "c763cc7268e9b3ee64c96a51548a663f83ca442f32ec2171378067649c1857c5",
+        "snapshot": {
+          "appliesToStages": [
+            "primary",
+            "secondary",
+            "collegiate",
+            "k12"
+          ],
+          "description": "Systematic inquiry into the physical, chemical, and biological world.",
+          "id": "kd-natural-sciences",
+          "scale": "discipline"
+        }
+      },
+      "kd-physics": {
+        "hash": "327f738113174fe3d862587174bfa4b7e363ac5fff32c464c56accb79928e4a3",
+        "snapshot": {
+          "appliesToStages": [
+            "secondary",
+            "collegiate",
+            "higher_ed"
+          ],
+          "description": "Mechanics, waves, fields, electronics, and thermodynamics (GCE O/L Science -> A/L Physics).",
+          "id": "kd-physics",
+          "parentDomain": "kd-natural-sciences",
+          "scale": "sub_discipline"
+        }
+      },
+      "kd-languages-literature": {
+        "hash": "faad693ad22117b8368736f42b14d857c3030c8c0fdbf1e4a7f668cce286ef00",
+        "snapshot": {
+          "appliesToStages": [
+            "pre_school",
+            "primary",
+            "secondary",
+            "collegiate",
+            "k12"
+          ],
+          "description": "Mother tongues, national languages, and global communication.",
+          "id": "kd-languages-literature",
+          "scale": "discipline"
+        }
+      },
+      "kd-sinhala": {
+        "hash": "9f4deff720389166418f9db90ba5ee630a71c07e2e265fb1d4aea56877c9428a",
+        "snapshot": {
+          "appliesToStages": [
+            "primary",
+            "secondary",
+            "collegiate",
+            "k12"
+          ],
+          "description": "Sinhala language, literature, and classical composition.",
+          "id": "kd-sinhala",
+          "parentDomain": "kd-languages-literature",
+          "scale": "subject_area"
+        }
+      },
+      "kd-tamil": {
+        "hash": "765e0abfeb3217ea3de7f656120c5b4b92962f2cae841084ba57060e2588388e",
+        "snapshot": {
+          "appliesToStages": [
+            "primary",
+            "secondary",
+            "collegiate",
+            "k12"
+          ],
+          "description": "Tamil language, literature, and classical composition.",
+          "id": "kd-tamil",
+          "parentDomain": "kd-languages-literature",
+          "scale": "subject_area"
+        }
+      },
+      "kd-english": {
+        "hash": "9ac4b9f12189f68c17bdc1ce2b0c24bfeef30bcbd770fe21ea566156b933136a",
+        "snapshot": {
+          "appliesToStages": [
+            "primary",
+            "secondary",
+            "collegiate",
+            "k12",
+            "higher_ed"
+          ],
+          "description": "English language communication and literature.",
+          "id": "kd-english",
+          "parentDomain": "kd-languages-literature",
+          "scale": "subject_area"
+        }
+      },
+      "kd-humanities-civics": {
+        "hash": "cab20a3d6964b3654e08b5e2651cd246eee6c96b0fbdf765289daf33481c5b12",
+        "snapshot": {
+          "appliesToStages": [
+            "primary",
+            "secondary",
+            "collegiate",
+            "k12"
+          ],
+          "description": "History, geography, citizenship education, and religion/ethics.",
+          "id": "kd-humanities-civics",
+          "scale": "discipline"
+        }
+      },
+      "kd-wellbeing-sel": {
+        "hash": "9625e00b078d1f10305544819e367792ad8267f7735e3120e5358c8d0d3397a6",
+        "snapshot": {
+          "appliesToStages": [
+            "pre_school",
+            "primary",
+            "secondary",
+            "k12"
+          ],
+          "description": "Somatic awareness, emotional literacy, reflection, and lifelong wellbeing habits.",
+          "id": "kd-wellbeing-sel",
+          "scale": "competency_topic"
+        }
+      },
+      "kd-systems-science": {
+        "hash": "5cc02741fd85c3fce3fa3bcc8067ecdb8912c5652f32f512ae8c6f3704b600bb",
+        "snapshot": {
+          "appliesToStages": [
+            "collegiate",
+            "higher_ed"
+          ],
+          "description": "Meta-discipline uniting Systems Thinking, Cybernetics, Ontology, Deontic Law, and Operations Research inside KnowledgeDomain.",
+          "id": "kd-systems-science",
+          "scale": "discipline"
+        }
+      }
+    },
+    "curriculumFrameworks": {
+      "curr-nie-legacy": {
+        "hash": "ef15605d40f74517b3290493f8b93a71f12406896d285620f6ce096f3fbdd58d",
+        "snapshot": {
+          "description": "Existing Sri Lankan National Institute of Education (NIE) syllabus specification across Grades 1-13.",
+          "governingBody": "org-ministry-education",
+          "id": "curr-nie-legacy",
+          "knowledgeDomains": [
+            "kd-mathematics",
+            "kd-natural-sciences",
+            "kd-physics",
+            "kd-sinhala",
+            "kd-tamil",
+            "kd-english",
+            "kd-humanities-civics"
+          ],
+          "spatialLocus": "spatial-civic-territory",
+          "syllabusVersion": "legacy",
+          "temporalPattern": "time-academic-epoch"
+        }
+      },
+      "curr-nie-reform-2026": {
+        "hash": "e134307a96ffd2f023619880d58110797b7bbfd1de6601841d3ec4ffc0dd5715",
+        "snapshot": {
+          "description": "2026 Sri Lankan Education Reforms framework emphasizing holistic, modular, competency-based pathways.",
+          "governingBody": "org-ministry-education",
+          "id": "curr-nie-reform-2026",
+          "knowledgeDomains": [
+            "kd-mathematics",
+            "kd-natural-sciences",
+            "kd-physics",
+            "kd-sinhala",
+            "kd-tamil",
+            "kd-english",
+            "kd-humanities-civics",
+            "kd-wellbeing-sel"
+          ],
+          "spatialLocus": "spatial-civic-territory",
+          "syllabusVersion": "reform2026",
+          "temporalPattern": "time-academic-epoch"
+        }
+      },
+      "curr-international-cambridge-ib": {
+        "hash": "3108dc9b4ae80b355833f40c76e8bea956580b6e02388d53085bc65ab9641e4d",
+        "snapshot": {
+          "description": "Cambridge / Edexcel / IB external frameworks followed by international/private institutions.",
+          "id": "curr-international-cambridge-ib",
+          "knowledgeDomains": [
+            "kd-mathematics",
+            "kd-natural-sciences",
+            "kd-physics",
+            "kd-english",
+            "kd-humanities-civics"
+          ],
+          "spatialLocus": "spatial-institutional-campus",
+          "syllabusVersion": "international_modular",
+          "temporalPattern": "time-academic-epoch"
+        }
+      }
+    },
+    "resourceArchetypes": {
+      "res-physical-inventory": {
+        "hash": "206fe874fa7dfd95b5c6aefbd1491de08192eab9471530d71fb6cef5a83042dc",
+        "snapshot": {
+          "description": "Tangible physical school/lab assets (desks, equipment, books) tracked by quantity, condition, and room custody.",
+          "economicNature": "rivalrous_physical",
+          "governedBy": [
+            "law-org-sphere-and-provenance",
+            "law-bond-scoped-authority"
+          ],
+          "id": "res-physical-inventory",
+          "knowledgeAligned": false,
+          "ownershipModel": "institutional_stewardship",
+          "portableAcrossContainers": false,
+          "versionedImmutable": false
+        }
+      },
+      "res-knowledge-work": {
+        "hash": "86900bc1e82c50fe11bc35ff3da31820f5ed693c09abee397ba68252d8fa2a1c",
+        "snapshot": {
+          "description": "Authored lesson/resource modeled as Work -> immutable Version -> multilingual Variant (si/ta/en) -> optional M:N alignment.",
+          "economicNature": "non_rivalrous_digital_work",
+          "governedBy": [
+            "law-knowledge-independent-of-school-and-file",
+            "law-content-portable-across-containers"
+          ],
+          "id": "res-knowledge-work",
+          "knowledgeAligned": true,
+          "ownershipModel": "public_commons",
+          "portableAcrossContainers": true,
+          "versionedImmutable": true
+        }
+      },
+      "res-personal-creation": {
+        "hash": "18784b9328675b12c4c22acbf1901f5b3d806eb9090c26f6ebf9cd30519b861c",
+        "snapshot": {
+          "description": "Individual journal, study note, or portfolio artifact owned unconditionally by a Person across institutions.",
+          "economicNature": "personal_creation",
+          "governedBy": [
+            "law-person-owns-personal-record",
+            "law-revocation-preserves-personal-history"
+          ],
+          "id": "res-personal-creation",
+          "knowledgeAligned": false,
+          "ownershipModel": "person_owned",
+          "portableAcrossContainers": true,
+          "versionedImmutable": true
+        }
+      },
+      "res-edkind-material-good": {
+        "hash": "fceb0e1717cda34b8bfb534792db457d0245f5ccb8f460abeaf9788a9b84570a",
+        "snapshot": {
+          "description": "Non-cash material support goods (stationery, bags, solar equipment, transport stipends) moving through EdKind projects.",
+          "economicNature": "material_care_transfer",
+          "governedBy": [
+            "law-endeavor-dignity-and-program-stewardship",
+            "law-dignity-and-anonymity"
+          ],
+          "id": "res-edkind-material-good",
+          "knowledgeAligned": false,
+          "ownershipModel": "licensed_curated",
+          "portableAcrossContainers": true,
+          "versionedImmutable": false
+        }
+      },
+      "res-media-carrier": {
+        "hash": "d69c9480b8adbff9d7004d3ecb4e0a09ea7606ec80496bcda88d9a757bf463d0",
+        "snapshot": {
+          "description": "Content-addressed media asset and offline gurudevi-pack archive verified by byte count and SHA-256.",
+          "economicNature": "media_carrier",
+          "governedBy": [
+            "law-content-portable-across-containers"
+          ],
+          "id": "res-media-carrier",
+          "knowledgeAligned": false,
+          "ownershipModel": "licensed_curated",
+          "portableAcrossContainers": true,
+          "versionedImmutable": true
+        }
+      }
+    },
+    "endeavorArchetypes": {
+      "prog-edkind": {
+        "hash": "0067a08bd3ec35805ae7bf840dca726c58505c35fbb8df2ecbade3ea0aa3d17c",
+        "snapshot": {
+          "circulatesResources": [
+            "res-edkind-material-good"
+          ],
+          "description": "EdCare material arm distributing non-cash goods/supplies with kindness, dignity, and clean separation from developmental mentorship.",
+          "governedBy": [
+            "law-endeavor-dignity-and-program-stewardship",
+            "law-convivial-limit"
+          ],
+          "id": "prog-edkind",
+          "level": "program",
+          "mode": "material_kind",
+          "requiredBonds": [
+            "bond-care-giving"
+          ],
+          "spatialLocus": "spatial-civic-territory",
+          "stewardedByOrg": "org-edlove-foundation",
+          "temporalPattern": "time-institutional-lifecycle-span"
+        }
+      },
+      "proj-edkind-school-kit-drive": {
+        "hash": "2ef89ed7c0bbe5e81cd3b261ef74cdc38cdd9ba3353d1b76f532c288628b277f",
+        "snapshot": {
+          "circulatesResources": [
+            "res-edkind-material-good",
+            "res-physical-inventory"
+          ],
+          "description": "Seasonal/term-bounded EdKind project supplying rural or under-resourced schools and families with verified materials.",
+          "governedBy": [
+            "law-endeavor-dignity-and-program-stewardship"
+          ],
+          "id": "proj-edkind-school-kit-drive",
+          "level": "project",
+          "mode": "material_kind",
+          "parentEndeavor": "prog-edkind",
+          "requiredBonds": [
+            "bond-care-giving",
+            "bond-school-leadership"
+          ],
+          "spatialLocus": "spatial-civic-territory",
+          "stewardedByOrg": "org-edlove-foundation",
+          "temporalPattern": "time-academic-epoch"
+        }
+      },
+      "act-edkind-aid-transfer": {
+        "hash": "9412fec4ade26cd2dfb3796db3f3c389486500e86503d0b6a3b7066181867661",
+        "snapshot": {
+          "circulatesResources": [
+            "res-edkind-material-good"
+          ],
+          "description": "Concrete delivery/handover event inside an EdKind project recorded without patronizing publicity.",
+          "governedBy": [
+            "law-endeavor-dignity-and-program-stewardship"
+          ],
+          "id": "act-edkind-aid-transfer",
+          "level": "activity",
+          "mode": "material_kind",
+          "parentEndeavor": "proj-edkind-school-kit-drive",
+          "requiredBonds": [
+            "bond-care-giving"
+          ],
+          "spatialLocus": "spatial-institutional-campus",
+          "stewardedByOrg": "org-edlove-foundation",
+          "temporalPattern": "time-iana-local-calendar"
+        }
+      },
+      "prog-edlife": {
+        "hash": "58d822a3f268110a7544ea6a592c1a971d8cbd69afd74426705b1d173a29e821",
+        "snapshot": {
+          "circulatesResources": [
+            "res-knowledge-work"
+          ],
+          "description": "EdCare developmental arm cultivating what recipients can do through coaching, mentoring, and grooming (never charity hand-outs).",
+          "governedBy": [
+            "law-endeavor-dignity-and-program-stewardship",
+            "law-convivial-limit"
+          ],
+          "id": "prog-edlife",
+          "level": "program",
+          "mode": "capacity_development",
+          "requiredBonds": [
+            "bond-care-giving"
+          ],
+          "spatialLocus": "spatial-civic-territory",
+          "stewardedByOrg": "org-edlove-foundation",
+          "temporalPattern": "time-institutional-lifecycle-span"
+        }
+      },
+      "proj-edlife-mentorship-cohort": {
+        "hash": "b167d6c9e31343159c032004b7b8a950be93a4ae6ae436e42d0c0af3b08a0dba",
+        "snapshot": {
+          "circulatesResources": [
+            "res-knowledge-work"
+          ],
+          "description": "Term/cohort-bounded EdLife capacity-building project connecting mentors with learners or young teachers.",
+          "governedBy": [
+            "law-endeavor-dignity-and-program-stewardship"
+          ],
+          "id": "proj-edlife-mentorship-cohort",
+          "level": "project",
+          "mode": "capacity_development",
+          "parentEndeavor": "prog-edlife",
+          "requiredBonds": [
+            "bond-care-giving",
+            "bond-school-learning"
+          ],
+          "spatialLocus": "spatial-virtual-knowledge-surface",
+          "stewardedByOrg": "org-edlove-foundation",
+          "temporalPattern": "time-academic-epoch"
+        }
+      },
+      "act-edlife-grooming-session": {
+        "hash": "916bf40b0627794e8639a13f6519a511cbcb642e87e4b5a3eeba58eab2c96fea",
+        "snapshot": {
+          "circulatesResources": [
+            "res-knowledge-work"
+          ],
+          "description": "Recurring mentoring/grooming dialogue scheduled under an EdLife cohort project.",
+          "governedBy": [
+            "law-endeavor-dignity-and-program-stewardship"
+          ],
+          "id": "act-edlife-grooming-session",
+          "level": "activity",
+          "mode": "capacity_development",
+          "parentEndeavor": "proj-edlife-mentorship-cohort",
+          "requiredBonds": [
+            "bond-care-giving"
+          ],
+          "spatialLocus": "spatial-virtual-knowledge-surface",
+          "stewardedByOrg": "org-edlove-foundation",
+          "temporalPattern": "time-recurring-schedule"
+        }
+      },
+      "prog-edresearch": {
+        "hash": "bb89f91c1ea837bbe977826835a69b2f6173ebb1f46eb4101447892bbbfba0dc",
+        "snapshot": {
+          "circulatesResources": [
+            "res-knowledge-work"
+          ],
+          "description": "Two-order education inquiry umbrella (Order 1: TSR & Sri Lankan schooling; Order 2: meta-research).",
+          "governedBy": [
+            "law-dignity-and-anonymity",
+            "law-endeavor-dignity-and-program-stewardship"
+          ],
+          "id": "prog-edresearch",
+          "level": "program",
+          "mode": "research_inquiry",
+          "requiredBonds": [
+            "bond-research-inquiry"
+          ],
+          "spatialLocus": "spatial-civic-territory",
+          "stewardedByOrg": "org-edlove-foundation",
+          "temporalPattern": "time-longitudinal-personal-stream"
+        }
+      },
+      "proj-edresearch-tsr-inquiry": {
+        "hash": "4d81e74c5249a447c5916592ae68b8968a5e71f9eb164734a4a8d0f04bf32204",
+        "snapshot": {
+          "circulatesResources": [
+            "res-knowledge-work"
+          ],
+          "description": "Field & design-science study closing the feedback loop between Gurudevi practice and EdResearch analysis.",
+          "governedBy": [
+            "law-dignity-and-anonymity",
+            "law-teacher-feedback-k5-shroud"
+          ],
+          "id": "proj-edresearch-tsr-inquiry",
+          "level": "project",
+          "mode": "research_inquiry",
+          "parentEndeavor": "prog-edresearch",
+          "requiredBonds": [
+            "bond-research-inquiry"
+          ],
+          "spatialLocus": "spatial-civic-territory",
+          "stewardedByOrg": "org-edlove-foundation",
+          "temporalPattern": "time-academic-epoch"
+        }
+      },
+      "prog-edtech-gurudevi": {
+        "hash": "e1716280ffc8861110aa890360523098cc82ec2a202d6f3db05f55c9f9555b14",
+        "snapshot": {
+          "circulatesResources": [
+            "res-knowledge-work",
+            "res-media-carrier"
+          ],
+          "description": "EdTech design-science endeavor built by Intuitui Labs serving Sri Lankan schools and feeding aggregated insights to EdResearch.",
+          "governedBy": [
+            "law-convivial-limit",
+            "law-endeavor-dignity-and-program-stewardship"
+          ],
+          "id": "prog-edtech-gurudevi",
+          "level": "program",
+          "mode": "tech_stewardship",
+          "requiredBonds": [
+            "bond-platform-guest",
+            "bond-research-inquiry"
+          ],
+          "spatialLocus": "spatial-virtual-knowledge-surface",
+          "stewardedByOrg": "org-intuitui-labs",
+          "temporalPattern": "time-institutional-lifecycle-span"
+        }
+      },
+      "prog-school-co-curricular": {
+        "hash": "bb76c08969a8cab3c3a39fa3141d2f4fff07f0775cb088aaaaf0cd2bd2147a43",
+        "snapshot": {
+          "circulatesResources": [
+            "res-physical-inventory",
+            "res-knowledge-work"
+          ],
+          "description": "School-stewarded clubs, exhibitions, field trips, and local welfare drives bounded by institutional epochs.",
+          "governedBy": [
+            "law-org-sphere-and-provenance",
+            "law-endeavor-dignity-and-program-stewardship"
+          ],
+          "id": "prog-school-co-curricular",
+          "level": "program",
+          "mode": "civic_drive",
+          "requiredBonds": [
+            "bond-school-leadership",
+            "bond-school-teaching",
+            "bond-school-learning"
+          ],
+          "spatialLocus": "spatial-institutional-campus",
+          "stewardedByOrg": "org-sri-lanka-1ab",
+          "temporalPattern": "time-academic-epoch"
+        }
+      }
+    },
+    "eventArchetypes": {
+      "evt-learning-session": {
+        "hash": "784eb3f8d84ebc41839e0f9cd81262ca0f7b72fa84910fe7f718d140177d232b",
+        "snapshot": {
+          "appendOnly": true,
+          "description": "Lesson, laboratory, or attendance session uniting Teachers and Students in time and place.",
+          "governedBy": [
+            "law-spacetime-valid-time-and-timezone",
+            "law-bond-scoped-authority"
+          ],
+          "id": "evt-learning-session",
+          "kind": "gathering_session",
+          "requiredBonds": [
+            "bond-school-teaching",
+            "bond-school-learning"
+          ],
+          "spatialLocus": "spatial-institutional-campus",
+          "spawnsExchanges": [
+            "exch-labor-and-duty",
+            "exch-material-aid-or-custody"
+          ],
+          "stewardedByOrg": "org-unit-classroom",
+          "temporalPattern": "time-recurring-schedule"
+        }
+      },
+      "evt-school-occasion-or-meet": {
+        "hash": "420cae3676d7cf34ec5598ba2e8f9025efdf2d809a479ca316a162ac59f6f305",
+        "snapshot": {
+          "appendOnly": true,
+          "description": "Campus or community occasion (sports meet, excursion, Pirith, nutrition feeding, society event, Shramadana).",
+          "governedBy": [
+            "law-endeavor-dignity-and-program-stewardship",
+            "law-labor-voluntary-and-convivial"
+          ],
+          "id": "evt-school-occasion-or-meet",
+          "kind": "gathering_session",
+          "requiredBonds": [
+            "bond-school-leadership",
+            "bond-school-teaching",
+            "bond-school-learning"
+          ],
+          "spatialLocus": "spatial-institutional-campus",
+          "spawnsExchanges": [
+            "exch-material-aid-or-custody",
+            "exch-monetary-settlement",
+            "exch-labor-and-duty",
+            "exch-institutional-notice"
+          ],
+          "stewardedByOrg": "org-unit-society-house",
+          "temporalPattern": "time-iana-local-calendar"
+        }
+      },
+      "evt-competition-or-assessment": {
+        "hash": "5bdaf1926a12399b69af4c06f0ce2c9897c5785ce092089a27053f3e9b512c62",
+        "snapshot": {
+          "appendOnly": true,
+          "description": "Inter-house, inter-school, or zonal meet/competition/assessment valuing growth over toxic student leaderboards.",
+          "governedBy": [
+            "law-labor-voluntary-and-convivial",
+            "law-dignity-and-anonymity"
+          ],
+          "id": "evt-competition-or-assessment",
+          "kind": "evaluative_meet",
+          "requiredBonds": [
+            "bond-school-teaching",
+            "bond-school-learning"
+          ],
+          "spatialLocus": "spatial-institutional-campus",
+          "spawnsExchanges": [
+            "exch-labor-and-duty",
+            "exch-institutional-notice"
+          ],
+          "stewardedByOrg": "org-unit-society-house",
+          "temporalPattern": "time-iana-local-calendar"
+        }
+      },
+      "evt-board-of-survey-audit": {
+        "hash": "b6e06014badd14b8209ef20a27cf6319834aee70435268f04d5cbda5a507b832",
+        "snapshot": {
+          "appendOnly": true,
+          "description": "Statutory institutional inspection and Board of Survey inventory audit verifying custody and write-offs.",
+          "governedBy": [
+            "law-org-sphere-and-provenance",
+            "law-fiduciary-scoped-and-no-confiscation"
+          ],
+          "id": "evt-board-of-survey-audit",
+          "kind": "governance_audit",
+          "requiredBonds": [
+            "bond-school-leadership",
+            "bond-school-admin"
+          ],
+          "spatialLocus": "spatial-institutional-campus",
+          "spawnsExchanges": [
+            "exch-material-aid-or-custody"
+          ],
+          "stewardedByOrg": "org-sri-lanka-1ab",
+          "temporalPattern": "time-academic-epoch"
+        }
+      }
+    },
+    "exchangeArchetypes": {
+      "exch-monetary-settlement": {
+        "hash": "61297984813af0d9cd9672791ab8d18099194ae1d608b06aceda062d038b2ba3",
+        "snapshot": {
+          "description": "LKR/foreign monetary invoice, fee payment (PayHere/Stripe/Cash/Cheque), SDS allocation, or Ministry grant settlement.",
+          "entityScoped": true,
+          "fromRoles": [
+            "role-guardian",
+            "org-ministry-education",
+            "role-giver"
+          ],
+          "governedBy": [
+            "law-fiduciary-scoped-and-no-confiscation",
+            "law-org-sphere-and-provenance"
+          ],
+          "id": "exch-monetary-settlement",
+          "medium": "monetary",
+          "mutationLaw": "append_only_with_offset",
+          "reciprocityRule": "Every financial inflow/outflow emits balanced double-entry LedgerEntries (cash, AR, SDS reserve, grant) with immutable Receipts.",
+          "sensitivityTier": "financial_fiduciary",
+          "toRoles": [
+            "org-sri-lanka-1ab",
+            "org-tuition-institute",
+            "org-unit-society-house"
+          ]
+        }
+      },
+      "exch-hardship-waiver-or-grant": {
+        "hash": "2f07a65471685d37e9a82965139bd7b2cd4aea05c3c0e5dff9bf4c5e38360957",
+        "snapshot": {
+          "description": "Fee exemption, Aswesuma hardship relief, sibling index reduction, or public welfare subsidy.",
+          "entityScoped": true,
+          "fromRoles": [
+            "org-ministry-education",
+            "org-sri-lanka-1ab",
+            "org-edlove-foundation"
+          ],
+          "governedBy": [
+            "law-fiduciary-scoped-and-no-confiscation",
+            "law-dignity-and-anonymity"
+          ],
+          "id": "exch-hardship-waiver-or-grant",
+          "medium": "monetary",
+          "mutationLaw": "append_only_with_offset",
+          "reciprocityRule": "Statutory caps and bitemporal Aswesuma exemptions offset student charges cleanly without stigma or record lockouts.",
+          "sensitivityTier": "financial_fiduciary",
+          "toRoles": [
+            "role-student",
+            "role-guardian"
+          ]
+        }
+      },
+      "exch-material-aid-or-custody": {
+        "hash": "3df5bc547cefd2d89edddd6059d81b55eab233731fd19a6eb1ad31429ce013c8",
+        "snapshot": {
+          "circulatesResources": [
+            "res-physical-inventory",
+            "res-edkind-material-good"
+          ],
+          "description": "Physical stock issue/return, event Bill-of-Materials transfer, Board of Survey write-off, or EdKind kit delivery.",
+          "entityScoped": true,
+          "fromRoles": [
+            "role-giver",
+            "role-admin",
+            "role-principal"
+          ],
+          "governedBy": [
+            "law-endeavor-dignity-and-program-stewardship",
+            "law-fiduciary-scoped-and-no-confiscation"
+          ],
+          "id": "exch-material-aid-or-custody",
+          "medium": "material",
+          "mutationLaw": "custody_handover",
+          "sensitivityTier": "institutional_operational",
+          "toRoles": [
+            "role-teacher",
+            "role-student",
+            "org-unit-classroom",
+            "org-unit-society-house"
+          ]
+        }
+      },
+      "exch-labor-and-duty": {
+        "hash": "735e8ccd9d2c1caf95afd04ae70479258af24f2cdb3d457e340ad02ab7ec2563",
+        "snapshot": {
+          "description": "Teaching periods, workforce duty & StaffLeave substitution, Shramadana community service, competition judging, and EdLife mentoring.",
+          "entityScoped": true,
+          "fromRoles": [
+            "role-teacher",
+            "role-admin",
+            "role-giver",
+            "person"
+          ],
+          "governedBy": [
+            "law-labor-voluntary-and-convivial",
+            "law-convivial-limit"
+          ],
+          "id": "exch-labor-and-duty",
+          "medium": "labor_service",
+          "mutationLaw": "append_only_with_offset",
+          "reciprocityRule": "Faculty allocations & leave relief track contractual bounds; Shramadana and EdLife mentoring are strictly voluntary.",
+          "sensitivityTier": "institutional_operational",
+          "toRoles": [
+            "org-unit-classroom",
+            "org-unit-society-house",
+            "role-student"
+          ]
+        }
+      },
+      "exch-institutional-notice": {
+        "hash": "4bd05a5c79de962a712a647e21d32e04273b334cced74f8529eb1255d692f59c",
+        "snapshot": {
+          "description": "School or grade-class broadcast respecting Asia/Colombo quiet hours and append-only NoticeEvent logs.",
+          "entityScoped": true,
+          "fromRoles": [
+            "role-principal",
+            "role-admin",
+            "role-teacher"
+          ],
+          "governedBy": [
+            "law-communication-quiet-and-minor-safe",
+            "law-spacetime-valid-time-and-timezone"
+          ],
+          "id": "exch-institutional-notice",
+          "medium": "communication",
+          "mutationLaw": "append_only_with_offset",
+          "sensitivityTier": "institutional_operational",
+          "toRoles": [
+            "role-guardian",
+            "role-student",
+            "role-teacher"
+          ]
+        }
+      },
+      "exch-minor-safe-dialogue": {
+        "hash": "90a9b9470513fa6914c48dcae54d1c5ae112193baba96708e567dd1fa94731c8",
+        "snapshot": {
+          "description": "Group thread or 1:1 dialogue explicitly guarded against unbonded adult-to-minor messaging and UserBlock violations.",
+          "entityScoped": false,
+          "fromRoles": [
+            "role-teacher",
+            "role-guardian",
+            "role-student"
+          ],
+          "governedBy": [
+            "law-communication-quiet-and-minor-safe",
+            "law-verified-guardianship-consent"
+          ],
+          "id": "exch-minor-safe-dialogue",
+          "medium": "communication",
+          "mutationLaw": "revocable_grant",
+          "sensitivityTier": "minor_protected",
+          "toRoles": [
+            "role-teacher",
+            "role-guardian",
+            "role-student"
+          ]
+        }
+      },
+      "exch-consent-and-delegation": {
+        "hash": "bdea9d97d9b37991d3f2734d7ecb6e282d18459da403faad3eed5a651859801c",
+        "snapshot": {
+          "circulatesResources": [
+            "res-knowledge-work",
+            "res-personal-creation"
+          ],
+          "description": "Purpose-bound data consent grant, verified guardian access, work sharing, or time-limited agent/bot channel delegation.",
+          "entityScoped": false,
+          "fromRoles": [
+            "person",
+            "role-guardian",
+            "role-teacher"
+          ],
+          "governedBy": [
+            "law-consent-delegation-and-minor-handoff",
+            "law-verified-guardianship-consent",
+            "law-content-portable-across-containers"
+          ],
+          "id": "exch-consent-and-delegation",
+          "medium": "knowledge_or_right",
+          "mutationLaw": "revocable_grant",
+          "sensitivityTier": "minor_protected",
+          "toRoles": [
+            "role-guardian",
+            "role-researcher",
+            "role-admin",
+            "person"
+          ]
+        }
+      }
+    },
+    "trustPolicies": {
+      "trust-public-civic": {
+        "hash": "115043a3d2d74fd01ec130d4a332cc2563a79b8d160829b25b3e655f6f1c3bbc",
+        "snapshot": {
+          "allowsAdultToMinorDirect": false,
+          "description": "Open national EduSchool directory, JurisdictionNodes, and intentionally published public commons.",
+          "governedBy": [
+            "law-spatial-privacy-and-territory"
+          ],
+          "id": "trust-public-civic",
+          "quietHoursAware": false,
+          "requiresActiveBond": false,
+          "requiresExplicitConsentOrDelegation": false,
+          "requiresVerifiedGuardianForMinor": false,
+          "sensitivityTier": "public_civic"
+        }
+      },
+      "trust-institutional-operational": {
+        "hash": "8966059bfdc3606eeef31620b7170dcecc69ccbbf25f25197b91361c66b23174",
+        "snapshot": {
+          "allowsAdultToMinorDirect": false,
+          "description": "Active school-bonded operations (timetables, room custody, society events, quiet-hour broadcasts).",
+          "governedBy": [
+            "law-bond-scoped-authority",
+            "law-communication-quiet-and-minor-safe"
+          ],
+          "id": "trust-institutional-operational",
+          "quietHoursAware": true,
+          "requiresActiveBond": true,
+          "requiresExplicitConsentOrDelegation": false,
+          "requiresVerifiedGuardianForMinor": false,
+          "sensitivityTier": "institutional_operational"
+        }
+      },
+      "trust-personal-sovereign": {
+        "hash": "1fc80392d0171ae09ead3146b93988b76c5cf753027e21b9a8c81eb922427a44",
+        "snapshot": {
+          "allowsAdultToMinorDirect": false,
+          "description": "Personal wellbeing journals, study reflections, and private artifacts accessible only to their owning Person or consented delegate.",
+          "governedBy": [
+            "law-person-owns-personal-record",
+            "law-revocation-preserves-personal-history"
+          ],
+          "id": "trust-personal-sovereign",
+          "quietHoursAware": false,
+          "requiresActiveBond": true,
+          "requiresExplicitConsentOrDelegation": true,
+          "requiresVerifiedGuardianForMinor": false,
+          "sensitivityTier": "personal_private"
+        }
+      },
+      "trust-minor-protected": {
+        "hash": "c91011c5f0852ef8562b80ee5cf86b53c65896abf58e4ad298a5fb89421109b4",
+        "snapshot": {
+          "allowsAdultToMinorDirect": false,
+          "description": "Minor longitudinal history, home location, direct messages, and assessment read logs (blocked for unbonded adults until consent/coming-of-age).",
+          "governedBy": [
+            "law-verified-guardianship-consent",
+            "law-communication-quiet-and-minor-safe",
+            "law-consent-delegation-and-minor-handoff"
+          ],
+          "id": "trust-minor-protected",
+          "quietHoursAware": true,
+          "requiresActiveBond": true,
+          "requiresExplicitConsentOrDelegation": true,
+          "requiresVerifiedGuardianForMinor": true,
+          "sensitivityTier": "minor_protected"
+        }
+      },
+      "trust-anonymized-k5": {
+        "hash": "cb2a4c45ff7e183a63f10edc4977b0b21eca1107b87cdd01f6d1f5e1aa0ae35a",
+        "snapshot": {
+          "allowsAdultToMinorDirect": false,
+          "description": "Minimum k >= 5 anonymity threshold for classroom feedback pulses and EdResearch observational metrics.",
+          "governedBy": [
+            "law-teacher-feedback-k5-shroud",
+            "law-dignity-and-anonymity"
+          ],
+          "id": "trust-anonymized-k5",
+          "quietHoursAware": false,
+          "requiresActiveBond": true,
+          "requiresExplicitConsentOrDelegation": false,
+          "requiresVerifiedGuardianForMinor": false,
+          "sensitivityTier": "anonymized_k5"
+        }
+      },
+      "trust-financial-fiduciary": {
+        "hash": "e2d584941a78008fba8b84d8aa920fdc7726802559109316b04fef743788df15",
+        "snapshot": {
+          "allowsAdultToMinorDirect": false,
+          "description": "Scoped double-entry accounting, SDS reserves, statutory grants, and Aswesuma fee relief strictly isolated from record confiscation.",
+          "governedBy": [
+            "law-fiduciary-scoped-and-no-confiscation"
+          ],
+          "id": "trust-financial-fiduciary",
+          "quietHoursAware": false,
+          "requiresActiveBond": true,
+          "requiresExplicitConsentOrDelegation": false,
+          "requiresVerifiedGuardianForMinor": false,
+          "sensitivityTier": "financial_fiduciary"
+        }
+      }
+    },
+    "knowledgeSystems": {
+      "ks-critical-realism-cynefin": {
+        "hash": "05e26103e482a180add341e717c1c62ad7d95d816891054cebda461b9e9ee77c",
+        "snapshot": {
+          "canonicalBooks": [
+            "Roy Bhaskar — A Realist Theory of Science (1975)",
+            "Lance Gunderson & C.S. Holling — Panarchy (2002)",
+            "Dave Snowden & Mary Boone — Cynefin Framework (2007)"
+          ],
+          "coreMechanism": "Stratified depth realism separating surface metrics from underlying causal powers and Panarchy nested adaptive cycles.",
+          "description": "Foundational Layer 0 philosophy separating Real generative structures from Empirical telemetry across Cynefin regimes.",
+          "failureBoundaries": "Meta-epistemic orientation lens; does not execute constraint optimization, legal evaluation, or ODE integration.",
+          "forbiddenInComplex": false,
+          "governedBy": [
+            "law-method-respects-cynefin-boundary",
+            "law-convivial-limit"
+          ],
+          "id": "ks-critical-realism-cynefin",
+          "kind": "epistemic_meta_ontology",
+          "openSourceTools": [
+            "Layer 0 Epistemic Guardrails (docs/architecture/2026-10-11-the-upstream-epistemic-and-systemic-invariants.md)"
+          ],
+          "parentKnowledgeDomain": "kd-systems-science",
+          "primaryLeverageBands": [
+            "paradigm_mindset",
+            "system_goals"
+          ],
+          "problemSolved": "Prevents the Epistemic Fallacy, systems-washing passive heaps as living systems, and automating the living Complex.",
+          "unitOfAnalysis": "Generative mechanisms (Real), events (Actual), records (Empirical), and Cynefin regimes",
+          "validCynefinRegimes": [
+            "clear",
+            "complicated",
+            "complex",
+            "chaotic"
+          ]
+        }
+      },
+      "ks-structural-ontology-linkml": {
+        "hash": "5c3fa0ba017537338b14a7d381cf37f60fae2d61fb63bfa9779362c8895a2617",
+        "snapshot": {
+          "canonicalBooks": [
+            "W3C OWL 2 (2009) & SHACL (2017) Specifications",
+            "Dean Allemang, Jim Hendler, Fabien Gandon — Semantic Web for the Working Ontologist (2020)"
+          ],
+          "coreMechanism": "YAML-first metamodeling compiling into closed-world JSON Schema/SHACL validators and open-world OWL axioms.",
+          "description": "Polyglot structural metamodel unifying Reality vocabulary and software boundary enforcement.",
+          "failureBoundaries": "Static structure language only; never evaluates ODE dynamics over time steps or solves combinatorial optimization.",
+          "forbiddenInComplex": true,
+          "governedBy": [
+            "law-method-respects-cynefin-boundary",
+            "law-knowledge-independent-of-school-and-file"
+          ],
+          "id": "ks-structural-ontology-linkml",
+          "kind": "structural_domain_ontology",
+          "openSourceTools": [
+            "linkml",
+            "pySHACL",
+            "CUE",
+            "JSON Schema"
+          ],
+          "parentKnowledgeDomain": "kd-systems-science",
+          "primaryLeverageBands": [
+            "rules_incentives_constraints",
+            "information_flows"
+          ],
+          "problemSolved": "Eliminates schema drift across software layers and binds cross-cutting architectural invariants to code probes.",
+          "unitOfAnalysis": "Entities, relations, cardinalities, taxonomies, and structural invariants",
+          "validCynefinRegimes": [
+            "clear",
+            "complicated"
+          ]
+        }
+      },
+      "ks-system-dynamics": {
+        "hash": "29ace3e335ac970f42293036d00267d9c13d9beadc210964922458af70896a18",
+        "snapshot": {
+          "canonicalBooks": [
+            "Jay W. Forrester — Industrial Dynamics (1961)",
+            "John D. Sterman — Business Dynamics (2000)",
+            "Donella H. Meadows — Thinking in Systems (2008)"
+          ],
+          "coreMechanism": "Integrates net rate equations over discrete/continuous time steps to trace non-linear policy resistance and thresholds.",
+          "description": "Stock-and-flow and causal feedback simulation modeling long-horizon socio-educational dynamics.",
+          "failureBoundaries": "Homogeneous macro aggregation; cannot optimize discrete classroom slots or replace lived relational mentorship.",
+          "forbiddenInComplex": true,
+          "governedBy": [
+            "law-method-respects-cynefin-boundary"
+          ],
+          "id": "ks-system-dynamics",
+          "kind": "system_dynamics_feedback",
+          "openSourceTools": [
+            "OASIS XMILE",
+            "PySD",
+            "SDEverywhere",
+            "simulation (TS)",
+            "verger-core/src/sim"
+          ],
+          "parentKnowledgeDomain": "kd-systems-science",
+          "primaryLeverageBands": [
+            "feedback_loops",
+            "buffers_and_stocks",
+            "paradigm_mindset"
+          ],
+          "problemSolved": "Exposes compounding achievement gaps, circular overload burnout cascades, and hysteresis after missed thresholds.",
+          "unitOfAnalysis": "Stocks (accumulators), flows (rates), delays (tau), and reinforcing/balancing causal loops",
+          "validCynefinRegimes": [
+            "complicated"
+          ]
+        }
+      },
+      "ks-meadows-leverage": {
+        "hash": "cac434228fd0dc851c6a9c0c2bd52ce2ac62d44d0bf38cc94eec8a46fb6988e8",
+        "snapshot": {
+          "canonicalBooks": [
+            "Donella H. Meadows — Thinking in Systems: A Primer (2008)",
+            "Abson et al. — Leverage Points for Sustainability Transformation (2017)"
+          ],
+          "coreMechanism": "Classifies planned interventions by structural power so builders target rules/info flows and goals rather than weak constants.",
+          "description": "Twelve-point (four-band) leverage hierarchy distinguishing superficial parameter tweaks from structural and paradigm shifts.",
+          "failureBoundaries": "Prioritization sensitivity lens only; requires coupled simulators/auditors to verify stability and notice shifting bottlenecks.",
+          "forbiddenInComplex": false,
+          "governedBy": [
+            "law-method-respects-cynefin-boundary"
+          ],
+          "id": "ks-meadows-leverage",
+          "kind": "heuristic_pathology_audit",
+          "openSourceTools": [
+            "Leverage-Band Law & Design Tags (17-leverage-pattern-theory.md)"
+          ],
+          "parentKnowledgeDomain": "kd-systems-science",
+          "primaryLeverageBands": [
+            "paradigm_mindset",
+            "system_goals",
+            "rules_incentives_constraints",
+            "information_flows",
+            "feedback_loops",
+            "parameters_numbers"
+          ],
+          "problemSolved": "Stops teams from fixing systemic pathologies by tweaking parameters while structural incentives remain intact.",
+          "unitOfAnalysis": "Ranked sensitivity gradient (Parameters -> Feedbacks -> Design Rules/Info Flows -> Intent/Paradigms)",
+          "validCynefinRegimes": [
+            "complicated",
+            "complex"
+          ]
+        }
+      },
+      "ks-vsm-posiwid": {
+        "hash": "659612475df7b1c036e5da21c4fe2cdd955652635973ae43ef82100eb74f682a",
+        "snapshot": {
+          "canonicalBooks": [
+            "Stafford Beer — Brain of the Firm (1972)",
+            "Stafford Beer — The Heart of Enterprise (1979)",
+            "Stafford Beer — Diagnosing the System for Organizations (1985)",
+            "W. Ross Ashby — Design for a Brain (1952)"
+          ],
+          "coreMechanism": "Balances local S1 operational autonomy against S2/S3/S4/S5 coordination and judges systems empirically by actual output (POSIWID).",
+          "description": "Management cybernetics architecture verifying recursive viability, Ashby Requisite Variety, and real-vs-stated outcomes.",
+          "failureBoundaries": "Cybernetic viability topology; requires downstream Deontic rule engines and empirical census telemetry for enforcement.",
+          "forbiddenInComplex": false,
+          "governedBy": [
+            "law-normative-burden-and-vsm-closure",
+            "law-dignity-and-anonymity"
+          ],
+          "id": "ks-vsm-posiwid",
+          "kind": "cybernetic_control_vsm",
+          "openSourceTools": [
+            "EdLove Atlas POSIWID Compass",
+            "plane.mjs reconcile S1-S5 checks",
+            "verger-core closedLoop"
+          ],
+          "parentKnowledgeDomain": "kd-systems-science",
+          "primaryLeverageBands": [
+            "information_flows",
+            "self_organization",
+            "feedback_loops",
+            "system_goals"
+          ],
+          "problemSolved": "Exposes bureaucratic ratio-theater, over-centralized S3 micromanagement, missing S3* audits, and silenced child-safety signals.",
+          "unitOfAnalysis": "Recursive Systems 1-5, S3* sporadic audits, Algedonic signals, Variety attenuation/amplification, POSIWID behavior",
+          "validCynefinRegimes": [
+            "complicated",
+            "complex"
+          ]
+        }
+      },
+      "ks-systemantics-epigenetic": {
+        "hash": "0267c6f5135b721e905421af0b725c3a38b747e23b515c6d9ef5b7bcd14cf1b4",
+        "snapshot": {
+          "canonicalBooks": [
+            "John Gall — General Systemantics (1975/1977) & Systemantics: The Systems Bible (2002)",
+            "Ivan Illich — Tools for Conviviality (1973)"
+          ],
+          "coreMechanism": "Pairs Gall failure axioms for engineered mechanisms with Layer 0 Epigenetic Seed and Convivial Ceiling bounds for living wholes.",
+          "description": "Anti-hubris engineering & institutional pathology discipline enforcing simple-working evolution and anti-simulacrum honesty.",
+          "failureBoundaries": "Watchmaker analogy breaks if misapplied to living children/communities; must defer to Epigenetic Seed Law in living contexts.",
+          "forbiddenInComplex": false,
+          "governedBy": [
+            "law-convivial-limit",
+            "law-normative-burden-and-vsm-closure"
+          ],
+          "id": "ks-systemantics-epigenetic",
+          "kind": "heuristic_pathology_audit",
+          "openSourceTools": [
+            "reconcile drift & bypass probes",
+            "Normative burden budgets"
+          ],
+          "parentKnowledgeDomain": "kd-systems-science",
+          "primaryLeverageBands": [
+            "rules_incentives_constraints",
+            "feedback_loops",
+            "self_organization"
+          ],
+          "problemSolved": "Blocks grand-design fragile monoliths, compliance theater, and honor-system security bypasses.",
+          "unitOfAnalysis": "Institutional incentives, failure modes, bureaucratic goal displacement, and incremental evolution vs epigenetic unfolding",
+          "validCynefinRegimes": [
+            "clear",
+            "complicated",
+            "complex"
+          ]
+        }
+      },
+      "ks-operations-research": {
+        "hash": "f17659359f2b35da6afdc3c01f183cddd59d5907fe5758b9878c935ee243af43",
+        "snapshot": {
+          "canonicalBooks": [
+            "Frederick S. Hillier & Gerald J. Lieberman — Introduction to Operations Research"
+          ],
+          "coreMechanism": "Constraint Programming (CP-SAT) and Mixed-Integer Linear Programming (MILP) over discrete time slots, space, and goods.",
+          "description": "Exact discrete constraint and linear optimization engines solving scheduling and physical logistics on top of clean data.",
+          "failureBoundaries": "Strictly Complicated resource logistics; forbidden from ranking human dignity, student worth, or classroom artistry.",
+          "forbiddenInComplex": true,
+          "governedBy": [
+            "law-method-respects-cynefin-boundary",
+            "law-spacetime-valid-time-and-timezone"
+          ],
+          "id": "ks-operations-research",
+          "kind": "constraint_optimization_or",
+          "openSourceTools": [
+            "Google OR-Tools (cp_model / CP-SAT)",
+            "HiGHS (highspy / highs-js WebAssembly)"
+          ],
+          "parentKnowledgeDomain": "kd-systems-science",
+          "primaryLeverageBands": [
+            "buffers_and_stocks",
+            "rules_incentives_constraints"
+          ],
+          "problemSolved": "Solves conflict-free school timetabling, teacher relief rostering, lab allocation, and EdKind physical aid routing.",
+          "unitOfAnalysis": "Decision variables, hard constraints (AddNoOverlap, capacity conservation), soft preference objectives",
+          "validCynefinRegimes": [
+            "clear",
+            "complicated"
+          ]
+        }
+      },
+      "ks-deontic-rules-as-code": {
+        "hash": "7160e8851792918ba758457cb988ff4cec34b782115759330040c3550b5cb80b",
+        "snapshot": {
+          "canonicalBooks": [
+            "Georg Henrik von Wright — Deontic Logic (1951)",
+            "OASIS LegalRuleML Specification"
+          ],
+          "coreMechanism": "Bi-temporal rule evaluation with isomorphic statutory citations, supersedes chains, and formal allow/deny verification.",
+          "description": "Formal legal and administrative policy representation replacing untraceable PDF circulars and ad-hoc schema checks.",
+          "failureBoundaries": "Formal rules cannot exhaust discretionary pastoral ethics or override bonded care in unpredictable Complex human situations.",
+          "forbiddenInComplex": true,
+          "governedBy": [
+            "law-normative-burden-and-vsm-closure",
+            "law-bond-scoped-authority"
+          ],
+          "id": "ks-deontic-rules-as-code",
+          "kind": "deontic_normative_logic",
+          "openSourceTools": [
+            "OASIS LegalRuleML",
+            "Catala",
+            "OpenFisca",
+            "Axiom / PolicyEngine",
+            "AWS Cedar"
+          ],
+          "parentKnowledgeDomain": "kd-systems-science",
+          "primaryLeverageBands": [
+            "rules_incentives_constraints",
+            "paradigm_mindset"
+          ],
+          "problemSolved": "Compiles Constitutions, Ordinances, Gazettes, Ministry Circulars, and Agreements into auditable, conflict-free runtime policy.",
+          "unitOfAnalysis": "NormativeInstrument, deontic modality (obligation/prohibition/permission), precedence, temporal validity",
+          "validCynefinRegimes": [
+            "clear",
+            "complicated"
+          ]
+        }
+      }
+    },
+    "systemParadigms": {
+      "paradigm-convivial-human-ecology": {
+        "hash": "96534623aeb3f257dd8883c9959ac58410d6cca8e9f336e08055e708396a3e8c",
+        "snapshot": {
+          "assumption": "Schools are convivial human polities and children are living seeds; software lifts drudgery and protects presence without enclosing care.",
+          "description": "Core EdLove/Gurudevi developmental and restorative paradigm grounded in Layer 0 Epigenetic and Cynefin invariants.",
+          "governedBy": [
+            "law-convivial-limit",
+            "law-method-respects-cynefin-boundary"
+          ],
+          "id": "paradigm-convivial-human-ecology",
+          "leverageBand": "paradigm_mindset",
+          "opposedTo": [
+            "paradigm-exam-sorting-factory"
+          ]
+        }
+      },
+      "paradigm-exam-sorting-factory": {
+        "hash": "5468a0ea946a0d7ba8e56fbe1f791857ffeec9ab227424635dca97980f1916a7",
+        "snapshot": {
+          "assumption": "Schools function as competitive sorting funnels optimized for pass-rate theater, uniform circular compliance, and high-stakes ranking.",
+          "description": "Observed incumbent Red Queen / Simulacrum paradigm audited via POSIWID across Sri Lankan general education.",
+          "governedBy": [
+            "law-dignity-and-anonymity"
+          ],
+          "id": "paradigm-exam-sorting-factory",
+          "leverageBand": "paradigm_mindset",
+          "opposedTo": [
+            "paradigm-convivial-human-ecology"
+          ]
+        }
+      }
+    },
+    "systemGoals": {
+      "goal-nutritional-and-literacy-floor": {
+        "hash": "50bd662d11686b6316cfe6219f469f3956ad10bf75720a5d5b88471a1b6eed00",
+        "snapshot": {
+          "description": "Whole-system human capability goal prioritizing irreversible early thresholds before exam sorting.",
+          "espousedClaim": "Guarantee every child reaches baseline caloric security (T0) and Grade 4 reading fluency (T1) regardless of rural geography.",
+          "governedBy": [
+            "law-endeavor-dignity-and-program-stewardship"
+          ],
+          "id": "goal-nutritional-and-literacy-floor",
+          "leverageBand": "system_goals",
+          "posiwidObservableIndicator": "Verified school attendance continuity, reading threshold mastery rate, and equity of EdKind/nutrition reach.",
+          "servedParadigm": "paradigm-convivial-human-ecology"
+        }
+      },
+      "goal-zscore-credential-pass-theater": {
+        "hash": "9ad6b2fec5e777509a92eb3e479bdd5676cff0e3c96ea64345661cced26d1206",
+        "snapshot": {
+          "description": "POSIWID contrast target exposing divergence between official Ministry averages and lived village school stress.",
+          "espousedClaim": "Official 1:17 STR compliance and credential elevation across national exam funnels.",
+          "governedBy": [
+            "law-normative-burden-and-vsm-closure"
+          ],
+          "id": "goal-zscore-credential-pass-theater",
+          "leverageBand": "system_goals",
+          "posiwidObservableIndicator": "Actual 48:1 rural classroom ratios, shadow tuition household debt share, and teacher circular-hour drain.",
+          "servedParadigm": "paradigm-exam-sorting-factory"
+        }
+      }
+    },
+    "normativeInstruments": {
+      "norm-kannangara-1943-compact": {
+        "hash": "ffab675731d05f23ba430e46e178e73e15fc43ed91558adb2ce08dc2e7a9583e",
+        "snapshot": {
+          "adminBurdenMinutesPerWeek": 0,
+          "appliesToOrgKinds": [
+            "ministry",
+            "school_1ab",
+            "school_1c",
+            "school_type_2",
+            "school_type_3"
+          ],
+          "description": "Foundational universal free-education social covenant granting education access as a civic right across social classes.",
+          "effectivePattern": "time-institutional-lifecycle-span",
+          "governedBy": [
+            "law-normative-burden-and-vsm-closure"
+          ],
+          "id": "norm-kannangara-1943-compact",
+          "instrumentKind": "constitution_or_charter",
+          "issuingOrg": "org-ministry-education",
+          "modality": "permission",
+          "provenanceRef": "1943 Kannangara Free Education Report (Special Committee on Education)",
+          "servesGoal": "goal-nutritional-and-literacy-floor",
+          "targetRoles": [
+            "role-student",
+            "role-teacher",
+            "role-principal"
+          ]
+        }
+      },
+      "norm-education-ordinance-and-13th-amendment": {
+        "hash": "e45b1b16be7bb9eab519dd2f683c9a1ef734620238f43d9be2ff873b43c543b8",
+        "snapshot": {
+          "adminBurdenMinutesPerWeek": 30,
+          "appliesToOrgKinds": [
+            "ministry",
+            "school_1ab",
+            "school_1c",
+            "school_type_2",
+            "school_type_3",
+            "semi_government"
+          ],
+          "description": "Statutory boundary partitioning National vs Provincial school governance, attendance duties, and institutional charters.",
+          "effectivePattern": "time-institutional-lifecycle-span",
+          "governedBy": [
+            "law-org-sphere-and-provenance",
+            "law-normative-burden-and-vsm-closure"
+          ],
+          "id": "norm-education-ordinance-and-13th-amendment",
+          "instrumentKind": "statute_or_ordinance",
+          "issuingOrg": "org-ministry-education",
+          "modality": "obligation",
+          "provenanceRef": "Education Ordinance No. 31 of 1939 & 13th Amendment (1987)",
+          "servesGoal": "goal-nutritional-and-literacy-floor",
+          "targetRoles": [
+            "role-principal",
+            "role-admin",
+            "role-teacher"
+          ]
+        }
+      },
+      "norm-ministry-circular-template": {
+        "hash": "929064a627a5b65db24f5a1b4d1543ed7e81ac09ca9a1c598f2c6f0feb92efcf",
+        "snapshot": {
+          "adminBurdenMinutesPerWeek": 180,
+          "appliesToOrgKinds": [
+            "school_1ab",
+            "school_1c",
+            "school_type_2",
+            "school_type_3",
+            "pirivena"
+          ],
+          "description": "Operational circular class imposing periodic returns, inspections, and compliance duties requiring explicit time-burden accounting.",
+          "effectivePattern": "time-academic-epoch",
+          "governedBy": [
+            "law-normative-burden-and-vsm-closure",
+            "law-convivial-limit"
+          ],
+          "id": "norm-ministry-circular-template",
+          "instrumentKind": "ministry_or_provincial_circular",
+          "issuingOrg": "org-ministry-education",
+          "modality": "obligation",
+          "provenanceRef": "Ministry of Education Administrative Circular Series (scripts/education-atlas/schema.sql)",
+          "servesGoal": "goal-zscore-credential-pass-theater",
+          "supersedesInstruments": [
+            "norm-education-ordinance-and-13th-amendment"
+          ],
+          "targetRoles": [
+            "role-principal",
+            "role-teacher"
+          ]
+        }
+      },
+      "norm-edlove-care-charter": {
+        "hash": "0c2a881672f51a4ad4db3e550765f8e7c50adbf8a563a7b37d14d47c6a37692b",
+        "snapshot": {
+          "adminBurdenMinutesPerWeek": 10,
+          "appliesToOrgKinds": [
+            "foundation",
+            "school_1ab",
+            "school_type_3",
+            "family_household"
+          ],
+          "description": "Prohibits mixing EdKind material aid with EdLife mentorship, patronizing poverty publicity, or unbonded adult-to-minor messaging.",
+          "effectivePattern": "time-institutional-lifecycle-span",
+          "governedBy": [
+            "law-endeavor-dignity-and-program-stewardship",
+            "law-communication-quiet-and-minor-safe"
+          ],
+          "id": "norm-edlove-care-charter",
+          "instrumentKind": "institutional_bylaw",
+          "issuingOrg": "org-edlove-foundation",
+          "modality": "prohibition",
+          "provenanceRef": "docs/edlove/Core/EdLove Constellation - Canonical Structure.md",
+          "servesGoal": "goal-nutritional-and-literacy-floor",
+          "targetRoles": [
+            "role-giver",
+            "role-researcher",
+            "role-guardian"
+          ]
+        }
+      }
+    },
+    "informationFlows": {
+      "flow-s1-daily-attendance-to-teacher": {
+        "hash": "f49fc7eb63352d2b40d5de266ae1d6e757e78b99afe6e458d397826b74deb2e1",
+        "snapshot": {
+          "bypassSignal": false,
+          "cadencePattern": "time-iana-local-calendar",
+          "consumerKind": "Class Teacher & Verified Guardian",
+          "description": "Frontline S1 operational loop keeping local morning presence offline-capable under School.timezone without central latency.",
+          "governedBy": [
+            "law-bond-scoped-authority",
+            "law-spacetime-valid-time-and-timezone"
+          ],
+          "id": "flow-s1-daily-attendance-to-teacher",
+          "leverageBand": "information_flows",
+          "producerKind": "Student / Classroom Teacher (Morning Attendance)",
+          "shroudThreshold": "none (Bond-scoped S1 operation)",
+          "viaExchange": "exch-institutional-notice",
+          "vsmRole": "system_1_operations"
+        }
+      },
+      "flow-s2-timetable-anti-collision": {
+        "hash": "25a11afb43b6dcb0398cf475bf0378c63b16e29cdab88c4473e2afe59060009a",
+        "snapshot": {
+          "bypassSignal": false,
+          "cadencePattern": "time-recurring-schedule",
+          "consumerKind": "Classrooms, Teachers & Students",
+          "description": "System 2 anti-oscillation schedule coordinating rooms, periods, and leave relief without teacher collisions.",
+          "governedBy": [
+            "law-spacetime-valid-time-and-timezone",
+            "law-labor-voluntary-and-convivial"
+          ],
+          "id": "flow-s2-timetable-anti-collision",
+          "leverageBand": "information_flows",
+          "producerKind": "School AcademicCycle & Faculty Availability",
+          "shroudThreshold": "none (institutional operational)",
+          "viaExchange": "exch-labor-and-duty",
+          "vsmRole": "system_2_coordination"
+        }
+      },
+      "flow-s3star-board-of-survey-audit": {
+        "hash": "a22f7392067f3e1eca931eb8d75bfe5d95df448c701220f9fb7cde37f3db1eef",
+        "snapshot": {
+          "bypassSignal": false,
+          "cadencePattern": "time-academic-epoch",
+          "consumerKind": "School Leadership, SDS & Ministry Authority",
+          "description": "Direct VSM S3* sporadic verification of physical assets and SDS ledgers bypassing S1 self-reporting theater.",
+          "governedBy": [
+            "law-fiduciary-scoped-and-no-confiscation",
+            "law-normative-burden-and-vsm-closure"
+          ],
+          "id": "flow-s3star-board-of-survey-audit",
+          "leverageBand": "information_flows",
+          "producerKind": "Independent Board of Survey / Facility Audit",
+          "shroudThreshold": "none (audit attribution append-only)",
+          "viaExchange": "exch-material-aid-or-custody",
+          "vsmRole": "system_3_star_audit"
+        }
+      },
+      "flow-s4-atlas-aggregated-census-k5": {
+        "hash": "cd49232b2de017334a6d45c61ac7c110b9ae9eff8b92f83fb02ce69146901ceb",
+        "snapshot": {
+          "bypassSignal": false,
+          "cadencePattern": "time-academic-epoch",
+          "consumerKind": "EdResearch & Policy Foresight Models (Atlas)",
+          "description": "Upward S4 environmental scanning carrying k >= 5 shrouded educational trends for System Dynamics forecasting.",
+          "governedBy": [
+            "law-teacher-feedback-k5-shroud",
+            "law-dignity-and-anonymity",
+            "law-spatial-privacy-and-territory"
+          ],
+          "id": "flow-s4-atlas-aggregated-census-k5",
+          "leverageBand": "information_flows",
+          "producerKind": "Schools & Longitudinal Research Telemetry",
+          "shroudThreshold": "k >= 5",
+          "viaExchange": "exch-consent-and-delegation",
+          "vsmRole": "system_4_adaptation"
+        }
+      },
+      "flow-algedonic-minor-safeguard-bypass": {
+        "hash": "f2f9fc0fa797a6728efece16b435543290b365388be78d5eceae06dba31199a0",
+        "snapshot": {
+          "bypassSignal": true,
+          "cadencePattern": "time-diurnal-and-solar-phase",
+          "consumerKind": "Verified Guardian & Authorized Safeguarding Stewards",
+          "description": "VSM Algedonic channel escalating acute minor-safety or nutrition crises immediately past bureaucratic delays.",
+          "governedBy": [
+            "law-communication-quiet-and-minor-safe",
+            "law-verified-guardianship-consent",
+            "law-normative-burden-and-vsm-closure"
+          ],
+          "id": "flow-algedonic-minor-safeguard-bypass",
+          "leverageBand": "information_flows",
+          "producerKind": "Frontline Safeguarding Alert / Blocked DM Violation / T0 Crisis",
+          "shroudThreshold": "none (urgent safeguarding override audit)",
+          "viaExchange": "exch-minor-safe-dialogue",
+          "vsmRole": "algedonic_pain_bypass"
+        }
+      }
+    },
+    "causalLinks": {
+      "causal-circular-overload-to-burnout": {
+        "hash": "73ad52ed2d0377528e64366ee5e23f5893ac4cf68642ed225e86df2fc02f96fd",
+        "snapshot": {
+          "anchoredExchanges": [
+            "exch-labor-and-duty",
+            "exch-institutional-notice"
+          ],
+          "anchoredMethod": "ks-system-dynamics",
+          "anchoredResources": [
+            "res-knowledge-work"
+          ],
+          "delayPattern": "time-academic-epoch",
+          "description": "Excess circular reporting hours deplete educator bandwidth over terms, inducing fatigue and mechanical compliance theater.",
+          "feedbackLoopName": "B1: Bureaucratic Compliance Drain Loop",
+          "id": "causal-circular-overload-to-burnout",
+          "polarity": "balancing_minus",
+          "sourceStockOrVariable": "NormativeInstrument adminBurdenMinutesPerWeek (Circulars)",
+          "targetStockOrVariable": "Teacher Relational Presence & Bandwidth Stock"
+        }
+      },
+      "causal-burnout-to-tuition-dependency": {
+        "hash": "2078d10aaedb58460135e2d7f6b8e934197524fc044694657c3c69832c9d2484",
+        "snapshot": {
+          "anchoredExchanges": [
+            "exch-monetary-settlement",
+            "exch-minor-safe-dialogue"
+          ],
+          "anchoredMethod": "ks-system-dynamics",
+          "anchoredResources": [
+            "res-knowledge-work"
+          ],
+          "delayPattern": "time-academic-epoch",
+          "description": "When public classroom presence erodes, exam anxiety drives families into private tuition, draining household liquidity and deepening school disengagement.",
+          "feedbackLoopName": "R1: Red Queen Tuition Flight Loop",
+          "id": "causal-burnout-to-tuition-dependency",
+          "polarity": "balancing_minus",
+          "sourceStockOrVariable": "Teacher Relational Presence & Bandwidth Stock",
+          "targetStockOrVariable": "Household Shadow Tuition Demand & Debt Stock"
+        }
+      },
+      "causal-matthew-literacy-threshold-t1": {
+        "hash": "78a2d1a3f50ffb60cf3177d57ebc3d0fcaf842a628610673a09d2a1feb9b2a0d",
+        "snapshot": {
+          "anchoredExchanges": [
+            "exch-labor-and-duty"
+          ],
+          "anchoredMethod": "ks-system-dynamics",
+          "anchoredResources": [
+            "res-personal-creation",
+            "res-knowledge-work"
+          ],
+          "delayPattern": "time-longitudinal-personal-stream",
+          "description": "Crossing Grade 4 fluency triggers autonomous compounding; failing T1 triggers hysteresis requiring up to 20x later remediation.",
+          "feedbackLoopName": "R2: Stanovich Matthew Path-Dependency Loop",
+          "id": "causal-matthew-literacy-threshold-t1",
+          "polarity": "reinforcing_plus",
+          "sourceStockOrVariable": "Grade 4 Reading Automaticity Above T1",
+          "targetStockOrVariable": "Compounding Academic & Wellbeing Capacity Stock"
+        }
+      },
+      "causal-nutrition-t0-to-attendance": {
+        "hash": "6204dff32bc4f878997bd6031415967a9fc0809d9f9dd556b2dc3cbc2616b1d1",
+        "snapshot": {
+          "anchoredExchanges": [
+            "exch-material-aid-or-custody"
+          ],
+          "anchoredMethod": "ks-system-dynamics",
+          "anchoredResources": [
+            "res-edkind-material-good"
+          ],
+          "delayPattern": "time-iana-local-calendar",
+          "description": "Providing baseline meals and school kits stabilizes household attendance before deprivation cascades into chronic dropout.",
+          "feedbackLoopName": "B2: Caloric Floor Stabilization Loop",
+          "id": "causal-nutrition-t0-to-attendance",
+          "polarity": "threshold_bifurcation",
+          "sourceStockOrVariable": "EdKind Material & Nutritional Floor Support (T0)",
+          "targetStockOrVariable": "Daily Student Presence & Learning Stability"
+        }
+      }
+    },
+    "contexts": {
+      "ctx-personal-sanctuary": {
+        "hash": "3a72ce0f2b9c0799c3994cec7d51571b4239d0de91f18eca1817ba544501c14f",
+        "snapshot": {
+          "description": "Private sphere of a Person's wellbeing, reflection, and lifelong portfolio.",
+          "id": "ctx-personal-sanctuary",
+          "spatialLocus": "spatial-person-private-locus",
+          "temporalPattern": "time-longitudinal-personal-stream"
+        }
+      },
+      "ctx-school-institution": {
+        "hash": "709585151c09a2d01b68e89413374359047e6e68b097aa3db1bcfcd35416bbd4",
+        "snapshot": {
+          "description": "Institutional school structure (Sections -> Grades 1..13 -> Academic Cycles).",
+          "id": "ctx-school-institution",
+          "scopedToOrg": "org-sri-lanka-1ab",
+          "spatialLocus": "spatial-institutional-campus",
+          "temporalPattern": "time-academic-epoch"
+        }
+      },
+      "ctx-classroom": {
+        "hash": "062654bd94d29fc3260b71c6c49bc51201a5a2ec4e68380fae2f796596302b05",
+        "snapshot": {
+          "description": "Teaching and learning group where Teacher-bonded and Student-bonded Persons meet.",
+          "id": "ctx-classroom",
+          "scopedToOrg": "org-sri-lanka-1ab",
+          "spatialLocus": "spatial-institutional-campus",
+          "temporalPattern": "time-academic-epoch"
+        }
+      },
+      "ctx-family-bond": {
+        "hash": "8fb7bfffd5ccfd388afe4064193ef8db06f72654fb7e3637b2adcc8f403c6287",
+        "snapshot": {
+          "description": "Verified kinship/guardian sphere around a student.",
+          "id": "ctx-family-bond",
+          "scopedToOrg": "org-family",
+          "spatialLocus": "spatial-person-private-locus",
+          "temporalPattern": "time-bond-validity-window"
+        }
+      },
+      "ctx-community-commons": {
+        "hash": "567a392871ac63408d2b330de6fd0c08a3558ef3442e66eae5d61ee01d989b90",
+        "snapshot": {
+          "description": "Peer groups, shared library commons, and open educational resources.",
+          "id": "ctx-community-commons",
+          "spatialLocus": "spatial-virtual-knowledge-surface",
+          "temporalPattern": "time-diurnal-and-solar-phase"
+        }
+      },
+      "ctx-care-exchange": {
+        "hash": "05302f68f2898d4ecb51f9aecf3f65bcb656d879987ded88241e0b3feec2680e",
+        "snapshot": {
+          "description": "Outward EdCare giving context split into EdKind (material) and EdLife (capacity).",
+          "id": "ctx-care-exchange",
+          "scopedToOrg": "org-edlove-foundation"
+        }
+      }
+    },
+    "relations": {
+      "rel-teaning-tsr": {
+        "hash": "952b777338e405f4e3b8e0821b231cf63987234844307d18d5be741850a2f6b4",
+        "snapshot": {
+          "description": "The living Teacher-Student Relation (TSR / Teaning) between bonded Teacher and Student Persons.",
+          "governedBy": [
+            "law-no-role-without-bond",
+            "law-bond-scoped-authority",
+            "law-teacher-feedback-k5-shroud"
+          ],
+          "id": "rel-teaning-tsr",
+          "inContext": "ctx-classroom",
+          "objectTarget": "role-student",
+          "requiredBonds": [
+            "bond-school-teaching",
+            "bond-school-learning"
+          ],
+          "subjectHolder": "role-teacher"
+        }
+      },
+      "rel-guardianship": {
+        "hash": "ecdf1b2dc020159392e849c9d5c1ae27573adbdf3d79bca4faf51b26f2ebf2c9",
+        "snapshot": {
+          "description": "Verified parent/guardian duty of care and visibility over student welfare/progress.",
+          "governedBy": [
+            "law-no-role-without-bond",
+            "law-verified-guardianship-consent",
+            "law-person-owns-personal-record"
+          ],
+          "id": "rel-guardianship",
+          "inContext": "ctx-family-bond",
+          "objectTarget": "role-student",
+          "requiredBonds": [
+            "bond-family-guardianship"
+          ],
+          "subjectHolder": "role-guardian"
+        }
+      },
+      "rel-institution-membership": {
+        "hash": "7fd1df7d7662f1d40a7f57b10778b9f39a2f51676d9947aee22d5597d7f9a8ad",
+        "snapshot": {
+          "description": "Explicit institutional Bond attaching a Person to an organization with capacity, citizenship, and lifecycle.",
+          "governedBy": [
+            "law-no-role-without-bond",
+            "law-bond-scoped-authority",
+            "law-revocation-preserves-personal-history"
+          ],
+          "id": "rel-institution-membership",
+          "inContext": "ctx-school-institution",
+          "objectTarget": "org-sri-lanka-1ab",
+          "requiredBonds": [
+            "bond-school-teaching",
+            "bond-school-learning",
+            "bond-school-leadership",
+            "bond-school-admin"
+          ],
+          "subjectHolder": "person"
+        }
+      },
+      "rel-edkind-transfer": {
+        "hash": "ae8b1ec18d35737be5b2f48b509c50a36ce683fc2d1127921a1ab4c4bebf49e8",
+        "snapshot": {
+          "description": "Material support changing what the recipient has (goods, supplies, equipment).",
+          "governedBy": [
+            "law-no-role-without-bond",
+            "law-convivial-limit"
+          ],
+          "id": "rel-edkind-transfer",
+          "inContext": "ctx-care-exchange",
+          "objectTarget": "role-student",
+          "requiredBonds": [
+            "bond-care-giving"
+          ],
+          "subjectHolder": "role-giver"
+        }
+      },
+      "rel-edlife-mentorship": {
+        "hash": "49045cc37b16709c0b91dba10acf119c41a5c4a387742df2bb7fbff93eaaf0c7",
+        "snapshot": {
+          "description": "Developmental teaching and grooming changing what the recipient can do.",
+          "governedBy": [
+            "law-no-role-without-bond",
+            "law-convivial-limit"
+          ],
+          "id": "rel-edlife-mentorship",
+          "inContext": "ctx-care-exchange",
+          "objectTarget": "person",
+          "requiredBonds": [
+            "bond-care-giving"
+          ],
+          "subjectHolder": "role-giver"
+        }
+      },
+      "rel-research-evidence-loop": {
+        "hash": "1da2266ae2073dec6b0c3936a1187c453195b01584f2a5ffe53a3e63c0700f01",
+        "snapshot": {
+          "description": "Feedback loop where EdResearch informs Gurudevi and lived classroom practice informs EdResearch.",
+          "governedBy": [
+            "law-no-role-without-bond",
+            "law-dignity-and-anonymity",
+            "law-convivial-limit"
+          ],
+          "id": "rel-research-evidence-loop",
+          "objectTarget": "ctx-classroom",
+          "requiredBonds": [
+            "bond-research-inquiry"
+          ],
+          "subjectHolder": "role-researcher"
+        }
+      }
+    },
+    "capacities": {
+      "cap-personal-reflection-and-wellbeing": {
+        "hash": "1fe2665e122bad67f9dba8d3f928b0a763202536abd8fe600f1d3cd1b3f0f997",
+        "snapshot": {
+          "description": "Track mood, journal, reflect, and preserve a lifelong personal growth record (available to any Person).",
+          "governedBy": [
+            "law-person-owns-personal-record",
+            "law-convivial-limit"
+          ],
+          "holder": "person",
+          "id": "cap-personal-reflection-and-wellbeing",
+          "inContext": "ctx-personal-sanctuary",
+          "requiredBonds": [
+            "bond-personal"
+          ]
+        }
+      },
+      "cap-teaching-and-assessment": {
+        "hash": "a802035a3a03c0b31eb7a961e2587e6119d627fb7fe55df5722187ad47686114",
+        "snapshot": {
+          "description": "Organize lessons, take attendance, assign work, grade, and offer formative feedback.",
+          "governedBy": [
+            "law-no-role-without-bond",
+            "law-bond-scoped-authority"
+          ],
+          "holder": "role-teacher",
+          "id": "cap-teaching-and-assessment",
+          "inContext": "ctx-classroom",
+          "requiredBonds": [
+            "bond-school-teaching"
+          ]
+        }
+      },
+      "cap-student-learning-and-echo": {
+        "hash": "3f1d586723a9471197eb9fa9f0b90783802e31753c2e66cbb66cfed066c155da",
+        "snapshot": {
+          "description": "Learn, submit work, and give safe anonymous feedback on teaching.",
+          "governedBy": [
+            "law-no-role-without-bond",
+            "law-teacher-feedback-k5-shroud",
+            "law-person-owns-personal-record"
+          ],
+          "holder": "role-student",
+          "id": "cap-student-learning-and-echo",
+          "inContext": "ctx-classroom",
+          "requiredBonds": [
+            "bond-school-learning"
+          ]
+        }
+      },
+      "cap-institution-stewardship": {
+        "hash": "8a52ed72e6aa140d0984c41a5e9c7de5fe7b42acddc394553f0239c4ef4fbaa2",
+        "snapshot": {
+          "description": "Provision school hierarchy, invite/admit staff and students, and oversee operations.",
+          "governedBy": [
+            "law-no-role-without-bond",
+            "law-bond-scoped-authority",
+            "law-revocation-preserves-personal-history"
+          ],
+          "holder": "role-principal",
+          "id": "cap-institution-stewardship",
+          "inContext": "ctx-school-institution",
+          "requiredBonds": [
+            "bond-school-leadership"
+          ]
+        }
+      },
+      "cap-guardian-oversight": {
+        "hash": "7390f66868dd7d6254eb17326b77c7e2db206856c0b04371064a0be02d6f8ded",
+        "snapshot": {
+          "description": "Verify guardianship bond and follow student attendance, milestones, and notices.",
+          "governedBy": [
+            "law-no-role-without-bond",
+            "law-verified-guardianship-consent"
+          ],
+          "holder": "role-guardian",
+          "id": "cap-guardian-oversight",
+          "inContext": "ctx-family-bond",
+          "requiredBonds": [
+            "bond-family-guardianship"
+          ]
+        }
+      },
+      "cap-library-and-commons-curation": {
+        "hash": "ebce108152cadff0059d3313a0cedb9a8e4cc212ae4cfdb081f6d2cba3736ec1",
+        "snapshot": {
+          "description": "Read, curate, and share open learning resources and editorial knowledge.",
+          "governedBy": [
+            "law-convivial-limit"
+          ],
+          "holder": "person",
+          "id": "cap-library-and-commons-curation",
+          "inContext": "ctx-community-commons",
+          "requiredBonds": [
+            "bond-personal"
+          ]
+        }
+      },
+      "cap-edkind-material-giving": {
+        "hash": "3c3476932539476643f1179e184bdc1de2242bfea7b2022f962833bbf51a0737",
+        "snapshot": {
+          "description": "Coordinate non-cash material aid (EdKind) transparently.",
+          "governedBy": [
+            "law-no-role-without-bond",
+            "law-convivial-limit"
+          ],
+          "holder": "role-giver",
+          "id": "cap-edkind-material-giving",
+          "inContext": "ctx-care-exchange",
+          "requiredBonds": [
+            "bond-care-giving"
+          ]
+        }
+      },
+      "cap-edlife-capacity-building": {
+        "hash": "5889a9723c8dd3374b35d898c5c67713defd7fd0f9fe8d290b9b270a5f190a42",
+        "snapshot": {
+          "description": "Mentor and develop human capacity (EdLife).",
+          "governedBy": [
+            "law-no-role-without-bond",
+            "law-convivial-limit"
+          ],
+          "holder": "role-giver",
+          "id": "cap-edlife-capacity-building",
+          "inContext": "ctx-care-exchange",
+          "requiredBonds": [
+            "bond-care-giving"
+          ]
+        }
+      }
+    },
+    "worldLaws": {
+      "law-no-role-without-bond": {
+        "hash": "247d9040b910d22df20ba305906f482f5477c7353e5c29c9fe884f29c8554624",
+        "snapshot": {
+          "id": "law-no-role-without-bond",
+          "kind": "authority_scope",
+          "rationale": "Eliminates ambient privileges, supports multi-role human lives, and keeps historical authority attributable.",
+          "statement": "Humans are solely Persons. Capacity (role), ALL Citizenship classes (FIRST_CLASS | SECOND_CLASS | THIRD_CLASS), and lifecycle status belong strictly to explicit Bonds, never to the Person object. Without a Bond, a Person is just a Person with zero citizenship and zero roles. One Person may hold many concurrent Bonds.\n"
+        }
+      },
+      "law-person-owns-personal-record": {
+        "hash": "5716f54d5993ecc05d2ea96a726bf831f6f004d03301aba0ed15cb38a77ab7e2",
+        "snapshot": {
+          "id": "law-person-owns-personal-record",
+          "kind": "ownership",
+          "rationale": "People move across schools and life stages; institutional affiliation must never confiscate personal history.",
+          "statement": "Personal wellbeing, reflection, and lifelong journey records belong to the Person, never the school or platform."
+        }
+      },
+      "law-bond-scoped-authority": {
+        "hash": "229a0ce45de448b9429b059922bb5341b8c9e06f2ece9761b7b5ef5517ef98d6",
+        "snapshot": {
+          "id": "law-bond-scoped-authority",
+          "kind": "authority_scope",
+          "rationale": "Prevents ambient global privileges and ensures clean separation when a person switches scopes.",
+          "statement": "Every institutional action requires an active, unrevoked Bond within valid bounds scoped to that institution and citizenship tier."
+        }
+      },
+      "law-revocation-preserves-personal-history": {
+        "hash": "c63f9ad90db97ec50a029511c0137c02eb0651060e1d249ddde7715a582b0978",
+        "snapshot": {
+          "id": "law-revocation-preserves-personal-history",
+          "kind": "ownership",
+          "rationale": "Protects continuity of personal identity and audit attribution without hard-deleting historical bonds.",
+          "statement": "Ending/revoking a school Bond immediately ends institutional access while keeping historical bond provenance and preserving personal records."
+        }
+      },
+      "law-verified-guardianship-consent": {
+        "hash": "a29e15b64c227a5c717edeb92584b3ffba3db0f65b662d705c8bf5f651f0fc04",
+        "snapshot": {
+          "id": "law-verified-guardianship-consent",
+          "kind": "consent",
+          "rationale": "Prevents unauthorized adult access to student records.",
+          "statement": "Guardians may view a minor's school/wellbeing data only through a verified Guardianship bond and consent boundary."
+        }
+      },
+      "law-teacher-feedback-k5-shroud": {
+        "hash": "3f4c54ccedad7bc4866f6af87f50bbb4084f45459c37f83e2c9843122743dfd7",
+        "snapshot": {
+          "id": "law-teacher-feedback-k5-shroud",
+          "kind": "dignity_and_privacy",
+          "rationale": "Prevents retaliation or unmasking of individual students in small classrooms.",
+          "statement": "Anonymized student feedback on teachers may be read in aggregate only once at least k >= 5 distinct responses exist.",
+          "threshold": "k >= 5"
+        }
+      },
+      "law-dignity-and-anonymity": {
+        "hash": "48dec65c34e6cefc35d49590cfddbbfbea0769eb8fb0e2ed3d95e90c668e6f7d",
+        "snapshot": {
+          "id": "law-dignity-and-anonymity",
+          "kind": "dignity_and_privacy",
+          "rationale": "Prevents EdResearch instrumentation from turning classrooms into surveillance panopticons.",
+          "statement": "Research feedback loops must preserve participant dignity, consent, and minimum anonymity thresholds."
+        }
+      },
+      "law-convivial-limit": {
+        "hash": "a0a8bc7c538af0f03668a28723369644b23afecef52dbe3383c7182f10e280c6",
+        "snapshot": {
+          "id": "law-convivial-limit",
+          "kind": "convivial_limit",
+          "rationale": "Core EdLove / Illich conviviality invariant (AGENTS.md Rule 6).",
+          "statement": "Software exists to lift administrative drudgery and support flourishing, never to enclose human judgment or agency."
+        }
+      },
+      "law-org-sphere-and-provenance": {
+        "hash": "c94ffb5a6e41e0b061a1c4f4a5971324e90d8659838ae3b410233b664e6c3bfb",
+        "snapshot": {
+          "id": "law-org-sphere-and-provenance",
+          "kind": "authority_scope",
+          "rationale": "Prevents commercial/state boundary blurring, registry-vs-tenant confusion, and personal-workspace conflation.",
+          "statement": "OrganizedEntities emerge when Persons organize across explicit SectorSpheres (governmental, social, business, hybrid), keep temporal event histories, separate Social Reality / Official Registry (EduSchool) / Digital Tenant (School), and retain institutional stewardship of records independent of departing member Bonds.\n"
+        }
+      },
+      "law-spacetime-valid-time-and-timezone": {
+        "hash": "443be63ce7b67f8f8b2e8cb27431af594b5e1bd903473491c99cbbd551a64546",
+        "snapshot": {
+          "id": "law-spacetime-valid-time-and-timezone",
+          "kind": "spacetime_invariant",
+          "rationale": "Prevents expired privileges, UTC midnight date drift across offline clients, and unanchored recurring schedules.",
+          "statement": "Bonds, leadership assignments, academic cycles, attendance days, and notice quiet hours must evaluate against explicit valid-time intervals and institutional/personal IANA timezones (default Asia/Colombo), separating lived valid-time from offline sync and audit log timestamps.\n"
+        }
+      },
+      "law-spatial-privacy-and-territory": {
+        "hash": "2380f90dc6598f3f5fab337f1045cef078821ef2e7c768eca528fc50d0f25b68",
+        "snapshot": {
+          "id": "law-spatial-privacy-and-territory",
+          "kind": "spacetime_invariant",
+          "rationale": "Protects minors and households while keeping Sri Lankan geographic/jurisdictional discovery accurate.",
+          "statement": "Civic territory (JurisdictionNode), public institutional census coordinates (EduSchool), operational campus spaces, virtual canvas coordinates (map_x/map_y), and private person/minor locations remain distinct; private person coordinates never leak ambiently without explicit consent or k >= 5 regional shrouding.\n"
+        }
+      },
+      "law-knowledge-independent-of-school-and-file": {
+        "hash": "bf361678624638bd31d7f59520becaa25b6b965a20ecb769ef4a36773159ae3e",
+        "snapshot": {
+          "id": "law-knowledge-independent-of-school-and-file",
+          "kind": "knowledge_integrity",
+          "rationale": "Prevents duplicating canonical subjects per school or conflating a discipline with a LibraryResource row or string tag.",
+          "statement": "KnowledgeDomains (Mathematics, Physics, Sinhala, Wellbeing) and CurriculumFrameworks (NIE Legacy, NIE 2026 Reforms) exist independently of any single School or static file container; schools offer subjects mapped to domains rather than owning the discipline itself.\n"
+        }
+      },
+      "law-content-portable-across-containers": {
+        "hash": "171349cafb3d127c343c369275c3173dc5eef36051dd4c104a873139d7ccf90e",
+        "snapshot": {
+          "id": "law-content-portable-across-containers",
+          "kind": "ownership",
+          "rationale": "Honors Gurudevi Library Resources & Editorial invariants and enables offline multi-language verification.",
+          "statement": "Authored teaching/learning Works belong to Persons (or public commons once published) and are addressed via immutable Versions and SHA-256 content-addressed Variants/Packs; transient Classrooms receive shares and never destroy authored content on close.\n"
+        }
+      },
+      "law-endeavor-dignity-and-program-stewardship": {
+        "hash": "7b0a9969e7314d8288b0fcb3bb045d214fee6d7047ae6e295fd65687f0e1c08f",
+        "snapshot": {
+          "id": "law-endeavor-dignity-and-program-stewardship",
+          "kind": "stewardship_boundary",
+          "rationale": "Codifies EdLove Constellation boundary rules across material transfers, developmental mentorship, and design-science feedback.",
+          "statement": "Standing Programs (EdCare EdKind & EdLife, EdResearch, EdTech, school welfare drives) organize bounded Projects and Activities with transparent Bond stewardship, never mixing material in-kind transfers (what a recipient has) with developmental work (what they can do) or humiliating beneficiaries.\n"
+        }
+      },
+      "law-fiduciary-scoped-and-no-confiscation": {
+        "hash": "355bb2793c022831cee0fe2f349905c9e7873baac6d793483b1eb1b602c6df1c",
+        "snapshot": {
+          "id": "law-fiduciary-scoped-and-no-confiscation",
+          "kind": "economic_fiduciary",
+          "rationale": "Aligns financial stewardship across Governmental/Social/Business spheres with personal data sovereignty.",
+          "statement": "All monetary Accounts, Budgets, Fees, Waivers, Invoices, Receipts, and Grants belong to explicit OrganizedEntity scopes via append-only double-entry; public schools honor Ministry subsidies and Aswesuma hardship exemptions, and unpaid fees may never lock out or confiscate a Person's personal learning or wellbeing records.\n"
+        }
+      },
+      "law-labor-voluntary-and-convivial": {
+        "hash": "10ace1224554333f57f810bd97a5da6a68798075f27d10c57a95e0e2a4980960",
+        "snapshot": {
+          "id": "law-labor-voluntary-and-convivial",
+          "kind": "convivial_limit",
+          "rationale": "Protects teachers, students, and volunteers under Illich conviviality and Development Over Competition norms.",
+          "statement": "Labor and service Exchanges distinguish salaried/appointed Faculty duty & leave relief from voluntary Shramadana, EdLife mentorship, and competition adjudication; human effort obeys working bounds, never coerces minors into unpaid labor, and prevents zero-sum competition ranking toxicity.\n"
+        }
+      },
+      "law-communication-quiet-and-minor-safe": {
+        "hash": "0f87a0ea96bc93c43fcef03baf359a0dcbeb793493bbcbfd9217f99b0ebd6a4e",
+        "snapshot": {
+          "id": "law-communication-quiet-and-minor-safe",
+          "kind": "dignity_and_privacy",
+          "rationale": "Prevents ambient messaging bypasses across apps, notifications, and external bot doors.",
+          "statement": "All communicative Exchanges (institutional notices, group threads, 1:1 DMs, push/bot alerts) enforce adult-to-minor safety (no unbonded direct adult DMs with minors), respect verified guardianship and UserBlocks, and honor School.timezone quiet hours unless explicitly overridden with an audit trail.\n"
+        }
+      },
+      "law-consent-delegation-and-minor-handoff": {
+        "hash": "5c7d291fd9f78be047a4e8a121ece66d234784a76e1b2510b17dc1d614b0596f",
+        "snapshot": {
+          "id": "law-consent-delegation-and-minor-handoff",
+          "kind": "consent",
+          "rationale": "Unifies Guardian permissions, sharing grants, and AI/channel delegations under revocable audit trails.",
+          "statement": "Sensitive facts (minor_protected, personal_private, financial_fiduciary) circulate only under an active Bond plus explicit purpose-bound Consent or time-bounded channel Delegation, transferring sovereign control cleanly at minor coming-of-age.\n"
+        }
+      },
+      "law-method-respects-cynefin-boundary": {
+        "hash": "15ac6e804abcc9ab838e7d3b10dd41f87610f76a4174a7c4440a63e92f788fb8",
+        "snapshot": {
+          "id": "law-method-respects-cynefin-boundary",
+          "kind": "epistemic_method",
+          "rationale": "Operationalizes Layer 0 Cynefin invariants and guards against turning convivial tools into psychometric surveillance.",
+          "statement": "Formal methodologies (LinkML structural schemas, Deontic rule engines, System Dynamics simulations, and OR CP-SAT/MILP optimizers) operate exclusively within Clear and Complicated operational bounds; software must never optimize, rank, or automate Complex living classroom relationships or human moral development.\n"
+        }
+      },
+      "law-normative-burden-and-vsm-closure": {
+        "hash": "3af53bcc4185c3c159d9e184fdd09ccd55179cd06fdc364910a014082c0812bd",
+        "snapshot": {
+          "id": "law-normative-burden-and-vsm-closure",
+          "kind": "normative_governance",
+          "rationale": "Unifies Deontic governance, Stafford Beer VSM/POSIWID, and Gall Systemantics against compliance theater and S1 suffocation.",
+          "statement": "Every NormativeInstrument (Constitution, Ordinance, Gazette, Circular, Agreement) declares issuing authority, effective interval, administrative S1 workload burden, and VSM feedback closure (including independent S3* audit and Algedonic minor-safety bypass).\n"
+        }
+      }
+    }
+  }
+}

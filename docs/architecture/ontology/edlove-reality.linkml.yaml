@@ -1,0 +1,1279 @@
+id: https://edlove.org/ontology/reality
+name: edlove_reality_ontology
+title: EdLove & Sri Lankan Education Reality Ontology (Software-Independent)
+description: >
+  Step 1 of the Top-Down Funnel: formalizes real-world Person, explicit Bond (carrying
+  capacity, citizenship, lifecycle, and cardinality), RoleCapacity, Organizations, Contexts,
+  Relations, Human Capacities, ERD Invariants, and World Laws independently of software tooling.
+version: 2.0.0
+
+prefixes:
+  linkml: https://w3id.org/linkml/
+  edlove: https://edlove.org/ontology/reality/
+  schema: http://schema.org/
+
+default_prefix: edlove
+default_range: string
+
+imports:
+  - linkml:types
+
+enums:
+  CitizenshipClass:
+    permissible_values:
+      FIRST_CLASS:
+        description: Institutional citizen bonded to a school, classroom, or official institution
+      SECOND_CLASS:
+        description: Personal sovereign citizen with an explicit personal bond
+      THIRD_CLASS:
+        description: Unbonded / floating Person or local explorer with baseline local access only
+
+  BondLifecycleState:
+    permissible_values:
+      invited:
+        description: Issued invitation awaiting acceptance or verification
+      active:
+        description: Live bond conferring its capacity and citizenship within validity bounds
+      suspended:
+        description: Temporarily paused bond granting no new actions
+      archived:
+        description: Superseded/archived historical bond
+      revoked:
+        description: Explicitly terminated bond revoking authority while retaining audit trail
+      ended:
+        description: Concluded bond whose historical records remain attributable without deletion
+
+  BondTargetKind:
+    permissible_values:
+      PERSONAL:
+        description: The Person's own sovereign personal sphere
+      SCHOOL:
+        description: Institutional school organization
+      CLASSROOM:
+        description: Classroom teaching/learning group within an institution
+      FAMILY:
+        description: Kinship / verified guardianship relation targeting another Person
+      COMMUNITY:
+        description: Peer group or open commons
+      PLATFORM:
+        description: Platform-level stewardship scope (founder / operator)
+      CARE_EXCHANGE:
+        description: Outward EdKind (material) or EdLife (capacity) exchange
+
+  OrganizationKind:
+    permissible_values:
+      ministry:
+        description: Government ministry or provincial/zonal educational authority
+      foundation:
+        description: Not-for-profit umbrella (EdLove Foundation)
+      school_1ab:
+        description: Sri Lankan Type 1AB school (GCE A/L Science, Arts, Commerce)
+      school_1c:
+        description: Sri Lankan Type 1C school (GCE A/L Arts/Commerce)
+      school_type_2:
+        description: Sri Lankan Type 2 school (Grades 1-11)
+      school_type_3:
+        description: Sri Lankan Type 3 primary school (Grades 1-5/8)
+      semi_government:
+        description: Semi-government / state-assisted school
+      pirivena:
+        description: Monastic/traditional Sri Lankan educational institution
+      private_or_international:
+        description: Private or international school
+      tuition_institute:
+        description: Independent tutoring/coaching business or solo studio
+      preschool:
+        description: Early childhood / Montessori pre-school
+      vocational_institute:
+        description: Technical or vocational training institute
+      higher_ed_institution:
+        description: University, college, or higher-education institution
+      family_household:
+        description: Family / kinship unit
+      tech_partner:
+        description: Engineering builder / analytical support firm (Intuitui Labs)
+      sub_unit_section:
+        description: Institutional division (e.g. Primary, Junior, Senior)
+      sub_unit_grade_level:
+        description: Grade level cohort (e.g. Grade 1..13)
+      sub_unit_academic_cycle:
+        description: Temporal academic year / cycle inside an institution
+      sub_unit_term:
+        description: Term or semester inside an academic cycle
+      sub_unit_grade_class:
+        description: Official named class inside a grade level and cycle (e.g. 10-B)
+      sub_unit_classroom:
+        description: Teaching and learning group inside an institution
+      sub_unit_community_group:
+        description: Organized community/interest/HQ group scoped to an institution or commons
+      sub_unit_society_house:
+        description: School club, society, sports house, prefect guild, or School Development Society (SDS) committee under an institution
+      sub_unit_tuition_batch:
+        description: Commercial tutoring cohort / batch inside a tuition institute
+
+  SectorSphere:
+    permissible_values:
+      governmental:
+        description: Public-law authority, national registry, and state-governed schools
+      social:
+        description: Kinship (family), civil society (foundation), faith (pirivena), and community commons
+      business:
+        description: Commercial / market education providers and technology builders
+      hybrid:
+        description: Semi-government / state-assisted bridge between governmental oversight and social/business operation
+
+  ExistenceMode:
+    permissible_values:
+      social_reality:
+        description: Lived human institution existing independently of any software system
+      official_registry:
+        description: Read-only civic/census registry record (e.g. EduSchool)
+      digital_tenant:
+        description: Active software tenant or workspace stewarded inside Gurudevi
+
+  OrgEntityScale:
+    permissible_values:
+      macro_regulator:
+        description: National, provincial, or zonal education authority
+      institution:
+        description: Primary organized entity (school, foundation, family, tuition institute, firm)
+      division:
+        description: Major internal division within an institution (Section)
+      cohort:
+        description: Longitudinal time/age grouping (AcademicCycle, Term, GradeLevel)
+      operating_group:
+        description: Day-to-day group where bonded Persons meet (GradeClass, Classroom, CommunityGroup, TuitionBatch)
+
+  SchoolStageKind:
+    permissible_values:
+      pre_school:
+        description: Early childhood / pre-school
+      primary:
+        description: Primary grades (1-5)
+      secondary:
+        description: Secondary grades (6-13)
+      collegiate:
+        description: Collegiate / upper secondary (A/L)
+      k12:
+        description: Full primary through secondary (Grades 1-13)
+      higher_ed:
+        description: University or post-secondary degree education
+      vocational:
+        description: Technical and vocational training
+      tuition_center:
+        description: Supplementary coaching / tutoring
+      mixed:
+        description: Multiple schooling stages combined
+
+  CensusTypeCode:
+    permissible_values:
+      "1AB":
+        description: National school with A/L Science, Commerce, and Arts
+      "1C":
+        description: Provincial school with A/L Arts and Commerce
+      Type_2:
+        description: School up to GCE O/L (Grade 11)
+      Type_3:
+        description: Primary school (Grades 1-5/8)
+      semi_government:
+        description: State-assisted school
+      private:
+        description: Approved private school
+      international:
+        description: International curriculum school
+      pirivena:
+        description: Monastic educational institution
+
+  SpatialPresence:
+    permissible_values:
+      physical:
+        description: Anchored to physical campus, building, or household
+      online:
+        description: Conducted purely virtually
+      hybrid:
+        description: Combines physical meetings with online support
+      jurisdiction_wide:
+        description: Spans administrative geography (Country -> Province -> District -> Zone -> Division -> GN)
+
+  OrgLifecycleState:
+    permissible_values:
+      forming:
+        description: Initiated or awaiting recognition/charter/registry verification
+      active:
+        description: Operating entity capable of hosting active Bonds and events
+      dormant:
+        description: Inactive / suspended operations while preserving records and audit trail
+      dissolved:
+        description: Permanently closed entity whose historical event log and institutional records remain preserved
+
+  ConstraintKind:
+    permissible_values:
+      ownership:
+        description: Who owns facts, records, and history
+      consent:
+        description: Explicit permission required across persons/minors
+      authority_scope:
+        description: Bond, capacity, and citizenship boundary on acting in another's sphere
+      dignity_and_privacy:
+        description: Anonymity shrouds (e.g. k >= 5) and anti-surveillance rules
+      convivial_limit:
+        description: Illich conviviality invariant preventing enclosure of human judgment
+      spacetime_invariant:
+        description: Valid-time, timezone, territorial provenance, and spatial separation rules
+      knowledge_integrity:
+        description: Separation between universal knowledge disciplines, curricula, schools, and files
+      stewardship_boundary:
+        description: Governance, dignity, and mode boundaries for Programs, Projects, and Care transfers
+      economic_fiduciary:
+        description: Entity-scoped accounting, fee/exemption equity, and non-confiscation of personal history
+      epistemic_method:
+        description: Boundaries governing valid analytical methodologies and Cynefin domain regimes
+      normative_governance:
+        description: Precedence, provenance, temporal validity, VSM closure, and compliance-burden bounds on norms and circulars
+
+  EventKind:
+    permissible_values:
+      gathering_session:
+        description: Co-presence occasion in spacetime (class session, sports meet, excursion, assembly, club meeting)
+      evaluative_meet:
+        description: Assessment or competition event (inter-house/zonal meet, Olympiad) under Development Over Competition
+      governance_audit:
+        description: Statutory review or inspection (Board of Survey, facility inspection, safeguarding audit)
+      lifecycle_transition:
+        description: State-changing institutional or bond event (charter, enrollment, cycle close)
+
+  ExchangeMedium:
+    permissible_values:
+      monetary:
+        description: Financial settlement, LKR fee, Ministry grant, SDS reserve, cheque, or voucher
+      material:
+        description: Physical rivalrous goods transfer, inventory allocation, or EdKind aid package
+      labor_service:
+        description: Paid/appointed teaching duty, leave substitution, EdLife mentorship, judging, or voluntary Shramadana effort
+      communication:
+        description: Institutional notice, group discussion, direct message, or external door notification
+      knowledge_or_right:
+        description: Content work share, permission grant, Aswesuma hardship waiver, or agent delegation
+
+  ExchangeMutationLaw:
+    permissible_values:
+      append_only_with_offset:
+        description: Immutable event log; reversals, refunds, write-offs, or retractions emit new offsetting entries rather than DELETE/overwrite
+      custody_handover:
+        description: Rivalrous asset movement preserving chain-of-custody and Board of Survey auditability
+      revocable_grant:
+        description: Authority, sharing consent, or delegation bounded by validity interval and immediate revocation without erasing past attribution
+
+  DataSensitivityTier:
+    permissible_values:
+      public_civic:
+        description: Public directory census, published school notices, or public open commons
+      institutional_operational:
+        description: Campus timetables, stock counts, and approved organizational events for bonded members
+      personal_private:
+        description: Personal reflection, wellbeing logs, and non-shared drafts owned exclusively by Person
+      minor_protected:
+        description: Minor communications, longitudinal records, home locus, and guardian-consented facts
+      anonymized_k5:
+        description: Aggregated classroom/research pulses requiring k >= 5 minimum anonymity shroud
+      financial_fiduciary:
+        description: Double-entry entity ledger entries, fees, exemptions, and receipts separated per OrganizedEntity
+
+  TemporalKind:
+    permissible_values:
+      instant:
+        description: Exact event instant recorded on timeline or audit log
+      validity_window:
+        description: Valid-time authorization bounds (valid_from..valid_until)
+      bounded_epoch:
+        description: Non-repeating historical calendar span (AcademicCycle, Term, ProjectPhase, FiscalYear)
+      recurring_schedule:
+        description: Repeating cadence template (weekly Timetable, TuitionBatch schedule, Poya/habit rhythm) running inside an epoch
+      diurnal_rhythm:
+        description: Solar day/night phase, seasonal weather/sky, and institutional quiet hours
+      longitudinal_stream:
+        description: Append-only chronological history owned across life stages
+
+  KnowledgeScale:
+    permissible_values:
+      discipline:
+        description: Broad human field of inquiry (Mathematics, Natural Sciences, Languages, Humanities, Wellbeing)
+      sub_discipline:
+        description: Branch within a discipline (Physics, Chemistry, Pure Math, Sri Lankan History)
+      subject_area:
+        description: Formal school/curriculum subject (Science, Mathematics, Sinhala)
+      competency_topic:
+        description: Specific syllabus unit or learning outcome (Kinematics, Fractions, Emotional Regulation)
+
+  ResourceEconomicNature:
+    permissible_values:
+      rivalrous_physical:
+        description: Finite tangible asset in one place at a time (desks, lab apparatus, printed books)
+      non_rivalrous_digital_work:
+        description: Infinitely reproducible authored work addressed via Work -> Version -> Variant -> Pack
+      personal_creation:
+        description: Private student/teacher reflection, note, or portfolio entry owned by Person
+      material_care_transfer:
+        description: Non-cash goods/supplies transferred under EdKind outward care (stationery, uniforms, solar kits)
+      media_carrier:
+        description: Content-addressed binary blob / pack archive verified by byte length and SHA-256
+
+  OwnershipModelKind:
+    permissible_values:
+      person_owned:
+        description: Owned permanently by an individual Person across institutional transitions
+      public_commons:
+        description: Published Open Educational Resource / community commons licensed for shared reuse
+      institutional_stewardship:
+        description: Physical equipment or official notices held in trust by an institution
+      licensed_curated:
+        description: Third-party / external rights-managed material governed by an explicit RightsAgreement
+
+  EndeavorLevel:
+    permissible_values:
+      program:
+        description: Standing mission umbrella (EdKind, EdLife, EdResearch, EdTech, School Welfare)
+      project:
+        description: Bounded multi-actor initiative with time span, locus, resources, and outcomes inside a Program
+      activity:
+        description: Concrete delivery, mentorship cohort, aid transfer, or inquiry run inside a Project
+
+  EndeavorMode:
+    permissible_values:
+      material_kind:
+        description: EdKind material support changing what the recipient has (non-cash supplies/transfers)
+      capacity_development:
+        description: EdLife human development changing what the recipient can do (teaching, grooming, mentoring)
+      research_inquiry:
+        description: EdResearch Order 1 (classroom/TSR) & Order 2 (meta-research) inquiry
+      tech_stewardship:
+        description: EdTech design-science engineering and feedback instrumentation (Gurudevi / Intuitui Labs)
+      civic_drive:
+        description: School or community co-curricular drive, exhibition, or solidarity campaign
+
+  TemporalPrecision:
+    permissible_values:
+      exact_instant:
+        description: Sub-second or UTC timestamp instant
+      local_calendar_date:
+        description: Date resolved in an explicit IANA timezone (e.g. Asia/Colombo)
+      cycle_bound:
+        description: AcademicCycle or Term interval
+      coarse_epoch:
+        description: Seasonal, diurnal, or multi-year horizon
+
+  SpatialKind:
+    permissible_values:
+      civic_territory:
+        description: Statutory administrative hierarchy (Country -> Province -> District -> Zone -> Division -> GN)
+      physical_geo:
+        description: Physical WGS84 coordinate or campus footprint (PostGIS geography)
+      virtual_surface:
+        description: Logical knowledge-map or canvas coordinates (map_x, map_y, island_id)
+      online_locus:
+        description: Non-geographic digital meeting or study space
+
+  SpatialPrivacyTier:
+    permissible_values:
+      public_civic:
+        description: Open public directory coordinates (e.g. Ministry census EduSchool, JurisdictionNode)
+      institutional_operational:
+        description: Campus/classroom locus visible only to bonded members
+      coarse_regional:
+        description: Aggregated regional territory (Province/District/Zone) respecting k >= 5
+      private_personal:
+        description: Person or minor residence/location; strict consent-only, never ambiently public
+
+  CynefinRegime:
+    permissible_values:
+      clear:
+        description: Predictable cause-and-effect routines suited to deterministic automation and SOPs
+      complicated:
+        description: Knowable multi-factor engineering, OR logistics, and mathematical modeling domain
+      complex:
+        description: Living, emergent human ecology where cause-and-effect appears only in retrospect and automation is forbidden
+      chaotic:
+        description: Acute crisis turbulence requiring immediate stabilizing action before categorization
+      aporia:
+        description: Confusion or category error mistaking Complex human domains for Clear/Complicated machinery
+
+  KnowledgeSystemKind:
+    permissible_values:
+      epistemic_meta_ontology:
+        description: Depth realism, sense-making boundaries, and multi-scale adaptive frameworks (Bhaskar, Cynefin, Panarchy)
+      structural_domain_ontology:
+        description: Declarative entity, relation, cardinality, and invariant modeling (LinkML, OWL, SHACL, CUE)
+      deontic_normative_logic:
+        description: Formal rules-as-code over obligations, permissions, prohibitions, and precedence (LegalRuleML, Catala, Cedar)
+      cybernetic_control_vsm:
+        description: Recursive viability, variety balance, sporadic S3* audit, and POSIWID diagnostics (Beer, Ashby)
+      system_dynamics_feedback:
+        description: Time-step stocks, flows, delays, and causal feedback simulation (Forrester, Sterman, PySD, SDEverywhere)
+      constraint_optimization_or:
+        description: Combinatorial constraint programming and linear/integer logistics optimization (OR-Tools CP-SAT, HiGHS)
+      heuristic_pathology_audit:
+        description: Institutional failure axioms, incentive-displacement audits, and leverage sensitivity (Gall, Meadows)
+
+  MeadowsLeverageBand:
+    permissible_values:
+      parameters_numbers:
+        description: Weakest lever — numeric constants, thresholds, weights, and buffer parameters
+      buffers_and_stocks:
+        description: Physical buffers and conserved stock sizes relative to flow rates
+      feedback_loops:
+        description: Gain, delay length, and balancing/reinforcing strength of closed feedback loops
+      information_flows:
+        description: Structural topology of who sees what, in what form, and with what latency
+      rules_incentives_constraints:
+        description: Constitutions, circulars, permissions, boundaries, and structural rules governing payoffs
+      self_organization:
+        description: Capacity of S1 communities, classrooms, and societies to adapt and evolve locally
+      system_goals:
+        description: Overarching target function the system as a whole optimizes in practice (POSIWID)
+      paradigm_mindset:
+        description: Deepest foundational worldview from which goals, rules, and metrics emerge
+
+  VsmSubsystemRole:
+    permissible_values:
+      system_1_operations:
+        description: Autonomous frontline value-creating units (classrooms, schools, societies, delivery drives)
+      system_2_coordination:
+        description: Anti-oscillation coordination across S1 units (timetables, cycles, quiet hours)
+      system_3_synergy:
+        description: Resource bargaining, operational oversight, and inter-unit synergy (ops.finance, ops.staff)
+      system_3_star_audit:
+        description: Direct sporadic verification bypassing S1 self-reports (Board of Survey, safeguarding inspection)
+      system_4_adaptation:
+        description: External scanning, forecasting, SD modeling, and OR adaptation (Atlas, EdResearch)
+      system_5_policy_identity:
+        description: Constitutional identity, ethos, and equilibrium between S3 now and S4 future
+      algedonic_pain_bypass:
+        description: Fast-path pain/safeguarding escalation directly from S1 to S5 bypassing middle hierarchy
+
+  NormativeInstrumentKind:
+    permissible_values:
+      constitution_or_charter:
+        description: Foundational constitutional covenant or platform charter
+      statute_or_ordinance:
+        description: Enacted legislation or provincial devolution statute (e.g. Education Ordinance, 13th Amendment)
+      gazette_notification:
+        description: Official government gazette notice, appointment, or regulatory schedule
+      ministry_or_provincial_circular:
+        description: Operational administrative circular issued by Ministry or Provincial Department of Education
+      agreement_or_mou:
+        description: Multi-party union agreement, institutional MoU, or caretaker compact
+      institutional_bylaw:
+        description: Local school, SDS, or society rule scoped inside institutional bounds
+
+  DeonticModality:
+    permissible_values:
+      obligation:
+        description: Required duty or reporting/conduct action within specified scope and cadence
+      prohibition:
+        description: Strictly forbidden action or boundary violation (e.g. adult-to-minor direct messaging)
+      permission:
+        description: Authorized discretionary capability when active Bond and Trust conditions hold
+      exemption_or_waiver:
+        description: Explicit carve-out or hardship relief from a general obligation
+
+  CausalPolarity:
+    permissible_values:
+      reinforcing_plus:
+        description: Same-direction amplification (+); compounds exponential growth or collapse across a loop
+      balancing_minus:
+        description: Opposite-direction damping or depletion (-); resists deviation or exhausts capacity
+      threshold_bifurcation:
+        description: Non-linear state jump across T_crit inducing hysteresis path dependency
+
+classes:
+  RealityModel:
+    tree_root: true
+    description: Software-independent representation of Step 0 (External Educational Reality).
+    attributes:
+      version:
+        required: true
+      updatedAt:
+        required: true
+      philosophy:
+        multivalued: true
+      persons:
+        range: RealPerson
+        multivalued: true
+        inlined_as_list: true
+      roleCapacities:
+        range: RoleCapacity
+        multivalued: true
+        inlined_as_list: true
+      bondArchetypes:
+        range: BondArchetype
+        multivalued: true
+        inlined_as_list: true
+      erdConstraints:
+        range: ErdConstraint
+        multivalued: true
+        inlined_as_list: true
+      sectorBoundaries:
+        range: SectorBoundaryRule
+        multivalued: true
+        inlined_as_list: true
+      organizations:
+        range: RealOrganization
+        multivalued: true
+        inlined_as_list: true
+      temporalPatterns:
+        range: TemporalPattern
+        multivalued: true
+        inlined_as_list: true
+      spatialLoci:
+        range: SpatialLocus
+        multivalued: true
+        inlined_as_list: true
+      knowledgeDomains:
+        range: KnowledgeDomain
+        multivalued: true
+        inlined_as_list: true
+      curriculumFrameworks:
+        range: CurriculumFramework
+        multivalued: true
+        inlined_as_list: true
+      resourceArchetypes:
+        range: ResourceArchetype
+        multivalued: true
+        inlined_as_list: true
+      endeavorArchetypes:
+        range: EndeavorArchetype
+        multivalued: true
+        inlined_as_list: true
+      eventArchetypes:
+        range: EventArchetype
+        multivalued: true
+        inlined_as_list: true
+      exchangeArchetypes:
+        range: ExchangeArchetype
+        multivalued: true
+        inlined_as_list: true
+      trustPolicies:
+        range: TrustPolicy
+        multivalued: true
+        inlined_as_list: true
+      knowledgeSystems:
+        range: KnowledgeSystem
+        multivalued: true
+        inlined_as_list: true
+      systemParadigms:
+        range: SystemParadigm
+        multivalued: true
+        inlined_as_list: true
+      systemGoals:
+        range: SystemGoal
+        multivalued: true
+        inlined_as_list: true
+      normativeInstruments:
+        range: NormativeInstrument
+        multivalued: true
+        inlined_as_list: true
+      informationFlows:
+        range: InformationFlow
+        multivalued: true
+        inlined_as_list: true
+      causalLinks:
+        range: CausalLink
+        multivalued: true
+        inlined_as_list: true
+      contexts:
+        range: RealContext
+        multivalued: true
+        inlined_as_list: true
+      relations:
+        range: RealRelation
+        multivalued: true
+        inlined_as_list: true
+      capacities:
+        range: RealCapacity
+        multivalued: true
+        inlined_as_list: true
+      worldLaws:
+        range: WorldLaw
+        multivalued: true
+        inlined_as_list: true
+
+  RealPerson:
+    description: Root human individual; without a Bond, simply a Person with no role, no capacity, and no citizenship.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      holdsManyBonds:
+        range: boolean
+        required: true
+      temporalDimensions:
+        range: TemporalPattern
+        multivalued: true
+      spatialLoci:
+        range: SpatialLocus
+        multivalued: true
+      description:
+        required: true
+
+  RoleCapacity:
+    description: Role/capacity label acquired exclusively by holding an explicit active Bond (never an inherent human subtype).
+    attributes:
+      id:
+        identifier: true
+        required: true
+      capacityKey:
+        required: true
+      acquiredViaBond:
+        range: boolean
+        required: true
+      description:
+        required: true
+
+  BondArchetype:
+    description: Explicit lifecycle-managed relationship binding one Person to a target entity/context, conferring capacity and citizenship.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      targetKind:
+        range: BondTargetKind
+        required: true
+      conferredRoles:
+        range: RoleCapacity
+        multivalued: true
+      citizenshipClass:
+        range: CitizenshipClass
+        required: true
+      cardinalityFromPerson:
+        required: true
+      maxActivePerPerson:
+        range: integer
+        required: false
+      lifecycleStates:
+        range: BondLifecycleState
+        multivalued: true
+        required: true
+      persistsHistoryOnEnd:
+        range: boolean
+        required: true
+      serverOwnedWritesOnly:
+        range: boolean
+        required: true
+      governedBy:
+        range: WorldLaw
+        multivalued: true
+      temporalPattern:
+        range: TemporalPattern
+      spatialLoci:
+        range: SpatialLocus
+        multivalued: true
+      description:
+        required: true
+
+  ErdConstraint:
+    description: Canonical relational cardinality & uniqueness invariant across Person, Bond, Target, and Record.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      leftEntity:
+        required: true
+      rightEntity:
+        required: true
+      cardinality:
+        required: true
+      uniquenessRule:
+        required: false
+      rationale:
+        required: true
+
+  SectorBoundaryRule:
+    description: Explicit normative boundary governing an institutional sphere (governmental, social, business, hybrid).
+    attributes:
+      id:
+        identifier: true
+        required: true
+      sector:
+        range: SectorSphere
+        required: true
+      permittedPurpose:
+        required: true
+      ownershipModel:
+        required: true
+      forbiddenCrossing:
+        required: true
+      governedBy:
+        range: WorldLaw
+        multivalued: true
+
+  RealOrganization:
+    description: >
+      Holonic OrganizedEntity: emerges when Persons come together and organize, carrying temporal span,
+      append-only event history, bonded Persons, sector boundaries, and recursive parentEntity nesting.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      kind:
+        range: OrganizationKind
+        required: true
+      sector:
+        range: SectorSphere
+        required: true
+      scale:
+        range: OrgEntityScale
+        required: true
+      existenceModes:
+        range: ExistenceMode
+        multivalued: true
+      parentEntity:
+        range: RealOrganization
+      overseenBy:
+        range: RealOrganization
+      supportedStages:
+        range: SchoolStageKind
+        multivalued: true
+      censusType:
+        range: CensusTypeCode
+      presenceMode:
+        range: SpatialPresence
+      jurisdictionalHierarchy:
+        required: false
+      hasTemporalSpan:
+        range: boolean
+      lifecycleStates:
+        range: OrgLifecycleState
+        multivalued: true
+      recurringEpochs:
+        multivalued: true
+      eventHistoryTypes:
+        multivalued: true
+      policyAttributes:
+        multivalued: true
+      boundaryLaws:
+        range: WorldLaw
+        multivalued: true
+      temporalDimensions:
+        range: TemporalPattern
+        multivalued: true
+      spatialLoci:
+        range: SpatialLocus
+        multivalued: true
+      description:
+        required: true
+
+  TemporalPattern:
+    description: Real-world temporal structure (valid-time window, epoch, diurnal rhythm, or append-only stream).
+    attributes:
+      id:
+        identifier: true
+        required: true
+      kind:
+        range: TemporalKind
+        required: true
+      precision:
+        range: TemporalPrecision
+        required: true
+      timezoneScoped:
+        range: boolean
+        required: true
+      appendOnly:
+        range: boolean
+        required: true
+      appliesTo:
+        multivalued: true
+      governedBy:
+        range: WorldLaw
+        multivalued: true
+      description:
+        required: true
+
+  SpatialLocus:
+    description: Real-world spatial or territorial container with explicit privacy classification.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      kind:
+        range: SpatialKind
+        required: true
+      privacyTier:
+        range: SpatialPrivacyTier
+        required: true
+      jurisdictionLevels:
+        multivalued: true
+      appliesTo:
+        multivalued: true
+      governedBy:
+        range: WorldLaw
+        multivalued: true
+      description:
+        required: true
+
+  RealContext:
+    description: Real-world social setting or temporal container where action happens.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      scopedToOrg:
+        range: RealOrganization
+        required: false
+      temporalPattern:
+        range: TemporalPattern
+      spatialLocus:
+        range: SpatialLocus
+      description:
+        required: true
+
+  RealRelation:
+    description: Structural relationship between bond-holders or persons across organizations/contexts.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      subjectHolder:
+        required: true
+        description: RealPerson ID ("person") or RoleCapacity ID ("role-*").
+      objectTarget:
+        required: true
+      requiredBonds:
+        range: BondArchetype
+        multivalued: true
+      inContext:
+        range: RealContext
+        required: false
+      governedBy:
+        range: WorldLaw
+        multivalued: true
+      temporalPattern:
+        range: TemporalPattern
+      spatialLoci:
+        range: SpatialLocus
+        multivalued: true
+      description:
+        required: true
+
+  RealCapacity:
+    description: Real human activity conferred through a Person or Bond-acquired RoleCapacity.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      holder:
+        required: true
+        description: RealPerson ID ("person") or RoleCapacity ID ("role-*").
+      requiredBonds:
+        range: BondArchetype
+        multivalued: true
+      inContext:
+        range: RealContext
+        required: false
+      governedBy:
+        range: WorldLaw
+        multivalued: true
+      temporalPattern:
+        range: TemporalPattern
+      spatialLoci:
+        range: SpatialLocus
+        multivalued: true
+      description:
+        required: true
+
+  WorldLaw:
+    description: Non-negotiable real-world normative, ownership, privacy, or convivial constraint.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      kind:
+        range: ConstraintKind
+        required: true
+      statement:
+        required: true
+      rationale:
+        required: true
+      threshold:
+        required: false
+
+  KnowledgeDomain:
+    description: Discipline or subject field of human inquiry existing independently of single schools and file containers.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      scale:
+        range: KnowledgeScale
+        required: true
+      parentDomain:
+        range: KnowledgeDomain
+        required: false
+      appliesToStages:
+        range: SchoolStageKind
+        multivalued: true
+      description:
+        required: true
+
+  CurriculumFramework:
+    description: Statutory or pedagogical syllabus (NIE Legacy, NIE 2026 Reforms, IB/Cambridge) mapping KnowledgeDomains across schooling stages.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      governingBody:
+        range: RealOrganization
+        required: false
+      syllabusVersion:
+        required: true
+      knowledgeDomains:
+        range: KnowledgeDomain
+        multivalued: true
+      temporalPattern:
+        range: TemporalPattern
+      spatialLocus:
+        range: SpatialLocus
+      description:
+        required: true
+
+  ResourceArchetype:
+    description: Real-world classification of material, digital, personal, and care resources by economic rivalry and ownership law.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      economicNature:
+        range: ResourceEconomicNature
+        required: true
+      ownershipModel:
+        range: OwnershipModelKind
+        required: true
+      versionedImmutable:
+        range: boolean
+        required: true
+      portableAcrossContainers:
+        range: boolean
+        required: true
+      knowledgeAligned:
+        range: boolean
+        required: true
+      governedBy:
+        range: WorldLaw
+        multivalued: true
+      description:
+        required: true
+
+  EndeavorArchetype:
+    description: Intentional mission-driven Program -> Project -> Activity hierarchy uniting EdLove Foundation arms and institutional drives.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      level:
+        range: EndeavorLevel
+        required: true
+      mode:
+        range: EndeavorMode
+        required: true
+      parentEndeavor:
+        range: EndeavorArchetype
+        required: false
+      stewardedByOrg:
+        range: RealOrganization
+        required: false
+      temporalPattern:
+        range: TemporalPattern
+      spatialLocus:
+        range: SpatialLocus
+      requiredBonds:
+        range: BondArchetype
+        multivalued: true
+      circulatesResources:
+        range: ResourceArchetype
+        multivalued: true
+      governedBy:
+        range: WorldLaw
+        multivalued: true
+      description:
+        required: true
+
+  EventArchetype:
+    description: Whiteheadian Occurrent uniting lessons, school meets, competitions, and Board of Survey audits in Spacetime.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      kind:
+        range: EventKind
+        required: true
+      stewardedByOrg:
+        range: RealOrganization
+        required: false
+      temporalPattern:
+        range: TemporalPattern
+      spatialLocus:
+        range: SpatialLocus
+      requiredBonds:
+        range: BondArchetype
+        multivalued: true
+      spawnsExchanges:
+        range: ExchangeArchetype
+        multivalued: true
+      appendOnly:
+        range: boolean
+        required: true
+      governedBy:
+        range: WorldLaw
+        multivalued: true
+      description:
+        required: true
+
+  ExchangeArchetype:
+    description: Abstract 5-medium Exchange across money, material, labor/service, communication, and knowledge/rights with explicit CRUD mutation law.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      medium:
+        range: ExchangeMedium
+        required: true
+      mutationLaw:
+        range: ExchangeMutationLaw
+        required: true
+      fromRoles:
+        multivalued: true
+      toRoles:
+        multivalued: true
+      entityScoped:
+        range: boolean
+        required: true
+      reciprocityRule:
+        required: false
+      circulatesResources:
+        range: ResourceArchetype
+        multivalued: true
+      sensitivityTier:
+        range: DataSensitivityTier
+        required: true
+      governedBy:
+        range: WorldLaw
+        multivalued: true
+      description:
+        required: true
+
+  TrustPolicy:
+    description: Sensitivity, minor-protection, consent, quiet-hours, and AI delegation boundary applied across actors, events, and exchanges.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      sensitivityTier:
+        range: DataSensitivityTier
+        required: true
+      requiresActiveBond:
+        range: boolean
+        required: true
+      requiresVerifiedGuardianForMinor:
+        range: boolean
+        required: true
+      requiresExplicitConsentOrDelegation:
+        range: boolean
+        required: true
+      allowsAdultToMinorDirect:
+        range: boolean
+        required: true
+      quietHoursAware:
+        range: boolean
+        required: true
+      governedBy:
+        range: WorldLaw
+        multivalued: true
+      description:
+        required: true
+
+  KnowledgeSystem:
+    description: Formal epistemic, analytical, cybernetic, normative, or optimization methodology bounded inside KnowledgeDomain with explicit mechanisms and Cynefin ceilings.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      kind:
+        range: KnowledgeSystemKind
+        required: true
+      parentKnowledgeDomain:
+        range: KnowledgeDomain
+        required: true
+      validCynefinRegimes:
+        range: CynefinRegime
+        multivalued: true
+        required: true
+      primaryLeverageBands:
+        range: MeadowsLeverageBand
+        multivalued: true
+        required: true
+      forbiddenInComplex:
+        range: boolean
+        required: true
+      unitOfAnalysis:
+        required: true
+      coreMechanism:
+        required: true
+      problemSolved:
+        required: true
+      failureBoundaries:
+        required: true
+      canonicalBooks:
+        multivalued: true
+        required: true
+      openSourceTools:
+        multivalued: true
+      governedBy:
+        range: WorldLaw
+        multivalued: true
+      description:
+        required: true
+
+  SystemParadigm:
+    description: Foundational worldview/assumption generating system goals, institutional norms, and observable metrics (Meadows Intent Band).
+    attributes:
+      id:
+        identifier: true
+        required: true
+      leverageBand:
+        range: MeadowsLeverageBand
+        required: true
+      assumption:
+        required: true
+      opposedTo:
+        range: SystemParadigm
+        multivalued: true
+      governedBy:
+        range: WorldLaw
+        multivalued: true
+      description:
+        required: true
+
+  SystemGoal:
+    description: Whole-system target state pairing espoused institutional claims with empirically observable POSIWID outcomes.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      servedParadigm:
+        range: SystemParadigm
+        required: true
+      leverageBand:
+        range: MeadowsLeverageBand
+        required: true
+      espousedClaim:
+        required: true
+      posiwidObservableIndicator:
+        required: true
+      governedBy:
+        range: WorldLaw
+        multivalued: true
+      description:
+        required: true
+
+  NormativeInstrument:
+    description: Structured legal, administrative, or contractual rule artifact (Constitution, Statute, Gazette, Circular, Agreement) imposing deontic clauses and operational burden.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      instrumentKind:
+        range: NormativeInstrumentKind
+        required: true
+      issuingOrg:
+        range: RealOrganization
+        required: true
+      targetRoles:
+        range: RoleCapacity
+        multivalued: true
+      appliesToOrgKinds:
+        range: OrganizationKind
+        multivalued: true
+      modality:
+        range: DeonticModality
+        required: true
+      effectivePattern:
+        range: TemporalPattern
+        required: false
+      supersedesInstruments:
+        range: NormativeInstrument
+        multivalued: true
+      servesGoal:
+        range: SystemGoal
+        required: false
+      adminBurdenMinutesPerWeek:
+        range: integer
+        required: false
+      provenanceRef:
+        required: false
+      governedBy:
+        range: WorldLaw
+        multivalued: true
+      description:
+        required: true
+
+  InformationFlow:
+    description: Explicit cybernetic sensing/reporting/control channel across VSM S1-S5, S3* audit, and Algedonic bypass paths.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      vsmRole:
+        range: VsmSubsystemRole
+        required: true
+      leverageBand:
+        range: MeadowsLeverageBand
+        required: true
+      producerKind:
+        required: true
+      consumerKind:
+        required: true
+      cadencePattern:
+        range: TemporalPattern
+        required: false
+      shroudThreshold:
+        required: false
+      viaExchange:
+        range: ExchangeArchetype
+        required: false
+      bypassSignal:
+        range: boolean
+        required: true
+      governedBy:
+        range: WorldLaw
+        multivalued: true
+      description:
+        required: true
+
+  CausalLink:
+    description: Signed causal/stock-and-flow edge connecting stocks, burdens, thresholds, and exchanges for downstream System Dynamics evaluation.
+    attributes:
+      id:
+        identifier: true
+        required: true
+      sourceStockOrVariable:
+        required: true
+      targetStockOrVariable:
+        required: true
+      polarity:
+        range: CausalPolarity
+        required: true
+      delayPattern:
+        range: TemporalPattern
+        required: false
+      anchoredMethod:
+        range: KnowledgeSystem
+        required: true
+      anchoredResources:
+        range: ResourceArchetype
+        multivalued: true
+      anchoredExchanges:
+        range: ExchangeArchetype
+        multivalued: true
+      feedbackLoopName:
+        required: false
+      description:
+        required: true

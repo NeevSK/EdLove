@@ -113,7 +113,7 @@ if (violations.length === 0) {
   console.error('  1. NEVER edit files inside `apps/gurudevi-mobile/android/` or `ios/`.');
   console.error('  2. Author an Expo Config Plugin inside `apps/gurudevi-mobile/plugins/` (e.g. withAndroidConfig.js).');
   console.error('  3. Register your plugin in `apps/gurudevi-mobile/app.json` or `app.config.ts` under `"plugins"`.');
-  console.error('  4. Rebuild cleanly via `npx expo prebuild --clean` or EAS Build.\n');
+  console.error('  4. Rebuild cleanly via `pnpm exec expo prebuild --clean` or EAS Build.\n');
   console.log('\x1b[1m\x1b[36m======================================================================\x1b[0m\n');
   process.exit(1);
 }

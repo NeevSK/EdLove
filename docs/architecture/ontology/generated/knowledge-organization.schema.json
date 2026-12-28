@@ -1,0 +1,606 @@
+{
+    "$defs": {
+        "BfoUpperCategory": {
+            "description": "",
+            "enum": [
+                "continuant",
+                "generically_dependent_continuant",
+                "occurrent"
+            ],
+            "title": "BfoUpperCategory",
+            "type": "string"
+        },
+        "BhaskarDepthDomain": {
+            "description": "",
+            "enum": [
+                "real_mechanism",
+                "actual_event",
+                "empirical_record"
+            ],
+            "title": "BhaskarDepthDomain",
+            "type": "string"
+        },
+        "ConceptNode": {
+            "additionalProperties": false,
+            "description": "Term or construct living inside an EpistemicTradition's local dialect (DSL), anchored to a Phenomenon and DOLCEepistemic category.",
+            "properties": {
+                "aboutPhenomenon": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "boundaryNote": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "definition": {
+                    "type": "string"
+                },
+                "dolceEpistemicType": {
+                    "$ref": "#/$defs/DolceEpistemicCategory"
+                },
+                "externalUris": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "inTradition": {
+                    "type": "string"
+                },
+                "term": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "term",
+                "inTradition",
+                "dolceEpistemicType",
+                "definition"
+            ],
+            "title": "ConceptNode",
+            "type": "object"
+        },
+        "ConceptRelation": {
+            "additionalProperties": false,
+            "description": "Typed structural, prerequisite, dialectical, or cross-DSL translational link across Traditions or ConceptNodes.",
+            "properties": {
+                "differenceAxis": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "rationale": {
+                    "type": "string"
+                },
+                "relationKind": {
+                    "$ref": "#/$defs/ConceptRelationKind"
+                },
+                "sharedPhenomenon": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "sourceId": {
+                    "type": "string"
+                },
+                "targetId": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "sourceId",
+                "targetId",
+                "relationKind",
+                "rationale"
+            ],
+            "title": "ConceptRelation",
+            "type": "object"
+        },
+        "ConceptRelationKind": {
+            "description": "",
+            "enum": [
+                "specializes",
+                "depends_on_premise",
+                "develops_extends",
+                "critiques_refutes",
+                "supersedes",
+                "same_phenomenon_different_dsl",
+                "contrasts_with",
+                "bounds_domain"
+            ],
+            "title": "ConceptRelationKind",
+            "type": "string"
+        },
+        "DolceEpistemicCategory": {
+            "description": "",
+            "enum": [
+                "concept",
+                "basic_content",
+                "complex_content",
+                "observation",
+                "temporalized_classification"
+            ],
+            "title": "DolceEpistemicCategory",
+            "type": "string"
+        },
+        "EpistemicStackLayer": {
+            "description": "",
+            "enum": [
+                "layer_1_intransitive_real",
+                "layer_2_epistemology",
+                "layer_3_knowledge_system_ko_km",
+                "layer_4_siloed_dsl",
+                "layer_5_transdisciplinary_synthesis"
+            ],
+            "title": "EpistemicStackLayer",
+            "type": "string"
+        },
+        "EpistemicStance": {
+            "description": "",
+            "enum": [
+                "formalize_axiom",
+                "explain_cause",
+                "predict_simulate",
+                "optimize_control",
+                "interpret_meaning",
+                "govern_normatively",
+                "cultivate_awareness",
+                "classify_describe"
+            ],
+            "title": "EpistemicStance",
+            "type": "string"
+        },
+        "EpistemicTradition": {
+            "additionalProperties": false,
+            "description": "Transitive observer-produced knowledge system, branch, discipline, or siloed DSL investigating shared Phenomena with explicit stances, target/blind strata, calibration feedback, failure boundaries, and federated URIs.",
+            "properties": {
+                "aboutPhenomena": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "blindStrata": {
+                    "description": "Laminated strata systematically omitted or flattened by this DSL (e.g. hidden-middle or somatic substrates).",
+                    "items": {
+                        "$ref": "#/$defs/IntegrativeStratum"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "calibrationMechanism": {
+                    "description": "How causal friction, breakdown, or practice feeds back from intransitive reality into this transitive DSL without closing the sign-referent gap.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "canonicalSources": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "coreMechanisms": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "epistemicStances": {
+                    "items": {
+                        "$ref": "#/$defs/EpistemicStance"
+                    },
+                    "type": "array"
+                },
+                "externalRegistryUris": {
+                    "description": "Direct URIs into downloaded OpenAlex, MSC2020, ILC2, PhySH, MeSH, Glottolog, SUMO, LCSH, or Wikidata standards.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "kullupamaMinimumDistinction": {
+                    "description": "The Raft Principle threshold \u2014 minimum non-harmful distinction required for action before avoiding infinite semiotic regress.",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "lexicalDialectName": {
+                    "type": "string"
+                },
+                "parentTradition": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "problemsSolved": {
+                    "type": "string"
+                },
+                "producedByOrigin": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "scale": {
+                    "$ref": "#/$defs/TraditionScale"
+                },
+                "scopeBoundaries": {
+                    "type": "string"
+                },
+                "stackLayer": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/EpistemicStackLayer"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "description": "Dominant position inside the 5-layer Epistemic-to-Systemic Stack."
+                },
+                "stratumScope": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/StratumScope"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "description": "Whether this knowledge system/DSL operates intra-stratum, oligo-stratum, or across inter-stratum interactions."
+                },
+                "targetStrata": {
+                    "description": "Laminated strata explicitly visible to this tradition's DSL.",
+                    "items": {
+                        "$ref": "#/$defs/IntegrativeStratum"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "scale",
+                "aboutPhenomena",
+                "epistemicStances",
+                "producedByOrigin",
+                "lexicalDialectName",
+                "coreMechanisms",
+                "problemsSolved",
+                "scopeBoundaries",
+                "description"
+            ],
+            "title": "EpistemicTradition",
+            "type": "object"
+        },
+        "IntegrativeStratum": {
+            "description": "",
+            "enum": [
+                "formal_structural",
+                "physical_cosmological",
+                "biological_ecological",
+                "psychological_conscious",
+                "micro_kinship_family",
+                "meso_community_convivial",
+                "macro_society_institutional",
+                "mega_civilizational_global",
+                "planetary_biosphere",
+                "meta_epistemic_reflective"
+            ],
+            "title": "IntegrativeStratum",
+            "type": "string"
+        },
+        "KnowledgeUniverse": {
+            "additionalProperties": false,
+            "description": "Pure Knowledge Organization root aggregating standards-aligned Strata, Phenomena, Traditions, Concepts, and Relations.",
+            "properties": {
+                "concepts": {
+                    "items": {
+                        "$ref": "#/$defs/ConceptNode"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "description": {
+                    "type": "string"
+                },
+                "epistemicTraditions": {
+                    "items": {
+                        "$ref": "#/$defs/EpistemicTradition"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "phenomena": {
+                    "items": {
+                        "$ref": "#/$defs/Phenomenon"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "relations": {
+                    "items": {
+                        "$ref": "#/$defs/ConceptRelation"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "strataMappings": {
+                    "items": {
+                        "$ref": "#/$defs/StratumMapping"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "updatedAt": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "version",
+                "updatedAt",
+                "description"
+            ],
+            "title": "KnowledgeUniverse",
+            "type": "object"
+        },
+        "Phenomenon": {
+            "additionalProperties": false,
+            "description": "Intransitive real-world or formal structural referent existing independently of any single academic department or DSL.",
+            "properties": {
+                "bfoCategory": {
+                    "$ref": "#/$defs/BfoUpperCategory"
+                },
+                "bhaskarDepth": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/BhaskarDepthDomain"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "description": "Primary Critical Realist depth domain (real_mechanism, actual_event, or empirical_record)."
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "ilc2Uri": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "parentPhenomenon": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "participatingStrata": {
+                    "description": "All laminated strata co-determining this phenomenon (explicitly surfacing hidden-middle and lower-substrate strata).",
+                    "items": {
+                        "$ref": "#/$defs/IntegrativeStratum"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "stratum": {
+                    "$ref": "#/$defs/IntegrativeStratum",
+                    "description": "Primary anchor stratum in the laminated hierarchy."
+                },
+                "stratumScope": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/StratumScope"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "description": "Whether the phenomenon is intra-stratum, oligo-stratum, or an inter-stratum interaction."
+                },
+                "wikidataUri": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "stratum",
+                "bfoCategory",
+                "description"
+            ],
+            "title": "Phenomenon",
+            "type": "object"
+        },
+        "StratumMapping": {
+            "additionalProperties": false,
+            "description": "Anchors an emergent Integrative Stratum directly onto downloaded ILC2, BFO 2020, and DOLCE URIs.",
+            "properties": {
+                "bfoDefaultCategory": {
+                    "$ref": "#/$defs/BfoUpperCategory"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "ilc2ClassUris": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "openAlexDomainUris": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "stratum": {
+                    "$ref": "#/$defs/IntegrativeStratum"
+                }
+            },
+            "required": [
+                "id",
+                "stratum",
+                "ilc2ClassUris",
+                "bfoDefaultCategory",
+                "description"
+            ],
+            "title": "StratumMapping",
+            "type": "object"
+        },
+        "StratumScope": {
+            "description": "",
+            "enum": [
+                "intra_stratum",
+                "oligo_stratum",
+                "inter_stratum_interaction"
+            ],
+            "title": "StratumScope",
+            "type": "string"
+        },
+        "TraditionScale": {
+            "description": "",
+            "enum": [
+                "metadiscipline",
+                "discipline",
+                "sub_discipline",
+                "school_of_thought",
+                "theory_framework"
+            ],
+            "title": "TraditionScale",
+            "type": "string"
+        }
+    },
+    "$id": "https://edlove.org/ontology/knowledge-organization",
+    "$schema": "https://json-schema.org/draft/2019-09/schema",
+    "additionalProperties": false,
+    "description": "Pure Knowledge Organization root aggregating standards-aligned Strata, Phenomena, Traditions, Concepts, and Relations.",
+    "metamodel_version": "1.12.0",
+    "properties": {
+        "concepts": {
+            "items": {
+                "$ref": "#/$defs/ConceptNode"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "description": {
+            "type": "string"
+        },
+        "epistemicTraditions": {
+            "items": {
+                "$ref": "#/$defs/EpistemicTradition"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "phenomena": {
+            "items": {
+                "$ref": "#/$defs/Phenomenon"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "relations": {
+            "items": {
+                "$ref": "#/$defs/ConceptRelation"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "strataMappings": {
+            "items": {
+                "$ref": "#/$defs/StratumMapping"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "updatedAt": {
+            "type": "string"
+        },
+        "version": {
+            "type": "string"
+        }
+    },
+    "required": [
+        "version",
+        "updatedAt",
+        "description"
+    ],
+    "title": "pure_knowledge_organization",
+    "type": "object",
+    "version": "1.0.0"
+}
+

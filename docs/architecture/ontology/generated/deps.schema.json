@@ -1,0 +1,773 @@
+{
+    "$defs": {
+        "CodeTier": {
+            "additionalProperties": false,
+            "description": "Within-repo architectural tier (T0-T6, C, F) enforcing clean dependency direction and I/O isolation.",
+            "properties": {
+                "allowedTierImports": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "forbiddenDepPatterns": {
+                    "description": "Regex pattern strings (without slashes) banned from direct import in this tier.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "icon": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "key": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "parseAllowed": {
+                    "type": [
+                        "boolean",
+                        "null"
+                    ]
+                },
+                "rank": {
+                    "type": "number"
+                }
+            },
+            "required": [
+                "id",
+                "rank",
+                "key",
+                "name",
+                "icon"
+            ],
+            "title": "CodeTier",
+            "type": "object"
+        },
+        "ComboStatus": {
+            "description": "",
+            "enum": [
+                "compatible",
+                "breaks",
+                "requires_co_upgrade"
+            ],
+            "title": "ComboStatus",
+            "type": "string"
+        },
+        "CompatibilityCombo": {
+            "additionalProperties": false,
+            "description": "Cross-package version compatibility or breakage claim (synced from rn-terrain TCDI).",
+            "properties": {
+                "fixedIn": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "forcesOrBreaks": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "packageA": {
+                    "type": "string"
+                },
+                "packageB": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "rangeA": {
+                    "type": "string"
+                },
+                "rangeB": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "sourceUrl": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "$ref": "#/$defs/ComboStatus"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "whatBroke": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "title",
+                "packageA",
+                "rangeA",
+                "status"
+            ],
+            "title": "CompatibilityCombo",
+            "type": "object"
+        },
+        "DepSection": {
+            "description": "",
+            "enum": [
+                "dependencies",
+                "devDependencies",
+                "peerDependencies",
+                "overrides"
+            ],
+            "title": "DepSection",
+            "type": "string"
+        },
+        "DepWaiver": {
+            "additionalProperties": false,
+            "description": "Explicit time-bound or milestone-bound pin waiver for a standalone dependency.",
+            "properties": {
+                "milestone": {
+                    "type": "string"
+                },
+                "pinnedVersion": {
+                    "type": "string"
+                },
+                "reason": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "pinnedVersion",
+                "reason",
+                "milestone"
+            ],
+            "title": "DepWaiver",
+            "type": "object"
+        },
+        "DependencyCohort": {
+            "additionalProperties": false,
+            "description": "Coupled architectural cohort whose packages must stay version-aligned across manifests.",
+            "properties": {
+                "governance": {
+                    "$ref": "#/$defs/GovernancePolicy"
+                },
+                "guidance": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "runtimes": {
+                    "items": {
+                        "$ref": "#/$defs/RuntimeSurfaceKind"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "name",
+                "governance",
+                "guidance"
+            ],
+            "title": "DependencyCohort",
+            "type": "object"
+        },
+        "DependencyRole": {
+            "description": "",
+            "enum": [
+                "runtime_substrate",
+                "navigation",
+                "animation",
+                "gesture",
+                "native_bridge",
+                "storage",
+                "styling",
+                "ui_primitives",
+                "ui_components",
+                "state",
+                "platform_services",
+                "observability",
+                "api_transport",
+                "validation_contracts",
+                "auth_security",
+                "data_sync_orm",
+                "ai_agent",
+                "build_tooling"
+            ],
+            "title": "DependencyRole",
+            "type": "string"
+        },
+        "DepsModel": {
+            "additionalProperties": false,
+            "description": "Root container for the Gurudevi / EdLove dependency, runtime-surface, and code-tier ontology (ABox).",
+            "properties": {
+                "codeTiers": {
+                    "items": {
+                        "$ref": "#/$defs/CodeTier"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "cohorts": {
+                    "items": {
+                        "$ref": "#/$defs/DependencyCohort"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "compatibilityCombos": {
+                    "items": {
+                        "$ref": "#/$defs/CompatibilityCombo"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "dependencies": {
+                    "items": {
+                        "$ref": "#/$defs/ExternalDependency"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "dialectRules": {
+                    "items": {
+                        "$ref": "#/$defs/DialectRule"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "globalTools": {
+                    "items": {
+                        "$ref": "#/$defs/GlobalTool"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "runtimes": {
+                    "items": {
+                        "$ref": "#/$defs/RuntimeTarget"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "updatedAt": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "version",
+                "updatedAt"
+            ],
+            "title": "DepsModel",
+            "type": "object"
+        },
+        "DialectRule": {
+            "additionalProperties": false,
+            "description": "Framework dialect or legacy API deprecation guardrail enforced across source code.",
+            "properties": {
+                "category": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "packageRef": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "pattern": {
+                    "type": "string"
+                },
+                "severity": {
+                    "$ref": "#/$defs/DialectSeverity"
+                }
+            },
+            "required": [
+                "id",
+                "category",
+                "name",
+                "pattern",
+                "severity",
+                "message"
+            ],
+            "title": "DialectRule",
+            "type": "object"
+        },
+        "DialectSeverity": {
+            "description": "",
+            "enum": [
+                "CRITICAL",
+                "HIGH",
+                "MEDIUM",
+                "LOW"
+            ],
+            "title": "DialectSeverity",
+            "type": "string"
+        },
+        "ExternalDependency": {
+            "additionalProperties": false,
+            "description": "Tracked external npm package classified by app/client runtime surface, role, cohort, and tier constraints.",
+            "properties": {
+                "allowedInLayers": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "allowedInTiers": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "cohort": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "composesWith": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "conflictsWith": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "declaredIn": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "declaredVersions": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "dependsOnDeps": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "forbiddenInLayers": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "forbiddenInTiers": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "governance": {
+                    "$ref": "#/$defs/GovernancePolicy"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "notes": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "peerDeps": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "pinnedVersion": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "purpose": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "resolvedVersion": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "rnTerrain": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/RnTerrainMeta"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "role": {
+                    "$ref": "#/$defs/DependencyRole"
+                },
+                "runtimes": {
+                    "items": {
+                        "$ref": "#/$defs/RuntimeSurfaceKind"
+                    },
+                    "type": "array"
+                },
+                "secondaryRole": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/DependencyRole"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "sections": {
+                    "items": {
+                        "$ref": "#/$defs/DepSection"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "supersedes": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "waiver": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/DepWaiver"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "role",
+                "runtimes",
+                "governance"
+            ],
+            "title": "ExternalDependency",
+            "type": "object"
+        },
+        "GlobalTool": {
+            "additionalProperties": false,
+            "description": "Non-npm runtime, CLI, or build tool managed via mise/system (node, pnpm, gradle, rust, etc.).",
+            "properties": {
+                "category": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "notes": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "purpose": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "category",
+                "purpose"
+            ],
+            "title": "GlobalTool",
+            "type": "object"
+        },
+        "GovernancePolicy": {
+            "description": "",
+            "enum": [
+                "sacred_inviolable",
+                "framework_matrix",
+                "monorepo_universal",
+                "held",
+                "waived",
+                "standard"
+            ],
+            "title": "GovernancePolicy",
+            "type": "string"
+        },
+        "RnTerrainMeta": {
+            "additionalProperties": false,
+            "description": "Enriched compatibility/vitality metadata synced from c:/projects/rn-terrain (optional local feed).",
+            "properties": {
+                "auditStatus": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "newArchReady": {
+                    "type": [
+                        "boolean",
+                        "null"
+                    ]
+                },
+                "stackLayer": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "tier": {
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "tierScore": {
+                    "type": [
+                        "number",
+                        "null"
+                    ]
+                }
+            },
+            "title": "RnTerrainMeta",
+            "type": "object"
+        },
+        "RuntimeSurfaceKind": {
+            "description": "",
+            "enum": [
+                "mobile_native",
+                "web_spa",
+                "web_public",
+                "api_server",
+                "shared_isomorphic",
+                "dev_tooling"
+            ],
+            "title": "RuntimeSurfaceKind",
+            "type": "string"
+        },
+        "RuntimeTarget": {
+            "additionalProperties": false,
+            "description": "Client, server, shared, or tooling execution surface that admits or forbids dependencies.",
+            "properties": {
+                "appIds": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "description": {
+                    "type": "string"
+                },
+                "forbiddenRoles": {
+                    "items": {
+                        "$ref": "#/$defs/DependencyRole"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "kind": {
+                    "$ref": "#/$defs/RuntimeSurfaceKind"
+                }
+            },
+            "required": [
+                "id",
+                "kind",
+                "description"
+            ],
+            "title": "RuntimeTarget",
+            "type": "object"
+        }
+    },
+    "$id": "https://gurudevi.app/ontology/deps",
+    "$schema": "https://json-schema.org/draft/2019-09/schema",
+    "additionalProperties": false,
+    "description": "Root container for the Gurudevi / EdLove dependency, runtime-surface, and code-tier ontology (ABox).",
+    "metamodel_version": "1.12.0",
+    "properties": {
+        "codeTiers": {
+            "items": {
+                "$ref": "#/$defs/CodeTier"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "cohorts": {
+            "items": {
+                "$ref": "#/$defs/DependencyCohort"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "compatibilityCombos": {
+            "items": {
+                "$ref": "#/$defs/CompatibilityCombo"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "dependencies": {
+            "items": {
+                "$ref": "#/$defs/ExternalDependency"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "dialectRules": {
+            "items": {
+                "$ref": "#/$defs/DialectRule"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "globalTools": {
+            "items": {
+                "$ref": "#/$defs/GlobalTool"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "runtimes": {
+            "items": {
+                "$ref": "#/$defs/RuntimeTarget"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "updatedAt": {
+            "type": "string"
+        },
+        "version": {
+            "type": "string"
+        }
+    },
+    "required": [
+        "version",
+        "updatedAt"
+    ],
+    "title": "gurudevi_deps_ontology",
+    "type": "object",
+    "version": "1.0.0"
+}
+

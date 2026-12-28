@@ -1,0 +1,36 @@
+tool: doppler
+role: Encrypted secrets SSOT across environments
+provenance:
+  verifiedAt: "2026-12-14"
+  verifiedBy: "doppler-cli"
+  evidence: "All 4 configs (dev, dev_personal, stg, prd) audited via JSON download: 0 old Mumbai refs"
+configuration:
+  project: gurudevi-mobile
+  configs: [dev, dev_personal, stg, prd]
+
+locations:
+  supabaseKeys:
+    - DATABASE_URL
+    - SUPABASE_URL
+    - EXPO_PUBLIC_SUPABASE_URL
+    - EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+    - POWERSYNC_DATABASE_URI
+  localEnvFiles:
+    - apps/sanctuary-api/.env
+    - apps/gurudevi-mobile/.env.release
+    - apps/gurudevi-mobile/.env.docker
+
+guidance:
+  - "Use `doppler secrets download --no-file --format json` to inspect keys without table truncation."
+  - "Always update all 4 configs (dev, dev_personal, stg, prd) when rotating shared endpoints."
+
+commands:
+  listConfigs: doppler configs --project gurudevi-mobile
+  listSecretNames: doppler secrets --only-names --project gurudevi-mobile --config prd
+
+criticalConfigs:
+  - key: no_auto_sync_to_external
+    value: explicit_sync_required
+    intent: Ensure Doppler updates propagate to all 4 configs and external hosts.
+    rationale: Doppler does not auto-push to Render, Cloudflare Pages, or local .env files.
+    impactIfChanged: Silent environment drift across stg/prd, Render, or local .env files.

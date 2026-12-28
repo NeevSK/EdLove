@@ -1,0 +1,1602 @@
+{
+  "bfo2020": {
+    "triples": 1014,
+    "classes": 84,
+    "objectProperties": 40,
+    "classLabels": [
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000001",
+        "label": "entity"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000002",
+        "label": "continuant"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000003",
+        "label": "occurrent"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000004",
+        "label": "independent continuant"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000006",
+        "label": "spatial region"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000008",
+        "label": "temporal region"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000009",
+        "label": "two-dimensional spatial region"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000011",
+        "label": "spatiotemporal region"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000015",
+        "label": "process"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000016",
+        "label": "disposition"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000017",
+        "label": "realizable entity"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000018",
+        "label": "zero-dimensional spatial region"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000019",
+        "label": "quality"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000020",
+        "label": "specifically dependent continuant"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000023",
+        "label": "role"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000024",
+        "label": "fiat object part"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000026",
+        "label": "one-dimensional spatial region"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000027",
+        "label": "object aggregate"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000028",
+        "label": "three-dimensional spatial region"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000029",
+        "label": "site"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000030",
+        "label": "object"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000031",
+        "label": "generically dependent continuant"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000034",
+        "label": "function"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000035",
+        "label": "process boundary"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000038",
+        "label": "one-dimensional temporal region"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000040",
+        "label": "material entity"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000140",
+        "label": "continuant fiat boundary"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000141",
+        "label": "immaterial entity"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000142",
+        "label": "fiat line"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000145",
+        "label": "relational quality"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000146",
+        "label": "fiat surface"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000147",
+        "label": "fiat point"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000148",
+        "label": "zero-dimensional temporal region"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000182",
+        "label": "history"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000202",
+        "label": "temporal interval"
+      },
+      {
+        "uri": "http://purl.obolibrary.org/obo/BFO_0000203",
+        "label": "temporal instant"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b1",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b1"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b10",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b10"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b104",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b104"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b11",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b11"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b111",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b111"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b116",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b116"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b120",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b120"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b127",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b127"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b131",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b131"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b135",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b135"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b141",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b141"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b148",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b148"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b17",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b17"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b2",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b2"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b20",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b20"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b23",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b23"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b26",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b26"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b29",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b29"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b3",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b3"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b30",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b30"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b33",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b33"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b34",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b34"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b37",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b37"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b38",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b38"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b41",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b41"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b42",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b42"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b45",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b45"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b46",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b46"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b49",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b49"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b50",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b50"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b53",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b53"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b56",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b56"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b59",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b59"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b60",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b60"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b61",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b61"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b66",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b66"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b67",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b67"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b68",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b68"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b73",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b73"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b74",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b74"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b77",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b77"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b78",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b78"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b81",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b81"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b84",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b84"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b87",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b87"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b88",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b88"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b9",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b9"
+      },
+      {
+        "uri": "ncae3f17a5d644a1fa1efe5980338af19b97",
+        "label": "ncae3f17a5d644a1fa1efe5980338af19b97"
+      }
+    ],
+    "topClassLabels": [
+      "entity"
+    ]
+  },
+  "dolceBasic": {
+    "file": "DOLCEbasic.owl",
+    "triples": 1904,
+    "classes": 39,
+    "objectProperties": 17,
+    "topClasses": [
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#Particular",
+        "label": "Particular"
+      }
+    ],
+    "sampleClasses": [
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#Abstract",
+        "label": "Abstract"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#AbstractQuality",
+        "label": "Abstract Quality"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#AbstractRegion",
+        "label": "Abstract Region"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#Accomplishment",
+        "label": "Accomplishment"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#Achievement",
+        "label": "Achievement"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#AgentivePhysicalObject",
+        "label": "Agentive Physical Object"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#AgentiveSocialObject",
+        "label": "Agentive Social Object"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#AmountOfMatter",
+        "label": "Amount of Matter"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#ArbitrarySum",
+        "label": "Arbitrary Sum"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#Atom",
+        "label": "Atom"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#ConstantAtom",
+        "label": "Constant Atom"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#Endurant",
+        "label": "Endurant"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#Event",
+        "label": "Event"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#Feature",
+        "label": "Feature"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#MentalObject",
+        "label": "Mental Object"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#NonAgentivePhysicalObject",
+        "label": "Non-Agentive Physical Object"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#NonAgentiveSocialObject",
+        "label": "Non-Agentive Social Object"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#NonPhysicalEndurant",
+        "label": "Non-Physical Endurant"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#NonPhysicalObject",
+        "label": "Non-Physical Object"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#Particular",
+        "label": "Particular"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#Perdurant",
+        "label": "Perdurant"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#PhysicalEndurant",
+        "label": "Physical Endurant"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#PhysicalObject",
+        "label": "Physical Object"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#PhysicalQuality",
+        "label": "Physical Quality"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#PhysicalRegion",
+        "label": "Physical Region"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#Process",
+        "label": "Process"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#Quality",
+        "label": "Quality"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#Region",
+        "label": "Region"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#SocialAgent",
+        "label": "Social Agent"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#SocialObject",
+        "label": "Social Object"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#Society",
+        "label": "Society"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#SpaceRegion",
+        "label": "Space Region"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#SpatialLocation",
+        "label": "Spatial Location"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#State",
+        "label": "State"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEbasic#Stative",
+        "label": "Stative"
+      }
+    ]
+  },
+  "dolceEpistemic": {
+    "file": "DOLCEepistemic.owl",
+    "triples": 311,
+    "classes": 14,
+    "objectProperties": 14,
+    "topClasses": [],
+    "sampleClasses": [
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEepistemic#BCNConcept",
+        "label": "Basic Content Concept"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEepistemic#BCNProperty",
+        "label": "Basic Content Property"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEepistemic#BCNQuality",
+        "label": "Basic Content Quality"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEepistemic#BasicContent",
+        "label": "Basic Content"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEepistemic#CCNConjunction",
+        "label": "Conjuction"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEepistemic#CCNSupport",
+        "label": "Support"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEepistemic#ComplexContent",
+        "label": "Complex Content"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEepistemic#Concept",
+        "label": "Concept"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEepistemic#Content",
+        "label": "Content"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEepistemic#ObsAssertion",
+        "label": "Assertion Observation"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEepistemic#ObsConjunction",
+        "label": "Conjunction Observation"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEepistemic#ObsDenial",
+        "label": "Denial Observation"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEepistemic#Observation",
+        "label": "Observation"
+      },
+      {
+        "uri": "https://w3id.org/DOLCE/OWL/DOLCEepistemic#RRelTempClassification",
+        "label": "Reified temporalised relationship for classification"
+      }
+    ]
+  },
+  "ilc2": {
+    "triples": 88712,
+    "concepts": 9174,
+    "broaderEdges": 9109,
+    "schemes": [
+      "http://www.iskoi.org/ilc/2/scheme"
+    ],
+    "topConceptCount": 65,
+    "primaryNotations": [
+      {
+        "notation": "A",
+        "uri": "http://www.iskoi.org/ilc/2/class/A",
+        "label": "those"
+      },
+      {
+        "notation": "B",
+        "uri": "http://www.iskoi.org/ilc/2/class/B",
+        "label": "the first ones"
+      },
+      {
+        "notation": "C",
+        "uri": "http://www.iskoi.org/ilc/2/class/C",
+        "label": "the second ones"
+      },
+      {
+        "notation": "D",
+        "uri": "http://www.iskoi.org/ilc/2/class/D",
+        "label": "the third ones"
+      },
+      {
+        "notation": "E",
+        "uri": "http://www.iskoi.org/ilc/2/class/E",
+        "label": "the fourth ones"
+      },
+      {
+        "notation": "F",
+        "uri": "http://www.iskoi.org/ilc/2/class/F",
+        "label": "the fifth ones"
+      },
+      {
+        "notation": "G",
+        "uri": "http://www.iskoi.org/ilc/2/class/G",
+        "label": "the sixth ones"
+      },
+      {
+        "notation": "H",
+        "uri": "http://www.iskoi.org/ilc/2/class/H",
+        "label": "the seventh ones"
+      },
+      {
+        "notation": "I",
+        "uri": "http://www.iskoi.org/ilc/2/class/I",
+        "label": "the eighth ones"
+      },
+      {
+        "notation": "J",
+        "uri": "http://www.iskoi.org/ilc/2/class/J",
+        "label": "the ninth ones"
+      },
+      {
+        "notation": "K",
+        "uri": "http://www.iskoi.org/ilc/2/class/K",
+        "label": "the tenth ones"
+      },
+      {
+        "notation": "L",
+        "uri": "http://www.iskoi.org/ilc/2/class/L",
+        "label": "the eleventh ones"
+      },
+      {
+        "notation": "M",
+        "uri": "http://www.iskoi.org/ilc/2/class/M",
+        "label": "the twelfth ones"
+      },
+      {
+        "notation": "N",
+        "uri": "http://www.iskoi.org/ilc/2/class/N",
+        "label": "the thirteenth ones"
+      },
+      {
+        "notation": "O",
+        "uri": "http://www.iskoi.org/ilc/2/class/O",
+        "label": "the fourteenth ones"
+      },
+      {
+        "notation": "P",
+        "uri": "http://www.iskoi.org/ilc/2/class/P",
+        "label": "the fifteenth ones"
+      },
+      {
+        "notation": "Q",
+        "uri": "http://www.iskoi.org/ilc/2/class/Q",
+        "label": "the sixteenth ones"
+      },
+      {
+        "notation": "R",
+        "uri": "http://www.iskoi.org/ilc/2/class/R",
+        "label": "the seventeenth ones"
+      },
+      {
+        "notation": "S",
+        "uri": "http://www.iskoi.org/ilc/2/class/S",
+        "label": "the eighteenth ones"
+      },
+      {
+        "notation": "T",
+        "uri": "http://www.iskoi.org/ilc/2/class/T",
+        "label": "the nineteenth ones"
+      },
+      {
+        "notation": "U",
+        "uri": "http://www.iskoi.org/ilc/2/class/U",
+        "label": "persons by birth time"
+      },
+      {
+        "notation": "UX",
+        "uri": "http://www.iskoi.org/ilc/2/class/UX",
+        "label": "persons by birth millennium"
+      },
+      {
+        "notation": "V",
+        "uri": "http://www.iskoi.org/ilc/2/class/V",
+        "label": "general class"
+      },
+      {
+        "notation": "X",
+        "uri": "http://www.iskoi.org/ilc/2/class/X",
+        "label": "something"
+      },
+      {
+        "notation": "XA",
+        "uri": "http://www.iskoi.org/ilc/2/class/XA",
+        "label": "x0"
+      },
+      {
+        "notation": "XB",
+        "uri": "http://www.iskoi.org/ilc/2/class/XB",
+        "label": "x1"
+      },
+      {
+        "notation": "XC",
+        "uri": "http://www.iskoi.org/ilc/2/class/XC",
+        "label": "x2"
+      },
+      {
+        "notation": "XX",
+        "uri": "http://www.iskoi.org/ilc/2/class/XX",
+        "label": "what"
+      },
+      {
+        "notation": "Y",
+        "uri": "http://www.iskoi.org/ilc/2/class/Y",
+        "label": "that actual"
+      },
+      {
+        "notation": "Z",
+        "uri": "http://www.iskoi.org/ilc/2/class/Z",
+        "label": "the following"
+      },
+      {
+        "notation": "ZA",
+        "uri": "http://www.iskoi.org/ilc/2/class/ZA",
+        "label": "the aforementioned"
+      },
+      {
+        "notation": "ZB",
+        "uri": "http://www.iskoi.org/ilc/2/class/ZB",
+        "label": "the next following"
+      },
+      {
+        "notation": "ZC",
+        "uri": "http://www.iskoi.org/ilc/2/class/ZC",
+        "label": "the second next"
+      },
+      {
+        "notation": "ZD",
+        "uri": "http://www.iskoi.org/ilc/2/class/ZD",
+        "label": "the third next"
+      },
+      {
+        "notation": "a",
+        "uri": "http://www.iskoi.org/ilc/2/class/a",
+        "label": "forms"
+      },
+      {
+        "notation": "aa",
+        "uri": "http://www.iskoi.org/ilc/2/class/aa",
+        "label": "attributes of #aa"
+      },
+      {
+        "notation": "ab",
+        "uri": "http://www.iskoi.org/ilc/2/class/ab",
+        "label": "individuals"
+      },
+      {
+        "notation": "ac",
+        "uri": "http://www.iskoi.org/ilc/2/class/ac",
+        "label": "classes"
+      },
+      {
+        "notation": "ae",
+        "uri": "http://www.iskoi.org/ilc/2/class/ae",
+        "label": "relations"
+      },
+      {
+        "notation": "af",
+        "uri": "http://www.iskoi.org/ilc/2/class/af",
+        "label": "predications"
+      },
+      {
+        "notation": "ag",
+        "uri": "http://www.iskoi.org/ilc/2/class/ag",
+        "label": "operations"
+      },
+      {
+        "notation": "ai",
+        "uri": "http://www.iskoi.org/ilc/2/class/ai",
+        "label": "statements"
+      },
+      {
+        "notation": "aj",
+        "uri": "http://www.iskoi.org/ilc/2/class/aj",
+        "label": "formal languages"
+      },
+      {
+        "notation": "ak",
+        "uri": "http://www.iskoi.org/ilc/2/class/ak",
+        "label": "spaces"
+      },
+      {
+        "notation": "al",
+        "uri": "http://www.iskoi.org/ilc/2/class/al",
+        "label": "algebraic structures"
+      }
+    ]
+  },
+  "msc2020": {
+    "schemaTriples": 102,
+    "conceptTriples": 48524,
+    "concepts": 6603,
+    "broaderEdges": 6548,
+    "depthCounts": {
+      "leaf_5digit": 6540,
+      "top_2digit": 63
+    },
+    "sampleTopTwoDigit": [
+      {
+        "notation": "00-XX",
+        "uri": "http://msc2020.org/resources/MSC/msc2020/00-XX",
+        "label": "General and overarching topics; collections"
+      },
+      {
+        "notation": "01-XX",
+        "uri": "http://msc2020.org/resources/MSC/msc2020/01-XX",
+        "label": "History and biography"
+      },
+      {
+        "notation": "03-XX",
+        "uri": "http://msc2020.org/resources/MSC/msc2020/03-XX",
+        "label": "Mathematical logic and foundations"
+      },
+      {
+        "notation": "05-XX",
+        "uri": "http://msc2020.org/resources/MSC/msc2020/05-XX",
+        "label": "Combinatorics"
+      },
+      {
+        "notation": "06-XX",
+        "uri": "http://msc2020.org/resources/MSC/msc2020/06-XX",
+        "label": "Order, lattices, ordered algebraic structures"
+      },
+      {
+        "notation": "08-XX",
+        "uri": "http://msc2020.org/resources/MSC/msc2020/08-XX",
+        "label": "General algebraic systems"
+      },
+      {
+        "notation": "11-XX",
+        "uri": "http://msc2020.org/resources/MSC/msc2020/11-XX",
+        "label": "Number theory"
+      },
+      {
+        "notation": "12-XX",
+        "uri": "http://msc2020.org/resources/MSC/msc2020/12-XX",
+        "label": "Field theory and polynomials"
+      },
+      {
+        "notation": "13-XX",
+        "uri": "http://msc2020.org/resources/MSC/msc2020/13-XX",
+        "label": "Commutative algebra"
+      },
+      {
+        "notation": "14-XX",
+        "uri": "http://msc2020.org/resources/MSC/msc2020/14-XX",
+        "label": "Algebraic geometry"
+      },
+      {
+        "notation": "15-XX",
+        "uri": "http://msc2020.org/resources/MSC/msc2020/15-XX",
+        "label": "Linear and multilinear algebra; matrix theory"
+      },
+      {
+        "notation": "16-XX",
+        "uri": "http://msc2020.org/resources/MSC/msc2020/16-XX",
+        "label": "Associative rings and algebras"
+      },
+      {
+        "notation": "17-XX",
+        "uri": "http://msc2020.org/resources/MSC/msc2020/17-XX",
+        "label": "Nonassociative rings and algebras"
+      },
+      {
+        "notation": "18-XX",
+        "uri": "http://msc2020.org/resources/MSC/msc2020/18-XX",
+        "label": "Category theory; homological algebra"
+      },
+      {
+        "notation": "19-XX",
+        "uri": "http://msc2020.org/resources/MSC/msc2020/19-XX",
+        "label": "\\(K\\)-theory"
+      },
+      {
+        "notation": "20-XX",
+        "uri": "http://msc2020.org/resources/MSC/msc2020/20-XX",
+        "label": "Group theory and generalizations"
+      },
+      {
+        "notation": "22-XX",
+        "uri": "http://msc2020.org/resources/MSC/msc2020/22-XX",
+        "label": "Topological groups, Lie groups"
+      },
+      {
+        "notation": "26-XX",
+        "uri": "http://msc2020.org/resources/MSC/msc2020/26-XX",
+        "label": "Real functions"
+      }
+    ]
+  },
+  "openalex": {
+    "domains": [
+      {
+        "id": "https://openalex.org/domains/2",
+        "name": "Social Sciences",
+        "wikidata": "https://www.wikidata.org/wiki/Q34749"
+      },
+      {
+        "id": "https://openalex.org/domains/3",
+        "name": "Physical Sciences",
+        "wikidata": "https://www.wikidata.org/wiki/Q14632398"
+      },
+      {
+        "id": "https://openalex.org/domains/4",
+        "name": "Health Sciences",
+        "wikidata": "https://www.wikidata.org/wiki/Q11790210"
+      },
+      {
+        "id": "https://openalex.org/domains/1",
+        "name": "Life Sciences",
+        "wikidata": "https://www.wikidata.org/wiki/Q864928"
+      }
+    ],
+    "fieldsCount": 26,
+    "subfieldsCount": 252,
+    "topicsCount": 4516,
+    "topicsWithWikipediaUrl": 4516,
+    "entitiesWithWikidataId": 282,
+    "mathSubfields": [
+      {
+        "id": "https://openalex.org/subfields/2604",
+        "name": "Applied Mathematics",
+        "topics": 19
+      },
+      {
+        "id": "https://openalex.org/subfields/2613",
+        "name": "Statistics and Probability",
+        "topics": 19
+      },
+      {
+        "id": "https://openalex.org/subfields/2608",
+        "name": "Geometry and Topology",
+        "topics": 10
+      },
+      {
+        "id": "https://openalex.org/subfields/2610",
+        "name": "Mathematical Physics",
+        "topics": 11
+      },
+      {
+        "id": "https://openalex.org/subfields/2602",
+        "name": "Algebra and Number Theory",
+        "topics": 6
+      },
+      {
+        "id": "https://openalex.org/subfields/2607",
+        "name": "Discrete Mathematics and Combinatorics",
+        "topics": 6
+      },
+      {
+        "id": "https://openalex.org/subfields/2611",
+        "name": "Modeling and Simulation",
+        "topics": 6
+      },
+      {
+        "id": "https://openalex.org/subfields/2612",
+        "name": "Numerical Analysis",
+        "topics": 5
+      },
+      {
+        "id": "https://openalex.org/subfields/2614",
+        "name": "Theoretical Computer Science",
+        "topics": 3
+      },
+      {
+        "id": "https://openalex.org/subfields/2605",
+        "name": "Computational Mathematics",
+        "topics": 1
+      }
+    ],
+    "samplePsychologyTopics": [
+      {
+        "id": "https://openalex.org/T11132",
+        "name": "Psychoanalysis and Psychopathology Research",
+        "subfield": "Clinical Psychology",
+        "field": "Psychology"
+      },
+      {
+        "id": "https://openalex.org/T10467",
+        "name": "Psychometric Methodologies and Testing",
+        "subfield": "Management Science and Operations Research",
+        "field": "Decision Sciences"
+      },
+      {
+        "id": "https://openalex.org/T10853",
+        "name": "Anxiety, Depression, Psychometrics, Treatment, Cognitive Processes",
+        "subfield": "Experimental and Cognitive Psychology",
+        "field": "Psychology"
+      },
+      {
+        "id": "https://openalex.org/T10708",
+        "name": "Mindfulness and Compassion Interventions",
+        "subfield": "Clinical Psychology",
+        "field": "Psychology"
+      },
+      {
+        "id": "https://openalex.org/T12864",
+        "name": "Psychoanalysis and Social Critique",
+        "subfield": "Cultural Studies",
+        "field": "Social Sciences"
+      },
+      {
+        "id": "https://openalex.org/T12889",
+        "name": "Psychoanalysis, Philosophy, and Politics",
+        "subfield": "Clinical Psychology",
+        "field": "Psychology"
+      },
+      {
+        "id": "https://openalex.org/T14273",
+        "name": "Cultural, Psychoanalytic, and Sociopolitical Reflections",
+        "subfield": "Cultural Studies",
+        "field": "Social Sciences"
+      }
+    ]
+  },
+  "iscedF": {
+    "bindings": 220,
+    "roots": [
+      {
+        "uri": "http://data.europa.eu/snb/isced-f/00",
+        "notation": "00",
+        "label": "Generic programmes and qualifications"
+      },
+      {
+        "uri": "http://data.europa.eu/snb/isced-f/01",
+        "notation": "01",
+        "label": "Education"
+      },
+      {
+        "uri": "http://data.europa.eu/snb/isced-f/02",
+        "notation": "02",
+        "label": "Arts and humanities"
+      },
+      {
+        "uri": "http://data.europa.eu/snb/isced-f/03",
+        "notation": "03",
+        "label": "Social sciences, journalism and information"
+      },
+      {
+        "uri": "http://data.europa.eu/snb/isced-f/04",
+        "notation": "04",
+        "label": "Business, administration and law"
+      },
+      {
+        "uri": "http://data.europa.eu/snb/isced-f/05",
+        "notation": "05",
+        "label": "Natural sciences, mathematics and statistics"
+      },
+      {
+        "uri": "http://data.europa.eu/snb/isced-f/06",
+        "notation": "06",
+        "label": "Information and Communication Technologies (ICTs)"
+      },
+      {
+        "uri": "http://data.europa.eu/snb/isced-f/07",
+        "notation": "07",
+        "label": "Engineering, manufacturing and construction"
+      },
+      {
+        "uri": "http://data.europa.eu/snb/isced-f/08",
+        "notation": "08",
+        "label": "Agriculture, forestry, fisheries and veterinary"
+      },
+      {
+        "uri": "http://data.europa.eu/snb/isced-f/09",
+        "notation": "09",
+        "label": "Health and welfare"
+      },
+      {
+        "uri": "http://data.europa.eu/snb/isced-f/10",
+        "notation": "10",
+        "label": "Services"
+      },
+      {
+        "uri": "http://data.europa.eu/snb/isced-f/99",
+        "notation": "99",
+        "label": "Field unknown"
+      }
+    ]
+  },
+  "physh": {
+    "triples": 25705,
+    "concepts": 3969,
+    "broaderEdges": 4477,
+    "topConcepts": [
+      {
+        "uri": "https://doi.org/10.29172/bdb1ef91-b776-4e36-8f8f-3e93666bac1e",
+        "label": "Research Areas"
+      },
+      {
+        "uri": "https://doi.org/10.29172/42d3b740-7576-46a7-8b8f-331568a778b1",
+        "label": "Properties"
+      },
+      {
+        "uri": "https://doi.org/10.29172/f9b1361d-01a4-4d29-b6a5-69b0b9bf071e",
+        "label": "Professional Topics"
+      },
+      {
+        "uri": "https://doi.org/10.29172/fa2a6718-de5c-4c05-bf00-f169a55234d5",
+        "label": "Techniques"
+      },
+      {
+        "uri": "https://doi.org/10.29172/f45b3c40-959c-4e90-ba0e-38232980802a",
+        "label": "Physical Systems"
+      }
+    ],
+    "stringTheoryHits": [
+      {
+        "uri": "https://doi.org/10.29172/9413f345-56f8-47f5-b146-35fc466bc174",
+        "label": "String theory techniques in condensed matter"
+      },
+      {
+        "uri": "https://doi.org/10.29172/a1083ad2-a154-449d-a9ff-59bf46db1c7f",
+        "label": "Field & string theory models & techniques"
+      }
+    ]
+  },
+  "glottolog": {
+    "totalLanguoids": 27275,
+    "levels": {
+      "family": 4879,
+      "language": 8623,
+      "dialect": 13773
+    },
+    "keyLanguoids": [
+      {
+        "id": "sans1269",
+        "name": "Sanskrit",
+        "level": "language",
+        "iso": "san",
+        "family": "indo1319"
+      },
+      {
+        "id": "sinh1246",
+        "name": "Sinhala",
+        "level": "language",
+        "iso": "sin",
+        "family": "indo1319"
+      },
+      {
+        "id": "pali1273",
+        "name": "Pali",
+        "level": "language",
+        "iso": "pli",
+        "family": "indo1319"
+      },
+      {
+        "id": "tami1289",
+        "name": "Tamil",
+        "level": "language",
+        "iso": "tam",
+        "family": "drav1251"
+      }
+    ]
+  },
+  "sumo": {
+    "subclassAxioms": 2978,
+    "sampleAxioms": [
+      {
+        "child": "Physical",
+        "parent": "Entity",
+        "file": "Merge.kif"
+      },
+      {
+        "child": "Object",
+        "parent": "Physical",
+        "file": "Merge.kif"
+      },
+      {
+        "child": "SelfConnectedObject",
+        "parent": "Object",
+        "file": "Merge.kif"
+      },
+      {
+        "child": "OrganicThing",
+        "parent": "SelfConnectedObject",
+        "file": "Merge.kif"
+      },
+      {
+        "child": "Meteoroid",
+        "parent": "AstronomicalBody",
+        "file": "Merge.kif"
+      },
+      {
+        "child": "Meteorite",
+        "parent": "Meteoroid",
+        "file": "Merge.kif"
+      },
+      {
+        "child": "Volcano",
+        "parent": "LandForm",
+        "file": "Merge.kif"
+      },
+      {
+        "child": "VolcanicEruption",
+        "parent": "GeologicalProcess",
+        "file": "Merge.kif"
+      },
+      {
+        "child": "Crater",
+        "parent": "HoleRegion",
+        "file": "Merge.kif"
+      },
+      {
+        "child": "Substance",
+        "parent": "SelfConnectedObject",
+        "file": "Merge.kif"
+      },
+      {
+        "child": "SyntheticSubstance",
+        "parent": "Substance",
+        "file": "Merge.kif"
+      },
+      {
+        "child": "NaturalSubstance",
+        "parent": "Substance",
+        "file": "Merge.kif"
+      },
+      {
+        "child": "PureSubstance",
+        "parent": "Substance",
+        "file": "Merge.kif"
+      },
+      {
+        "child": "ElementalSubstance",
+        "parent": "PureSubstance",
+        "file": "Merge.kif"
+      },
+      {
+        "child": "Metal",
+        "parent": "ElementalSubstance",
+        "file": "Merge.kif"
+      },
+      {
+        "child": "Atom",
+        "parent": "CorpuscularObject",
+        "file": "Merge.kif"
+      },
+      {
+        "child": "SubatomicParticle",
+        "parent": "ElementalSubstance",
+        "file": "Merge.kif"
+      },
+      {
+        "child": "AtomicNucleus",
+        "parent": "SubatomicParticle",
+        "file": "Merge.kif"
+      },
+      {
+        "child": "Electron",
+        "parent": "SubatomicParticle",
+        "file": "Merge.kif"
+      },
+      {
+        "child": "Proton",
+        "parent": "SubatomicParticle",
+        "file": "Merge.kif"
+      }
+    ]
+  },
+  "mesh": {
+    "present": true,
+    "count": 1479,
+    "sample": [
+      {
+        "uri": "http://id.nlm.nih.gov/mesh/D000088102",
+        "label": "Orthorexia Nervosa",
+        "treeNumbers": [
+          "F03.400.860"
+        ]
+      },
+      {
+        "uri": "http://id.nlm.nih.gov/mesh/D000087302",
+        "label": "Bias, Implicit",
+        "treeNumbers": [
+          "F01.145.813.550.281",
+          "F01.829.595.312"
+        ]
+      },
+      {
+        "uri": "http://id.nlm.nih.gov/mesh/D000087342",
+        "label": "Self-Compassion",
+        "treeNumbers": [
+          "F01.752.747.792.813",
+          "F02.463.551.500"
+        ]
+      },
+      {
+        "uri": "http://id.nlm.nih.gov/mesh/D000087346",
+        "label": "Sluggish Cognitive Tempo",
+        "treeNumbers": [
+          "F03.625.094.650"
+        ]
+      },
+      {
+        "uri": "http://id.nlm.nih.gov/mesh/D000087366",
+        "label": "Information Avoidance",
+        "treeNumbers": [
+          "F01.393.537"
+        ]
+      }
+    ]
+  },
+  "wikidata": {
+    "present": true,
+    "count": 65,
+    "sample": [
+      {
+        "qid": "Q1340474",
+        "uri": "https://www.wikidata.org/wiki/Q1340474",
+        "matchedQuery": "systems thinking",
+        "labelEn": "systems thinking",
+        "descriptionEn": "based on systems theory (broadly applicable concepts and principles, as opposed to concepts and principles applicable to one domain of knowledge; distinguishes, dynamic or active systems and static or passive systems)",
+        "labelSi": null,
+        "labelTa": null,
+        "superclasses": []
+      },
+      {
+        "qid": "Q2167061",
+        "uri": "https://www.wikidata.org/wiki/Q2167061",
+        "matchedQuery": "systems thinking",
+        "labelEn": "systems science",
+        "descriptionEn": "interdisciplinary field that studies the nature of systems",
+        "labelSi": null,
+        "labelTa": null,
+        "superclasses": []
+      },
+      {
+        "qid": "Q25339766",
+        "uri": "https://www.wikidata.org/wiki/Q25339766",
+        "matchedQuery": "systems thinking",
+        "labelEn": "STELLA",
+        "descriptionEn": "visual programming language for system dynamics modeling",
+        "labelSi": null,
+        "labelTa": null,
+        "superclasses": []
+      },
+      {
+        "qid": "Q137010056",
+        "uri": "https://www.wikidata.org/wiki/Q137010056",
+        "matchedQuery": "systems thinking",
+        "labelEn": "Systems thinking for environmental policy in Aotearoa New Zealand",
+        "descriptionEn": "",
+        "labelSi": null,
+        "labelTa": null,
+        "superclasses": []
+      },
+      {
+        "qid": "Q598451",
+        "uri": "https://www.wikidata.org/wiki/Q598451",
+        "matchedQuery": "system dynamics",
+        "labelEn": "system dynamics",
+        "descriptionEn": "study of non-linear complex systems",
+        "labelSi": null,
+        "labelTa": null,
+        "superclasses": []
+      }
+    ]
+  },
+  "lcsh": {
+    "present": true,
+    "count": 36,
+    "sample": [
+      {
+        "uri": "http://id.loc.gov/authorities/subjects/sh85129017",
+        "label": "String theory (USE String models)",
+        "matchedQuery": "String theory"
+      },
+      {
+        "uri": "http://id.loc.gov/authorities/subjects/sh85040989",
+        "label": "Pedagogy (USE Education)",
+        "matchedQuery": "Pedagogy"
+      },
+      {
+        "uri": "http://id.loc.gov/authorities/subjects/sh85041021",
+        "label": "Pedagogy (USE Education--Study and teaching)",
+        "matchedQuery": "Pedagogy"
+      },
+      {
+        "uri": "http://id.loc.gov/authorities/subjects/sh85133052",
+        "label": "Pedagogy (USE Teaching)",
+        "matchedQuery": "Pedagogy"
+      },
+      {
+        "uri": "http://id.loc.gov/authorities/subjects/sh2024002441",
+        "label": "Pedagogy, Trauma-informed (USE Trauma-informed pedagogy)",
+        "matchedQuery": "Pedagogy"
+      }
+    ]
+  },
+  "bulkArchives": {
+    "acmCcs": {
+      "present": true,
+      "bytes": 613931
+    },
+    "chebiLite": {
+      "present": true,
+      "bytes": 7867925
+    },
+    "goBasic": {
+      "present": true,
+      "bytes": 32227785
+    },
+    "envoBasic": {
+      "present": true,
+      "bytes": 2109689
+    },
+    "sweetZip": {
+      "present": true,
+      "bytes": 560627
+    },
+    "meshFullNt": {
+      "present": true,
+      "bytes": 2292636683
+    },
+    "lcshFullNtGz": {
+      "present": false,
+      "bytes": 0
+    },
+    "zbwJelZip": {
+      "present": true,
+      "bytes": 106933
+    },
+    "zbwStwZip": {
+      "present": true,
+      "bytes": 669695
+    },
+    "englishWordNetZip": {
+      "present": true,
+      "bytes": 9392609
+    }
+  },
+  "vaultSqlite": {
+    "present": true,
+    "bytes": 427208704,
+    "concepts": 802713,
+    "relations": 627949,
+    "sources": [
+      {
+        "sourceId": "mesh_full",
+        "name": "NLM MeSH Full RDF",
+        "strata": "stratum-2,stratum-3,stratum-4a",
+        "concepts": 357778,
+        "relations": 42114
+      },
+      {
+        "sourceId": "chebi",
+        "name": "ChEBI Lite (Chemistry)",
+        "strata": "stratum-1,stratum-2",
+        "concepts": 218940,
+        "relations": 300578
+      },
+      {
+        "sourceId": "wordnet",
+        "name": "Open English WordNet 2026",
+        "strata": "stratum-3,stratum-4a,stratum-4b,stratum-5",
+        "concepts": 107535,
+        "relations": 111252
+      },
+      {
+        "sourceId": "go",
+        "name": "Gene Ontology (go-basic)",
+        "strata": "stratum-2",
+        "concepts": 38092,
+        "relations": 57456
+      },
+      {
+        "sourceId": "glottolog",
+        "name": "Glottolog CLDF Languoids",
+        "strata": "stratum-4b,stratum-4d",
+        "concepts": 27275,
+        "relations": 26847
+      },
+      {
+        "sourceId": "sweet",
+        "name": "NASA / ESIPFed SWEET Earth Ontology",
+        "strata": "stratum-1,stratum-4e",
+        "concepts": 10873,
+        "relations": 9803
+      },
+      {
+        "sourceId": "ilc2",
+        "name": "ILC2 SKOS (Integrative Levels Classification)",
+        "strata": "stratum-0..stratum-5",
+        "concepts": 9500,
+        "relations": 9109
+      },
+      {
+        "sourceId": "stw",
+        "name": "ZBW STW Economics Thesaurus",
+        "strata": "stratum-4c,stratum-4d",
+        "concepts": 7920,
+        "relations": 43816
+      },
+      {
+        "sourceId": "msc2020",
+        "name": "MSC2020 Math SKOS",
+        "strata": "stratum-0,stratum-4c",
+        "concepts": 6603,
+        "relations": 6540
+      },
+      {
+        "sourceId": "openalex",
+        "name": "OpenAlex 4-Tier Research Taxonomy",
+        "strata": "stratum-1,stratum-2,stratum-3,stratum-4c,stratum-4e",
+        "concepts": 4798,
+        "relations": 4794
+      },
+      {
+        "sourceId": "envo",
+        "name": "ENVO Environment Ontology",
+        "strata": "stratum-2,stratum-4e",
+        "concepts": 4009,
+        "relations": 3740
+      },
+      {
+        "sourceId": "physh",
+        "name": "APS Physics Subject Headings (PhySH)",
+        "strata": "stratum-1",
+        "concepts": 3910,
+        "relations": 3425
+      },
+      {
+        "sourceId": "sumo",
+        "name": "IEEE SUMO Upper & Mid-Level",
+        "strata": "stratum-1,stratum-4b,stratum-5",
+        "concepts": 2508,
+        "relations": 3003
+      },
+      {
+        "sourceId": "acm_ccs",
+        "name": "ACM CCS 2012 SKOS",
+        "strata": "stratum-0",
+        "concepts": 2113,
+        "relations": 4200
+      },
+      {
+        "sourceId": "jel",
+        "name": "ZBW JEL Classification",
+        "strata": "stratum-4c",
+        "concepts": 997,
+        "relations": 977
+      },
+      {
+        "sourceId": "isced_f",
+        "name": "UNESCO ISCED-F 2013",
+        "strata": "stratum-4c",
+        "concepts": 220,
+        "relations": 208
+      },
+      {
+        "sourceId": "bfo",
+        "name": "BFO 2020 (ISO/IEC 21838-2)",
+        "strata": "stratum-0,stratum-5",
+        "concepts": 76,
+        "relations": 35
+      },
+      {
+        "sourceId": "wikidata_slice",
+        "name": "Wikidata Multilingual Benchmark Slice",
+        "strata": "stratum-4b,stratum-5",
+        "concepts": 65,
+        "relations": 0
+      },
+      {
+        "sourceId": "dolce_basic",
+        "name": "DOLCEbasic OWL",
+        "strata": "stratum-0,stratum-5",
+        "concepts": 56,
+        "relations": 38
+      },
+      {
+        "sourceId": "lcsh_slice",
+        "name": "LOC LCSH Targeted Slice",
+        "strata": "stratum-4b,stratum-5",
+        "concepts": 36,
+        "relations": 0
+      },
+      {
+        "sourceId": "dolce_epistemic",
+        "name": "DOLCEepistemic OWL",
+        "strata": "stratum-0,stratum-5",
+        "concepts": 28,
+        "relations": 14
+      }
+    ]
+  }
+}

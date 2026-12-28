@@ -1,0 +1,765 @@
+{
+  "name": "react-native-reanimated",
+  "aliases": [],
+  "gap": {
+    "kind": "minor-chain",
+    "from": "4.0.0",
+    "to": "4.8.1",
+    "diff": "minor"
+  },
+  "links": {
+    "npm": "https://www.npmjs.com/package/react-native-reanimated",
+    "github": "https://github.com/software-mansion/react-native-reanimated",
+    "releases": "https://github.com/software-mansion/react-native-reanimated/releases",
+    "changelog": "https://github.com/software-mansion/react-native-reanimated/releases",
+    "docs": "https://docs.swmansion.com/react-native-reanimated/docs/",
+    "x": "https://x.com/search?q=%22react-native-reanimated%22%20(4.8.1%20OR%20release%20OR%20breaking%20OR%20changelog)&f=live",
+    "compare": "https://github.com/software-mansion/react-native-reanimated/compare/v4.0.0...v4.8.1"
+  },
+  "tiers": {
+    "tier1_local": {
+      "ontology": {
+        "role": "animation",
+        "governance": "sacred_inviolable",
+        "cohort": {
+          "id": "SACRED_NATIVE",
+          "name": "Sacred Native Architecture (AGENTS.md Section 2)",
+          "guidance": "Inviolable native pins for React Native New Architecture (Fabric/JSI/Nitro; live pin in package.json). Upgrades forbidden without human sign-off."
+        },
+        "stackLayer": "L3-UI-PRIMITIVES",
+        "waiver": null,
+        "runtimes": [
+          "mobile_native"
+        ]
+      },
+      "terrain": {
+        "stackLayer": "L3-UI-PRIMITIVES",
+        "status": null,
+        "summary": null
+      },
+      "rnEvalHint": "node C:\\projects\\rn-terrain\\packages\\rn-terrain\\bin\\rn-terrain.js jump react-native-reanimated 4.0.0 4.8.1 --project C:\\x"
+    },
+    "tier2_releases": {
+      "fetched": true,
+      "reason": "ok",
+      "matchedCount": 37,
+      "totalBulletsParsed": 1372,
+      "tags": [
+        {
+          "tag": "4.8.1",
+          "date": "2026-12-04T10:53:48Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.8.1"
+        },
+        {
+          "tag": "4.8.0",
+          "date": "2026-11-19T16:38:53Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.8.0"
+        },
+        {
+          "tag": "4.7.2",
+          "date": "2026-11-17T14:50:24Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.7.2"
+        },
+        {
+          "tag": "4.7.1",
+          "date": "2026-10-02T14:00:22Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.7.1"
+        },
+        {
+          "tag": "4.7.0",
+          "date": "2026-09-18T14:41:46Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.7.0"
+        },
+        {
+          "tag": "4.5.5",
+          "date": "2026-08-27T10:03:00Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.5.5"
+        },
+        {
+          "tag": "4.5.4",
+          "date": "2026-08-26T09:09:49Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.5.4"
+        },
+        {
+          "tag": "4.6.0",
+          "date": "2026-08-21T14:13:48Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.6.0"
+        },
+        {
+          "tag": "4.3.4",
+          "date": "2026-08-10T08:30:15Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.3.4"
+        },
+        {
+          "tag": "4.4.3",
+          "date": "2026-07-23T14:50:39Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.4.3"
+        },
+        {
+          "tag": "4.3.3",
+          "date": "2026-07-23T14:55:59Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.3.3"
+        },
+        {
+          "tag": "4.5.3",
+          "date": "2026-07-22T14:38:17Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.5.3"
+        },
+        {
+          "tag": "4.5.2",
+          "date": "2026-07-16T09:14:16Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.5.2"
+        },
+        {
+          "tag": "4.3.2",
+          "date": "2026-07-04T07:55:28Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.3.2"
+        },
+        {
+          "tag": "4.5.1",
+          "date": "2026-07-02T18:20:59Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.5.1"
+        },
+        {
+          "tag": "4.4.2",
+          "date": "2026-07-03T06:07:05Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.4.2"
+        },
+        {
+          "tag": "4.5.0",
+          "date": "2026-06-23T14:29:08Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.5.0"
+        },
+        {
+          "tag": "4.4.1",
+          "date": "2026-06-04T10:06:00Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.4.1"
+        },
+        {
+          "tag": "4.4.0",
+          "date": "2026-05-26T09:54:32Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.4.0"
+        },
+        {
+          "tag": "4.3.1",
+          "date": "2026-05-07T15:44:36Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.3.1"
+        },
+        {
+          "tag": "4.3.0",
+          "date": "2026-03-25T16:59:37Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.3.0"
+        },
+        {
+          "tag": "4.2.3",
+          "date": "2026-03-20T13:24:25Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.2.3"
+        },
+        {
+          "tag": "4.1.7",
+          "date": "2026-03-20T15:20:54Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.1.7"
+        },
+        {
+          "tag": "4.3.0-rc.0",
+          "date": "2026-03-13T13:41:27Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.3.0-rc.0"
+        },
+        {
+          "tag": "4.2.2",
+          "date": "2026-02-17T23:33:40Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.2.2"
+        },
+        {
+          "tag": "4.2.1",
+          "date": "2025-12-18T16:24:47Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.2.1"
+        },
+        {
+          "tag": "4.2.0",
+          "date": "2025-12-04T16:49:53Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.2.0"
+        },
+        {
+          "tag": "4.1.6",
+          "date": "2025-12-04T17:03:54Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.1.6"
+        },
+        {
+          "tag": "4.1.5",
+          "date": "2025-11-10T20:01:10Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.1.5"
+        },
+        {
+          "tag": "4.1.4",
+          "date": "2025-11-10T15:24:09Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.1.4"
+        },
+        {
+          "tag": "4.1.3",
+          "date": "2025-10-09T14:21:47Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.1.3"
+        },
+        {
+          "tag": "4.1.2",
+          "date": "2025-09-24T17:43:47Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.1.2"
+        },
+        {
+          "tag": "4.1.1",
+          "date": "2025-09-24T11:30:30Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.1.1"
+        },
+        {
+          "tag": "4.1.0",
+          "date": "2025-08-29T15:09:39Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.1.0"
+        },
+        {
+          "tag": "4.0.3",
+          "date": "2025-08-27T13:40:13Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.0.3"
+        },
+        {
+          "tag": "4.0.2",
+          "date": "2025-08-08T17:06:29Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.0.2"
+        },
+        {
+          "tag": "4.0.1",
+          "date": "2025-07-28T14:04:04Z",
+          "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.0.1"
+        }
+      ],
+      "compressed": {
+        "breaking": [
+          "[4.7.0] The new layout animations engine is the default. See above.",
+          "[4.7.0] Mutables always use Synchronizable state. The `USE_SYNCHRONIZABLE_FOR_MUTABLES` feature flag is gone.",
+          "[4.7.0] `AnimatedRefOnUI` is now a Shareable that you read with `.value`, not a function that you call. `AnimatedRefOnJS` is now `AnimatedRefOnRN`. `measure` on an unmounted ref now returns `null` and shows a warning.",
+          "[4.7.0] feat(Reanimated): always use Synchronizable for mutables by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/10298",
+          "[4.7.0] refactor(Reanimated): back `AnimatedRef` with a Shareable instead of a handle by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/10413",
+          "[4.7.0] feat: use Synchronizable Fixed for mutables by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/10393",
+          "[4.7.0] fix: prevent sticky headers from freezing animated styles by @ngocdevv in https://github.com/software-mansion/react-native-reanimated/pull/10389",
+          "[4.7.0] fix: look up named colors as own properties by @dennytosp in https://github.com/software-mansion/react-native-reanimated/pull/10387",
+          "[4.7.0] fix(CSS): tolerate leading whitespace in a transform string by @dennytosp in https://github.com/software-mansion/react-native-reanimated/pull/10388",
+          "[4.7.0] fix(CSS): clamp linear() input progress at both ends of the point list by @dennytosp in https://github.com/software-mansion/react-native-reanimated/pull/10380",
+          "[4.7.0] fix(CSS): parse fractional millisecond time values by @dennytosp in https://github.com/software-mansion/react-native-reanimated/pull/10381",
+          "[4.7.0] fix: treat an empty animationName array as no animation by @MatiPl01 in https://github.com/software-mansion/react-native-reanimated/pull/10432",
+          "[4.7.0] fix: enable JavaScript fallback on Windows by @hsjoberg in https://github.com/software-mansion/react-native-reanimated/pull/10117",
+          "[4.7.0] fix(animation): reset IN_STYLE_UPDATER even when a style updater throws by @alexey-khatskelevich in https://github.com/software-mansion/react-native-reanimated/pull/10445",
+          "[4.7.0] fix: restore Jest support in consumer projects by @huextrat in https://github.com/software-mansion/react-native-reanimated/pull/10377",
+          "[4.7.0] fix: crash when obtaining props of an unmounted view in runtime tests by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/10443",
+          "[4.7.0] feat(rnre+worklets): add support for SPM by @kacperzolkiewski in https://github.com/software-mansion/react-native-reanimated/pull/10472",
+          "[4.7.0] fix(metro): use the public MetroConfig type export by @sneakykiwi in https://github.com/software-mansion/react-native-reanimated/pull/10454",
+          "[4.7.0] fix(CSS): leave the second component at zero for single-argument translate and skew by @dennytosp in https://github.com/software-mansion/react-native-reanimated/pull/10385",
+          "[4.7.0] fix(CSS): accept the kebab-case filter function names by @dennytosp in https://github.com/software-mansion/react-native-reanimated/pull/10383",
+          "[4.7.0] fix(CSS): repeat a short animation-delay list on web by @dennytosp in https://github.com/software-mansion/react-native-reanimated/pull/10442",
+          "[4.7.0] feat(reanimated): add custom callback to logger by @douglowder in https://github.com/software-mansion/react-native-reanimated/pull/10482",
+          "[4.7.0] fix(iOS): report an error on a failed reload instead of installing a dummy proxy by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/10508",
+          "[4.7.0] fix(Reanimated): trim padded string values in the props builder by @MatiPl01 in https://github.com/software-mansion/react-native-reanimated/pull/10422",
+          "[4.7.0] fix(CSS): restore styles after cancelling animation by @MatiPl01 in https://github.com/software-mansion/react-native-reanimated/pull/10528",
+          "[4.7.0] chore(rnre): Warn once per hook caller for native dependencies by @tshmieldev in https://github.com/software-mansion/react-native-reanimated/pull/10562",
+          "[4.7.0] fix: drop zIndex from the synchronous props by @pawicao in https://github.com/software-mansion/react-native-reanimated/pull/10602",
+          "[4.7.0] fix: release the shadow tree of a stopped surface by @MatiPl01 in https://github.com/software-mansion/react-native-reanimated/pull/10579",
+          "[4.7.0] fix(Reanimated): stop passing forwardedRef and nativeID to wrapped components on web by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/10605",
+          "[4.7.0] fix: cancel a CSS transition removed from transitionProperty while it runs to or from undefined by @MatiPl01 in https://github.com/software-mansion/react-native-reanimated/pull/10613",
+          "[4.2.0] fix(Reanimated): useAnimatedRef breaking on SectionList by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/8301",
+          "[4.1.4] useAnimatedRef breaking on SectionList (#8301) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/8478"
+        ],
+        "deprecations": [
+          "[4.8.0] Configure the Android library with `LibraryExtension` instead of the deprecated `android {}` Gradle DSL. ([#10865](https://github.com/software-mansion/react-native-reanimated/pull/10865) by [@tjzel](https://github.com/tjzel))",
+          "[4.8.0] Replace deprecated React Native, Android and iOS APIs in native code. ([#10865](https://github.com/software-mansion/react-native-reanimated/pull/10865) by [@tjzel](https://github.com/tjzel))",
+          "[4.8.0] Remove the unused `ReanimatedPackage.getReactInstanceManager` method on Android, which depended on the deprecated `ReactInstanceManager`. ([#10865](https://github.com/software-mansion/react-native-reanimated/pull/10865) by [@tjzel](https://github.com/tjzel))",
+          "[4.8.0] Fail the example app build on use of deprecated APIs in native code. ([#10864](https://github.com/software-mansion/react-native-reanimated/pull/10864) by [@tjzel](https://github.com/tjzel))",
+          "[4.5.0] fix(createAnimatedComponent): avoid false no-deprecated on bare reference by @patrickmichalik in https://github.com/software-mansion/react-native-reanimated/pull/9663",
+          "[4.5.0] docs(Reanimated): fix deprecated babel plugin names and an escaped link by @patrickwehbe in https://github.com/software-mansion/react-native-reanimated/pull/9714",
+          "[4.3.0] Remove deprecated `react-test-renderer` type from published declarations by @YevheniiKotyrlo in https://github.com/software-mansion/react-native-reanimated/pull/9055",
+          "[4.3.0-rc.0] Chore: Remove deprecated examples by @wisniewskij in https://github.com/software-mansion/react-native-reanimated/pull/9060",
+          "[4.2.0] chore: deprecate `useAnimatedKeyboard` by @kirillzyusko in https://github.com/software-mansion/react-native-reanimated/pull/8626",
+          "[4.1.0] chore: Remove deprecated types from library and examples by @MatiPl01 in https://github.com/software-mansion/react-native-reanimated/pull/7910",
+          "[4.1.0] Update deprecation and return value messages for `isReanimated3` and `isConfigured` by @tomekzaw in https://github.com/software-mansion/react-native-reanimated/pull/7987",
+          "[4.1.0] feat: remove internal deprecated functions by @skusnierz in https://github.com/software-mansion/react-native-reanimated/pull/8017",
+          "[4.1.0] chore: Replace deprecated code by non-deprecated equivalents by @MatiPl01 in https://github.com/software-mansion/react-native-reanimated/pull/8061",
+          "[4.1.0] Deprecate old spring layout animations modifiers by @piaskowyk in https://github.com/software-mansion/react-native-reanimated/pull/8154",
+          "[4.1.0] [ReJest] Update deprecated imports by @piaskowyk in https://github.com/software-mansion/react-native-reanimated/pull/8112"
+        ],
+        "features": [
+          "[4.8.1] stop reading React's shadow node wrapper on the UI thread by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11464 (cherry-pick https://github.com/software-mansion/react-native-reanimated/pull/11743)",
+          "[4.8.1] read Android codegen headers from the library's Gradle build directory by @nihar777 in https://github.com/software-mansion/react-native-reanimated/pull/11526 (cherry-pick https://github.com/software-mansion/react-native-reanimated/pull/11744)",
+          "[4.8.1] build with USE_ANIMATION_BACKEND on Android by @pawicao in https://github.com/software-mansion/react-native-reanimated/pull/11555 (cherry-pick https://github.com/software-mansion/react-native-reanimated/pull/11745)",
+          "[4.8.1] add missing files to `sideEffects` by @retyui in https://github.com/software-mansion/react-native-reanimated/pull/11172 (cherry-pick https://github.com/software-mansion/react-native-reanimated/pull/11746)",
+          "[4.8.1] keep event registrations for each prop across handler updates by @pawicao in https://github.com/software-mansion/react-native-reanimated/pull/11215 (cherry-pick https://github.com/software-mansion/react-native-reanimated/pull/11747)",
+          "[4.8.1] register a worklet handler that replaces a plain callback by @pawicao in https://github.com/software-mansion/react-native-reanimated/pull/11579 (cherry-pick https://github.com/software-mansion/react-native-reanimated/pull/11748)",
+          "[4.8.1] track scrollViewOffset with any ref or no ref by @YevheniiKotyrlo and @pawicao in https://github.com/software-mansion/react-native-reanimated/pull/10867 (cherry-pick https://github.com/software-mansion/react-native-reanimated/pull/11749)",
+          "[4.8.1] follow scrollViewOffset added or removed after mount by @pawicao and @YevheniiKotyrlo in https://github.com/software-mansion/react-native-reanimated/pull/11722 (cherry-pick https://github.com/software-mansion/react-native-reanimated/pull/11750)",
+          "[4.8.1] do the layout work of an event before the next draw, not inside the event by @pawicao in https://github.com/software-mansion/react-native-reanimated/pull/11314 (cherry-pick https://github.com/software-mansion/react-native-reanimated/pull/11751)",
+          "[4.8.0] **New transition APIs:** `SharedTransition.fadeContent()` fades the content of the moving view out and the content of the target in. `SharedTransition.custom()`, `.progressAnimation()` and `.defaultTransitionType()` from Reanimated 3 are back.",
+          "[4.8.0] Support Android shared element transitions between two views in the same React Native Modal. ([#11260](https://github.com/software-mansion/react-native-reanimated/pull/11260) by [@pawicao](https://github.com/pawicao))",
+          "[4.8.0] Add `fadeOut.end` and `fadeIn.duration` options to `SharedTransition.fadeContent()`. ([#11044](https://github.com/software-mansion/react-native-reanimated/pull/11044) by [@pawicao](https://github.com/pawicao))",
+          "[4.8.0] Play the `entering` animation of a fading direct child of the target view when a `SharedTransition.fadeContent()` transition lands. ([#11035](https://github.com/software-mansion/react-native-reanimated/pull/11035) by [@pawicao](https://github.com/pawicao))",
+          "[4.8.0] Add support for animating `borderCurve`, `writingDirection`, `verticalAlign` and `objectFit` styles. ([#10904](https://github.com/software-mansion/react-native-reanimated/pull/10904) by [@tshmieldev](https://github.com/tshmieldev))",
+          "[4.7.2] cherry-pick(4.7-stable): bump the patch of a released version for nightly versions (#10937) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/10938",
+          "[4.7.2] cherry-pick(4.7-stable): match the package directory in the Jest resolver (#10821) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/10932",
+          "[4.7.2] fix(Worklets): resolve the Babel plugin tests against the workspace on 4.7-stable by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11210",
+          "[4.7.2] cherry-pick(4.7-stable): apply a layout change that arrives before an entering animation starts (#10808) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11185",
+          "[4.7.2] cherry-pick(4.7-stable): keep an entering view visible on Android when its only frame is dropped (#10811) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11186",
+          "[4.7.2] cherry-pick(4.7-stable): show an entering view that only transforms when Android diffs props (#10812) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11187",
+          "[4.7.2] cherry-pick(4.7-stable): don't update a view on Android in the pull before it is removed (#10794) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11188",
+          "[4.7.2] cherry-pick(4.7-stable): read mounted view props in ReJest (#10739) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11189",
+          "[4.7.2] cherry-pick(4.7-stable): assert that views leave the native view hierarchy in the flattening tests (#10683) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11190",
+          "[4.7.2] cherry-pick(4.7-stable): keep the mounted view when React re-creates a view whose removal is withheld (#10795) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11191",
+          "[4.7.2] cherry-pick(4.7-stable): mount layout animation frames on Android after the React commit they follow (#10817) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11192",
+          "[4.7.2] cherry-pick(4.7-stable): don't crash when a view hidden under LayoutAnimation is shown again (#10916) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11193",
+          "[4.7.2] cherry-pick(4.7-stable): don't reuse an index cursor after the parent's children change (#11025) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11194",
+          "[4.7.2] cherry-pick(4.7-stable): avoid importing AppKit on Mac Catalyst (#10907) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11195",
+          "[4.7.2] cherry-pick(4.7-stable): upgrade the apps to React Native 0.88.0-rc.2 and adopt the scene lifecycle (#10650) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11196",
+          "[4.7.2] cherry-pick(4.7-stable): upgrade React Native to 0.88.0-rc.3 (#10738) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11197",
+          "[4.7.2] cherry-pick(4.7-stable): words disappearing after font animations (#10729) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11199",
+          "[4.7.2] cherry-pick(4.7-stable): cover a late sync of settled props with a runtime test (#10814) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11200",
+          "[4.7.2] cherry-pick(4.7-stable): add react-freeze runtime tests (#10753) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11201",
+          "[4.7.2] cherry-pick(4.7-stable): keep settled props in the registry until React commits them (#10874) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11202",
+          "[4.7.2] cherry-pick(4.7-stable): drop animated props updates that arrive after a view unmounts (#10958) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11203",
+          "[4.7.2] cherry-pick(4.7-stable): track the origin of settled props natively (#10736) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11204",
+          "[4.7.2] cherry-pick(4.7-stable): convert settled boxShadow and backgroundImage back by the origin of the last write (#10819) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11205",
+          "[4.7.2] release(Reanimated): 4.7.2 by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11356",
+          "[4.7.0] feat(Reanimated): make light-tree based layout animations proxy default by @pawicao in https://github.com/software-mansion/react-native-reanimated/pull/10423",
+          "[4.7.0] fix(Reanimated): carry registry values in Reanimated commits by @pawicao in https://github.com/software-mansion/react-native-reanimated/pull/10416"
+        ],
+        "fixesAndSecurity": [
+          "[4.8.0] **Transitions with navigation:** Transitions follow their target through native stacks, modals, sheets, back gestures, tabs and scrolled lists. Android supports transitions between two views in the same React Native `Modal`.",
+          "[4.8.0] **Animated text:** `Animated.Text` accepts shared values as children, also mixed with static text: `<Animated.Text>{sv}%</Animated.Text>`.",
+          "[4.8.0] **Styles and CSS:** CSS animations and transitions animate `backgroundImage` gradients. `borderCurve`, `writingDirection`, `verticalAlign` and `objectFit` are now animatable. An invalid style value logs a warning in development instead of throwing.",
+          "[4.8.0] **Performance:** Mappers run only when there is work, so an app with no running animations can go idle. Animations copy fewer props per frame, and layout animations cost less per commit.",
+          "[4.8.0] **Layout animations stability:** Fixes for crashes and invisible `entering` views on Android, also under the mounting coordinator pull model.",
+          "[4.8.0] **Jest mocks:** The mocks of `useSharedValue`, `useDerivedValue`, `makeMutable` and the scroll offset hooks now behave like the real hooks.",
+          "[4.8.0] **Compatibility:** Reanimated 4.8 supports React Native 0.87–0.89 (0.86 is no longer supported) and pairs with Worklets 0.14.x.",
+          "[4.8.0] Run the dirty mappers that follow a throwing mapper in the next frame instead of on the next input change. ([#11423](https://github.com/software-mansion/react-native-reanimated/pull/11423) by [@tjzel](https://github.com/tjzel))",
+          "[4.8.0] Stop the settled-props polling when no registered view has updates left to sync or evict. ([#11413](https://github.com/software-mansion/react-native-reanimated/pull/11413) by [@tjzel](https://github.com/tjzel))",
+          "[4.8.0] Fix the landing position of a shared element transition when a parent transform combines with a 3D transform. ([#11389](https://github.com/software-mansion/react-native-reanimated/pull/11389) by [@pawicao](https://github.com/pawicao))",
+          "[4.8.0] Fix a shared element transition on iOS that jumped when it ended while a native stack or a modal still moved its screen. ([#11382](https://github.com/software-mansion/react-native-reanimated/pull/11382) by [@pawicao](https://github.com/pawicao))",
+          "[4.8.0] Run mappers only when a mapper starts, an input changes or a props flush is queued, so the app can go idle when nothing animates. ([#11372](https://github.com/software-mansion/react-native-reanimated/pull/11372) by [@tjzel](https://github.com/tjzel))",
+          "[4.8.0] Resolve web styles through the public react-native-web `StyleSheet` export, so web works with react-native-web 0.21 and 0.22. ([#11370](https://github.com/software-mansion/react-native-reanimated/pull/11370) by [@zoontek](https://github.com/zoontek))",
+          "[4.8.0] Release the iOS keyboard observer and its display link when the Reanimated module is invalidated on reload. ([#11367](https://github.com/software-mansion/react-native-reanimated/pull/11367) by [@pawicao](https://github.com/pawicao))",
+          "[4.8.0] Write only the views updated since the last flush when an event arrives during an Android draw pass, instead of every animating view. ([#11325](https://github.com/software-mansion/react-native-reanimated/pull/11325) by [@tomekzaw](https://github.com/tomekzaw))",
+          "[4.8.0] Stop a moving shared view on Android from taking touches and accessibility focus during its transition, as on iOS. ([#11304](https://github.com/software-mansion/react-native-reanimated/pull/11304) by [@pawicao](https://github.com/pawicao))",
+          "[4.8.0] A shared view uses the default transition again when its `sharedTransitionStyle` prop is removed. ([#11281](https://github.com/software-mansion/react-native-reanimated/pull/11281) by [@pawicao](https://github.com/pawicao))",
+          "[4.8.0] Reduce the cost of commits that add or remove views on a screen with shared element transitions, and of commits during a transition. ([#11277](https://github.com/software-mansion/react-native-reanimated/pull/11277) by [@pawicao](https://github.com/pawicao))",
+          "[4.8.0] Keep the animation and the callback of the source when a commit moves the target of a running shared element transition. ([#11275](https://github.com/software-mansion/react-native-reanimated/pull/11275) by [@pawicao](https://github.com/pawicao))",
+          "[4.8.0] Render the children of `SharedTransitionBoundary` on web instead of throwing an error. ([#11270](https://github.com/software-mansion/react-native-reanimated/pull/11270) by [@pawicao](https://github.com/pawicao))",
+          "[4.8.0] Start shared transitions for views inside `LayoutAnimationConfig skipEntering` and for views with their own `nativeID`. ([#11269](https://github.com/software-mansion/react-native-reanimated/pull/11269) by [@pawicao](https://github.com/pawicao))",
+          "[4.8.0] Refresh shared transition registration when ReducedMotionConfig changes the mode. ([#11258](https://github.com/software-mansion/react-native-reanimated/pull/11258) by [@pawicao](https://github.com/pawicao))",
+          "[4.8.0] Fix iOS shared element transitions to a new native screen that first moved toward the wrong position. ([#11256](https://github.com/software-mansion/react-native-reanimated/pull/11256) by [@pawicao](https://github.com/pawicao))",
+          "[4.8.0] Fix a shared element transition target with its own entering animation fading in again after the transition. ([#11247](https://github.com/software-mansion/react-native-reanimated/pull/11247) by [@bartlomiejbloniarz](https://github.com/bartlomiejbloniarz))",
+          "[4.8.0] Fix the start and the end of a shared element transition of a view in a scrolled inverted list. ([#11246](https://github.com/software-mansion/react-native-reanimated/pull/11246) by [@bartlomiejbloniarz](https://github.com/bartlomiejbloniarz))",
+          "[4.8.0] Accept a boolean in the `overshootClamping` modifier of layout animation builders, as documented. ([#11243](https://github.com/software-mansion/react-native-reanimated/pull/11243) by [@bartlomiejbloniarz](https://github.com/bartlomiejbloniarz))",
+          "[4.8.0] Fix janky scrolling and UI-thread animations on screens with many views that have a `sharedTransitionTag`. ([#11241](https://github.com/software-mansion/react-native-reanimated/pull/11241) by [@bartlomiejbloniarz](https://github.com/bartlomiejbloniarz))",
+          "[4.8.0] Skip Android shared transitions into extra layout roots and keep refused target views visible. ([#11230](https://github.com/software-mansion/react-native-reanimated/pull/11230) by [@pawicao](https://github.com/pawicao))",
+          "[4.8.0] Report shared element transition callbacks when native back navigation commits, cancels, or stops. ([#11228](https://github.com/software-mansion/react-native-reanimated/pull/11228) by [@pawicao](https://github.com/pawicao))",
+          "[4.8.0] Skip shared element transitions when reduced motion applies to either view. ([#11227](https://github.com/software-mansion/react-native-reanimated/pull/11227) by [@pawicao](https://github.com/pawicao))",
+          "[4.8.0] Follow animated ancestor transforms during built-in shared element transitions without restarting the animation. ([#11221](https://github.com/software-mansion/react-native-reanimated/pull/11221) by [@pawicao](https://github.com/pawicao))",
+          "[4.8.0] Fixed shared element visibility after a cancelled native sheet dismissal. ([#11219](https://github.com/software-mansion/react-native-reanimated/pull/11219) by [@pawicao](https://github.com/pawicao))",
+          "[4.8.0] Include native ancestor transforms in shared transition sheet geometry. ([#11218](https://github.com/software-mansion/react-native-reanimated/pull/11218) by [@pawicao](https://github.com/pawicao))",
+          "[4.8.0] Keep the content of a shared element above a nested shared element during a shared element transition. ([#11166](https://github.com/software-mansion/react-native-reanimated/pull/11166) by [@bartlomiejbloniarz](https://github.com/bartlomiejbloniarz))",
+          "[4.8.0] Use the `damping`, `mass` and `stiffness` of a `SharedTransition` spring when it has no duration, instead of a 500 ms spring. ([#11142](https://github.com/software-mansion/react-native-reanimated/pull/11142) by [@pawicao](https://github.com/pawicao))",
+          "[4.8.0] Fix nested shared views that started one header height too low when a shared element transition back from an iOS modal began. ([#11141](https://github.com/software-mansion/react-native-reanimated/pull/11141) by [@pawicao](https://github.com/pawicao))",
+          "[4.8.0] Fix a shared element transition on Android that moved toward a point one header height below the target when the target screen was new. ([#11135](https://github.com/software-mansion/react-native-reanimated/pull/11135) by [@pawicao](https://github.com/pawicao))",
+          "[4.8.0] Fix a shared transition that kept moving over a newly pushed screen without an active `SharedTransitionBoundary`. ([#11131](https://github.com/software-mansion/react-native-reanimated/pull/11131) by [@bartlomiejbloniarz](https://github.com/bartlomiejbloniarz))",
+          "[4.8.0] Fix a shared transition that kept moving over a newly pushed screen without its shared tag. ([#11131](https://github.com/software-mansion/react-native-reanimated/pull/11131) by [@bartlomiejbloniarz](https://github.com/bartlomiejbloniarz))",
+          "[4.8.0] Fix predefined layout animations with `withInitialValues` using a 0.3 s duration on web instead of their default duration. ([#11093](https://github.com/software-mansion/react-native-reanimated/pull/11093) by [@roryabraham](https://github.com/roryabraham))"
+        ],
+        "totalBulletsParsed": 1372,
+        "examples": [],
+        "docLinks": [
+          "https://docs.swmansion.com/react-native-reanimated/docs/guides/feature-flags#use_legacy_layout_animations_proxy",
+          "https://docs.swmansion.com/react-native-reanimated/docs/guides/feature-flags#enable_shared_element_transitions",
+          "https://docs.swmansion.com/react-native-reanimated/docs/guides/feature-flags#ios_css_core_animation-and-android_css_platform_transitions",
+          "https://docs.swmansion.com/react-native-reanimated/docs/guides/compatibility",
+          "https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/contrast-color",
+          "https://docs.swmansion.com/react-native-reanimated/docs/utilities/contrastColor",
+          "https://docs.swmansion.com/react-native-reanimated/docs/guides/feature-flags#ios_css_core_animation"
+        ]
+      }
+    },
+    "tier3_context7": {
+      "tier": 3,
+      "role": "optional-prose-fallback",
+      "libraryIdHint": "/software-mansion/react-native-reanimated",
+      "upgradeGuideCmd": "npx ctx7@latest get-upgrade-guide /software-mansion/react-native-reanimated 4.0.0 4.8.1",
+      "diffSymbolsCmd": "npx ctx7@latest diff /software-mansion/react-native-reanimated 4.0.0 4.8.1",
+      "queryDocsParams": {
+        "libraryId": "/software-mansion/react-native-reanimated",
+        "version": "4.8.1",
+        "query": "breaking changes deprecations migration guide 4.0.0 to 4.8.1"
+      }
+    }
+  },
+  "terrain": {
+    "stackLayer": "L3-UI-PRIMITIVES",
+    "status": null,
+    "summary": null
+  },
+  "context7": {
+    "tier": 3,
+    "role": "optional-prose-fallback",
+    "libraryIdHint": "/software-mansion/react-native-reanimated",
+    "upgradeGuideCmd": "npx ctx7@latest get-upgrade-guide /software-mansion/react-native-reanimated 4.0.0 4.8.1",
+    "diffSymbolsCmd": "npx ctx7@latest diff /software-mansion/react-native-reanimated 4.0.0 4.8.1",
+    "queryDocsParams": {
+      "libraryId": "/software-mansion/react-native-reanimated",
+      "version": "4.8.1",
+      "query": "breaking changes deprecations migration guide 4.0.0 to 4.8.1"
+    }
+  },
+  "releases": {
+    "fetched": true,
+    "reason": "ok",
+    "matchedCount": 37,
+    "totalBulletsParsed": 1372,
+    "tags": [
+      {
+        "tag": "4.8.1",
+        "date": "2026-12-04T10:53:48Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.8.1"
+      },
+      {
+        "tag": "4.8.0",
+        "date": "2026-11-19T16:38:53Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.8.0"
+      },
+      {
+        "tag": "4.7.2",
+        "date": "2026-11-17T14:50:24Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.7.2"
+      },
+      {
+        "tag": "4.7.1",
+        "date": "2026-10-02T14:00:22Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.7.1"
+      },
+      {
+        "tag": "4.7.0",
+        "date": "2026-09-18T14:41:46Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.7.0"
+      },
+      {
+        "tag": "4.5.5",
+        "date": "2026-08-27T10:03:00Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.5.5"
+      },
+      {
+        "tag": "4.5.4",
+        "date": "2026-08-26T09:09:49Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.5.4"
+      },
+      {
+        "tag": "4.6.0",
+        "date": "2026-08-21T14:13:48Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.6.0"
+      },
+      {
+        "tag": "4.3.4",
+        "date": "2026-08-10T08:30:15Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.3.4"
+      },
+      {
+        "tag": "4.4.3",
+        "date": "2026-07-23T14:50:39Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.4.3"
+      },
+      {
+        "tag": "4.3.3",
+        "date": "2026-07-23T14:55:59Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.3.3"
+      },
+      {
+        "tag": "4.5.3",
+        "date": "2026-07-22T14:38:17Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.5.3"
+      },
+      {
+        "tag": "4.5.2",
+        "date": "2026-07-16T09:14:16Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.5.2"
+      },
+      {
+        "tag": "4.3.2",
+        "date": "2026-07-04T07:55:28Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.3.2"
+      },
+      {
+        "tag": "4.5.1",
+        "date": "2026-07-02T18:20:59Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.5.1"
+      },
+      {
+        "tag": "4.4.2",
+        "date": "2026-07-03T06:07:05Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.4.2"
+      },
+      {
+        "tag": "4.5.0",
+        "date": "2026-06-23T14:29:08Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.5.0"
+      },
+      {
+        "tag": "4.4.1",
+        "date": "2026-06-04T10:06:00Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.4.1"
+      },
+      {
+        "tag": "4.4.0",
+        "date": "2026-05-26T09:54:32Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.4.0"
+      },
+      {
+        "tag": "4.3.1",
+        "date": "2026-05-07T15:44:36Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.3.1"
+      },
+      {
+        "tag": "4.3.0",
+        "date": "2026-03-25T16:59:37Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.3.0"
+      },
+      {
+        "tag": "4.2.3",
+        "date": "2026-03-20T13:24:25Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.2.3"
+      },
+      {
+        "tag": "4.1.7",
+        "date": "2026-03-20T15:20:54Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.1.7"
+      },
+      {
+        "tag": "4.3.0-rc.0",
+        "date": "2026-03-13T13:41:27Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.3.0-rc.0"
+      },
+      {
+        "tag": "4.2.2",
+        "date": "2026-02-17T23:33:40Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.2.2"
+      },
+      {
+        "tag": "4.2.1",
+        "date": "2025-12-18T16:24:47Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.2.1"
+      },
+      {
+        "tag": "4.2.0",
+        "date": "2025-12-04T16:49:53Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.2.0"
+      },
+      {
+        "tag": "4.1.6",
+        "date": "2025-12-04T17:03:54Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.1.6"
+      },
+      {
+        "tag": "4.1.5",
+        "date": "2025-11-10T20:01:10Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.1.5"
+      },
+      {
+        "tag": "4.1.4",
+        "date": "2025-11-10T15:24:09Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.1.4"
+      },
+      {
+        "tag": "4.1.3",
+        "date": "2025-10-09T14:21:47Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.1.3"
+      },
+      {
+        "tag": "4.1.2",
+        "date": "2025-09-24T17:43:47Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.1.2"
+      },
+      {
+        "tag": "4.1.1",
+        "date": "2025-09-24T11:30:30Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.1.1"
+      },
+      {
+        "tag": "4.1.0",
+        "date": "2025-08-29T15:09:39Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.1.0"
+      },
+      {
+        "tag": "4.0.3",
+        "date": "2025-08-27T13:40:13Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.0.3"
+      },
+      {
+        "tag": "4.0.2",
+        "date": "2025-08-08T17:06:29Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.0.2"
+      },
+      {
+        "tag": "4.0.1",
+        "date": "2025-07-28T14:04:04Z",
+        "url": "https://github.com/software-mansion/react-native-reanimated/releases/tag/4.0.1"
+      }
+    ],
+    "compressed": {
+      "breaking": [
+        "[4.7.0] The new layout animations engine is the default. See above.",
+        "[4.7.0] Mutables always use Synchronizable state. The `USE_SYNCHRONIZABLE_FOR_MUTABLES` feature flag is gone.",
+        "[4.7.0] `AnimatedRefOnUI` is now a Shareable that you read with `.value`, not a function that you call. `AnimatedRefOnJS` is now `AnimatedRefOnRN`. `measure` on an unmounted ref now returns `null` and shows a warning.",
+        "[4.7.0] feat(Reanimated): always use Synchronizable for mutables by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/10298",
+        "[4.7.0] refactor(Reanimated): back `AnimatedRef` with a Shareable instead of a handle by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/10413",
+        "[4.7.0] feat: use Synchronizable Fixed for mutables by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/10393",
+        "[4.7.0] fix: prevent sticky headers from freezing animated styles by @ngocdevv in https://github.com/software-mansion/react-native-reanimated/pull/10389",
+        "[4.7.0] fix: look up named colors as own properties by @dennytosp in https://github.com/software-mansion/react-native-reanimated/pull/10387",
+        "[4.7.0] fix(CSS): tolerate leading whitespace in a transform string by @dennytosp in https://github.com/software-mansion/react-native-reanimated/pull/10388",
+        "[4.7.0] fix(CSS): clamp linear() input progress at both ends of the point list by @dennytosp in https://github.com/software-mansion/react-native-reanimated/pull/10380",
+        "[4.7.0] fix(CSS): parse fractional millisecond time values by @dennytosp in https://github.com/software-mansion/react-native-reanimated/pull/10381",
+        "[4.7.0] fix: treat an empty animationName array as no animation by @MatiPl01 in https://github.com/software-mansion/react-native-reanimated/pull/10432",
+        "[4.7.0] fix: enable JavaScript fallback on Windows by @hsjoberg in https://github.com/software-mansion/react-native-reanimated/pull/10117",
+        "[4.7.0] fix(animation): reset IN_STYLE_UPDATER even when a style updater throws by @alexey-khatskelevich in https://github.com/software-mansion/react-native-reanimated/pull/10445",
+        "[4.7.0] fix: restore Jest support in consumer projects by @huextrat in https://github.com/software-mansion/react-native-reanimated/pull/10377",
+        "[4.7.0] fix: crash when obtaining props of an unmounted view in runtime tests by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/10443",
+        "[4.7.0] feat(rnre+worklets): add support for SPM by @kacperzolkiewski in https://github.com/software-mansion/react-native-reanimated/pull/10472",
+        "[4.7.0] fix(metro): use the public MetroConfig type export by @sneakykiwi in https://github.com/software-mansion/react-native-reanimated/pull/10454",
+        "[4.7.0] fix(CSS): leave the second component at zero for single-argument translate and skew by @dennytosp in https://github.com/software-mansion/react-native-reanimated/pull/10385",
+        "[4.7.0] fix(CSS): accept the kebab-case filter function names by @dennytosp in https://github.com/software-mansion/react-native-reanimated/pull/10383",
+        "[4.7.0] fix(CSS): repeat a short animation-delay list on web by @dennytosp in https://github.com/software-mansion/react-native-reanimated/pull/10442",
+        "[4.7.0] feat(reanimated): add custom callback to logger by @douglowder in https://github.com/software-mansion/react-native-reanimated/pull/10482",
+        "[4.7.0] fix(iOS): report an error on a failed reload instead of installing a dummy proxy by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/10508",
+        "[4.7.0] fix(Reanimated): trim padded string values in the props builder by @MatiPl01 in https://github.com/software-mansion/react-native-reanimated/pull/10422",
+        "[4.7.0] fix(CSS): restore styles after cancelling animation by @MatiPl01 in https://github.com/software-mansion/react-native-reanimated/pull/10528",
+        "[4.7.0] chore(rnre): Warn once per hook caller for native dependencies by @tshmieldev in https://github.com/software-mansion/react-native-reanimated/pull/10562",
+        "[4.7.0] fix: drop zIndex from the synchronous props by @pawicao in https://github.com/software-mansion/react-native-reanimated/pull/10602",
+        "[4.7.0] fix: release the shadow tree of a stopped surface by @MatiPl01 in https://github.com/software-mansion/react-native-reanimated/pull/10579",
+        "[4.7.0] fix(Reanimated): stop passing forwardedRef and nativeID to wrapped components on web by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/10605",
+        "[4.7.0] fix: cancel a CSS transition removed from transitionProperty while it runs to or from undefined by @MatiPl01 in https://github.com/software-mansion/react-native-reanimated/pull/10613",
+        "[4.2.0] fix(Reanimated): useAnimatedRef breaking on SectionList by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/8301",
+        "[4.1.4] useAnimatedRef breaking on SectionList (#8301) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/8478"
+      ],
+      "deprecations": [
+        "[4.8.0] Configure the Android library with `LibraryExtension` instead of the deprecated `android {}` Gradle DSL. ([#10865](https://github.com/software-mansion/react-native-reanimated/pull/10865) by [@tjzel](https://github.com/tjzel))",
+        "[4.8.0] Replace deprecated React Native, Android and iOS APIs in native code. ([#10865](https://github.com/software-mansion/react-native-reanimated/pull/10865) by [@tjzel](https://github.com/tjzel))",
+        "[4.8.0] Remove the unused `ReanimatedPackage.getReactInstanceManager` method on Android, which depended on the deprecated `ReactInstanceManager`. ([#10865](https://github.com/software-mansion/react-native-reanimated/pull/10865) by [@tjzel](https://github.com/tjzel))",
+        "[4.8.0] Fail the example app build on use of deprecated APIs in native code. ([#10864](https://github.com/software-mansion/react-native-reanimated/pull/10864) by [@tjzel](https://github.com/tjzel))",
+        "[4.5.0] fix(createAnimatedComponent): avoid false no-deprecated on bare reference by @patrickmichalik in https://github.com/software-mansion/react-native-reanimated/pull/9663",
+        "[4.5.0] docs(Reanimated): fix deprecated babel plugin names and an escaped link by @patrickwehbe in https://github.com/software-mansion/react-native-reanimated/pull/9714",
+        "[4.3.0] Remove deprecated `react-test-renderer` type from published declarations by @YevheniiKotyrlo in https://github.com/software-mansion/react-native-reanimated/pull/9055",
+        "[4.3.0-rc.0] Chore: Remove deprecated examples by @wisniewskij in https://github.com/software-mansion/react-native-reanimated/pull/9060",
+        "[4.2.0] chore: deprecate `useAnimatedKeyboard` by @kirillzyusko in https://github.com/software-mansion/react-native-reanimated/pull/8626",
+        "[4.1.0] chore: Remove deprecated types from library and examples by @MatiPl01 in https://github.com/software-mansion/react-native-reanimated/pull/7910",
+        "[4.1.0] Update deprecation and return value messages for `isReanimated3` and `isConfigured` by @tomekzaw in https://github.com/software-mansion/react-native-reanimated/pull/7987",
+        "[4.1.0] feat: remove internal deprecated functions by @skusnierz in https://github.com/software-mansion/react-native-reanimated/pull/8017",
+        "[4.1.0] chore: Replace deprecated code by non-deprecated equivalents by @MatiPl01 in https://github.com/software-mansion/react-native-reanimated/pull/8061",
+        "[4.1.0] Deprecate old spring layout animations modifiers by @piaskowyk in https://github.com/software-mansion/react-native-reanimated/pull/8154",
+        "[4.1.0] [ReJest] Update deprecated imports by @piaskowyk in https://github.com/software-mansion/react-native-reanimated/pull/8112"
+      ],
+      "features": [
+        "[4.8.1] stop reading React's shadow node wrapper on the UI thread by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11464 (cherry-pick https://github.com/software-mansion/react-native-reanimated/pull/11743)",
+        "[4.8.1] read Android codegen headers from the library's Gradle build directory by @nihar777 in https://github.com/software-mansion/react-native-reanimated/pull/11526 (cherry-pick https://github.com/software-mansion/react-native-reanimated/pull/11744)",
+        "[4.8.1] build with USE_ANIMATION_BACKEND on Android by @pawicao in https://github.com/software-mansion/react-native-reanimated/pull/11555 (cherry-pick https://github.com/software-mansion/react-native-reanimated/pull/11745)",
+        "[4.8.1] add missing files to `sideEffects` by @retyui in https://github.com/software-mansion/react-native-reanimated/pull/11172 (cherry-pick https://github.com/software-mansion/react-native-reanimated/pull/11746)",
+        "[4.8.1] keep event registrations for each prop across handler updates by @pawicao in https://github.com/software-mansion/react-native-reanimated/pull/11215 (cherry-pick https://github.com/software-mansion/react-native-reanimated/pull/11747)",
+        "[4.8.1] register a worklet handler that replaces a plain callback by @pawicao in https://github.com/software-mansion/react-native-reanimated/pull/11579 (cherry-pick https://github.com/software-mansion/react-native-reanimated/pull/11748)",
+        "[4.8.1] track scrollViewOffset with any ref or no ref by @YevheniiKotyrlo and @pawicao in https://github.com/software-mansion/react-native-reanimated/pull/10867 (cherry-pick https://github.com/software-mansion/react-native-reanimated/pull/11749)",
+        "[4.8.1] follow scrollViewOffset added or removed after mount by @pawicao and @YevheniiKotyrlo in https://github.com/software-mansion/react-native-reanimated/pull/11722 (cherry-pick https://github.com/software-mansion/react-native-reanimated/pull/11750)",
+        "[4.8.1] do the layout work of an event before the next draw, not inside the event by @pawicao in https://github.com/software-mansion/react-native-reanimated/pull/11314 (cherry-pick https://github.com/software-mansion/react-native-reanimated/pull/11751)",
+        "[4.8.0] **New transition APIs:** `SharedTransition.fadeContent()` fades the content of the moving view out and the content of the target in. `SharedTransition.custom()`, `.progressAnimation()` and `.defaultTransitionType()` from Reanimated 3 are back.",
+        "[4.8.0] Support Android shared element transitions between two views in the same React Native Modal. ([#11260](https://github.com/software-mansion/react-native-reanimated/pull/11260) by [@pawicao](https://github.com/pawicao))",
+        "[4.8.0] Add `fadeOut.end` and `fadeIn.duration` options to `SharedTransition.fadeContent()`. ([#11044](https://github.com/software-mansion/react-native-reanimated/pull/11044) by [@pawicao](https://github.com/pawicao))",
+        "[4.8.0] Play the `entering` animation of a fading direct child of the target view when a `SharedTransition.fadeContent()` transition lands. ([#11035](https://github.com/software-mansion/react-native-reanimated/pull/11035) by [@pawicao](https://github.com/pawicao))",
+        "[4.8.0] Add support for animating `borderCurve`, `writingDirection`, `verticalAlign` and `objectFit` styles. ([#10904](https://github.com/software-mansion/react-native-reanimated/pull/10904) by [@tshmieldev](https://github.com/tshmieldev))",
+        "[4.7.2] cherry-pick(4.7-stable): bump the patch of a released version for nightly versions (#10937) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/10938",
+        "[4.7.2] cherry-pick(4.7-stable): match the package directory in the Jest resolver (#10821) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/10932",
+        "[4.7.2] fix(Worklets): resolve the Babel plugin tests against the workspace on 4.7-stable by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11210",
+        "[4.7.2] cherry-pick(4.7-stable): apply a layout change that arrives before an entering animation starts (#10808) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11185",
+        "[4.7.2] cherry-pick(4.7-stable): keep an entering view visible on Android when its only frame is dropped (#10811) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11186",
+        "[4.7.2] cherry-pick(4.7-stable): show an entering view that only transforms when Android diffs props (#10812) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11187",
+        "[4.7.2] cherry-pick(4.7-stable): don't update a view on Android in the pull before it is removed (#10794) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11188",
+        "[4.7.2] cherry-pick(4.7-stable): read mounted view props in ReJest (#10739) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11189",
+        "[4.7.2] cherry-pick(4.7-stable): assert that views leave the native view hierarchy in the flattening tests (#10683) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11190",
+        "[4.7.2] cherry-pick(4.7-stable): keep the mounted view when React re-creates a view whose removal is withheld (#10795) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11191",
+        "[4.7.2] cherry-pick(4.7-stable): mount layout animation frames on Android after the React commit they follow (#10817) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11192",
+        "[4.7.2] cherry-pick(4.7-stable): don't crash when a view hidden under LayoutAnimation is shown again (#10916) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11193",
+        "[4.7.2] cherry-pick(4.7-stable): don't reuse an index cursor after the parent's children change (#11025) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11194",
+        "[4.7.2] cherry-pick(4.7-stable): avoid importing AppKit on Mac Catalyst (#10907) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11195",
+        "[4.7.2] cherry-pick(4.7-stable): upgrade the apps to React Native 0.88.0-rc.2 and adopt the scene lifecycle (#10650) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11196",
+        "[4.7.2] cherry-pick(4.7-stable): upgrade React Native to 0.88.0-rc.3 (#10738) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11197",
+        "[4.7.2] cherry-pick(4.7-stable): words disappearing after font animations (#10729) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11199",
+        "[4.7.2] cherry-pick(4.7-stable): cover a late sync of settled props with a runtime test (#10814) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11200",
+        "[4.7.2] cherry-pick(4.7-stable): add react-freeze runtime tests (#10753) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11201",
+        "[4.7.2] cherry-pick(4.7-stable): keep settled props in the registry until React commits them (#10874) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11202",
+        "[4.7.2] cherry-pick(4.7-stable): drop animated props updates that arrive after a view unmounts (#10958) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11203",
+        "[4.7.2] cherry-pick(4.7-stable): track the origin of settled props natively (#10736) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11204",
+        "[4.7.2] cherry-pick(4.7-stable): convert settled boxShadow and backgroundImage back by the origin of the last write (#10819) by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11205",
+        "[4.7.2] release(Reanimated): 4.7.2 by @tjzel in https://github.com/software-mansion/react-native-reanimated/pull/11356",
+        "[4.7.0] feat(Reanimated): make light-tree based layout animations proxy default by @pawicao in https://github.com/software-mansion/react-native-reanimated/pull/10423",
+        "[4.7.0] fix(Reanimated): carry registry values in Reanimated commits by @pawicao in https://github.com/software-mansion/react-native-reanimated/pull/10416"
+      ],
+      "fixesAndSecurity": [
+        "[4.8.0] **Transitions with navigation:** Transitions follow their target through native stacks, modals, sheets, back gestures, tabs and scrolled lists. Android supports transitions between two views in the same React Native `Modal`.",
+        "[4.8.0] **Animated text:** `Animated.Text` accepts shared values as children, also mixed with static text: `<Animated.Text>{sv}%</Animated.Text>`.",
+        "[4.8.0] **Styles and CSS:** CSS animations and transitions animate `backgroundImage` gradients. `borderCurve`, `writingDirection`, `verticalAlign` and `objectFit` are now animatable. An invalid style value logs a warning in development instead of throwing.",
+        "[4.8.0] **Performance:** Mappers run only when there is work, so an app with no running animations can go idle. Animations copy fewer props per frame, and layout animations cost less per commit.",
+        "[4.8.0] **Layout animations stability:** Fixes for crashes and invisible `entering` views on Android, also under the mounting coordinator pull model.",
+        "[4.8.0] **Jest mocks:** The mocks of `useSharedValue`, `useDerivedValue`, `makeMutable` and the scroll offset hooks now behave like the real hooks.",
+        "[4.8.0] **Compatibility:** Reanimated 4.8 supports React Native 0.87–0.89 (0.86 is no longer supported) and pairs with Worklets 0.14.x.",
+        "[4.8.0] Run the dirty mappers that follow a throwing mapper in the next frame instead of on the next input change. ([#11423](https://github.com/software-mansion/react-native-reanimated/pull/11423) by [@tjzel](https://github.com/tjzel))",
+        "[4.8.0] Stop the settled-props polling when no registered view has updates left to sync or evict. ([#11413](https://github.com/software-mansion/react-native-reanimated/pull/11413) by [@tjzel](https://github.com/tjzel))",
+        "[4.8.0] Fix the landing position of a shared element transition when a parent transform combines with a 3D transform. ([#11389](https://github.com/software-mansion/react-native-reanimated/pull/11389) by [@pawicao](https://github.com/pawicao))",
+        "[4.8.0] Fix a shared element transition on iOS that jumped when it ended while a native stack or a modal still moved its screen. ([#11382](https://github.com/software-mansion/react-native-reanimated/pull/11382) by [@pawicao](https://github.com/pawicao))",
+        "[4.8.0] Run mappers only when a mapper starts, an input changes or a props flush is queued, so the app can go idle when nothing animates. ([#11372](https://github.com/software-mansion/react-native-reanimated/pull/11372) by [@tjzel](https://github.com/tjzel))",
+        "[4.8.0] Resolve web styles through the public react-native-web `StyleSheet` export, so web works with react-native-web 0.21 and 0.22. ([#11370](https://github.com/software-mansion/react-native-reanimated/pull/11370) by [@zoontek](https://github.com/zoontek))",
+        "[4.8.0] Release the iOS keyboard observer and its display link when the Reanimated module is invalidated on reload. ([#11367](https://github.com/software-mansion/react-native-reanimated/pull/11367) by [@pawicao](https://github.com/pawicao))",
+        "[4.8.0] Write only the views updated since the last flush when an event arrives during an Android draw pass, instead of every animating view. ([#11325](https://github.com/software-mansion/react-native-reanimated/pull/11325) by [@tomekzaw](https://github.com/tomekzaw))",
+        "[4.8.0] Stop a moving shared view on Android from taking touches and accessibility focus during its transition, as on iOS. ([#11304](https://github.com/software-mansion/react-native-reanimated/pull/11304) by [@pawicao](https://github.com/pawicao))",
+        "[4.8.0] A shared view uses the default transition again when its `sharedTransitionStyle` prop is removed. ([#11281](https://github.com/software-mansion/react-native-reanimated/pull/11281) by [@pawicao](https://github.com/pawicao))",
+        "[4.8.0] Reduce the cost of commits that add or remove views on a screen with shared element transitions, and of commits during a transition. ([#11277](https://github.com/software-mansion/react-native-reanimated/pull/11277) by [@pawicao](https://github.com/pawicao))",
+        "[4.8.0] Keep the animation and the callback of the source when a commit moves the target of a running shared element transition. ([#11275](https://github.com/software-mansion/react-native-reanimated/pull/11275) by [@pawicao](https://github.com/pawicao))",
+        "[4.8.0] Render the children of `SharedTransitionBoundary` on web instead of throwing an error. ([#11270](https://github.com/software-mansion/react-native-reanimated/pull/11270) by [@pawicao](https://github.com/pawicao))",
+        "[4.8.0] Start shared transitions for views inside `LayoutAnimationConfig skipEntering` and for views with their own `nativeID`. ([#11269](https://github.com/software-mansion/react-native-reanimated/pull/11269) by [@pawicao](https://github.com/pawicao))",
+        "[4.8.0] Refresh shared transition registration when ReducedMotionConfig changes the mode. ([#11258](https://github.com/software-mansion/react-native-reanimated/pull/11258) by [@pawicao](https://github.com/pawicao))",
+        "[4.8.0] Fix iOS shared element transitions to a new native screen that first moved toward the wrong position. ([#11256](https://github.com/software-mansion/react-native-reanimated/pull/11256) by [@pawicao](https://github.com/pawicao))",
+        "[4.8.0] Fix a shared element transition target with its own entering animation fading in again after the transition. ([#11247](https://github.com/software-mansion/react-native-reanimated/pull/11247) by [@bartlomiejbloniarz](https://github.com/bartlomiejbloniarz))",
+        "[4.8.0] Fix the start and the end of a shared element transition of a view in a scrolled inverted list. ([#11246](https://github.com/software-mansion/react-native-reanimated/pull/11246) by [@bartlomiejbloniarz](https://github.com/bartlomiejbloniarz))",
+        "[4.8.0] Accept a boolean in the `overshootClamping` modifier of layout animation builders, as documented. ([#11243](https://github.com/software-mansion/react-native-reanimated/pull/11243) by [@bartlomiejbloniarz](https://github.com/bartlomiejbloniarz))",
+        "[4.8.0] Fix janky scrolling and UI-thread animations on screens with many views that have a `sharedTransitionTag`. ([#11241](https://github.com/software-mansion/react-native-reanimated/pull/11241) by [@bartlomiejbloniarz](https://github.com/bartlomiejbloniarz))",
+        "[4.8.0] Skip Android shared transitions into extra layout roots and keep refused target views visible. ([#11230](https://github.com/software-mansion/react-native-reanimated/pull/11230) by [@pawicao](https://github.com/pawicao))",
+        "[4.8.0] Report shared element transition callbacks when native back navigation commits, cancels, or stops. ([#11228](https://github.com/software-mansion/react-native-reanimated/pull/11228) by [@pawicao](https://github.com/pawicao))",
+        "[4.8.0] Skip shared element transitions when reduced motion applies to either view. ([#11227](https://github.com/software-mansion/react-native-reanimated/pull/11227) by [@pawicao](https://github.com/pawicao))",
+        "[4.8.0] Follow animated ancestor transforms during built-in shared element transitions without restarting the animation. ([#11221](https://github.com/software-mansion/react-native-reanimated/pull/11221) by [@pawicao](https://github.com/pawicao))",
+        "[4.8.0] Fixed shared element visibility after a cancelled native sheet dismissal. ([#11219](https://github.com/software-mansion/react-native-reanimated/pull/11219) by [@pawicao](https://github.com/pawicao))",
+        "[4.8.0] Include native ancestor transforms in shared transition sheet geometry. ([#11218](https://github.com/software-mansion/react-native-reanimated/pull/11218) by [@pawicao](https://github.com/pawicao))",
+        "[4.8.0] Keep the content of a shared element above a nested shared element during a shared element transition. ([#11166](https://github.com/software-mansion/react-native-reanimated/pull/11166) by [@bartlomiejbloniarz](https://github.com/bartlomiejbloniarz))",
+        "[4.8.0] Use the `damping`, `mass` and `stiffness` of a `SharedTransition` spring when it has no duration, instead of a 500 ms spring. ([#11142](https://github.com/software-mansion/react-native-reanimated/pull/11142) by [@pawicao](https://github.com/pawicao))",
+        "[4.8.0] Fix nested shared views that started one header height too low when a shared element transition back from an iOS modal began. ([#11141](https://github.com/software-mansion/react-native-reanimated/pull/11141) by [@pawicao](https://github.com/pawicao))",
+        "[4.8.0] Fix a shared element transition on Android that moved toward a point one header height below the target when the target screen was new. ([#11135](https://github.com/software-mansion/react-native-reanimated/pull/11135) by [@pawicao](https://github.com/pawicao))",
+        "[4.8.0] Fix a shared transition that kept moving over a newly pushed screen without an active `SharedTransitionBoundary`. ([#11131](https://github.com/software-mansion/react-native-reanimated/pull/11131) by [@bartlomiejbloniarz](https://github.com/bartlomiejbloniarz))",
+        "[4.8.0] Fix a shared transition that kept moving over a newly pushed screen without its shared tag. ([#11131](https://github.com/software-mansion/react-native-reanimated/pull/11131) by [@bartlomiejbloniarz](https://github.com/bartlomiejbloniarz))",
+        "[4.8.0] Fix predefined layout animations with `withInitialValues` using a 0.3 s duration on web instead of their default duration. ([#11093](https://github.com/software-mansion/react-native-reanimated/pull/11093) by [@roryabraham](https://github.com/roryabraham))"
+      ],
+      "totalBulletsParsed": 1372,
+      "examples": [],
+      "docLinks": [
+        "https://docs.swmansion.com/react-native-reanimated/docs/guides/feature-flags#use_legacy_layout_animations_proxy",
+        "https://docs.swmansion.com/react-native-reanimated/docs/guides/feature-flags#enable_shared_element_transitions",
+        "https://docs.swmansion.com/react-native-reanimated/docs/guides/feature-flags#ios_css_core_animation-and-android_css_platform_transitions",
+        "https://docs.swmansion.com/react-native-reanimated/docs/guides/compatibility",
+        "https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/contrast-color",
+        "https://docs.swmansion.com/react-native-reanimated/docs/utilities/contrastColor",
+        "https://docs.swmansion.com/react-native-reanimated/docs/guides/feature-flags#ios_css_core_animation"
+      ]
+    }
+  },
+  "procedure": [
+    "1. Check Tier 1 (local): ontology role/cohort/governance + rn-terrain profile / local .d.ts diff.",
+    "2. Check Tier 2 (free gh api): heading-aware compressed intermediate releases + compare link.",
+    "3. Run import-scoped impact scan on removed/deprecated symbols (zero comment noise).",
+    "4. Use Tier 3 (optional Context7): get-upgrade-guide / query-docs only when prose remains unclear.",
+    "5. Record decision (approve | hold | skip | watch) with scope in docs/infra/deps-decisions.json."
+  ],
+  "cache": {
+    "hit": false,
+    "path": null
+  }
+}

@@ -1,0 +1,22 @@
+tool: wslPostgres
+role: Full PostgreSQL backup & restore toolchain (pg_dump / pg_restore / psql)
+provenance:
+  verifiedAt: "2026-12-14"
+  verifiedBy: "wsl2-ubuntu + pg_dump@18.6"
+  evidence: "Full dump (18M) and Singapore restore verified with matching row counts"
+configuration:
+  environment: WSL2 Ubuntu
+  clientVersion: "18.6"
+  binaries: [/usr/bin/pg_dump, /usr/bin/psql, /usr/bin/pg_restore]
+
+guidance:
+  - "Pass DB URIs into WSL via WSLENV rather than hardcoding credentials or exposing them in process args."
+  - "Write full data dumps (containing auth.users/PII) to scratch/ outside the Git working tree."
+  - "Pipe multi-line SQL to `wsl -e bash -c 'psql \"$URI\"'` via stdin to avoid PowerShell quote stripping."
+
+criticalConfigs:
+  - key: exclude_extension_objects_on_drop
+    value: "NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid=oid AND d.deptype='e')"
+    intent: Avoid max_locks_per_transaction errors when resetting public schema on micro instances.
+    rationale: Dropping schema CASCADE or iterating over 1,000+ PostGIS functions exhausts shared lock memory and wastes network roundtrips.
+    impactIfChanged: Reset script fails with out of shared memory or times out.

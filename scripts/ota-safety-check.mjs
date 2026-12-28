@@ -43,8 +43,8 @@ function getCurrentFingerprint() {
     }
   }
 
-  // Fallback: npx @expo/fingerprint
-  out = run('npx @expo/fingerprint fingerprint:generate');
+  // Fallback: pnpm exec @expo/fingerprint
+  out = run('pnpm exec @expo/fingerprint fingerprint:generate');
   if (out) {
     try {
       const parsed = JSON.parse(out);

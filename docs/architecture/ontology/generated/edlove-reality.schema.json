@@ -1,0 +1,2400 @@
+{
+    "$defs": {
+        "BondArchetype": {
+            "additionalProperties": false,
+            "description": "Explicit lifecycle-managed relationship binding one Person to a target entity/context, conferring capacity and citizenship.",
+            "properties": {
+                "cardinalityFromPerson": {
+                    "type": "string"
+                },
+                "citizenshipClass": {
+                    "$ref": "#/$defs/CitizenshipClass"
+                },
+                "conferredRoles": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "description": {
+                    "type": "string"
+                },
+                "governedBy": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "lifecycleStates": {
+                    "items": {
+                        "$ref": "#/$defs/BondLifecycleState"
+                    },
+                    "type": "array"
+                },
+                "maxActivePerPerson": {
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "persistsHistoryOnEnd": {
+                    "type": "boolean"
+                },
+                "serverOwnedWritesOnly": {
+                    "type": "boolean"
+                },
+                "spatialLoci": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "targetKind": {
+                    "$ref": "#/$defs/BondTargetKind"
+                },
+                "temporalPattern": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "targetKind",
+                "citizenshipClass",
+                "cardinalityFromPerson",
+                "lifecycleStates",
+                "persistsHistoryOnEnd",
+                "serverOwnedWritesOnly",
+                "description"
+            ],
+            "title": "BondArchetype",
+            "type": "object"
+        },
+        "BondLifecycleState": {
+            "description": "",
+            "enum": [
+                "invited",
+                "active",
+                "suspended",
+                "archived",
+                "revoked",
+                "ended"
+            ],
+            "title": "BondLifecycleState",
+            "type": "string"
+        },
+        "BondTargetKind": {
+            "description": "",
+            "enum": [
+                "PERSONAL",
+                "SCHOOL",
+                "CLASSROOM",
+                "FAMILY",
+                "COMMUNITY",
+                "PLATFORM",
+                "CARE_EXCHANGE"
+            ],
+            "title": "BondTargetKind",
+            "type": "string"
+        },
+        "CausalLink": {
+            "additionalProperties": false,
+            "description": "Signed causal/stock-and-flow edge connecting stocks, burdens, thresholds, and exchanges for downstream System Dynamics evaluation.",
+            "properties": {
+                "anchoredExchanges": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "anchoredMethod": {
+                    "type": "string"
+                },
+                "anchoredResources": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "delayPattern": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "description": {
+                    "type": "string"
+                },
+                "feedbackLoopName": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "polarity": {
+                    "$ref": "#/$defs/CausalPolarity"
+                },
+                "sourceStockOrVariable": {
+                    "type": "string"
+                },
+                "targetStockOrVariable": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "sourceStockOrVariable",
+                "targetStockOrVariable",
+                "polarity",
+                "anchoredMethod",
+                "description"
+            ],
+            "title": "CausalLink",
+            "type": "object"
+        },
+        "CausalPolarity": {
+            "description": "",
+            "enum": [
+                "reinforcing_plus",
+                "balancing_minus",
+                "threshold_bifurcation"
+            ],
+            "title": "CausalPolarity",
+            "type": "string"
+        },
+        "CensusTypeCode": {
+            "description": "",
+            "enum": [
+                "1AB",
+                "1C",
+                "Type_2",
+                "Type_3",
+                "semi_government",
+                "private",
+                "international",
+                "pirivena"
+            ],
+            "title": "CensusTypeCode",
+            "type": "string"
+        },
+        "CitizenshipClass": {
+            "description": "",
+            "enum": [
+                "FIRST_CLASS",
+                "SECOND_CLASS",
+                "THIRD_CLASS"
+            ],
+            "title": "CitizenshipClass",
+            "type": "string"
+        },
+        "ConstraintKind": {
+            "description": "",
+            "enum": [
+                "ownership",
+                "consent",
+                "authority_scope",
+                "dignity_and_privacy",
+                "convivial_limit",
+                "spacetime_invariant",
+                "knowledge_integrity",
+                "stewardship_boundary",
+                "economic_fiduciary",
+                "epistemic_method",
+                "normative_governance"
+            ],
+            "title": "ConstraintKind",
+            "type": "string"
+        },
+        "CurriculumFramework": {
+            "additionalProperties": false,
+            "description": "Statutory or pedagogical syllabus (NIE Legacy, NIE 2026 Reforms, IB/Cambridge) mapping KnowledgeDomains across schooling stages.",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "governingBody": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "knowledgeDomains": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "spatialLocus": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "syllabusVersion": {
+                    "type": "string"
+                },
+                "temporalPattern": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "syllabusVersion",
+                "description"
+            ],
+            "title": "CurriculumFramework",
+            "type": "object"
+        },
+        "CynefinRegime": {
+            "description": "",
+            "enum": [
+                "clear",
+                "complicated",
+                "complex",
+                "chaotic",
+                "aporia"
+            ],
+            "title": "CynefinRegime",
+            "type": "string"
+        },
+        "DataSensitivityTier": {
+            "description": "",
+            "enum": [
+                "public_civic",
+                "institutional_operational",
+                "personal_private",
+                "minor_protected",
+                "anonymized_k5",
+                "financial_fiduciary"
+            ],
+            "title": "DataSensitivityTier",
+            "type": "string"
+        },
+        "DeonticModality": {
+            "description": "",
+            "enum": [
+                "obligation",
+                "prohibition",
+                "permission",
+                "exemption_or_waiver"
+            ],
+            "title": "DeonticModality",
+            "type": "string"
+        },
+        "EndeavorArchetype": {
+            "additionalProperties": false,
+            "description": "Intentional mission-driven Program -> Project -> Activity hierarchy uniting EdLove Foundation arms and institutional drives.",
+            "properties": {
+                "circulatesResources": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "description": {
+                    "type": "string"
+                },
+                "governedBy": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "level": {
+                    "$ref": "#/$defs/EndeavorLevel"
+                },
+                "mode": {
+                    "$ref": "#/$defs/EndeavorMode"
+                },
+                "parentEndeavor": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "requiredBonds": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "spatialLocus": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "stewardedByOrg": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "temporalPattern": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "level",
+                "mode",
+                "description"
+            ],
+            "title": "EndeavorArchetype",
+            "type": "object"
+        },
+        "EndeavorLevel": {
+            "description": "",
+            "enum": [
+                "program",
+                "project",
+                "activity"
+            ],
+            "title": "EndeavorLevel",
+            "type": "string"
+        },
+        "EndeavorMode": {
+            "description": "",
+            "enum": [
+                "material_kind",
+                "capacity_development",
+                "research_inquiry",
+                "tech_stewardship",
+                "civic_drive"
+            ],
+            "title": "EndeavorMode",
+            "type": "string"
+        },
+        "ErdConstraint": {
+            "additionalProperties": false,
+            "description": "Canonical relational cardinality & uniqueness invariant across Person, Bond, Target, and Record.",
+            "properties": {
+                "cardinality": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "leftEntity": {
+                    "type": "string"
+                },
+                "rationale": {
+                    "type": "string"
+                },
+                "rightEntity": {
+                    "type": "string"
+                },
+                "uniquenessRule": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "leftEntity",
+                "rightEntity",
+                "cardinality",
+                "rationale"
+            ],
+            "title": "ErdConstraint",
+            "type": "object"
+        },
+        "EventArchetype": {
+            "additionalProperties": false,
+            "description": "Whiteheadian Occurrent uniting lessons, school meets, competitions, and Board of Survey audits in Spacetime.",
+            "properties": {
+                "appendOnly": {
+                    "type": "boolean"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "governedBy": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "kind": {
+                    "$ref": "#/$defs/EventKind"
+                },
+                "requiredBonds": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "spatialLocus": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "spawnsExchanges": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "stewardedByOrg": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "temporalPattern": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "kind",
+                "appendOnly",
+                "description"
+            ],
+            "title": "EventArchetype",
+            "type": "object"
+        },
+        "EventKind": {
+            "description": "",
+            "enum": [
+                "gathering_session",
+                "evaluative_meet",
+                "governance_audit",
+                "lifecycle_transition"
+            ],
+            "title": "EventKind",
+            "type": "string"
+        },
+        "ExchangeArchetype": {
+            "additionalProperties": false,
+            "description": "Abstract 5-medium Exchange across money, material, labor/service, communication, and knowledge/rights with explicit CRUD mutation law.",
+            "properties": {
+                "circulatesResources": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "description": {
+                    "type": "string"
+                },
+                "entityScoped": {
+                    "type": "boolean"
+                },
+                "fromRoles": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "governedBy": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "medium": {
+                    "$ref": "#/$defs/ExchangeMedium"
+                },
+                "mutationLaw": {
+                    "$ref": "#/$defs/ExchangeMutationLaw"
+                },
+                "reciprocityRule": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "sensitivityTier": {
+                    "$ref": "#/$defs/DataSensitivityTier"
+                },
+                "toRoles": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "medium",
+                "mutationLaw",
+                "entityScoped",
+                "sensitivityTier",
+                "description"
+            ],
+            "title": "ExchangeArchetype",
+            "type": "object"
+        },
+        "ExchangeMedium": {
+            "description": "",
+            "enum": [
+                "monetary",
+                "material",
+                "labor_service",
+                "communication",
+                "knowledge_or_right"
+            ],
+            "title": "ExchangeMedium",
+            "type": "string"
+        },
+        "ExchangeMutationLaw": {
+            "description": "",
+            "enum": [
+                "append_only_with_offset",
+                "custody_handover",
+                "revocable_grant"
+            ],
+            "title": "ExchangeMutationLaw",
+            "type": "string"
+        },
+        "ExistenceMode": {
+            "description": "",
+            "enum": [
+                "social_reality",
+                "official_registry",
+                "digital_tenant"
+            ],
+            "title": "ExistenceMode",
+            "type": "string"
+        },
+        "InformationFlow": {
+            "additionalProperties": false,
+            "description": "Explicit cybernetic sensing/reporting/control channel across VSM S1-S5, S3* audit, and Algedonic bypass paths.",
+            "properties": {
+                "bypassSignal": {
+                    "type": "boolean"
+                },
+                "cadencePattern": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "consumerKind": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "governedBy": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "leverageBand": {
+                    "$ref": "#/$defs/MeadowsLeverageBand"
+                },
+                "producerKind": {
+                    "type": "string"
+                },
+                "shroudThreshold": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "viaExchange": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "vsmRole": {
+                    "$ref": "#/$defs/VsmSubsystemRole"
+                }
+            },
+            "required": [
+                "id",
+                "vsmRole",
+                "leverageBand",
+                "producerKind",
+                "consumerKind",
+                "bypassSignal",
+                "description"
+            ],
+            "title": "InformationFlow",
+            "type": "object"
+        },
+        "KnowledgeDomain": {
+            "additionalProperties": false,
+            "description": "Discipline or subject field of human inquiry existing independently of single schools and file containers.",
+            "properties": {
+                "appliesToStages": {
+                    "items": {
+                        "$ref": "#/$defs/SchoolStageKind"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "parentDomain": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "scale": {
+                    "$ref": "#/$defs/KnowledgeScale"
+                }
+            },
+            "required": [
+                "id",
+                "scale",
+                "description"
+            ],
+            "title": "KnowledgeDomain",
+            "type": "object"
+        },
+        "KnowledgeScale": {
+            "description": "",
+            "enum": [
+                "discipline",
+                "sub_discipline",
+                "subject_area",
+                "competency_topic"
+            ],
+            "title": "KnowledgeScale",
+            "type": "string"
+        },
+        "KnowledgeSystem": {
+            "additionalProperties": false,
+            "description": "Formal epistemic, analytical, cybernetic, normative, or optimization methodology bounded inside KnowledgeDomain with explicit mechanisms and Cynefin ceilings.",
+            "properties": {
+                "canonicalBooks": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "coreMechanism": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "failureBoundaries": {
+                    "type": "string"
+                },
+                "forbiddenInComplex": {
+                    "type": "boolean"
+                },
+                "governedBy": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "kind": {
+                    "$ref": "#/$defs/KnowledgeSystemKind"
+                },
+                "openSourceTools": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "parentKnowledgeDomain": {
+                    "type": "string"
+                },
+                "primaryLeverageBands": {
+                    "items": {
+                        "$ref": "#/$defs/MeadowsLeverageBand"
+                    },
+                    "type": "array"
+                },
+                "problemSolved": {
+                    "type": "string"
+                },
+                "unitOfAnalysis": {
+                    "type": "string"
+                },
+                "validCynefinRegimes": {
+                    "items": {
+                        "$ref": "#/$defs/CynefinRegime"
+                    },
+                    "type": "array"
+                }
+            },
+            "required": [
+                "id",
+                "kind",
+                "parentKnowledgeDomain",
+                "validCynefinRegimes",
+                "primaryLeverageBands",
+                "forbiddenInComplex",
+                "unitOfAnalysis",
+                "coreMechanism",
+                "problemSolved",
+                "failureBoundaries",
+                "canonicalBooks",
+                "description"
+            ],
+            "title": "KnowledgeSystem",
+            "type": "object"
+        },
+        "KnowledgeSystemKind": {
+            "description": "",
+            "enum": [
+                "epistemic_meta_ontology",
+                "structural_domain_ontology",
+                "deontic_normative_logic",
+                "cybernetic_control_vsm",
+                "system_dynamics_feedback",
+                "constraint_optimization_or",
+                "heuristic_pathology_audit"
+            ],
+            "title": "KnowledgeSystemKind",
+            "type": "string"
+        },
+        "MeadowsLeverageBand": {
+            "description": "",
+            "enum": [
+                "parameters_numbers",
+                "buffers_and_stocks",
+                "feedback_loops",
+                "information_flows",
+                "rules_incentives_constraints",
+                "self_organization",
+                "system_goals",
+                "paradigm_mindset"
+            ],
+            "title": "MeadowsLeverageBand",
+            "type": "string"
+        },
+        "NormativeInstrument": {
+            "additionalProperties": false,
+            "description": "Structured legal, administrative, or contractual rule artifact (Constitution, Statute, Gazette, Circular, Agreement) imposing deontic clauses and operational burden.",
+            "properties": {
+                "adminBurdenMinutesPerWeek": {
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "appliesToOrgKinds": {
+                    "items": {
+                        "$ref": "#/$defs/OrganizationKind"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "description": {
+                    "type": "string"
+                },
+                "effectivePattern": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "governedBy": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "instrumentKind": {
+                    "$ref": "#/$defs/NormativeInstrumentKind"
+                },
+                "issuingOrg": {
+                    "type": "string"
+                },
+                "modality": {
+                    "$ref": "#/$defs/DeonticModality"
+                },
+                "provenanceRef": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "servesGoal": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "supersedesInstruments": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "targetRoles": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "instrumentKind",
+                "issuingOrg",
+                "modality",
+                "description"
+            ],
+            "title": "NormativeInstrument",
+            "type": "object"
+        },
+        "NormativeInstrumentKind": {
+            "description": "",
+            "enum": [
+                "constitution_or_charter",
+                "statute_or_ordinance",
+                "gazette_notification",
+                "ministry_or_provincial_circular",
+                "agreement_or_mou",
+                "institutional_bylaw"
+            ],
+            "title": "NormativeInstrumentKind",
+            "type": "string"
+        },
+        "OrgEntityScale": {
+            "description": "",
+            "enum": [
+                "macro_regulator",
+                "institution",
+                "division",
+                "cohort",
+                "operating_group"
+            ],
+            "title": "OrgEntityScale",
+            "type": "string"
+        },
+        "OrgLifecycleState": {
+            "description": "",
+            "enum": [
+                "forming",
+                "active",
+                "dormant",
+                "dissolved"
+            ],
+            "title": "OrgLifecycleState",
+            "type": "string"
+        },
+        "OrganizationKind": {
+            "description": "",
+            "enum": [
+                "ministry",
+                "foundation",
+                "school_1ab",
+                "school_1c",
+                "school_type_2",
+                "school_type_3",
+                "semi_government",
+                "pirivena",
+                "private_or_international",
+                "tuition_institute",
+                "preschool",
+                "vocational_institute",
+                "higher_ed_institution",
+                "family_household",
+                "tech_partner",
+                "sub_unit_section",
+                "sub_unit_grade_level",
+                "sub_unit_academic_cycle",
+                "sub_unit_term",
+                "sub_unit_grade_class",
+                "sub_unit_classroom",
+                "sub_unit_community_group",
+                "sub_unit_society_house",
+                "sub_unit_tuition_batch"
+            ],
+            "title": "OrganizationKind",
+            "type": "string"
+        },
+        "OwnershipModelKind": {
+            "description": "",
+            "enum": [
+                "person_owned",
+                "public_commons",
+                "institutional_stewardship",
+                "licensed_curated"
+            ],
+            "title": "OwnershipModelKind",
+            "type": "string"
+        },
+        "RealCapacity": {
+            "additionalProperties": false,
+            "description": "Real human activity conferred through a Person or Bond-acquired RoleCapacity.",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "governedBy": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "holder": {
+                    "description": "RealPerson ID (\"person\") or RoleCapacity ID (\"role-*\").",
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "inContext": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "requiredBonds": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "spatialLoci": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "temporalPattern": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "holder",
+                "description"
+            ],
+            "title": "RealCapacity",
+            "type": "object"
+        },
+        "RealContext": {
+            "additionalProperties": false,
+            "description": "Real-world social setting or temporal container where action happens.",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "scopedToOrg": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "spatialLocus": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "temporalPattern": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "description"
+            ],
+            "title": "RealContext",
+            "type": "object"
+        },
+        "RealOrganization": {
+            "additionalProperties": false,
+            "description": "Holonic OrganizedEntity: emerges when Persons come together and organize, carrying temporal span, append-only event history, bonded Persons, sector boundaries, and recursive parentEntity nesting.",
+            "properties": {
+                "boundaryLaws": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "censusType": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/CensusTypeCode"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "description": {
+                    "type": "string"
+                },
+                "eventHistoryTypes": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "existenceModes": {
+                    "items": {
+                        "$ref": "#/$defs/ExistenceMode"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "hasTemporalSpan": {
+                    "type": [
+                        "boolean",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "jurisdictionalHierarchy": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "kind": {
+                    "$ref": "#/$defs/OrganizationKind"
+                },
+                "lifecycleStates": {
+                    "items": {
+                        "$ref": "#/$defs/OrgLifecycleState"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "overseenBy": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "parentEntity": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "policyAttributes": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "presenceMode": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/SpatialPresence"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "recurringEpochs": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "scale": {
+                    "$ref": "#/$defs/OrgEntityScale"
+                },
+                "sector": {
+                    "$ref": "#/$defs/SectorSphere"
+                },
+                "spatialLoci": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "supportedStages": {
+                    "items": {
+                        "$ref": "#/$defs/SchoolStageKind"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "temporalDimensions": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "kind",
+                "sector",
+                "scale",
+                "description"
+            ],
+            "title": "RealOrganization",
+            "type": "object"
+        },
+        "RealPerson": {
+            "additionalProperties": false,
+            "description": "Root human individual; without a Bond, simply a Person with no role, no capacity, and no citizenship.",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "holdsManyBonds": {
+                    "type": "boolean"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "spatialLoci": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "temporalDimensions": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "holdsManyBonds",
+                "description"
+            ],
+            "title": "RealPerson",
+            "type": "object"
+        },
+        "RealRelation": {
+            "additionalProperties": false,
+            "description": "Structural relationship between bond-holders or persons across organizations/contexts.",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "governedBy": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "inContext": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "objectTarget": {
+                    "type": "string"
+                },
+                "requiredBonds": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "spatialLoci": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "subjectHolder": {
+                    "description": "RealPerson ID (\"person\") or RoleCapacity ID (\"role-*\").",
+                    "type": "string"
+                },
+                "temporalPattern": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "subjectHolder",
+                "objectTarget",
+                "description"
+            ],
+            "title": "RealRelation",
+            "type": "object"
+        },
+        "RealityModel": {
+            "additionalProperties": false,
+            "description": "Software-independent representation of Step 0 (External Educational Reality).",
+            "properties": {
+                "bondArchetypes": {
+                    "items": {
+                        "$ref": "#/$defs/BondArchetype"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "capacities": {
+                    "items": {
+                        "$ref": "#/$defs/RealCapacity"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "causalLinks": {
+                    "items": {
+                        "$ref": "#/$defs/CausalLink"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "contexts": {
+                    "items": {
+                        "$ref": "#/$defs/RealContext"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "curriculumFrameworks": {
+                    "items": {
+                        "$ref": "#/$defs/CurriculumFramework"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "endeavorArchetypes": {
+                    "items": {
+                        "$ref": "#/$defs/EndeavorArchetype"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "erdConstraints": {
+                    "items": {
+                        "$ref": "#/$defs/ErdConstraint"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "eventArchetypes": {
+                    "items": {
+                        "$ref": "#/$defs/EventArchetype"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "exchangeArchetypes": {
+                    "items": {
+                        "$ref": "#/$defs/ExchangeArchetype"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "informationFlows": {
+                    "items": {
+                        "$ref": "#/$defs/InformationFlow"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "knowledgeDomains": {
+                    "items": {
+                        "$ref": "#/$defs/KnowledgeDomain"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "knowledgeSystems": {
+                    "items": {
+                        "$ref": "#/$defs/KnowledgeSystem"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "normativeInstruments": {
+                    "items": {
+                        "$ref": "#/$defs/NormativeInstrument"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "organizations": {
+                    "items": {
+                        "$ref": "#/$defs/RealOrganization"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "persons": {
+                    "items": {
+                        "$ref": "#/$defs/RealPerson"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "philosophy": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "relations": {
+                    "items": {
+                        "$ref": "#/$defs/RealRelation"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "resourceArchetypes": {
+                    "items": {
+                        "$ref": "#/$defs/ResourceArchetype"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "roleCapacities": {
+                    "items": {
+                        "$ref": "#/$defs/RoleCapacity"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "sectorBoundaries": {
+                    "items": {
+                        "$ref": "#/$defs/SectorBoundaryRule"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "spatialLoci": {
+                    "items": {
+                        "$ref": "#/$defs/SpatialLocus"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "systemGoals": {
+                    "items": {
+                        "$ref": "#/$defs/SystemGoal"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "systemParadigms": {
+                    "items": {
+                        "$ref": "#/$defs/SystemParadigm"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "temporalPatterns": {
+                    "items": {
+                        "$ref": "#/$defs/TemporalPattern"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "trustPolicies": {
+                    "items": {
+                        "$ref": "#/$defs/TrustPolicy"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "updatedAt": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "string"
+                },
+                "worldLaws": {
+                    "items": {
+                        "$ref": "#/$defs/WorldLaw"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "version",
+                "updatedAt"
+            ],
+            "title": "RealityModel",
+            "type": "object"
+        },
+        "ResourceArchetype": {
+            "additionalProperties": false,
+            "description": "Real-world classification of material, digital, personal, and care resources by economic rivalry and ownership law.",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "economicNature": {
+                    "$ref": "#/$defs/ResourceEconomicNature"
+                },
+                "governedBy": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "knowledgeAligned": {
+                    "type": "boolean"
+                },
+                "ownershipModel": {
+                    "$ref": "#/$defs/OwnershipModelKind"
+                },
+                "portableAcrossContainers": {
+                    "type": "boolean"
+                },
+                "versionedImmutable": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "id",
+                "economicNature",
+                "ownershipModel",
+                "versionedImmutable",
+                "portableAcrossContainers",
+                "knowledgeAligned",
+                "description"
+            ],
+            "title": "ResourceArchetype",
+            "type": "object"
+        },
+        "ResourceEconomicNature": {
+            "description": "",
+            "enum": [
+                "rivalrous_physical",
+                "non_rivalrous_digital_work",
+                "personal_creation",
+                "material_care_transfer",
+                "media_carrier"
+            ],
+            "title": "ResourceEconomicNature",
+            "type": "string"
+        },
+        "RoleCapacity": {
+            "additionalProperties": false,
+            "description": "Role/capacity label acquired exclusively by holding an explicit active Bond (never an inherent human subtype).",
+            "properties": {
+                "acquiredViaBond": {
+                    "type": "boolean"
+                },
+                "capacityKey": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "capacityKey",
+                "acquiredViaBond",
+                "description"
+            ],
+            "title": "RoleCapacity",
+            "type": "object"
+        },
+        "SchoolStageKind": {
+            "description": "",
+            "enum": [
+                "pre_school",
+                "primary",
+                "secondary",
+                "collegiate",
+                "k12",
+                "higher_ed",
+                "vocational",
+                "tuition_center",
+                "mixed"
+            ],
+            "title": "SchoolStageKind",
+            "type": "string"
+        },
+        "SectorBoundaryRule": {
+            "additionalProperties": false,
+            "description": "Explicit normative boundary governing an institutional sphere (governmental, social, business, hybrid).",
+            "properties": {
+                "forbiddenCrossing": {
+                    "type": "string"
+                },
+                "governedBy": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "ownershipModel": {
+                    "type": "string"
+                },
+                "permittedPurpose": {
+                    "type": "string"
+                },
+                "sector": {
+                    "$ref": "#/$defs/SectorSphere"
+                }
+            },
+            "required": [
+                "id",
+                "sector",
+                "permittedPurpose",
+                "ownershipModel",
+                "forbiddenCrossing"
+            ],
+            "title": "SectorBoundaryRule",
+            "type": "object"
+        },
+        "SectorSphere": {
+            "description": "",
+            "enum": [
+                "governmental",
+                "social",
+                "business",
+                "hybrid"
+            ],
+            "title": "SectorSphere",
+            "type": "string"
+        },
+        "SpatialKind": {
+            "description": "",
+            "enum": [
+                "civic_territory",
+                "physical_geo",
+                "virtual_surface",
+                "online_locus"
+            ],
+            "title": "SpatialKind",
+            "type": "string"
+        },
+        "SpatialLocus": {
+            "additionalProperties": false,
+            "description": "Real-world spatial or territorial container with explicit privacy classification.",
+            "properties": {
+                "appliesTo": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "description": {
+                    "type": "string"
+                },
+                "governedBy": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "jurisdictionLevels": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "kind": {
+                    "$ref": "#/$defs/SpatialKind"
+                },
+                "privacyTier": {
+                    "$ref": "#/$defs/SpatialPrivacyTier"
+                }
+            },
+            "required": [
+                "id",
+                "kind",
+                "privacyTier",
+                "description"
+            ],
+            "title": "SpatialLocus",
+            "type": "object"
+        },
+        "SpatialPresence": {
+            "description": "",
+            "enum": [
+                "physical",
+                "online",
+                "hybrid",
+                "jurisdiction_wide"
+            ],
+            "title": "SpatialPresence",
+            "type": "string"
+        },
+        "SpatialPrivacyTier": {
+            "description": "",
+            "enum": [
+                "public_civic",
+                "institutional_operational",
+                "coarse_regional",
+                "private_personal"
+            ],
+            "title": "SpatialPrivacyTier",
+            "type": "string"
+        },
+        "SystemGoal": {
+            "additionalProperties": false,
+            "description": "Whole-system target state pairing espoused institutional claims with empirically observable POSIWID outcomes.",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "espousedClaim": {
+                    "type": "string"
+                },
+                "governedBy": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "leverageBand": {
+                    "$ref": "#/$defs/MeadowsLeverageBand"
+                },
+                "posiwidObservableIndicator": {
+                    "type": "string"
+                },
+                "servedParadigm": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "id",
+                "servedParadigm",
+                "leverageBand",
+                "espousedClaim",
+                "posiwidObservableIndicator",
+                "description"
+            ],
+            "title": "SystemGoal",
+            "type": "object"
+        },
+        "SystemParadigm": {
+            "additionalProperties": false,
+            "description": "Foundational worldview/assumption generating system goals, institutional norms, and observable metrics (Meadows Intent Band).",
+            "properties": {
+                "assumption": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "governedBy": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "leverageBand": {
+                    "$ref": "#/$defs/MeadowsLeverageBand"
+                },
+                "opposedTo": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "leverageBand",
+                "assumption",
+                "description"
+            ],
+            "title": "SystemParadigm",
+            "type": "object"
+        },
+        "TemporalKind": {
+            "description": "",
+            "enum": [
+                "instant",
+                "validity_window",
+                "bounded_epoch",
+                "recurring_schedule",
+                "diurnal_rhythm",
+                "longitudinal_stream"
+            ],
+            "title": "TemporalKind",
+            "type": "string"
+        },
+        "TemporalPattern": {
+            "additionalProperties": false,
+            "description": "Real-world temporal structure (valid-time window, epoch, diurnal rhythm, or append-only stream).",
+            "properties": {
+                "appendOnly": {
+                    "type": "boolean"
+                },
+                "appliesTo": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "description": {
+                    "type": "string"
+                },
+                "governedBy": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "kind": {
+                    "$ref": "#/$defs/TemporalKind"
+                },
+                "precision": {
+                    "$ref": "#/$defs/TemporalPrecision"
+                },
+                "timezoneScoped": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "id",
+                "kind",
+                "precision",
+                "timezoneScoped",
+                "appendOnly",
+                "description"
+            ],
+            "title": "TemporalPattern",
+            "type": "object"
+        },
+        "TemporalPrecision": {
+            "description": "",
+            "enum": [
+                "exact_instant",
+                "local_calendar_date",
+                "cycle_bound",
+                "coarse_epoch"
+            ],
+            "title": "TemporalPrecision",
+            "type": "string"
+        },
+        "TrustPolicy": {
+            "additionalProperties": false,
+            "description": "Sensitivity, minor-protection, consent, quiet-hours, and AI delegation boundary applied across actors, events, and exchanges.",
+            "properties": {
+                "allowsAdultToMinorDirect": {
+                    "type": "boolean"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "governedBy": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "type": "string"
+                },
+                "quietHoursAware": {
+                    "type": "boolean"
+                },
+                "requiresActiveBond": {
+                    "type": "boolean"
+                },
+                "requiresExplicitConsentOrDelegation": {
+                    "type": "boolean"
+                },
+                "requiresVerifiedGuardianForMinor": {
+                    "type": "boolean"
+                },
+                "sensitivityTier": {
+                    "$ref": "#/$defs/DataSensitivityTier"
+                }
+            },
+            "required": [
+                "id",
+                "sensitivityTier",
+                "requiresActiveBond",
+                "requiresVerifiedGuardianForMinor",
+                "requiresExplicitConsentOrDelegation",
+                "allowsAdultToMinorDirect",
+                "quietHoursAware",
+                "description"
+            ],
+            "title": "TrustPolicy",
+            "type": "object"
+        },
+        "VsmSubsystemRole": {
+            "description": "",
+            "enum": [
+                "system_1_operations",
+                "system_2_coordination",
+                "system_3_synergy",
+                "system_3_star_audit",
+                "system_4_adaptation",
+                "system_5_policy_identity",
+                "algedonic_pain_bypass"
+            ],
+            "title": "VsmSubsystemRole",
+            "type": "string"
+        },
+        "WorldLaw": {
+            "additionalProperties": false,
+            "description": "Non-negotiable real-world normative, ownership, privacy, or convivial constraint.",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "kind": {
+                    "$ref": "#/$defs/ConstraintKind"
+                },
+                "rationale": {
+                    "type": "string"
+                },
+                "statement": {
+                    "type": "string"
+                },
+                "threshold": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "kind",
+                "statement",
+                "rationale"
+            ],
+            "title": "WorldLaw",
+            "type": "object"
+        }
+    },
+    "$id": "https://edlove.org/ontology/reality",
+    "$schema": "https://json-schema.org/draft/2019-09/schema",
+    "additionalProperties": false,
+    "description": "Software-independent representation of Step 0 (External Educational Reality).",
+    "metamodel_version": "1.12.0",
+    "properties": {
+        "bondArchetypes": {
+            "items": {
+                "$ref": "#/$defs/BondArchetype"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "capacities": {
+            "items": {
+                "$ref": "#/$defs/RealCapacity"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "causalLinks": {
+            "items": {
+                "$ref": "#/$defs/CausalLink"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "contexts": {
+            "items": {
+                "$ref": "#/$defs/RealContext"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "curriculumFrameworks": {
+            "items": {
+                "$ref": "#/$defs/CurriculumFramework"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "endeavorArchetypes": {
+            "items": {
+                "$ref": "#/$defs/EndeavorArchetype"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "erdConstraints": {
+            "items": {
+                "$ref": "#/$defs/ErdConstraint"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "eventArchetypes": {
+            "items": {
+                "$ref": "#/$defs/EventArchetype"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "exchangeArchetypes": {
+            "items": {
+                "$ref": "#/$defs/ExchangeArchetype"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "informationFlows": {
+            "items": {
+                "$ref": "#/$defs/InformationFlow"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "knowledgeDomains": {
+            "items": {
+                "$ref": "#/$defs/KnowledgeDomain"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "knowledgeSystems": {
+            "items": {
+                "$ref": "#/$defs/KnowledgeSystem"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "normativeInstruments": {
+            "items": {
+                "$ref": "#/$defs/NormativeInstrument"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "organizations": {
+            "items": {
+                "$ref": "#/$defs/RealOrganization"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "persons": {
+            "items": {
+                "$ref": "#/$defs/RealPerson"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "philosophy": {
+            "items": {
+                "type": "string"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "relations": {
+            "items": {
+                "$ref": "#/$defs/RealRelation"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "resourceArchetypes": {
+            "items": {
+                "$ref": "#/$defs/ResourceArchetype"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "roleCapacities": {
+            "items": {
+                "$ref": "#/$defs/RoleCapacity"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "sectorBoundaries": {
+            "items": {
+                "$ref": "#/$defs/SectorBoundaryRule"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "spatialLoci": {
+            "items": {
+                "$ref": "#/$defs/SpatialLocus"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "systemGoals": {
+            "items": {
+                "$ref": "#/$defs/SystemGoal"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "systemParadigms": {
+            "items": {
+                "$ref": "#/$defs/SystemParadigm"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "temporalPatterns": {
+            "items": {
+                "$ref": "#/$defs/TemporalPattern"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "trustPolicies": {
+            "items": {
+                "$ref": "#/$defs/TrustPolicy"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "updatedAt": {
+            "type": "string"
+        },
+        "version": {
+            "type": "string"
+        },
+        "worldLaws": {
+            "items": {
+                "$ref": "#/$defs/WorldLaw"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        }
+    },
+    "required": [
+        "version",
+        "updatedAt"
+    ],
+    "title": "edlove_reality_ontology",
+    "type": "object",
+    "version": "2.0.0"
+}
+

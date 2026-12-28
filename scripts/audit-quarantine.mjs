@@ -79,7 +79,7 @@ for (const target of targets) {
   }
 
   try {
-    const rawTime = execSync(`npm view ${pkgName} time --json`, { stdio: ['ignore', 'pipe', 'ignore'], encoding: 'utf8' });
+    const rawTime = execSync(`pnpm view ${pkgName} time --json`, { stdio: ['ignore', 'pipe', 'ignore'], encoding: 'utf8' });
     const timeMap = JSON.parse(rawTime);
     const resolvedVersion = requestedVersion === 'latest' ? timeMap['modified'] ? Object.keys(timeMap).reverse().find(k => k !== 'modified' && k !== 'created') : 'latest' : requestedVersion;
     const releaseTimeStr = timeMap[resolvedVersion] || timeMap[requestedVersion];

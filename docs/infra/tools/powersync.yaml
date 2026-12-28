@@ -1,0 +1,24 @@
+tool: powersync
+role: Offline-first SQLite sync engine
+provenance:
+  verifiedAt: "2026-12-14"
+  verifiedBy: "doppler-audit"
+  evidence: "POWERSYNC_DATABASE_URI updated in Doppler dev; hosted PowerSync Cloud dashboard still manual"
+configuration:
+  verificationNeeded: Confirm hosted PowerSync Cloud source DB URI points to ciuxikhybuglejyxwrec
+
+locations:
+  dopplerKeys:
+    - POWERSYNC_DATABASE_URI
+    - POWERSYNC_INSTANCE_ID
+    - POWERSYNC_ORG_ID
+    - POWERSYNC_PROJECT_ID
+    - POWERSYNC_SIGNING_JWK
+    - POWERSYNC_URL
+    - EXPO_PUBLIC_POWERSYNC_URL
+
+manualSteps:
+  - id: powersync-cloud-source-db
+    where: "PowerSync Cloud Dashboard -> Instance Settings -> Database Connection & Client Auth"
+    cue: "Set Postgres URI to aws-1-ap-southeast-1.pooler.supabase.com:5432 (user postgres.ciuxikhybuglejyxwrec) and JWKS URL to https://ciuxikhybuglejyxwrec.supabase.co/auth/v1/.well-known/jwks.json."
+    whyManual: "Hosted PowerSync Cloud instance configuration is managed via PowerSync Dashboard."
