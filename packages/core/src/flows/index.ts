@@ -2,6 +2,7 @@ import type { FeatureJTBDGraph } from '@repo/core/types/domainEntry';
 
 export { inspectJourneyContract, inspectJourneyPilot } from './journeyPilot';
 
+import { knowledgeExplorerFlow } from './ai/knowledgeExplorer.flow';
 import { linkedProvidersFlow } from './account/linkedProviders.flow';
 import { guardianLinkStudentFlow } from './admin/guardianLinkStudent.flow';
 import { principalConnectSchoolFlow } from './admin/principalConnectSchool.flow';
@@ -34,6 +35,7 @@ export const FLOW_REGISTRY = {
   'flow:self:mindful_breath': mindfulBreathingFlow,
   'flow:founder:command_deck': founderCommandDeckFlow,
   'flow:self:student_daily_prep': studentDailyPrepFlow,
+  'flow:ai:knowledge_explorer': knowledgeExplorerFlow,
 } as const;
 
 export type FlowId = keyof typeof FLOW_REGISTRY;

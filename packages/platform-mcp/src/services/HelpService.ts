@@ -25,9 +25,9 @@ export class HelpService {
 
   handleGetHelpOverview() {
     const overview = `
-# Polymath Platform MCP: Sovereign Support Service
+# Platform MCP: Sovereign Support Service
 
-Welcome to the **Sovereign Support Service**. This is the primary asset for engineering agents working within the Polymath ecosystem. It is designed to be the "best place for work" by providing orchestrated intelligence, automated healing, and high-performance tools.
+Welcome to the **Sovereign Support Service**. This is the primary asset for engineering agents working within the EdLove / Gurudevi ecosystem. It is designed to be the "best place for work" by providing orchestrated intelligence, automated healing, and high-performance tools.
 
 ## The Gateway Pattern
 This server uses a **Gateway Pattern** to organize a massive set of specialized tools while staying within model context limits.
@@ -54,6 +54,8 @@ We integrate industry-leading Rust-based tools and native extractors for extreme
 - Run \`sovereign_guide(action: 'inventory')\` to see the full list of specialized actions.
 - Run \`sovereign_guide(action: 'architecture')\` to learn about the Gateway design.
 - Run \`sovereign_guide(action: 'philosophy')\` to understand our Sovereign Engineering goals.
+- Run \`pnpm run intel guide\` (or load skill \`code-intel\`) for the zero-regex Code Intelligence CLI (GitNexus + fallow + ast-grep + aislop).
+- Open \`http://localhost:4242/#intel\` for the interactive Code Intel Playground & DeepWiki MCP panel.
 
 ---
 **Tip for Agents:** Always start your task by scouting the territory with \`sovereign_discovery(action: 'scout')\`.
@@ -63,7 +65,7 @@ We integrate industry-leading Rust-based tools and native extractors for extreme
 
   handleGetArchitectureDoc() {
     const doc = `
-# Polymath MCP Architecture: The Gateway Pattern
+# Platform MCP Architecture: The Gateway Pattern
 
 ## The Challenge: The 100-Tool Limit
 Most LLM interfaces have a practical limit for the number of tools a single MCP server can expose. Once you exceed this:
@@ -111,7 +113,7 @@ If you want token-efficient orchestration across multiple MCP servers, place Run
 | **view** | \`shiny_view\` | Syntax-highlighted file viewing using bat. |
 | **find** | \`shiny_find\` | Fast filename search using fd. |
 | **lens** | [NEW] | Matrix-style visualization of boundaries (Skeleton) and Technical Debt. |
-| **simulate** | [NEW] | Forecasts the blast radius and "ripple" of a code change. |
+| **simulate** | [AST] | Forecasts blast radius via GitNexus (Tree-sitter AST) + fallow inspect (replaces legacy git grep). |
 | **structural** | \`structural_search\` | Semantic pattern matching. |
 | **stats** | \`shiny_stats\` | LOC and language statistics using tokei. |
 | **spellcheck** | \`shiny_spellcheck\` | Source code spell checker using typos. |
@@ -123,7 +125,7 @@ If you want token-efficient orchestration across multiple MCP servers, place Run
 | **metro_debug** | \`debug_metro\` | Debugs Metro ID resolution. |
 | **jina** | [NEW] | Free web-to-markdown ingestion using Jina AI Reader. |
 | **parse_pdf** | [NEW] | Free local PDF parser & markdown table extraction. |
-| **impact** | \`trace_deletion_impact\` | Traces impact of symbol deletion. |
+| **impact** | \`trace_deletion_impact\` | Traces symbol deletion safety via GitNexus + fallow dead-code --trace (replaces legacy git grep). |
 
 ## Audit Gateway (\`sovereign_audit\`)
 | Action | Legacy Name | Function |
@@ -157,6 +159,22 @@ If you want token-efficient orchestration across multiple MCP servers, place Run
 | **heal_architecture** | [NEW] | Resolves root-to-subpath import violations. |
 | **scaffold** | \`scaffold_feature_context\` | Intelligence scout for feature keywords. |
 | **runbyte_config** | [NEW] | Generates a ready-to-use Runbyte configuration. |
+
+## Code Intel CLI (\`pnpm run intel\` / \`scripts/intel-cli.mjs\`, skill: \`code-intel\`)
+Use this zero-regex router for codebase intelligence (avoids bloating \`AGENTS.md\`):
+| Command | Engine | Purpose |
+| :--- | :--- | :--- |
+| \`intel guide\` / \`intel info --json\` | Built-in | Decision matrix, capability catalog, and proven blind-spot rules. |
+| \`intel status [--json]\` | Built-in | Live check of GitNexus index, fallow, fallow-type-aware, ast-grep, DeepWiki MCP. |
+| \`intel before-edit <sym> [--file=]\` | GitNexus + fallow | Cross-workspace blast radius, flows, and file inspect/closure. |
+| \`intel before-delete <sym> [--file=]\` | GitNexus + fallow | Deletion safety check (runtime callers + exact imports/tests). |
+| \`intel pkg-sites <pkg>\` | fallow | All real importers & mechanisms (type-only, \`require()\`, \`dynamic_import()\`). |
+| \`intel pattern '<pat>' --lang=tsx --target=<dir>\` | ast-grep | Tree-sitter structural search (zero \`===\`/comment false positives). |
+| \`intel path <from> <to>\` | fallow | Import chains connecting two files. |
+| \`intel hotspots\` / \`intel cycles\` / \`intel slop\` | fallow / aislop | Complexity hotspots, import cycles/boundaries, AI-slop gate. |
+| \`intel ui\` | Sovereign Portal | Opens \`http://localhost:4242/#intel\` (SVG graph + DeepWiki MCP). |
+
+> **Blind-spot rule:** \`fallow dead-code --type-aware --symbol-impact\` is **single-\`tsconfig\` only** — never trust its \`no-consumers-found\` across workspace boundaries.
 
 ## Guide Gateway (\`sovereign_guide\`)
 | Action | Function |
@@ -200,7 +218,7 @@ If you want token-efficient orchestration across multiple MCP servers, place Run
     const content = `
 # Recent Evolutions: The Sovereign Upgrade (May 2026)
 
-This session focused on evolving the Polymath Platform MCP into an **Absolute God Mode** support service, bridging the gap between raw tools and senior architectural oversight.
+This session focused on evolving the Platform MCP into an **Absolute God Mode** support service, bridging the gap between raw tools and senior architectural oversight.
 
 ## 🏛️ New Architectural Lenses
 We've added "X-Ray Vision" for the monorepo:

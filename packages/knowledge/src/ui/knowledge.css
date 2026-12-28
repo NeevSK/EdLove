@@ -1,0 +1,99 @@
+:root {
+  --kw-bg: #faf8f4;
+  --kw-surface: #ffffff;
+  --kw-surface-muted: #f3efe6;
+  --kw-ink: #1c1917;
+  --kw-ink-muted: #57534e;
+  --kw-border: #e5dfd3;
+  --kw-border-strong: #d6cfc2;
+  --kw-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.kw-shell {
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  background: var(--kw-bg);
+  color: var(--kw-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.kw-btn {
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--kw-border-strong);
+  background: var(--kw-surface);
+  color: var(--kw-ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease,
+    transform 120ms var(--kw-ease-out);
+}
+
+.kw-btn:hover {
+  background: var(--kw-surface-muted);
+  color: var(--kw-ink);
+}
+
+.kw-btn:active {
+  transform: scale(0.97);
+}
+
+.kw-btn-active {
+  background: var(--kw-ink);
+  border-color: var(--kw-ink);
+  color: #faf8f4;
+}
+
+.kw-btn-active:hover {
+  background: #292524;
+  color: #ffffff;
+}
+
+.kw-drawer-left,
+.kw-drawer-right {
+  background: rgba(255, 253, 249, 0.96);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--kw-border-strong);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(28, 25, 23, 0.12);
+  transition: opacity 200ms var(--kw-ease-out), transform 200ms var(--kw-ease-out);
+}
+
+@starting-style {
+  .kw-drawer-left {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  .kw-drawer-right {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+
+.kw-wrap-anywhere {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.kw-truncate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kw-btn,
+  .kw-drawer-left,
+  .kw-drawer-right {
+    transition: none;
+  }
+  .kw-btn:active {
+    transform: none;
+  }
+}

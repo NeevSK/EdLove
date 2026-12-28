@@ -1,0 +1,703 @@
+id: feature:idp.portal
+title: Sovereign Dev Portal (Internal Developer Platform)
+description: Internal developer console for capability-first dependency discovery, ecosystem update governance, cumulative changelog research, architecture verification, and contextual UI feedback.
+lifecycle:
+  maturity: development
+  owner: platform
+links:
+  - intent:idp.discover_by_capability
+  - intent:idp.audit_ecosystem_updates
+  - intent:idp.apply_safe_updates
+  - intent:idp.research_cumulative_changes
+  - intent:idp.decide_and_upgrade
+  - intent:idp.verify_web_state
+  - intent:idp.code_intelligence
+  - intent:idp.contextual_feedback
+intents:
+  - id: intent:idp.discover_by_capability
+    title: discover packages by capability
+    actor: day-1 developer
+    outcome: Find which library owns any capability (UI, lists, motion, navigation, storage, sync, auth, API, testing) in 2 clicks or less.
+    links:
+      - journey:idp.day1_capability_lookup
+    journeys:
+      - id: journey:idp.day1_capability_lookup
+        title: Day-1 capability lookup
+        situation: A developer on day 1 needs to know what the monorepo uses for a capability (for example lists or animations) and its active version and banned legacy dialect.
+        outcome: Identify the canonical package, exact version, owning apps, and one-line usage rule in at most 2 clicks.
+        planning:
+          maturity: development
+          implementation: partial
+          verification: unknown
+        context: setup
+        preconditions: []
+        entry: step:idp.open_portal
+        development:
+          mode: brownfield
+          existingBehavior:
+            - Dependencies tab lists packages by rn-terrain stack layer (L0-ENGINE through D6-DEVTOOLS-AGENT).
+            - SidePanel opens package profiles from /api/dependencies.
+          invariants:
+            - Live versions come from package.json and pnpm-workspace.yaml, never hardcoded prose.
+            - Capability lookup must stay reachable in 2 clicks or fewer from the root URL.
+          integrationPoints:
+            - scripts/lib/deps-capability-map.mjs
+            - tooling/portal/server/portalServer.mjs
+            - tooling/portal/ui/views/depsView.js
+          openQuestions:
+            - Should By Capability replace or sit beside Stack Layer view as the default Dependencies sub-tab?
+        links:
+          - requirement:idp.capability_budget
+        steps:
+          - id: step:idp.open_portal
+            title: Open Sovereign Portal
+            interaction: Visit http://localhost:4242/ (0 clicks).
+            terminal: false
+            purpose: on_ramp
+            links: []
+          - id: step:idp.pick_capability
+            title: Select capability row
+            interaction: Click Dependencies (click 1), then expand or filter the target capability such as Lists or Motion (click 2).
+            terminal: true
+            purpose: sub_detail
+            links: []
+        transitions:
+          - id: transition:idp.to_capability
+            title: open capability lookup
+            from: step:idp.open_portal
+            to: step:idp.pick_capability
+            action: Navigate to Dependencies and select a capability group.
+            feedback: Displays canonical packages, live versions, owning workspaces, and banned legacy pattern.
+            links:
+              - intent:idp.discover_by_capability
+              - binding:idp.capability_map
+        scenarios:
+          - id: scenario:idp.day1_lists
+            title: day-1 developer finds list virtualization library
+            transitions:
+              - transition:idp.to_capability
+            expected: Returns @legendapp/list with its live workspace version and owning mobile app in 2 clicks.
+            links:
+              - requirement:idp.capability_budget
+              - binding:idp.capability_map
+        requirements:
+          - id: requirement:idp.capability_budget
+            classification: quality
+            title: Two-click capability discovery
+            statement: Any developer must be able to answer which package serves a capability and its live version in at most 2 clicks from the Portal root.
+            origin: user
+            links:
+              - binding:idp.capability_map
+        bindings:
+          - id: binding:idp.capability_map
+            title: Atomic capability taxonomy module
+            category: tool
+            status: implemented
+            reference: scripts/lib/deps-capability-map.mjs
+            note: Maps workspace packages into human capability buckets and probes global CLIs.
+          - id: binding:idp.portal_server
+            title: Sovereign Portal HTTP server
+            category: api
+            status: implemented
+            reference: tooling/portal/server/portalServer.mjs
+            note: Thin 146-line bootstrap dispatching to atomic route modules under tooling/portal/server/routes/ (http, projects, files, reports, notes, intel, platform, deps).
+          - id: binding:idp.portal_ui_gate
+            title: Portal a11y and 8-role type-system gate
+            category: test
+            status: implemented
+            reference: scripts/tests/portal-a11y-gate.test.mjs
+            note: Enforces APCA contrast, Swiss-Silk score, eyeball ban, zero tag pills, and zero non-token typography.
+        evidence: []
+
+  - id: intent:idp.audit_ecosystem_updates
+    title: audit all outdated dependencies and global tools
+    actor: returning architect
+    outcome: See every available update across npm deps, devDeps, overrides, Node, pnpm, mise, gh CLI, and CI workflows in one scoped view.
+    links:
+      - journey:idp.returning_architect_audit
+    journeys:
+      - id: journey:idp.returning_architect_audit
+        title: Returning architect ecosystem audit
+        situation: An architect returns after time away and needs a complete inventory of updates across local repo manifests, global laptop tools, and CI workflows.
+        outcome: View categorized candidates and local vs global vs CI drift with zero blind spots.
+        planning:
+          maturity: development
+          implementation: partial
+          verification: unknown
+        context: daily
+        preconditions: []
+        entry: step:idp.open_upgrades
+        development:
+          mode: brownfield
+          existingBehavior:
+            - upgradeCockpit.js renders Overview, Packages, Toolchain, Exclusions, and History.
+            - deps-inventory.mjs parses overrides, peers, patches, and exclusions.
+            - deps-toolchain.mjs scopes local, global, ci, and prune checks.
+          invariants:
+            - External app-bundled binaries (such as Codex node.exe) are read-only and never auto-mutated.
+          integrationPoints:
+            - scripts/lib/deps-inventory.mjs
+            - scripts/lib/deps-toolchain.mjs
+            - scripts/lib/deps-capability-map.mjs
+            - scripts/lib/host-env.mjs
+            - scripts/lib/structured-parsers.mjs
+            - scripts/lib/project-graph.mjs
+            - scripts/lib/project-registry.mjs
+            - scripts/lib/adapters/registry.mjs
+          openQuestions:
+            - Which additional global CLIs beyond node, pnpm, mise, gh, git, turbo, and eas should be probed?
+        links:
+          - requirement:idp.no_blind_spots
+        steps:
+          - id: step:idp.open_upgrades
+            title: Open Upgrades Cockpit or run CLI audit
+            interaction: Run pnpm run deps audit or click Dependencies then Upgrades (2 clicks).
+            terminal: false
+            purpose: on_ramp
+            links: []
+          - id: step:idp.review_scopes
+            title: Review local, global, and CI drift
+            interaction: Inspect package buckets alongside toolchain and global CLI versions.
+            terminal: true
+            purpose: sub_detail
+            links: []
+        transitions:
+          - id: transition:idp.audit_to_scopes
+            title: inspect ecosystem scopes
+            from: step:idp.open_upgrades
+            to: step:idp.review_scopes
+            action: Load inventory, toolchain, and scan endpoints.
+            feedback: Groups updates by risk bucket and separates local, global, and CI scopes.
+            links:
+              - intent:idp.audit_ecosystem_updates
+              - binding:idp.deps_inventory
+              - binding:idp.deps_toolchain
+        scenarios:
+          - id: scenario:idp.audit_global_and_local
+            title: architect reviews outdated repo and laptop tools
+            transitions:
+              - transition:idp.audit_to_scopes
+            expected: Shows npm candidates, overrides, peer mismatches, mise tools, Node, pnpm, and gh CLI versions in one screen.
+            links:
+              - requirement:idp.no_blind_spots
+              - binding:idp.deps_inventory
+        requirements:
+          - id: requirement:idp.no_blind_spots
+            classification: functional
+            title: Zero hidden upgrade surfaces
+            statement: Audits must account for dependencies, devDependencies, peerDependencies, overrides, patches, CI workflow pins, and installed global CLIs.
+            origin: user
+            links:
+              - binding:idp.deps_inventory
+              - binding:idp.deps_toolchain
+        bindings:
+          - id: binding:idp.deps_inventory
+            title: Layer-1 governance inventory
+            category: tool
+            status: implemented
+            reference: scripts/lib/deps-inventory.mjs
+            note: Parses manifests, peers, overrides, patches, exclusions, and legacy script map.
+          - id: binding:idp.deps_toolchain
+            title: Scoped toolchain controller
+            category: tool
+            status: implemented
+            reference: scripts/lib/deps-toolchain.mjs
+            note: Scopes local, global, ci, and prune checks and writes.
+          - id: binding:idp.host_env
+            title: Cross-OS host and tool capability probe
+            category: tool
+            status: implemented
+            reference: scripts/lib/host-env.mjs
+            note: Detects OS/arch/WSL/package managers and resolves install plans without hardcoded winget assumptions.
+          - id: binding:idp.structured_parsers
+            title: Pure-JS AST config and manifest parsers
+            category: tool
+            status: implemented
+            reference: scripts/lib/structured-parsers.mjs
+            note: Wraps yaml, smol-toml, and jsonc-parser for zero-regex YAML/TOML/JSONC reads and edits.
+          - id: binding:idp.project_graph
+            title: Native workspace and polyglot project ingestion
+            category: tool
+            status: implemented
+            reference: scripts/lib/project-graph.mjs
+            note: Resolves pnpm workspaces, catalogs, pnpm-python vs standalone uv, Flutter/Dart, and Rust metadata.
+          - id: binding:idp.project_registry
+            title: Multi-project discovery and central snapshot cache
+            category: tool
+            status: implemented
+            reference: scripts/lib/project-registry.mjs
+            note: Deduplicates monorepos and stores external repo snapshots, ledgers, and notes under ~/.cache/sovereign-portal/.
+          - id: binding:idp.adapter_registry
+            title: Ecosystem adapter registry
+            category: tool
+            status: implemented
+            reference: scripts/lib/adapters/registry.mjs
+            note: Registers pnpm-node, dart-flutter, and python-uv ecosystem adapters.
+        evidence: []
+
+  - id: intent:idp.apply_safe_updates
+    title: apply safe updates in one command
+    actor: returning architect
+    outcome: Apply provenance-checked, non-native, non-held safe updates with dry-run preview and persistent ledger history.
+    links:
+      - journey:idp.safe_batch_apply
+    journeys:
+      - id: journey:idp.safe_batch_apply
+        title: One-command safe batch apply
+        situation: After auditing, the architect wants safe patch/minor updates applied smoothly without touching held, native, or major items.
+        outcome: Preview diff, apply approved safe batch, verify gates, and append run record to deps-decisions.json.
+        planning:
+          maturity: development
+          implementation: partial
+          verification: unknown
+        context: daily
+        preconditions: []
+        entry: step:idp.select_safe
+        development:
+          mode: brownfield
+          existingBehavior:
+            - deps-engine.mjs supports dryRun and logs applied runs to docs/infra/deps-decisions.json.
+            - upgradeCockpit.js pre-selects safe candidates excluding hold/skip decisions.
+          invariants:
+            - Hold and skip decisions are never overridden by a safe batch command.
+            - Untrusted provenance and 24-hour minimum-release-age blocks are respected.
+          integrationPoints:
+            - scripts/lib/deps-engine.mjs
+            - scripts/deps-cli.mjs
+            - scripts/lib/deps-ledger.mjs
+          openQuestions: []
+        links:
+          - requirement:idp.respect_holds
+        steps:
+          - id: step:idp.select_safe
+            title: Preview safe candidates
+            interaction: Review pre-selected SAFE_PATCH_MINOR items excluding holds and skips.
+            terminal: false
+            purpose: preview_confirm
+            links: []
+          - id: step:idp.apply_safe
+            title: Run apply and record history
+            interaction: Confirm apply via UI button or pnpm run deps apply.
+            terminal: true
+            purpose: terminal_success
+            links: []
+        transitions:
+          - id: transition:idp.execute_safe
+            title: execute safe batch
+            from: step:idp.select_safe
+            to: step:idp.apply_safe
+            action: Apply selected safe packages and record ledger history.
+            feedback: Streams job log and appends run status to docs/infra/deps-decisions.json.
+            links:
+              - intent:idp.apply_safe_updates
+              - binding:idp.deps_engine
+        scenarios:
+          - id: scenario:idp.safe_skips_held
+            title: safe batch respects hold and skip decisions
+            transitions:
+              - transition:idp.execute_safe
+            expected: Held or skipped packages remain untouched and the run is logged.
+            links:
+              - requirement:idp.respect_holds
+              - binding:idp.deps_engine
+        requirements:
+          - id: requirement:idp.respect_holds
+            classification: constraint
+            title: Hold and provenance guardrails
+            statement: Automated safe updates must never mutate held, skipped, major-review, or provenance-blocked packages.
+            origin: user
+            links:
+              - binding:idp.deps_engine
+        bindings:
+          - id: binding:idp.deps_engine
+            title: Dependency apply engine
+            category: tool
+            status: implemented
+            reference: scripts/lib/deps-engine.mjs
+            note: Applies approved packages with dry-run support and ledger logging.
+        evidence: []
+
+  - id: intent:idp.research_cumulative_changes
+    title: compress cumulative changelogs across versions
+    actor: architect or autonomous agent
+    outcome: Inspect one compressed delta dossier spanning all intermediate patches and minors using GitHub releases, docs, X.com, rn-terrain, and Context7.
+    links:
+      - journey:idp.cumulative_delta_research
+    journeys:
+      - id: journey:idp.cumulative_delta_research
+        title: Cumulative changelog research dossier
+        situation: A highlighted package spans multiple intermediate patches or minors (or a major bump) and needs coherent impact synthesis before approving.
+        outcome: Both humans in the Portal and AI agents via CLI follow the exact same dossier contract covering breaking changes, deprecations, new features, fixes, rn-terrain rules, and Context7 upgrade-guide commands.
+        planning:
+          maturity: development
+          implementation: partial
+          verification: unknown
+        context: daily
+        preconditions: []
+        entry: step:idp.open_dossier
+        development:
+          mode: brownfield
+          existingBehavior:
+            - deps-ledger.mjs synthesizes GitHub, Releases, Changelog, Docs, npm, and X.com URLs.
+            - Context7 provides versioned query-docs, ctx7 get-upgrade-guide, and ctx7 diff.
+          invariants:
+            - Offline or rate-limited GitHub calls degrade gracefully with direct links and Context7 commands rather than failing.
+            - Human UI and AI agent CLI read the same JSON dossier contract.
+          integrationPoints:
+            - scripts/lib/deps-delta-dossier.mjs
+            - scripts/lib/deps-ledger.mjs
+            - reports/rn-terrain-profiles.json
+          openQuestions:
+            - Should dossiers be cached on disk under reports/deps-dossiers/ for fast repeat reviews?
+        links:
+          - requirement:idp.same_procedure_human_agent
+        steps:
+          - id: step:idp.open_dossier
+            title: Request delta dossier for package jump
+            interaction: Open a highlighted package drawer or call GET /api/deps/dossier?name=<pkg>&from=<v1>&to=<v2>.
+            terminal: false
+            purpose: sub_detail
+            links: []
+          - id: step:idp.read_compressed_delta
+            title: Review compressed 4-bucket summary and references
+            interaction: Inspect Breaking, Deprecations, Features, Fixes, rn-terrain profile, GitHub compare URL, X.com live search, and Context7 upgrade-guide command.
+            terminal: true
+            purpose: terminal_success
+            links: []
+        transitions:
+          - id: transition:idp.build_dossier
+            title: synthesize cumulative dossier
+            from: step:idp.open_dossier
+            to: step:idp.read_compressed_delta
+            action: Build gap metadata, fetch intermediate GitHub releases when available, and attach Context7 + rn-terrain hints.
+            feedback: Returns structured JSON with gap classification, compressed bullets, links, and ready-to-run commands.
+            links:
+              - intent:idp.research_cumulative_changes
+              - binding:idp.delta_dossier
+        scenarios:
+          - id: scenario:idp.multi_minor_compression
+            title: compress changes across multiple minors
+            transitions:
+              - transition:idp.build_dossier
+            expected: Returns gap type, GitHub compare link, Context7 get-upgrade-guide command, rn-terrain notes, and 4 compressed change buckets.
+            links:
+              - requirement:idp.same_procedure_human_agent
+              - binding:idp.delta_dossier
+        requirements:
+          - id: requirement:idp.same_procedure_human_agent
+            classification: quality
+            title: Shared human and agent research contract
+            statement: Humans and AI agents must follow the exact same dossier format, links, Context7 commands, and rn-terrain checks before approving a highlighted upgrade.
+            origin: user
+            links:
+              - binding:idp.delta_dossier
+        bindings:
+          - id: binding:idp.delta_dossier
+            title: Cumulative changelog delta dossier module
+            category: tool
+            status: implemented
+            reference: scripts/lib/deps-delta-dossier.mjs
+            note: Classifies version gaps, compresses intermediate GitHub releases into 4 buckets, and emits Context7 get-upgrade-guide and diff commands.
+        evidence: []
+
+  - id: intent:idp.decide_and_upgrade
+    title: record upgrade decision and document code migration
+    actor: architect or autonomous agent
+    outcome: Persist approve/hold/skip/watch decisions with scope and rationale, then migrate code and record run evidence in the ledger.
+    links:
+      - journey:idp.decision_and_migration
+    journeys:
+      - id: journey:idp.decision_and_migration
+        title: Decision ledger and documented upgrade
+        situation: After researching a delta dossier, the architect decides whether to approve, hold, skip, or watch a package and records rationale.
+        outcome: Decision persists in docs/infra/deps-decisions.json with scope, comments, git history, and verification evidence.
+        planning:
+          maturity: development
+          implementation: partial
+          verification: unknown
+        context: daily
+        preconditions: []
+        entry: step:idp.record_decision
+        development:
+          mode: brownfield
+          existingBehavior:
+            - deps-ledger.mjs persists scoped decisions, comments, and history in docs/infra/deps-decisions.json.
+          invariants:
+            - Every decision records scope (local, global, ci, both) and timestamped rationale.
+          integrationPoints:
+            - scripts/lib/deps-ledger.mjs
+            - docs/infra/deps-decisions.json
+          openQuestions: []
+        links:
+          - requirement:idp.persistent_rationale
+        steps:
+          - id: step:idp.record_decision
+            title: Record status, scope, and rationale
+            interaction: Save decision via package drawer or pnpm run deps decide.
+            terminal: true
+            purpose: terminal_success
+            links: []
+        transitions:
+          - id: transition:idp.persist_decision
+            title: persist upgrade decision
+            from: step:idp.record_decision
+            to: step:idp.record_decision
+            action: Write updated decision entry and comment to docs/infra/deps-decisions.json.
+            feedback: Ledger reflects updated status, scope, timestamp, and comment thread.
+            links:
+              - intent:idp.decide_and_upgrade
+              - binding:idp.deps_ledger
+        scenarios:
+          - id: scenario:idp.hold_with_reason
+            title: hold package with rationale
+            transitions:
+              - transition:idp.persist_decision
+            expected: Package is marked hold with scope and timestamped note in deps-decisions.json.
+            links:
+              - requirement:idp.persistent_rationale
+              - binding:idp.deps_ledger
+        requirements:
+          - id: requirement:idp.persistent_rationale
+            classification: functional
+            title: Persistent scoped upgrade rationale
+            statement: Upgrade decisions must survive across sessions with scope, timestamp, author, and comment history.
+            origin: user
+            links:
+              - binding:idp.deps_ledger
+        bindings:
+          - id: binding:idp.deps_ledger
+            title: Persistent upgrade decisions ledger
+            category: data
+            status: implemented
+            reference: scripts/lib/deps-ledger.mjs
+            note: Stores decisions, comments, git history, and conversation references in docs/infra/deps-decisions.json.
+        evidence: []
+
+  - id: intent:idp.verify_web_state
+    title: inspect verified web crawler round-trips
+    actor: architect
+    outcome: Run and inspect screen-anchored tree verification audits for Gurudevi Web with truthful pass/fail spoke diagnostics.
+    links:
+      - journey:idp.web_state_verification
+    journeys:
+      - id: journey:idp.web_state_verification
+        title: Web State verification audit
+        situation: The architect wants to inspect real UI anchor/spoke crawl results instead of a half-built placeholder tab.
+        outcome: View live crawler metrics, spoke pass/fail diffs, trigger runs, and flatten the view into the Portal Swiss-Silk system.
+        planning:
+          maturity: proposed
+          implementation: partial
+          verification: unknown
+        context: daily
+        preconditions: []
+        entry: step:idp.open_web_state
+        development:
+          mode: brownfield
+          existingBehavior:
+            - webStateView.js reads /api/reports/web-state-graph with legacy hero-banner layout.
+          invariants:
+            - Report freshness and exact crawl target must be visible so stale reports are never mistaken for live status.
+          integrationPoints:
+            - tooling/portal/ui/views/webStateView.js
+            - reports/web-state-graph.json
+          openQuestions:
+            - Should Web State trigger crawler re-runs directly from the Portal or read CI artifacts only?
+        links:
+          - requirement:idp.truthful_web_state
+        steps:
+          - id: step:idp.open_web_state
+            title: Open Web State tab
+            interaction: Click Web State in the Portal header to inspect anchors, spokes, errors, and timestamp.
+            terminal: true
+            purpose: sub_detail
+            links: []
+        transitions:
+          - id: transition:idp.inspect_crawl
+            title: inspect web crawl report
+            from: step:idp.open_web_state
+            to: step:idp.open_web_state
+            action: Load /api/reports/web-state-graph.
+            feedback: Displays fresh timestamp, anchor/spoke metrics, and expandable failure details.
+            links:
+              - intent:idp.verify_web_state
+              - binding:idp.web_state_view
+        scenarios:
+          - id: scenario:idp.web_state_report_loaded
+            title: architect checks web crawl round-trips
+            transitions:
+              - transition:idp.inspect_crawl
+            expected: Shows report freshness, anchor/spoke counts, and pass/fail rows aligned to the 8-role Swiss-Silk system.
+            links:
+              - requirement:idp.truthful_web_state
+              - binding:idp.web_state_view
+        requirements:
+          - id: requirement:idp.truthful_web_state
+            classification: quality
+            title: Complete and truthful Web State view
+            statement: Web State must clearly indicate report timestamp, target surface, and actionable failure diagnostics instead of bare placeholders.
+            origin: user
+            links:
+              - binding:idp.web_state_view
+        bindings:
+          - id: binding:idp.web_state_view
+            title: Web State portal view
+            category: web
+            status: planned
+            reference: tooling/portal/ui/views/webStateView.js
+            note: Owner confirmed via rep_1797857339923 to implement functionality properly rather than hiding or deleting.
+        evidence: []
+
+  - id: intent:idp.code_intelligence
+    title: inspect codebase with zero-regex real tools and unified search
+    actor: architect or autonomous agent
+    outcome: Check blast radius, deletion safety, package usage, AST patterns, execution flows, LikeC4 model, and docs from one CLI and Portal playground.
+    links:
+      - journey:idp.code_intel_lookup
+    journeys:
+      - id: journey:idp.code_intel_lookup
+        title: Unified code intelligence and search
+        situation: An engineer or agent needs to trace callers, execution flows, package sites, AST patterns, or docs before editing a brownfield monorepo.
+        outcome: Get grounded AST/type-aware answers via intel-cli or http://localhost:4242/#intel alongside DeepWiki MCP and LikeC4/docs search.
+        planning:
+          maturity: development
+          implementation: implemented
+          verification: verified
+        context: daily
+        preconditions: []
+        entry: step:idp.open_intel
+        development:
+          mode: brownfield
+          existingBehavior:
+            - GitNexus local AST graph (.gitnexus/lbug) serves callers, callees, clusters, flows, and blast radius.
+            - fallow, ast-grep, and aislop cover exact imports, dependency sites, structural patterns, hotspots, cycles, and AI slop.
+            - DeepWiki MCP serves auto-generated architecture wiki for the active project's configured githubRepo.
+          invariants:
+            - Never use fallow --type-aware --symbol-impact alone across workspace boundaries (single-tsconfig only).
+            - Never hand-roll git grep / regex scripts for impact, deletion, or syntax checks.
+          integrationPoints:
+            - scripts/intel-cli.mjs
+            - scripts/lib/intel-pilot.mjs
+            - scripts/lib/intel-usecases.mjs
+            - scripts/lib/intel-unified-search.mjs
+            - tooling/portal/ui/views/intelView.js
+            - tooling/portal/ui/components/unifiedSearch.js
+            - .agents/skills/code-intel/SKILL.md
+          openQuestions:
+            - Should scripts/code-erd.mjs be restored or rebuilt as a real-AST rooted Anatomy & Layers explorer?
+        links:
+          - binding:idp.intel_cli
+          - binding:idp.unified_search
+        steps:
+          - id: step:idp.open_intel
+            title: Run intel-cli or open #intel playground
+            interaction: Run pnpm run intel guide or visit http://localhost:4242/#intel.
+            terminal: true
+            purpose: sub_detail
+            links: []
+        transitions:
+          - id: transition:idp.query_intel
+            title: query unified search and real-tool hub
+            from: step:idp.open_intel
+            to: step:idp.open_intel
+            action: Call /api/intel/search-all, /api/intel/gitnexus/*, /api/intel/usecase, or /api/intel/deepwiki/*.
+            feedback: Returns live code symbols, LikeC4 lines, docs matches, call graphs, and wiki answers.
+            links:
+              - intent:idp.code_intelligence
+              - binding:idp.intel_cli
+        scenarios: []
+        requirements: []
+        bindings:
+          - id: binding:idp.intel_cli
+            title: Zero-regex Code Intelligence CLI
+            category: tool
+            status: implemented
+            reference: scripts/intel-cli.mjs
+            note: Self-describing router (help, info, guide, status) backed by GitNexus, fallow, ast-grep, aislop, and DeepWiki MCP.
+          - id: binding:idp.unified_search
+            title: Reusable Unified Search Lego brick
+            category: web
+            status: implemented
+            reference: tooling/portal/ui/components/unifiedSearch.js
+            note: Queries code symbols, LikeC4 architecture model, and local docs/ADRs simultaneously.
+        evidence: []
+
+  - id: intent:idp.contextual_feedback
+    title: leave contextual anchored comments on any live portal page
+    actor: owner or reviewer
+    outcome: Right-click any UI element to capture view, section, selector, snippet, contrast, and bidirectional reply thread in docs/infra/portal-notes.json.
+    links:
+      - journey:idp.pin_feedback
+    journeys:
+      - id: journey:idp.pin_feedback
+        title: Contextual UI feedback thread
+        situation: While reviewing the Portal (or any local web app), the owner wants to pin feedback directly to the element in question and collaborate with agents in-thread.
+        outcome: Feedback persists with auto-saved drafts, jump-to-element markers, edit history, and agent reply threads (docs/infra/portal-notes.json when present, or central cache for external repos).
+        planning:
+          maturity: development
+          implementation: implemented
+          verification: verified
+        context: daily
+        preconditions: []
+        entry: step:idp.pin_element
+        development:
+          mode: brownfield
+          existingBehavior:
+            - Zero-dependency reusable initAuditPin() component works with /api/portal/notes or pure localStorage fallback.
+            - Shared alongside typeLab.js, sidePanel.js, and freshnessBanner.js as zero-dep Lego bricks.
+          invariants:
+            - Every comment preserves full visual/DOM context and survives reloads via localStorage drafts.
+          integrationPoints:
+            - tooling/portal/ui/components/auditPin.js
+            - tooling/portal/ui/components/typeLab.js
+            - tooling/portal/ui/components/sidePanel.js
+            - tooling/portal/ui/components/freshnessBanner.js
+            - docs/infra/portal-notes.json
+          openQuestions: []
+        links:
+          - binding:idp.audit_pin
+          - binding:idp.freshness_banner
+        steps:
+          - id: step:idp.pin_element
+            title: Right-click element and add comment
+            interaction: Right-click any element on a Portal page to open the anchored comment bubble.
+            terminal: true
+            purpose: sub_detail
+            links: []
+        transitions:
+          - id: transition:idp.persist_pin
+            title: persist contextual note
+            from: step:idp.pin_element
+            to: step:idp.pin_element
+            action: POST/PATCH/DELETE /api/portal/notes.
+            feedback: Persists note to docs/infra/portal-notes.json with dot marker and jump target.
+            links:
+              - intent:idp.contextual_feedback
+              - binding:idp.audit_pin
+        scenarios: []
+        requirements: []
+        bindings:
+          - id: binding:idp.audit_pin
+            title: Reusable contextual comment pin widget
+            category: web
+            status: implemented
+            reference: tooling/portal/ui/components/auditPin.js
+            note: Zero-dependency Lego brick (initAuditPin({ apiBase, storagePrefix })) usable in any local web app.
+          - id: binding:idp.type_lab
+            title: Live typography and APCA contrast inspector
+            category: web
+            status: implemented
+            reference: tooling/portal/ui/components/typeLab.js
+            note: Reusable typography lab component mounted in the Portal header.
+          - id: binding:idp.side_panel
+            title: Universal resizable file and code viewer panel
+            category: web
+            status: implemented
+            reference: tooling/portal/ui/components/sidePanel.js
+            note: Persists panel width in localStorage and renders files/markdown/raw code across all views.
+          - id: binding:idp.freshness_banner
+            title: Report snapshot freshness banner primitive
+            category: web
+            status: implemented
+            reference: tooling/portal/ui/components/freshnessBanner.js
+            note: Queries /api/reports-meta to surface real report age and flag stale (>7d) or missing snapshots.
+        evidence: []

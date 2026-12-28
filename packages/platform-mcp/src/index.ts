@@ -21,6 +21,7 @@ import { DeviceService } from './services/DeviceService.js';
 import { DiscoveryService } from './services/DiscoveryService.js';
 import { DocumentService } from './services/DocumentService.js';
 import { HelpService } from './services/HelpService.js';
+import { KnowledgeService } from './services/KnowledgeService.js';
 import { MaintenanceService } from './services/MaintenanceService.js';
 import { ScoutService } from './services/ScoutService.js';
 import { generateDownstreamCedarSchema } from './services/cedarMcpSchema.js';
@@ -102,7 +103,7 @@ function syncPlaybookToGlobalTargets(
       .split('-')
       .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
       .join(' ')} Skill`,
-    summary: `Workspace-bounded engineering playbook for ${skillName} integrated into the Polymath Platform.`,
+    summary: `Workspace-bounded engineering playbook for ${skillName} integrated into the EdLove / Gurudevi Monorepo.`,
     tags: [skillName, 'sovereign', 'monorepo', 'playbook'],
     updatedAt: new Date().toISOString(),
     references: [
@@ -417,10 +418,10 @@ function resolveServerArgs(spec: DownstreamServerSpec, token: string | undefined
 }
 
 /**
- * The Polymath Platform MCP Server - MODULAR VERSION
+ * The Platform MCP Server - MODULAR VERSION
  * The Sovereign Engineering Control Plane
  */
-class PolymathPlatformServer {
+class PlatformMcpServer {
   private server: McpServer;
   private audit: AuditService;
   private discovery: DiscoveryService;
@@ -429,10 +430,11 @@ class PolymathPlatformServer {
   private help: HelpService;
   private document: DocumentService;
   private device: DeviceService;
+  private knowledge: KnowledgeService;
   private downstreamClients: Map<string, { client: Client; tools: any[] }> = new Map();
 
   constructor() {
-    this.server = new McpServer({ name: 'polymath-platform-mcp', version: '2.0.0' });
+    this.server = new McpServer({ name: 'platform-mcp', version: '2.0.0' });
 
     this.document = new DocumentService();
     this.audit = new AuditService(this.document);
@@ -441,6 +443,7 @@ class PolymathPlatformServer {
     this.scout = new ScoutService(this.document);
     this.help = new HelpService();
     this.device = new DeviceService();
+    this.knowledge = new KnowledgeService();
 
     this.setupHandlers();
     this.server.server.onerror = (error: any) => console.error('[MCP Error]', error);
@@ -471,7 +474,7 @@ class PolymathPlatformServer {
     collectLocalPlaybooks(localSkillsDir, playbooks);
     collectGlobalCodexPlaybooks(globalCodexSkillsDir, localSkillsDir, playbooks);
 
-    let consolidatedInstructions = `# Unified Developer Copilot Instructions\n\nGenerated automatically by the Polymath Platform Gateway. Do not edit directly.\n\n`;
+    let consolidatedInstructions = `# Unified Developer Copilot Instructions\n\nGenerated automatically by the Platform MCP Gateway. Do not edit directly.\n\n`;
 
     // Prepend root .cursorrules if available
     const cursorRulesPath = path.join(workspaceRoot, '.cursorrules');
@@ -618,6 +621,7 @@ class PolymathPlatformServer {
       'sovereign_maintenance',
       'sovereign_guide',
       'sovereign_device',
+      'sovereign_knowledge',
       'help',
       'info',
       'sync_workspace_skills',
@@ -685,6 +689,34 @@ class PolymathPlatformServer {
           ],
         };
       },
+    );
+
+    this.registerPlatformTool(
+      'sovereign_knowledge',
+      'Query the LinkML/OWL ontology & knowledge graph, run reusable saved queries, and inspect agent query logs.',
+      z.object({
+        action: z.enum([
+          'describe_schema',
+          'list_instances',
+          'neighborhood',
+          'list_saved_queries',
+          'run_saved_query',
+          'query_sparql',
+          'query_log',
+        ]),
+        scope: z.enum(['edlove-reality', 'gurudevi', 'deps', 'all']).optional(),
+        includeBridges: z.boolean().optional(),
+        classUri: z.string().optional(),
+        search: z.string().optional(),
+        uri: z.string().optional(),
+        depth: z.number().int().min(1).max(2).optional(),
+        queryId: z.string().optional(),
+        params: z.record(z.string(), z.string()).optional(),
+        sparql: z.string().optional(),
+        limit: z.number().int().min(1).max(500).optional(),
+        actorId: z.string().optional(),
+      }),
+      async (args) => this.knowledge.execute(args),
     );
 
     this.registerPlatformTool(
@@ -982,7 +1014,7 @@ class PolymathPlatformServer {
 
     this.registerPlatformTool(
       'sovereign_guide',
-      'Help, architecture documentation, and tool inventory for the Polymath MCP.',
+      'Help, architecture documentation, and tool inventory for the Platform MCP.',
       z.object({
         action: z.enum([
           'architecture',
@@ -1021,7 +1053,7 @@ class PolymathPlatformServer {
 
     this.registerPlatformTool(
       'help',
-      'Get help and overview of all available Polymath MCP tools and gateways.',
+      'Get help and overview of all available Platform MCP tools and gateways.',
       z.object({}),
       async () => {
         return this.help.handleGetHelpOverview();
@@ -1030,7 +1062,7 @@ class PolymathPlatformServer {
 
     this.registerPlatformTool(
       'info',
-      'Get architectural information and philosophy of the Polymath Platform.',
+      'Get architectural information and philosophy of the EdLove / Gurudevi Monorepo.',
       z.object({}),
       async () => {
         return this.help.handleGetArchitectureDoc();
@@ -1620,7 +1652,7 @@ class PolymathPlatformServer {
     // Restore stdout write right before connecting the JSON-RPC channel
     process.stdout.write = originalStdoutWrite;
     await this.server.connect(transport);
-    console.error('Polymath Master MCP Server (Modular) running on stdio');
+    console.error('Platform MCP Server (Modular) running on stdio');
 
     // Initialize downstream in the background so it doesn't block startup
     if (process.env.PLATFORM_MCP_SKIP_DOWNSTREAM !== '1') {
@@ -1661,5 +1693,5 @@ class PolymathPlatformServer {
   }
 }
 
-const server = new PolymathPlatformServer();
+const server = new PlatformMcpServer();
 server.run().catch(console.error);

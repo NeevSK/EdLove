@@ -30,6 +30,7 @@ import { Route as AppSelfRouteImport } from './../routes/_app/self'
 import { Route as AppSettingsRouteImport } from './../routes/_app/settings'
 import { Route as AppSupportRouteImport } from './../routes/_app/support'
 import { Route as DevArchitectureRouteImport } from './../routes/_dev/architecture'
+import { Route as DevKnowledgeRouteImport } from './../routes/_dev/knowledge'
 import { Route as DevVergerLabRouteImport } from './../routes/_dev/verger-lab'
 import { Route as CCodeRouteImport } from './../routes/c/$code'
 import { Route as AccountAuthCallbackRouteImport } from './../routes/_account/auth/callback'
@@ -183,6 +184,11 @@ const AppSupportRoute = AppSupportRouteImport.update({
 const DevArchitectureRoute = DevArchitectureRouteImport.update({
   id: '/architecture',
   path: '/architecture',
+  getParentRoute: () => DevRoute,
+} as any)
+const DevKnowledgeRoute = DevKnowledgeRouteImport.update({
+  id: '/knowledge',
+  path: '/knowledge',
   getParentRoute: () => DevRoute,
 } as any)
 const DevVergerLabRoute = DevVergerLabRouteImport.update({
@@ -467,6 +473,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AppSettingsRoute
   '/support': typeof AppSupportRoute
   '/architecture': typeof DevArchitectureRoute
+  '/knowledge': typeof DevKnowledgeRoute
   '/verger-lab': typeof DevVergerLabRoute
   '/c/$code': typeof CCodeRoute
   '/auth/callback': typeof AccountAuthCallbackRoute
@@ -539,6 +546,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AppSettingsRoute
   '/support': typeof AppSupportRoute
   '/architecture': typeof DevArchitectureRoute
+  '/knowledge': typeof DevKnowledgeRoute
   '/verger-lab': typeof DevVergerLabRoute
   '/c/$code': typeof CCodeRoute
   '/auth/callback': typeof AccountAuthCallbackRoute
@@ -615,6 +623,7 @@ export interface FileRoutesById {
   '/_app/settings': typeof AppSettingsRoute
   '/_app/support': typeof AppSupportRoute
   '/_dev/architecture': typeof DevArchitectureRoute
+  '/_dev/knowledge': typeof DevKnowledgeRoute
   '/_dev/verger-lab': typeof DevVergerLabRoute
   '/c/$code': typeof CCodeRoute
   '/_account/auth/callback': typeof AccountAuthCallbackRoute
@@ -689,6 +698,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/support'
     | '/architecture'
+    | '/knowledge'
     | '/verger-lab'
     | '/c/$code'
     | '/auth/callback'
@@ -761,6 +771,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/support'
     | '/architecture'
+    | '/knowledge'
     | '/verger-lab'
     | '/c/$code'
     | '/auth/callback'
@@ -836,6 +847,7 @@ export interface FileRouteTypes {
     | '/_app/settings'
     | '/_app/support'
     | '/_dev/architecture'
+    | '/_dev/knowledge'
     | '/_dev/verger-lab'
     | '/c/$code'
     | '/_account/auth/callback'
@@ -1053,6 +1065,13 @@ declare module '@tanstack/react-router' {
       path: '/architecture'
       fullPath: '/architecture'
       preLoaderRoute: typeof DevArchitectureRouteImport
+      parentRoute: typeof DevRoute
+    }
+    '/_dev/knowledge': {
+      id: '/_dev/knowledge'
+      path: '/knowledge'
+      fullPath: '/knowledge'
+      preLoaderRoute: typeof DevKnowledgeRouteImport
       parentRoute: typeof DevRoute
     }
     '/_dev/verger-lab': {
@@ -1551,6 +1570,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 interface DevRouteChildren {
   DevArchitectureRoute: typeof DevArchitectureRoute
+  DevKnowledgeRoute: typeof DevKnowledgeRoute
   DevVergerLabRoute: typeof DevVergerLabRoute
   DevKitFloorRedesignRoute: typeof DevKitFloorRedesignRoute
   DevKitSelfRoute: typeof DevKitSelfRoute
@@ -1559,6 +1579,7 @@ interface DevRouteChildren {
 
 const DevRouteChildren: DevRouteChildren = {
   DevArchitectureRoute: DevArchitectureRoute,
+  DevKnowledgeRoute: DevKnowledgeRoute,
   DevVergerLabRoute: DevVergerLabRoute,
   DevKitFloorRedesignRoute: DevKitFloorRedesignRoute,
   DevKitSelfRoute: DevKitSelfRoute,

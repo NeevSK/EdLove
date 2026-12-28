@@ -10,6 +10,7 @@
     "platform.founder_cockpit.yaml",
     "admin.school_operations.yaml",
     "classroom.teaching_loop.yaml",
-    "self.learner_growth.yaml"
+    "self.learner_growth.yaml",
+    "idp.portal.yaml"
   ]
 }

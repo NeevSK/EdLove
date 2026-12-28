@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin, runnerImport } from 'vite';
 import { androidAssetLinks, appleAppSiteAssociation } from './lib/appLinks.ts';
 import { architectureSourcePlugin } from './lib/dev/architectureSource.ts';
+import { knowledgeSourcePlugin } from './lib/dev/knowledgeSource.ts';
 import { connectOrigins, headersBlock, securityHeaders } from '@repo/core/security/responseHeaders';
 
 /**
@@ -97,6 +98,7 @@ export default defineConfig(({ mode }) => {
           path.resolve(import.meta.dirname),
           path.resolve(import.meta.dirname, '../../packages'),
           path.resolve(import.meta.dirname, '../../node_modules'),
+          path.resolve(import.meta.dirname, '../../../projects/placid'),
         ],
       },
     },
@@ -123,8 +125,10 @@ export default defineConfig(({ mode }) => {
       }),
       react(),
       architectureSourcePlugin(),
+      knowledgeSourcePlugin(),
     ],
     resolve: {
+      dedupe: ['react', 'react-dom'],
       alias: [
         { find: /^@\//, replacement: `${import.meta.dirname}/` },
         ...(explore
