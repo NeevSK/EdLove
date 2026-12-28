@@ -18,7 +18,7 @@
     "@repo/ui": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.1",
-    "lucide-react": "^1.79.0",
+    "lucide-react": "^1.91.0",
     "oxc-transform-react": "0.158.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -26,9 +26,9 @@
   },
   "devDependencies": {
     "@astrojs/ts-content-mapper": "^0.2.1",
-    "@types/react": "^19.3.2",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "19.3.0",
     "typescript": "7.1.1-rc",
-    "vitest": "5.1.1"
+    "vitest": "5.1.2"
   }
 }

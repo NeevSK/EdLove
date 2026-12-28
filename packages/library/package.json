@@ -112,23 +112,18 @@
     "test:ui": "node ../../scripts/run-and-report.mjs --cmd \"vitest --ui\" --name \"packages_library-test_ui\" --evidence-level G1"
   },
   "dependencies": {
-    "@maplibre/maplibre-react-native": "11.5.1",
     "@repo/core": "workspace:*",
     "@repo/graphics": "workspace:*",
     "@repo/ui": "workspace:*",
-    "@tanstack/react-query": "^5.108.4",
-    "@zip.js/zip.js": "^2.25.0",
+    "@tanstack/react-query": "^5.108.7",
+    "@zip.js/zip.js": "^2.25.1",
     "d3": "^7.9.2",
-    "expo-image-manipulator": "~58.0.16",
-    "expo-router": "~58.0.32",
-    "fflate": "^0.8.3",
-    "mammoth": "^1.13.0",
-    "nativewind": "5.0.0-rc.1",
+    "fflate": "^0.8.4",
+    "mammoth": "^1.13.1",
+    "nativewind": "5.0.0-rc.2",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
     "react-i18next": "^18.0.3",
-    "react-native-gifted-charts": "^1.4.83",
-    "react-native-maps": "1.29.11",
     "rehype-parse": "^9.0.1",
     "rehype-remark": "^10.0.1",
     "remark-directive": "4.0.0",
@@ -146,35 +141,45 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@maplibre/maplibre-react-native": "11.5.2",
     "@repo/eslint-config": "workspace:^",
     "@repo/typescript-config": "workspace:*",
     "@types/d3": "^7.4.3",
     "@types/mdast": "4.0.4",
-    "@types/react": "^19.3.2",
-    "eslint": "^10.15.0",
+    "@types/react": "^19.3.3",
+    "eslint": "^10.17.0",
+    "expo-image-manipulator": "~59.0.0",
+    "expo-router": "~59.0.5",
     "react-i18next": "^18.0.3",
+    "react-native-gifted-charts": "^1.4.83",
+    "react-native-maps": "1.29.11",
     "tailwindcss": "4.3.5",
     "typescript": "7.1.1-rc",
     "vite-tsconfig-paths": "^6.1.1",
-    "vitest": "5.1.1"
+    "vitest": "5.1.2"
   },
   "peerDependencies": {
+    "@maplibre/maplibre-react-native": "11.5.2",
     "@repo/ui": "1.5.0",
-    "expo-audio": "~58.0.12",
-    "expo-blur": "~58.0.6",
-    "expo-file-system": "~58.0.14",
-    "expo-linear-gradient": "~58.0.4",
-    "expo-linking": "~58.0.17",
-    "expo-sharing": "~58.0.23",
-    "expo-sqlite": "~58.0.18",
-    "expo-video": "~58.0.14",
+    "expo-audio": "~59.0.3",
+    "expo-blur": "~59.0.1",
+    "expo-file-system": "~59.0.3",
+    "expo-image-manipulator": "~59.0.0",
+    "expo-linear-gradient": "~59.0.0",
+    "expo-linking": "~59.0.1",
+    "expo-router": "~59.0.5",
+    "expo-sharing": "~59.0.3",
+    "expo-sqlite": "~59.0.3",
+    "expo-video": "~59.0.1",
     "react": "19.3.1",
     "react-i18next": "^18.0.3",
-    "react-native": "0.88.1",
-    "react-native-gesture-handler": "3.5.0",
+    "react-native": "0.89.1",
+    "react-native-gesture-handler": "~3.5.1",
+    "react-native-gifted-charts": "^1.4.83",
     "react-native-linear-gradient": "2.8.3",
-    "react-native-reanimated": "4.8.0",
-    "react-native-svg": "15.16.1"
+    "react-native-maps": "1.29.11",
+    "react-native-reanimated": "4.8.1",
+    "react-native-svg": "15.16.2"
   },
   "_originalScripts": {
     "lint": "pnpm run lint:biome && pnpm run lint:eslint",
@@ -187,5 +192,22 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:ui": "vitest --ui"
+  },
+  "peerDependenciesMeta": {
+    "@maplibre/maplibre-react-native": {
+      "optional": true
+    },
+    "expo-image-manipulator": {
+      "optional": true
+    },
+    "expo-router": {
+      "optional": true
+    },
+    "react-native-gifted-charts": {
+      "optional": true
+    },
+    "react-native-maps": {
+      "optional": true
+    }
   }
 }

@@ -10,14 +10,20 @@
     "audit:cedar": "node ./scripts/audit-cedar.mjs",
     "test": "node ../../scripts/run-and-report.mjs --cmd \"vitest run\" --name \"packages_policies-test\" --evidence-level G2"
   },
-  "dependencies": {
+  "peerDependencies": {
     "@cedar-policy/cedar-wasm": "4.15.0"
   },
+  "peerDependenciesMeta": {
+    "@cedar-policy/cedar-wasm": {
+      "optional": true
+    }
+  },
   "devDependencies": {
+    "@cedar-policy/cedar-wasm": "4.15.0",
     "@repo/typescript-config": "workspace:*",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.12",
     "typescript": "7.1.1-rc",
-    "vitest": "5.1.1"
+    "vitest": "5.1.2"
   },
   "exports": {
     ".": {

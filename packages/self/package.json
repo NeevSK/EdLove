@@ -98,36 +98,43 @@
     "@repo/core": "workspace:*",
     "@repo/profile": "workspace:*",
     "@repo/ui": "workspace:*",
-    "@tanstack/react-query": "^5.108.4",
+    "@tanstack/react-query": "^5.108.7",
     "date-fns": "^4.4.0",
     "drizzle-orm": "0.45.4",
-    "effect": "^4.1.5",
-    "expo-audio": "~58.0.12",
-    "expo-file-system": "~58.0.14",
-    "expo-haptics": "~58.0.8",
-    "expo-notifications": "~58.1.9",
-    "expo-router": "~58.0.32",
-    "expo-sqlite": "~58.0.18",
-    "react-native-reanimated": "4.8.0",
-    "xstate": "6.0.0-beta.5",
+    "effect": "^4.2.1",
+    "xstate": "6.0.0-beta.12",
     "zod": "4.6.7",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:^",
     "@repo/typescript-config": "workspace:*",
-    "@types/react": "^19.3.2",
-    "eslint": "^10.15.0",
+    "@types/react": "^19.3.3",
+    "eslint": "^10.17.0",
+    "expo-audio": "~59.0.3",
+    "expo-file-system": "~59.0.3",
+    "expo-haptics": "~59.0.0",
+    "expo-notifications": "~59.0.3",
+    "expo-router": "~59.0.5",
+    "expo-sqlite": "~59.0.3",
     "react-i18next": "^18.0.3",
+    "react-native-reanimated": "4.8.1",
     "typescript": "7.1.1-rc",
     "vite-tsconfig-paths": "^6.1.1",
-    "vitest": "5.1.1"
+    "vitest": "5.1.2"
   },
   "peerDependencies": {
     "@repo/ui": "1.5.0",
+    "expo-audio": "~59.0.3",
+    "expo-file-system": "~59.0.3",
+    "expo-haptics": "~59.0.0",
+    "expo-notifications": "~59.0.3",
+    "expo-router": "~59.0.5",
+    "expo-sqlite": "~59.0.3",
     "react": "19.3.1",
     "react-i18next": "^18.0.3",
-    "react-native": "0.88.1",
+    "react-native": "0.89.1",
+    "react-native-reanimated": "4.8.1",
     "react-native-skia": "^3.13.1"
   },
   "_originalScripts": {
@@ -142,5 +149,28 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:ui": "vitest --ui"
+  },
+  "peerDependenciesMeta": {
+    "expo-audio": {
+      "optional": true
+    },
+    "expo-file-system": {
+      "optional": true
+    },
+    "expo-haptics": {
+      "optional": true
+    },
+    "expo-notifications": {
+      "optional": true
+    },
+    "expo-router": {
+      "optional": true
+    },
+    "expo-sqlite": {
+      "optional": true
+    },
+    "react-native-reanimated": {
+      "optional": true
+    }
   }
 }

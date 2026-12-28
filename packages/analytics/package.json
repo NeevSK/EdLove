@@ -54,17 +54,17 @@
     "@repo/core": "workspace:*",
     "@repo/graphics": "workspace:*",
     "@repo/ui": "workspace:*",
-    "@tanstack/react-query": "^5.108.4",
+    "@tanstack/react-query": "^5.108.7",
     "react-i18next": "^18.0.3"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:^",
     "@repo/typescript-config": "workspace:*",
-    "@types/react": "^19.3.2",
-    "eslint": "^10.15.0",
+    "@types/react": "^19.3.3",
+    "eslint": "^10.17.0",
     "typescript": "7.1.1-rc",
     "vite-tsconfig-paths": "^6.1.1",
-    "vitest": "5.1.1"
+    "vitest": "5.1.2"
   },
   "peerDependencies": {
     "@repo/ui": "1.5.0",
@@ -73,7 +73,7 @@
     "posthog-react-native": "^4.87.1",
     "react": "19.3.1",
     "react-i18next": "^18.0.3",
-    "react-native": "0.88.1"
+    "react-native": "0.89.1"
   },
   "peerDependenciesMeta": {
     "posthog-js": {

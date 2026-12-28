@@ -32,38 +32,44 @@
   },
   "dependencies": {
     "@eslint/eslintrc": "^3.3.7",
-    "@react-native-async-storage/async-storage": "3.1.1",
     "@repo/core": "workspace:*",
     "@repo/database": "workspace:*",
     "@repo/people": "workspace:*",
     "@repo/scanner-kit": "workspace:*",
     "@repo/ui": "workspace:*",
-    "@tanstack/react-query": "^5.108.4",
-    "expo-clipboard": "~58.0.4",
-    "expo-file-system": "~58.0.14",
-    "expo-image-manipulator": "~58.0.16",
-    "expo-image-picker": "~58.0.10",
-    "expo-router": "~58.0.32",
-    "react-i18next": "^18.0.3",
-    "react-native-reanimated": "4.8.0"
+    "@tanstack/react-query": "^5.108.7",
+    "react-i18next": "^18.0.3"
   },
   "devDependencies": {
+    "@react-native-async-storage/async-storage": "3.1.1",
     "@repo/eslint-config": "workspace:^",
     "@repo/typescript-config": "workspace:*",
-    "@types/react": "^19.3.2",
-    "@vitest/ui": "^5.1.1",
-    "eslint": "^10.15.0",
-    "i18next": "^27.2.7",
+    "@types/react": "^19.3.3",
+    "@vitest/ui": "^5.1.2",
+    "eslint": "^10.17.0",
+    "expo-clipboard": "~59.0.0",
+    "expo-file-system": "~59.0.3",
+    "expo-image-manipulator": "~59.0.0",
+    "expo-image-picker": "~59.0.1",
+    "expo-router": "~59.0.5",
+    "i18next": "^27.2.12",
+    "react-native-reanimated": "4.8.1",
     "typescript": "7.1.1-rc",
     "vite-tsconfig-paths": "^6.1.1",
-    "vitest": "5.1.1"
+    "vitest": "5.1.2"
   },
   "peerDependencies": {
     "@react-native-async-storage/async-storage": "3.1.1",
     "@repo/ui": "1.5.0",
+    "expo-clipboard": "~59.0.0",
+    "expo-file-system": "~59.0.3",
+    "expo-image-manipulator": "~59.0.0",
+    "expo-image-picker": "~59.0.1",
+    "expo-router": "~59.0.5",
     "react": "19.3.1",
     "react-i18next": "^18.0.3",
-    "react-native": "0.88.1"
+    "react-native": "0.89.1",
+    "react-native-reanimated": "4.8.1"
   },
   "_originalScripts": {
     "lint": "pnpm run lint:biome && pnpm run lint:eslint",
@@ -76,5 +82,28 @@
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "clean": "rm -rf .turbo node_modules dist"
+  },
+  "peerDependenciesMeta": {
+    "@react-native-async-storage/async-storage": {
+      "optional": true
+    },
+    "expo-clipboard": {
+      "optional": true
+    },
+    "expo-file-system": {
+      "optional": true
+    },
+    "expo-image-manipulator": {
+      "optional": true
+    },
+    "expo-image-picker": {
+      "optional": true
+    },
+    "expo-router": {
+      "optional": true
+    },
+    "react-native-reanimated": {
+      "optional": true
+    }
   }
 }

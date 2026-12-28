@@ -29,17 +29,17 @@
     "clean": "node ../../scripts/run-and-report.mjs --cmd \"rm -rf .turbo node_modules src/generated\" --name \"packages_schema-clean\""
   },
   "dependencies": {
-    "@zenstackhq/orm": "3.10.3",
-    "@zenstackhq/zod": "3.10.3",
+    "@zenstackhq/orm": "3.10.5",
+    "@zenstackhq/zod": "3.10.5",
     "decimal.js": "^10.6.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
-    "@zenstackhq/cli": "3.10.3",
-    "@zenstackhq/language": "3.10.3",
-    "@zenstackhq/plugin-policy": "3.10.3",
-    "@zenstackhq/sdk": "3.10.3",
+    "@zenstackhq/cli": "3.10.5",
+    "@zenstackhq/language": "3.10.5",
+    "@zenstackhq/plugin-policy": "3.10.5",
+    "@zenstackhq/sdk": "3.10.5",
     "typescript": "7.1.1-rc"
   },
   "_originalScripts": {

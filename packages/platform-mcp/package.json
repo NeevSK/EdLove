@@ -23,24 +23,25 @@
   },
   "dependencies": {
     "@cedar-policy/mcp-schema-generator-wasm": "0.8.0",
-    "@modelcontextprotocol/client": "^2.4.0",
-    "@modelcontextprotocol/core": "^2.4.0",
-    "@modelcontextprotocol/server": "^2.4.0",
+    "@modelcontextprotocol/client": "^2.5.0",
+    "@modelcontextprotocol/core": "^2.5.0",
+    "@modelcontextprotocol/server": "^2.5.0",
     "@modelcontextprotocol/server-sequential-thinking": "2025.12.18",
-    "@swmansion/argent": "^0.34.0",
-    "agent-device": "^0.21.43",
+    "@repo/knowledge": "workspace:*",
+    "@swmansion/argent": "^0.38.0",
+    "agent-device": "^0.22.4",
     "dotenv": "^18.0.10",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:^",
     "@repo/typescript-config": "workspace:*",
-    "@types/node": "^26.6.6",
-    "eslint": "^10.15.0",
-    "mcp-remote": "^0.16.7",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "mcp-remote": "^0.18.3",
     "typescript": "7.1.1-rc",
     "vite-tsconfig-paths": "^6.1.1",
-    "vitest": "5.1.1"
+    "vitest": "5.1.2"
   },
   "_originalScripts": {
     "build": "tsc",
