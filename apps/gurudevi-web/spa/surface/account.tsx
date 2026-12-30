@@ -1,5 +1,6 @@
 import { assertSecureApiUrl } from '@repo/core/api/transportSecurity';
 import { createAuthenticatedV1Client } from '@repo/core/api/v1/client';
+import type { LibraryResourceSummary } from '@repo/core/api/v1/contract';
 import type { AuthorizedEntryResult } from '@repo/core/web-authorized-entry';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
@@ -8,6 +9,7 @@ import { notificationFeed } from '../../app/(sanctuary)/notifications/notificati
 import { EXPLORE_COMMUNITY_GROUPS } from '../../app/(sanctuary)/community/exploreGroups';
 import { getExploreSampleAnnouncements } from '../../lib/community/announcements-contract';
 import { loadCommunityGroups } from '../../lib/community/groups';
+import type { LibraryResourceView } from '../../lib/library/contracts';
 import { resolveSanctuaryDevSession } from '../../lib/sanctuary/devSession';
 import { createBrowserSupabaseClient } from '../../lib/supabase/browser';
 import { readAccountEntry } from '../../lib/sanctuary/accountEntry';
@@ -139,11 +141,48 @@ export const sources: Sources = {
     queryKey: ['v1', 'identity', 'deletion'],
     queryFn: () => v1().identity.deletion.status(),
   }),
+  libraryResource: (id) => ({
+    queryKey: ['v1', 'library', 'resource', id],
+    queryFn: async () => libraryResourceView(await v1().library.resources.get({ id })),
+  }),
+  libraryCollection: (id) => ({
+    queryKey: ['v1', 'library', 'collection', id],
+    queryFn: async () => {
+      const collection = await v1().library.collections.get({ id });
+      return {
+        name: collection.name,
+        description: collection.description,
+        subjects: collection.subjects,
+        isOfficial: collection.isOfficial,
+        resources: collection.resources.map(libraryResourceView),
+      };
+    },
+  }),
 };
+
+/** The wire's resource, cut to what the Library screens show; the screens never see the wire. */
+function libraryResourceView(resource: LibraryResourceSummary): LibraryResourceView {
+  return {
+    id: resource.id,
+    title: resource.title,
+    description: resource.description,
+    type: resource.type,
+    format: resource.format,
+    url: resource.url,
+    verified: resource.verified,
+  };
+}
 
 export const commands: Commands = {
   requestAccountDeletion: () => v1().identity.deletion.request(),
   cancelAccountDeletion: () => v1().identity.deletion.cancel(),
+  forkLibraryCollection: async (id) => {
+    const copy = await v1().library.collections.fork({ id });
+    return { name: copy.name };
+  },
+  recordLibraryUse: async (resourceId, use) => {
+    await v1().library.resources.engage({ resourceId, engagementType: use });
+  },
 };
 
 let client: ReturnType<typeof createAuthenticatedV1Client> | undefined;

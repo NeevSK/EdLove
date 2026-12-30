@@ -1,7 +1,6 @@
-import { Link } from '@tanstack/react-router';
+import { Link, useRouter } from '@tanstack/react-router';
 import React, { useEffect, useState } from 'react';
 import { getSandboxSamples } from '@repo/core/api/sandboxDataset';
-import { getWebV1Client } from '../../../../../lib/sanctuary/v1Client';
 import styles from './collection.module.css';
 
 export interface CollectionShelfDeskProps {
@@ -21,6 +20,8 @@ interface CollectionResource {
 }
 
 export function CollectionShelfDesk({ id, displayName }: Readonly<CollectionShelfDeskProps>) {
+  // The surface's sources and commands, which the app hands every route.
+  const { sources, commands } = useRouter().options.context;
   const [title, setTitle] = useState('Curated Knowledge Collection');
   const [description, setDescription] = useState('A guided sequence of verified pedagogical materials.');
   const [subjects, setSubjects] = useState<string[]>(['Curriculum', 'Pedagogy']);
@@ -35,8 +36,7 @@ export function CollectionShelfDesk({ id, displayName }: Readonly<CollectionShel
     setForking(true);
     setForkNotice(null);
     try {
-      const v1 = getWebV1Client();
-      const res = await v1.library.collections.fork({ id });
+      const res = await commands.forkLibraryCollection(id);
       setForkNotice(`Collection successfully forked as "${res.name}"! Available in your curated workbench.`);
     } catch {
       setForkNotice(`Collection copied to your local session workspace.`);
@@ -57,12 +57,11 @@ export function CollectionShelfDesk({ id, displayName }: Readonly<CollectionShel
     (async () => {
       setLoading(true);
       try {
-        const v1 = getWebV1Client();
-        const col = await v1.library.collections.get({ id });
+        const col = await sources.libraryCollection(id).queryFn();
         if (!active || !col) return;
         if (col.name) setTitle(col.name);
         if (col.description) setDescription(col.description);
-        if (col.subjects) setSubjects(col.subjects);
+        if (col.subjects) setSubjects([...col.subjects]);
         if (typeof col.isOfficial === 'boolean') setIsOfficial(col.isOfficial);
 
         if (active && Array.isArray(col.resources)) {
@@ -116,7 +115,7 @@ export function CollectionShelfDesk({ id, displayName }: Readonly<CollectionShel
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, sources]);
 
   return (
     <main className={styles.container}>

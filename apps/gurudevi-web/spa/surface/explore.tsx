@@ -40,12 +40,23 @@ export const sources: Sources = {
     queryKey: ['explore', 'account-deletion'],
     queryFn: async () => null,
   }),
+  // Explore has no Library API; the Library screens fall back to their sample shelves.
+  libraryResource: (id) => ({
+    queryKey: ['explore', 'library', 'resource', id],
+    queryFn: () => Promise.reject(new Error('Explore has no Library API.')),
+  }),
+  libraryCollection: (id) => ({
+    queryKey: ['explore', 'library', 'collection', id],
+    queryFn: () => Promise.reject(new Error('Explore has no Library API.')),
+  }),
 };
 
-/** Explore has no account, so there is nothing to delete; no screen offers it here. */
+/** Explore has no account, so there is nothing to delete and nothing to record; no screen offers it here. */
 export const commands: Commands = {
   requestAccountDeletion: () => Promise.reject(new Error('Explore has no account.')),
   cancelAccountDeletion: () => Promise.reject(new Error('Explore has no account.')),
+  forkLibraryCollection: () => Promise.reject(new Error('Explore has no Library API.')),
+  recordLibraryUse: () => Promise.reject(new Error('Explore has no Library API.')),
 };
 
 export const accountHome: AccountHome = {

@@ -4,7 +4,7 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { sources as exploreSources } from '../../../spa/surface/explore';
+import { commands as exploreCommands, sources as exploreSources } from '../../../spa/surface/explore';
 import type { Commands, Sources } from '../../../spa/surface/sources';
 import { createTestRouter, render } from '@/tests/support/render';
 import { AccountDeletionControl } from './AccountDeletionControl';
@@ -23,6 +23,7 @@ function setup(status: () => Promise<AccountDeletion | null>, commands: Partial<
     accountDeletion: () => ({ queryKey: ['account-deletion'], queryFn: status }),
   };
   const all: Commands = {
+    ...exploreCommands,
     requestAccountDeletion: vi.fn(async () => pending),
     cancelAccountDeletion: vi.fn(async () => ({ ...pending, status: 'cancelled' as const })),
     ...commands,

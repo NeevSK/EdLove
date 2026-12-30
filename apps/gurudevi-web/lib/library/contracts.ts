@@ -59,3 +59,26 @@ export function safeResourceUrl(value: string | null | undefined): string | null
     return null;
   }
 }
+
+/** One Library resource as the reader, video and collection screens show it. */
+export type LibraryResourceView = Readonly<{
+  id: string;
+  title: string;
+  description: string | null;
+  type: string;
+  format: string;
+  url: string | null;
+  verified: boolean;
+}>;
+
+/** One collection and its resources, as the collection shelf shows it. */
+export type LibraryCollectionView = Readonly<{
+  name: string;
+  description: string | null;
+  subjects: readonly string[];
+  isOfficial: boolean;
+  resources: readonly LibraryResourceView[];
+}>;
+
+/** What a person did with a resource, recorded as engagement. */
+export type LibraryUse = 'view' | 'use' | 'endorse' | 'bookmark';

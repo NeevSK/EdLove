@@ -1,4 +1,4 @@
-import type { AccountDeletion } from '@repo/core/api/v1/contract';
+import type { AccountDeletion } from '../../../spa/surface/sources';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from '@tanstack/react-router';
 import styles from './profile.module.css';
