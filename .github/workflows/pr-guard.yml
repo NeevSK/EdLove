@@ -130,7 +130,8 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_PASSWORD: postgres
+          # A throwaway database that lives only for this job; it takes connections without a password.
+          POSTGRES_HOST_AUTH_METHOD: trust
           POSTGRES_DB: migrations
         ports: ['5432:5432']
         options: >-
@@ -142,6 +143,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - name: Build the database from the migrations
-        run: scripts/build-migration-db.sh postgresql://postgres:postgres@localhost:5432/migrations
+        run: scripts/build-migration-db.sh postgresql://postgres@localhost:5432/migrations
       - name: Compile the API's SQL against it
-        run: node scripts/check-api-sql.mjs --database-url postgresql://postgres:postgres@localhost:5432/migrations
+        run: node scripts/check-api-sql.mjs --database-url postgresql://postgres@localhost:5432/migrations
