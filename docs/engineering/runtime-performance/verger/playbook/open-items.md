@@ -68,6 +68,9 @@ Read before any phase. Mark an item resolved with its commit and evidence; never
   image `assets/splash-poster-line-draw-transparent.png`; none is in git. `.gitignore`'s
   `apps/**/*.js` hides the plugins, so they were never committed. Fix: `git add -f` them from the
   machine that builds the app, and un-ignore `apps/gurudevi-mobile/plugins/`.
+- **Verified 2026-12-30:** the Expo binding compiles against `expo-modules-core@59.0.5` (Gradle 9.4.1)
+  and `:repo-verger-android:testDebugUnitTest` passed 52/52, 7 of them on the binding. Built in a
+  throwaway copy with stand-ins for the missing files above; not run on a phone.
 - **Open:** Flutter is measured, not governed ([everywhere.md](../everywhere.md), "Flutter"). Not
   proven on a phone: that the readings arrive, the thread names, the cost of measuring.
 
