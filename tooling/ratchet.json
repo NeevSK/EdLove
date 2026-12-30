@@ -62,5 +62,10 @@
     "MODULE_NO_CARD": 0,
     "POLICY_RESOURCE_UNKNOWN": 16,
     "FEATURE_NO_CAPABILITY": 27
-  }
+  },
+  "liveTableReads": 168,
+  "liveDatabaseFunctionCalls": 11,
+  "liveSupabaseClientFiles": 31,
+  "liveLegacyApiFiles": 42,
+  "screensCallingWire": 8
 }

@@ -15,6 +15,7 @@
 import { execFileSync, execSync } from 'node:child_process';
 import { RG_REFERENCE_ARGS } from '../tooling/reference-only.mjs';
 import { machineDefinitions } from './lib/machine-definitions.mjs';
+import { APP_ENTRY_ROOTS, liveAppFiles } from './lib/reachability.mjs';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -298,6 +299,55 @@ function countLegacyCoreApiImports() {
   );
 }
 
+// Live data doors (docs/architecture/2026-12-30-coupling-audit-db-to-clients.md). The repo-wide
+// counts above can't tell a side door a real screen uses from one left in a dead file, so these
+// count only files the mobile and web apps actually load. They go down as the API becomes the
+// only door and as screens stop calling the wire themselves.
+let liveFilesCache = null;
+function liveFiles() {
+  if (!liveFilesCache) {
+    const byApp = liveAppFiles(REPO_ROOT);
+    liveFilesCache = [...new Set(Object.values(byApp).flatMap((files) => [...files]))].sort();
+  }
+  return liveFilesCache;
+}
+
+function countInLiveFiles(regex, { files = liveFiles(), perFile = false } = {}) {
+  let count = 0;
+  for (const file of files) {
+    const text = readFileSync(resolve(REPO_ROOT, file), 'utf8');
+    const hits = text.match(regex)?.length ?? 0;
+    count += perFile ? Math.min(hits, 1) : hits;
+  }
+  return count;
+}
+
+function countLiveTableReads() {
+  return countInLiveFiles(/\.from\(\s*['"`][a-z_][a-z0-9_]*['"`]\s*\)/g);
+}
+
+function countLiveDatabaseFunctionCalls() {
+  return countInLiveFiles(/\.rpc\(\s*['"`]/g);
+}
+
+function countLiveSupabaseClientFiles() {
+  return countInLiveFiles(/['"](?:@supabase\/supabase-js|[^'"]*adapters\/supabaseClient)['"]/g, { perFile: true });
+}
+
+// The server serves only the v1 contract at /api/v1; these files still reach for the pre-v1 one.
+function countLiveLegacyApiFiles() {
+  const files = liveFiles().filter((f) => !f.startsWith('packages/core/src/api/'));
+  return countInLiveFiles(/['"]@repo\/core\/api(?:\/(?!v1\/)[^'"]*)?['"]/g, { files, perFile: true });
+}
+
+// A screen that imports the v1 client binds its rendering to wire shapes, so a contract change
+// reaches into the screen. Counted over the route and surface files under each app's entry roots.
+function countScreensCallingWire() {
+  const roots = Object.values(APP_ENTRY_ROOTS).flatMap(({ roots: r }) => r.map((d) => `${d}/`));
+  const files = liveFiles().filter((f) => f.endsWith('.tsx') && roots.some((r) => f.startsWith(r)));
+  return countInLiveFiles(/['"][^'"]*(?:v1Client|api\/v1\/(?:client|contract))['"]/g, { files, perFile: true });
+}
+
 function countRootScripts() {
   try {
     const pkg = JSON.parse(readFileSync(resolve(REPO_ROOT, 'package.json'), 'utf8'));
@@ -376,6 +426,11 @@ function measureMetrics() {
     handRolledPacing: countHandRolledPacing(),
     handRolledLoadingFlags: countHandRolledLoadingFlags(),
     legacyCoreApiImports: countLegacyCoreApiImports(),
+    liveTableReads: countLiveTableReads(),
+    liveDatabaseFunctionCalls: countLiveDatabaseFunctionCalls(),
+    liveSupabaseClientFiles: countLiveSupabaseClientFiles(),
+    liveLegacyApiFiles: countLiveLegacyApiFiles(),
+    screensCallingWire: countScreensCallingWire(),
   };
 }
 
@@ -431,6 +486,11 @@ async function main() {
     handRolledPacing: 'Hand-rolled debounce/throttle files',
     handRolledLoadingFlags: 'Hand-rolled loading flags',
     legacyCoreApiImports: 'Imports of frozen pre-v1 core API',
+    liveTableReads: 'Live: table reads (.from) apps load',
+    liveDatabaseFunctionCalls: 'Live: database function calls (.rpc)',
+    liveSupabaseClientFiles: 'Live: files importing the Supabase client',
+    liveLegacyApiFiles: 'Live: files on the pre-v1 core API',
+    screensCallingWire: 'Live: screens importing the v1 client',
   };
 
   console.log('----------------------------------------------------------------------');
