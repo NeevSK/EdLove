@@ -55,6 +55,13 @@ Read before any phase. Mark an item resolved with its commit and evidence; never
   EntryStartupBoundary, SessionRouteGate, EntryLoadingSurface) are not verger work and were not
   brought in.
 
+## Found on 2026-12-30
+
+- **Resolved 2026-12-30:** on a clean install `pnpm verger:check` ended `ALL_PASS=0`: the UI, mobile
+  and web suites never started, because `jsdom` was in no manifest. Now declared where it is used;
+  cause and history in `docs/architecture/dependencies.md`, "Tests". A gate result from a machine
+  with an old `node_modules` does not prove the lockfile: check on a clean install.
+
 ## Unexplained
 
 - **2026-10-28 baseline:** `pnpm verger:check` ended `ALL_PASS=0`: the Vitest

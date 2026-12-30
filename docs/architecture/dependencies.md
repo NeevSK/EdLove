@@ -123,6 +123,14 @@ verified on 2026-11-06). What stays CommonJS, and why:
 
 - **Vitest is the only test runner.** Jest was removed on 2026-11-06. No script or workflow ran
   it. Its three test files moved to Vitest.
+- **`jsdom` is declared by every package whose Vitest config sets `environment: 'jsdom'`**:
+  `packages/ui`, `apps/gurudevi-mobile` and `apps/gurudevi-web`. Vitest lists it only as an optional
+  peer, so nothing installs it unless a package asks. No package did: it came in through
+  `jest-expo` → `jest-environment-jsdom`. After Jest was removed (2026-11-06) the old lockfile entry
+  kept it installed, until the lockfile was re-resolved on 2026-12-14 (`71180b5d2`) and dropped it.
+  From then on a clean install could not start those three suites (`Cannot find package 'jsdom'`),
+  while a machine with an older `node_modules` could still pass. Pinned at 26.1.0, the version
+  the suites ran on before. Do not remove it as unused: no source file imports it.
 - `vitest.config.mts` in the mobile app runs most tests, with hand-written native mocks.
 - `*.rn.test.tsx` files run through `vitest.native.config.mts`, on `vitest-native`. The two there
   fail today: `vi.mock` doesn't reach modules loaded with `require()` under the native engine.
