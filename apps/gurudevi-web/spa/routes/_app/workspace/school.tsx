@@ -1,5 +1,5 @@
 ﻿import { createFileRoute } from '@tanstack/react-router';
-import { isOnWorkspaceFloor } from '@repo/core/logic/places/workspaceCatalog';
+import { isOnWorkspaceFloor } from '@repo/core/logic/floor';
 import { SchoolFloor } from '../../../../app/(sanctuary)/workspace/school/SchoolFloor';
 import { useSession } from '../../../surface/session';
 

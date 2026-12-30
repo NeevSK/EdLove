@@ -11,7 +11,7 @@
 }
 
 .header {
-  border-bottom: 1px solid var(--color-border, #e6ded5);
+  border-bottom: 1px solid var(--color-border);
   padding-bottom: 1.25rem;
 }
 
@@ -19,7 +19,7 @@
   font-size: 0.875rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--color-gold-deep, #9a5b2d);
+  color: var(--color-gold-deep);
   font-weight: 700;
   margin: 0 0 0.25rem 0;
 }
@@ -27,13 +27,13 @@
 .title {
   font-size: 2rem;
   font-weight: 800;
-  color: var(--color-ink, #2d261e);
+  color: var(--color-ink);
   margin: 0 0 0.5rem 0;
 }
 
 .subtitle {
   font-size: 1rem;
-  color: var(--color-ink-muted, #665b52);
+  color: var(--color-ink-muted);
   margin: 0;
   max-width: 800px;
   line-height: 1.5;
@@ -43,8 +43,8 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  background: var(--color-paper-light, #fbf7f0);
-  border: 1px solid var(--color-border, #e6ded5);
+  background: var(--color-paper-light);
+  border: 1px solid var(--color-border);
   border-radius: 0.75rem;
   padding: 1rem;
 }
@@ -52,7 +52,7 @@
 .roleBarLabel {
   font-size: 0.875rem;
   font-weight: 700;
-  color: var(--color-ink, #2d261e);
+  color: var(--color-ink);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -80,20 +80,20 @@
 }
 
 .rolePill:hover {
-  background: var(--color-paper-hover, #f3ede2);
-  border-color: var(--color-gold-deep, #9a5b2d);
+  background: var(--color-paper-hover);
+  border-color: var(--color-gold-deep);
 }
 
 .rolePillActive {
-  background: var(--color-gold-deep, #9a5b2d);
-  color: #ffffff;
-  border-color: var(--color-gold-deep, #9a5b2d);
-  box-shadow: 0 2px 4px rgba(154, 91, 45, 0.2);
+  background: var(--color-gold-deep);
+  color: var(--w-raised);
+  border-color: var(--color-gold-deep);
+  box-shadow: 0 2px 4px color-mix(in srgb, var(--w-lamp) 20%, transparent);
 }
 
 .rolePillActive:hover {
-  background: #844c23;
-  color: #ffffff;
+  background: var(--w-lamp);
+  color: var(--w-on-lamp);
 }
 
 .roleSummaryBox {
@@ -102,7 +102,7 @@
   padding: 0.6rem 0.85rem;
   background: rgba(255, 255, 255, 0.6);
   border-radius: 0.4rem;
-  border-left: 3px solid var(--color-gold-deep, #9a5b2d);
+  border-left: 3px solid var(--color-gold-deep);
 }
 
 .filterBar {
@@ -121,14 +121,14 @@
   font-size: 16px;
   border: 1px solid var(--color-border, #d9cec2);
   border-radius: 0.5rem;
-  background: #ffffff;
-  color: var(--color-ink, #2d261e);
+  background: var(--w-raised);
+  color: var(--color-ink);
   outline: none;
 }
 
 .searchInput:focus {
-  border-color: var(--color-gold-deep, #9a5b2d);
-  box-shadow: 0 0 0 2px rgba(154, 91, 45, 0.15);
+  border-color: var(--color-gold-deep);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--w-lamp) 15%, transparent);
 }
 
 .categoryPills {
@@ -143,18 +143,18 @@
   font-size: 0.875rem;
   font-weight: 600;
   border-radius: 1rem;
-  border: 1px solid var(--color-border, #d9cec2);
-  background: #ffffff;
-  color: var(--color-ink-muted, #665b52);
+  border: 1px solid var(--color-border);
+  background: var(--w-raised);
+  color: var(--color-ink-muted);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
 }
 
 .categoryButtonActive {
-  background: var(--color-ink, #2d261e);
-  color: #ffffff;
-  border-color: var(--color-ink, #2d261e);
+  background: var(--color-ink);
+  color: var(--w-raised);
+  border-color: var(--color-ink);
 }
 
 .screenGrid {
@@ -204,15 +204,15 @@
   text-transform: uppercase;
   padding: 0.2rem 0.55rem;
   border-radius: 0.25rem;
-  background: var(--color-paper-light, #fbf7f0);
-  border: 1px solid var(--color-border, #e5dcd1);
-  color: var(--color-gold-deep, #9a5b2d);
+  background: var(--color-paper-light);
+  border: 1px solid var(--color-border);
+  color: var(--color-gold-deep);
 }
 
 .cardTitle {
   font-size: 1.15rem;
   font-weight: 700;
-  color: var(--color-ink, #2d261e);
+  color: var(--color-ink);
   margin: 0;
   line-height: 1.3;
 }
@@ -220,7 +220,7 @@
 .cardJob {
   font-size: 0.9375rem;
   font-weight: 600;
-  color: var(--color-ink-muted, #665b52);
+  color: var(--color-ink-muted);
   margin: 0;
   line-height: 1.4;
 }
@@ -238,12 +238,12 @@
   background: #faf7f2;
   border: 1px dashed #d9cec2;
   border-radius: 0.35rem;
-  color: #7a6e63;
+  color: var(--w-ink-soft);
   margin: 0.5rem 0 0.75rem 0;
 }
 
 .legacyNote strong {
-  color: var(--color-ink, #2d261e);
+  color: var(--color-ink);
 }
 
 .routesBox {
@@ -251,7 +251,7 @@
   flex-direction: column;
   gap: 0.5rem;
   padding-top: 0.75rem;
-  border-top: 1px solid var(--color-border, #f0eae1);
+  border-top: 1px solid var(--color-border);
 }
 
 .openLink {
@@ -270,14 +270,14 @@
 }
 
 .openLink:hover {
-  background: #844c23;
-  color: #ffffff;
+  background: var(--w-lamp);
+  color: var(--w-on-lamp);
 }
 
 .mobileRouteTag {
   font-size: 0.85rem;
   font-family: monospace;
-  color: #7a6e63;
+  color: var(--w-ink-soft);
   word-break: break-all;
   padding: 0.25rem 0.5rem;
   background: #f5f2ed;

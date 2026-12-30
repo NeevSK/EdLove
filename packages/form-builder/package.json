@@ -10,6 +10,11 @@
       "import": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./constants/*": {
+      "types": "./src/constants/*.ts",
+      "import": "./src/constants/*.ts",
+      "default": "./src/constants/*.ts"
+    },
     "./*": {
       "types": "./src/*.ts",
       "import": "./src/*.js",
@@ -33,6 +38,7 @@
   },
   "dependencies": {
     "@intuitui-labs/form-builder-engine": "^0.3.0",
+    "@repo/core": "workspace:*",
     "@repo/ui": "workspace:*",
     "react-i18next": "^18.0.3",
     "ts-fsrs": "6.0.1",

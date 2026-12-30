@@ -3,102 +3,59 @@ import {
   declaredCapability,
   resolvePracticeAvailability,
 } from '@repo/core/logic/registry/capabilityManifest';
-import {
-  WORKSPACE_FEATURES as CATALOG,
-  type WorkspaceFeature,
-  type WorkspaceFeatureId,
-  workspaceFloor,
-} from '@repo/core/logic/places/workspaceCatalog';
+import { workspaceFloor } from '@repo/core/logic/floor';
+import type { DomainEntry } from '@repo/core/types/domainEntry';
+import { APP_CATALOG } from '../../../lib/appCatalog';
 
 /**
- * How the browser opens each Workspace feature. What exists, and which capacity's floor it is on,
- * is the catalog in `@repo/core/logic/places/workspaceCatalog`; this records only the web's route
- * for it. A feature with no entry here is not offered on the web (the QR scanner has no browser
- * route yet).
+ * How the browser opens each Workspace feature. What exists is the AppCatalog, the one feature
+ * list per room: each Workspace entry carries its words, icon, web route, capability and time
+ * lens. Which capacity's floor it is on is `WORKSPACE_FLOORS` in `@repo/core/logic/floor`.
+ * An entry the web cannot open (no web route, or not offered on the web) is not offered here.
  */
-interface WebDelivery {
+export interface WorkspaceFeatureItem {
+  readonly id: string;
+  readonly label: string;
+  readonly symbol: string;
+  readonly description: string;
+  /** The floor group the entry sits in (academics, operations, institutional, communications, today). */
+  readonly category: string;
   readonly href: string;
-  readonly capabilityId?: 'attendance' | 'climate_sensing' | 'learning_studio' | 'family_bridge';
+  readonly capabilityId?: string;
   readonly temporalCapabilities: Readonly<{ hasReview: boolean; hasPlan: boolean }>;
 }
 
-const WEB_DELIVERY: Readonly<Partial<Record<WorkspaceFeatureId, WebDelivery>>> = {
-  attendance: {
-    href: '/workspace',
-    capabilityId: 'attendance',
-    temporalCapabilities: { hasReview: true, hasPlan: true },
-  },
-  timetable: {
-    href: '/workspace/timetable',
-    temporalCapabilities: { hasReview: true, hasPlan: true },
-  },
-  notices: {
-    href: '/workspace/notices',
-    capabilityId: 'family_bridge',
-    temporalCapabilities: { hasReview: true, hasPlan: true },
-  },
-  submissions: {
-    href: '/workspace/submissions',
-    capabilityId: 'learning_studio',
-    temporalCapabilities: { hasReview: true, hasPlan: true },
-  },
-  climate: {
-    href: '/workspace/climate',
-    capabilityId: 'climate_sensing',
-    temporalCapabilities: { hasReview: true, hasPlan: false },
-  },
-  tuition: { href: '/workspace/tuition', temporalCapabilities: { hasReview: true, hasPlan: true } },
-  gradebook: {
-    href: '/workspace/gradebook',
-    temporalCapabilities: { hasReview: true, hasPlan: true },
-  },
-  plan: { href: '/workspace/plan', temporalCapabilities: { hasReview: true, hasPlan: true } },
-  kiosk: { href: '/workspace/kiosk', temporalCapabilities: { hasReview: true, hasPlan: false } },
-  badges: { href: '/workspace/badges', temporalCapabilities: { hasReview: false, hasPlan: false } },
-  workforce: {
-    href: '/workspace/workforce',
-    temporalCapabilities: { hasReview: true, hasPlan: true },
-  },
-  school: { href: '/workspace/school', temporalCapabilities: { hasReview: false, hasPlan: false } },
-  events: { href: '/workspace/events', temporalCapabilities: { hasReview: true, hasPlan: true } },
-  claim: { href: '/workspace/claim', temporalCapabilities: { hasReview: false, hasPlan: false } },
-  guardian: {
-    href: '/workspace/guardian',
-    capabilityId: 'family_bridge',
-    temporalCapabilities: { hasReview: true, hasPlan: true },
-  },
-  principal: { href: '/admin/principal', temporalCapabilities: { hasReview: true, hasPlan: true } },
-  editorial: {
-    href: '/workspace/editorial',
-    temporalCapabilities: { hasReview: true, hasPlan: true },
-  },
-  founder_command: {
-    href: '/admin/founder',
-    temporalCapabilities: { hasReview: false, hasPlan: false },
-  },
-  agent_lab: { href: '/agent-lab', temporalCapabilities: { hasReview: false, hasPlan: false } },
-  icon_lab: { href: '/icon-lab', temporalCapabilities: { hasReview: false, hasPlan: false } },
-};
-
-export interface WorkspaceFeatureItem extends WorkspaceFeature, WebDelivery {
-  readonly id: WorkspaceFeatureId;
+function item(entry: DomainEntry): WorkspaceFeatureItem | undefined {
+  const href = entry.routes?.web;
+  if (entry.tabDomain !== 'workspace' || !entry.webSupport || !href) return undefined;
+  const modes = entry.time?.modes ?? [];
+  return {
+    id: entry.id,
+    label: entry.label,
+    symbol: entry.icon ?? '',
+    description: entry.description ?? '',
+    category: entry.floor?.group ?? '',
+    href,
+    ...(entry.capabilityId ? { capabilityId: entry.capabilityId } : {}),
+    temporalCapabilities: { hasReview: modes.includes('review'), hasPlan: modes.includes('plan') },
+  };
 }
 
-function item(id: WorkspaceFeatureId): WorkspaceFeatureItem | undefined {
-  const delivery = WEB_DELIVERY[id];
-  return delivery ? { id, ...CATALOG[id], ...delivery } : undefined;
-}
+const BY_ID: ReadonlyMap<string, WorkspaceFeatureItem> = new Map(
+  Object.values(APP_CATALOG).flatMap((entry) => {
+    const feature = item(entry);
+    return feature ? [[feature.id, feature] as const] : [];
+  }),
+);
 
 /** Every Workspace feature the web can open, for finding one by id or route. Not a menu. */
-export const WEB_WORKSPACE_FEATURES: readonly WorkspaceFeatureItem[] = (
-  Object.keys(CATALOG) as WorkspaceFeatureId[]
-).flatMap((id) => item(id) ?? []);
+export const WEB_WORKSPACE_FEATURES: readonly WorkspaceFeatureItem[] = [...BY_ID.values()];
 
 /** The features on a capacity's floor that the web can open, in floor order: the only menu. */
 export function workspaceFeaturesFor(
   capacity: string | null | undefined,
 ): readonly WorkspaceFeatureItem[] {
-  return capacity ? workspaceFloor(capacity).flatMap((id) => item(id) ?? []) : [];
+  return capacity ? workspaceFloor(capacity).flatMap((id) => BY_ID.get(id) ?? []) : [];
 }
 
 /** The Workspace feature a route belongs to, if any. */

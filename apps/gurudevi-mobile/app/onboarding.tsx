@@ -21,7 +21,7 @@ import {
   RadioGroup,
   Surface,
   Text,
-  useFloorPresence,
+  useScreenGround,
   WorldPicker,
 } from '@repo/ui/components/native';
 import { useLanguageOptional, useThemeContextOptional } from '@repo/ui/context';
@@ -59,7 +59,7 @@ export default function OnboardingRoute() {
   const refreshLocalGuest = useRefreshLocalGuest();
   const world = useWorld();
   const wt = world.tokens;
-  useFloorPresence('full');
+  useScreenGround('room');
 
   const [step, setStep] = useState<Step>('language');
   const { language, setLanguage } = useLanguageOptional();
@@ -139,7 +139,6 @@ export default function OnboardingRoute() {
               bottomOffset={64}
               contentContainerStyle={styles.scrollContent}
               keyboardShouldPersistTaps="handled"
-              showsVerticalScrollIndicator={false}
             >
               {/* Each step settles in the way the world moves (a fade only when motion is low). */}
               <WorldEnter key={step}>

@@ -23,7 +23,7 @@ describe('web Workspace delivery (G1)', () => {
       'claim',
       'kiosk',
       'principal',
-      'guardian',
+      'guardian-workspace',
       'founder_command',
     ]) {
       expect(ids('teacher')).not.toContain(notForTeachers);

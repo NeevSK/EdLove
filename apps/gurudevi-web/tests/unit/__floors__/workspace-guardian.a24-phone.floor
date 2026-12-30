@@ -1,0 +1,15 @@
+workspace: compact portrait, dense, cost 66/400
+  Today 80h w3
+    Today [lamp] 80h w3
+      Daily Attendance 56h w3
+  Work 328h w1
+    Teaching and learning [grouped-list] 164h w1
+      Gradebook & Marks 140h w1
+    Daily running [stream] 164h w1
+      Claim Spot 140h w1
+  School 288h w2
+    Notices and messages [tile-grid] 124h w1
+      Guardian Portal 140h w1
+      Circulars & Notices 280h w1
+    School [stream] 164h w2 (below)
+      Tuition & Fees 140h w2 (below)

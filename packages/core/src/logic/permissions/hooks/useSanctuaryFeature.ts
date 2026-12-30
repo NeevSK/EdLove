@@ -1,21 +1,16 @@
 import { useAuthority } from '@repo/core/logic/permissions/hooks/useAuthority';
-import {
-  CITIZENSHIP,
-  type FeatureRequirement,
-  type SanctuaryFeatureResult,
-  sanctuaryFeature,
+import { evaluateFeatureFor } from '@repo/core/logic/permissions/personAccess';
+import type {
+  FeatureRequirement,
+  SanctuaryFeatureResult,
 } from '@repo/core/logic/permissions/sanctuaryFeature';
-import {
-  resolveFeatureFlagClass,
-  resolveFeatureFlagValue,
-} from '@repo/core/logic/registry/featureLifecycleManifest';
 import type { Capacity } from '@repo/core/logic/schemas/capacity.schema';
 import type { UserContext } from '@repo/core/logic/schemas/user.schema';
 import type { FeatureFlags } from '@repo/core/store/types/featureFlags';
 import type { Action, Subject } from '@repo/core/types/authorization';
 import type { CitizenshipTier } from '@repo/core/types/Identity';
 import type { Bond } from '@repo/core/logic/schemas/identity.schema';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 
 export type UseSanctuaryFeatureReturn = SanctuaryFeatureResult & {
   context: UserContext;
@@ -26,6 +21,12 @@ export type UseSanctuaryFeatureReturn = SanctuaryFeatureResult & {
   flags: FeatureFlags;
   can: (action: Action, subject: Subject) => boolean;
   cannot: (action: Action, subject: Subject) => boolean;
+  /** SanctuaryFeature's gates for any feature, for screens that check many at once. */
+  evaluate: (
+    action: string,
+    subject: string,
+    requirement?: FeatureRequirement,
+  ) => SanctuaryFeatureResult;
 };
 
 const DEFAULT_FEATURE_RESULT: SanctuaryFeatureResult = {
@@ -51,70 +52,53 @@ export function useSanctuaryFeature(
     useAuthority();
   const { activeEntitlements, grants, pricingTier, manifestLoaded, readiness } = entitlement;
 
-  // Evaluate feature gate if action & subject are provided
-  const featureResult = useMemo<SanctuaryFeatureResult>(() => {
-    if (!action || !subject) {
-      return DEFAULT_FEATURE_RESULT;
-    }
-
-    const numericCitizenship =
-      context.citizenship === 'FIRST_CLASS'
-        ? CITIZENSHIP.FIRST_CLASS
-        : context.citizenship === 'SECOND_CLASS'
-          ? CITIZENSHIP.SECOND_CLASS
-          : CITIZENSHIP.THIRD_CLASS;
-
-    const cedarDecision: 'allow' | 'deny' | 'no_decision' = context.userId
-      ? getDecision(subject, action)
-      : 'no_decision';
-
-    const req: FeatureRequirement = requirement ?? {
-      citizenshipRequired: CITIZENSHIP.THIRD_CLASS,
-    };
-    const flagKey = req.flagKey ?? `${subject}.${action}`;
-    const flagActive = resolveFeatureFlagValue(flags, flagKey);
-    const flagType = resolveFeatureFlagClass(flagKey);
-
-    return sanctuaryFeature(
-      {
-        userId: context.userId,
-        isLocalOnly: context.isLocalOnly === true,
-        activeBondId: context.activeBond?.id ?? null,
-        activeEntityId: context.activeEntityId,
-        activeEntityType: context.activeEntityType,
-        schoolId: context.schoolId,
-        primaryCapacity: context.activeBond?.capacity ?? context.capacity ?? null,
-        cedarSnapshotLoaded,
-        entitlementManifestLoaded: manifestLoaded,
-        entitlementReadiness: readiness,
-        citizenship: numericCitizenship,
-        entitlement: {
-          pricingTier: pricingTier as 'FREE' | 'PRO' | 'INSTITUTIONAL',
-          activeEntitlements,
-          grants,
-          expirationDate: null,
+  /** Evaluate one feature's requirements for this person now (SanctuaryFeature's gates). */
+  const evaluate = useCallback(
+    (a: string, sub: string, requirement?: FeatureRequirement): SanctuaryFeatureResult =>
+      evaluateFeatureFor(
+        {
+          userId: context.userId,
+          isLocalOnly: context.isLocalOnly === true,
+          activeBondId: context.activeBond?.id ?? null,
+          activeEntityId: context.activeEntityId,
+          activeEntityType: context.activeEntityType,
+          schoolId: context.schoolId,
+          capacity: context.activeBond?.capacity ?? context.capacity ?? null,
+          citizenship: context.citizenship as CitizenshipTier,
+          cedarSnapshotLoaded,
+          decisionOf: getDecision,
+          entitlement: {
+            pricingTier: pricingTier as 'FREE' | 'PRO' | 'INSTITUTIONAL',
+            activeEntitlements,
+            grants,
+            expirationDate: null,
+          },
+          entitlementManifestLoaded: manifestLoaded,
+          entitlementReadiness: readiness,
+          flags,
         },
-        cedarDecision,
-        flagActive,
-        flagKey,
-        flagType,
-      },
-      req,
-    );
-  }, [
-    action,
-    subject,
-    requirement,
-    context,
-    cedarSnapshotLoaded,
-    getDecision,
-    flags,
-    activeEntitlements,
-    grants,
-    pricingTier,
-    manifestLoaded,
-    readiness,
-  ]);
+        a,
+        sub,
+        requirement,
+      ),
+    [
+      context,
+      cedarSnapshotLoaded,
+      getDecision,
+      flags,
+      activeEntitlements,
+      grants,
+      pricingTier,
+      manifestLoaded,
+      readiness,
+    ],
+  );
+
+  // Evaluate feature gate if action & subject are provided
+  const featureResult = useMemo<SanctuaryFeatureResult>(
+    () => (action && subject ? evaluate(action, subject, requirement) : DEFAULT_FEATURE_RESULT),
+    [action, subject, requirement, evaluate],
+  );
 
   return {
     ...featureResult,
@@ -126,6 +110,7 @@ export function useSanctuaryFeature(
     flags,
     can,
     cannot,
+    evaluate,
   };
 }
 

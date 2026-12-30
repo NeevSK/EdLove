@@ -253,7 +253,6 @@
   overflow-x: auto;
   padding-bottom: 0.75rem;
   scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
 }
 
 .railItem {
@@ -342,7 +341,7 @@
   border: 1px solid var(--w-line);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 47.99rem) {
   .bentoCellHero,
   .bentoCellSomatic {
     grid-column: span 12;
@@ -357,7 +356,7 @@
   align-items: start;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 47.99rem) {
   .dualRailLayout {
     grid-template-columns: 1fr;
   }
@@ -479,7 +478,7 @@
   gap: 0.35rem;
 }
 
-@media (max-width: 680px) {
+@media (max-width: 47.99rem) {
   .topHearthBanner {
     border-left: none;
     border-top: 1px solid var(--w-line);

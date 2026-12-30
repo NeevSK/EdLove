@@ -12,6 +12,11 @@ export default function CommunityLayout() {
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }}
       >
         <Stack.Screen name="index" />
+        <Stack.Screen name="feed" />
+        <Stack.Screen name="notices" />
+        <Stack.Screen name="groups" />
+        <Stack.Screen name="group/[id]" />
+        <Stack.Screen name="messages" />
       </Stack>
     </ErrorBoundary>
   );

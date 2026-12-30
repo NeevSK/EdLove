@@ -6,7 +6,7 @@ export type { Place };
 /**
  * The places a person moves between (`docs/architecture/places-roles-and-features.md`): one word
  * each, the same on every platform. What a place shows differs by role (Workspace is one floor per
- * capacity, from `workspaceCatalog`); where it is does not. Code that sends someone to a place names
+ * capacity, `WORKSPACE_FLOORS` over the AppCatalog); where it is does not. Code that sends someone to a place names
  * the place, and this table says where that is on each platform, so no caller writes a screen name
  * or a route of its own.
  */
