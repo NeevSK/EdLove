@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { edloveUuidV8ProfileV1AccountVector } from '@repo/core/logic/schemas/edloveUuidV8ProfileV1Vectors';
 import { Pool } from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { dispatchDueEffects, EffectAuthorizationDenied } from './dispatcher';
@@ -10,7 +11,8 @@ import {
 } from './store';
 
 let fixtureCreated = false;
-const accountId = '11111111-1111-8111-8111-111111111111';
+// The migrations accept only Edlove account ids (users_id_edlove_uuidv8), so the fixture uses one.
+const accountId = edloveUuidV8ProfileV1AccountVector.uuid;
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   max: 8,
@@ -47,7 +49,7 @@ beforeAll(async () => {
     'create table public.fixture_changes(id uuid primary key, value integer not null)',
   );
   fixtureCreated = true;
-  await pool.query('insert into public.users(id) values ($1)', [accountId]);
+  await pool.query('insert into public.users(id) values ($1) on conflict (id) do nothing', [accountId]);
 }, 20_000);
 
 beforeEach(async () => {
@@ -64,7 +66,8 @@ afterAll(async () => {
         'truncate public.operation_receipts,public.external_effect_intents,public.fixture_changes',
       );
       await pool.query('drop table public.fixture_changes');
-      await pool.query('delete from public.users where id=$1', [accountId]);
+      // The account stays: deleting a user writes its history row, which needs the user to exist,
+      // and the database is a disposable one.
     }
   } finally {
     await pool.end();

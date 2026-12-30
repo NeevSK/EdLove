@@ -123,7 +123,7 @@ jobs:
   api-sql:
     # Builds the database from the migrations and compiles every API statement against it, so
     # an API change that names a table or column the migrations don't create fails here.
-    name: API SQL matches the migrations
+    name: API SQL and plugs against the migrations
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -132,7 +132,7 @@ jobs:
         env:
           # A throwaway database that lives only for this job; it takes connections without a password.
           POSTGRES_HOST_AUTH_METHOD: trust
-          POSTGRES_DB: migrations
+          POSTGRES_DB: pjc_api_foundation_ci
         ports: ['5432:5432']
         options: >-
           --health-cmd pg_isready
@@ -143,6 +143,22 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - name: Build the database from the migrations
-        run: scripts/build-migration-db.sh postgresql://postgres@localhost:5432/migrations
+        run: scripts/build-migration-db.sh postgresql://postgres@localhost:5432/pjc_api_foundation_ci
       - name: Compile the API's SQL against it
-        run: node scripts/check-api-sql.mjs --database-url postgresql://postgres@localhost:5432/migrations
+        run: node scripts/check-api-sql.mjs --database-url postgresql://postgres@localhost:5432/pjc_api_foundation_ci
+      - name: Install pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Outbox and plugs against it (webhooks in and out, AI, refusals)
+        working-directory: apps/sanctuary-api
+        run: pnpm exec vitest run --config vitest.foundation-database.config.ts src/operations/store.integration.ts src/plugs/plugs.integration.ts
+        env:
+          DATABASE_URL: postgresql://postgres@localhost:5432/pjc_api_foundation_ci
+          API_DATABASE_TEST: '1'
+          API_DATABASE_TEST_ACK: isolated-foundation
