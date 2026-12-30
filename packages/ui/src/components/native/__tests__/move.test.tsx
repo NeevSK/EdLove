@@ -9,7 +9,7 @@ vi.mock('../../../utils/haptics', () => ({ hapticImpact: vi.fn(), haptic: vi.fn(
 
 function wrap(node: React.ReactNode) {
   return (
-    <WorldScope world={WORLD_IDS[0]} phase="morning" mode="light">
+    <WorldScope world={WORLD_IDS[0]!} phase="morning" mode="light">
       {node}
     </WorldScope>
   );

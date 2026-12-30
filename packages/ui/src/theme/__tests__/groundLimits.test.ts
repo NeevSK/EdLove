@@ -29,6 +29,6 @@ describe('ground limits keep words readable on any custom look', () => {
         );
       }
     }
-    expect(washLimitOf(WORLDS[WORLD_IDS[0]].palette.light, 'not-a-colour')).toBe(0);
+    expect(washLimitOf(WORLDS[WORLD_IDS[0]!].palette.light, 'not-a-colour')).toBe(0);
   });
 });

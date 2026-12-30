@@ -1,4 +1,4 @@
-import type { DomainEntry, TabDomain } from '../../registry/domainEntry';
+import type { DomainEntry, TabDomain } from '@repo/core/types/domainEntry';
 import { type RoomCatalog, roomCatalogOf } from '../rooms';
 
 /**
