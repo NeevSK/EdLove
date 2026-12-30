@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { DomainEntry } from '../registry/domainEntry';
+import type { DomainEntry } from '../../types/domainEntry';
 import { entryForRole, roomCatalogOf, roomFeatures, roomSurfaceDefinitions } from './rooms';
 
 const entry = (id: string, extra: Partial<DomainEntry> = {}): DomainEntry => ({
@@ -27,18 +27,15 @@ const entry = (id: string, extra: Partial<DomainEntry> = {}): DomainEntry => ({
 
 const CATALOG = {
   attendance: entry('attendance', {
-    roles: ['teacher'],
-    common: true,
     defaultOrder: 1,
     floor: { group: 'today', shape: 'row' },
   }),
-  gradebook: entry('gradebook', { roles: ['teacher', 'guardian'], defaultOrder: 2 }),
+  gradebook: entry('gradebook', { defaultOrder: 2 }),
   kiosk: entry('kiosk', {
-    roles: ['principal'],
     defaultOrder: 3,
     floor: { group: 'institutional', shape: 'card' },
   }),
-  phoneless: entry('phoneless', { mobileSupport: false }),
+  plan: entry('plan', { mobileSupport: false }),
   draft: entry('draft', { state: 'development' }),
   shell: entry('shell', { floor: undefined }),
   self: entry('self', { tabDomain: 'self' }),
@@ -53,17 +50,18 @@ describe('room catalogs: the floor reads features from the AppCatalog', () => {
     expect(roomFeatures(CATALOG, 'workspace', 'teacher', 'web').map((e) => e.id)).toEqual([
       'attendance',
       'gradebook',
-      'phoneless',
+      'plan',
     ]);
   });
 
-  it('common features reach every role; tutors and markers count as teachers', () => {
+  it("each capacity's Workspace floor decides; tutors and markers count as teachers", () => {
     expect(roomFeatures(CATALOG, 'workspace', 'principal', 'mobile').map((e) => e.id)).toEqual([
       'attendance',
       'kiosk',
     ]);
     expect(entryForRole(CATALOG.gradebook, 'lead_tutor')).toBe(true);
     expect(entryForRole(CATALOG.gradebook, 'parent')).toBe(true);
+    expect(entryForRole(CATALOG.gradebook, 'principal')).toBe(false);
     expect(entryForRole(CATALOG.kiosk, 'student')).toBe(false);
   });
 

@@ -1,4 +1,4 @@
-import { capacityNamed } from '@repo/core/logic/places/workspaceCatalog';
+import { capacityNamed } from '@repo/core/logic/floor';
 import type { Capacity } from '@repo/core/logic/schemas/capacity.schema';
 import {
   resolveSelfFeatureManifest,

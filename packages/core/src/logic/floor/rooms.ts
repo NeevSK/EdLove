@@ -3,6 +3,7 @@ import type { DomainEntry, TabDomain } from '@repo/core/types/domainEntry';
 import { catalogRoleOf } from '@repo/core/logic/workspace/roomName';
 import type { WorkspaceLayout } from '@repo/core/types';
 import { groupsWithSavedOrder, piecesFromLayout } from './bridge';
+import { isOnWorkspaceFloor } from './workspaceFloors';
 import type { FloorConfig } from './config';
 import type { FloorInput } from './layout';
 import type {
@@ -94,11 +95,15 @@ export interface RoomCatalog {
 export type CatalogPlatform = 'web' | 'mobile';
 
 /**
- * Whether an entry is offered to this role (roles missing = every role).
+ * Whether an entry is offered to this capacity. A Workspace entry is offered when it is on the
+ * capacity's floor (WORKSPACE_FLOORS); in other rooms, roles missing = every role.
  * With no capacity at all, every entry is offered (the full room list).
  */
 export function entryForRole(entry: DomainEntry, capacity: string | null | undefined): boolean {
-  if (!entry.roles || entry.common || !capacity) return true;
+  if (!capacity) return true;
+  // Workspace is a floor per capacity: the capacity's floor decides, not the entry's roles.
+  if (entry.tabDomain === 'workspace') return isOnWorkspaceFloor(capacity, entry.id);
+  if (!entry.roles || entry.common) return true;
   const role = catalogRoleOf(capacity);
   return entry.roles.includes(role) || entry.roles.includes(capacity);
 }

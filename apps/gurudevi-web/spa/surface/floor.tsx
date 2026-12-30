@@ -1,4 +1,4 @@
-import { isOnWorkspaceFloor } from '@repo/core/logic/places/workspaceCatalog';
+import { isOnWorkspaceFloor } from '@repo/core/logic/floor';
 import { useLocation } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { workspaceFeatureAt } from '../../app/(sanctuary)/workspace/workspaceFeatureRegistry';

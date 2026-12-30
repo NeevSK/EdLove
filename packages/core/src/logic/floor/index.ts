@@ -11,3 +11,4 @@ export * from './rooms';
 export * from './settings';
 export * from './space';
 export * from './types';
+export * from './workspaceFloors';

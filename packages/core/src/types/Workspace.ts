@@ -70,7 +70,7 @@ export type WorkspaceSwitcherTargetId =
 /**
  * Where a switcher target takes the person: always a place, never a screen name. Switching a
  * perspective chooses which floor Workspace shows (one floor per capacity,
- * `logic/places/workspaceCatalog`); `PLACE_ROUTES` says where the place is on each platform.
+ * `WORKSPACE_FLOORS` in `logic/floor`); `PLACE_ROUTES` says where the place is on each platform.
  */
 export type WorkspaceSwitcherDestination = {
   readonly kind: 'place';

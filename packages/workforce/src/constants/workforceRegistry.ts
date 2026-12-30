@@ -19,7 +19,6 @@ export const WORKFORCE_REGISTRY: Record<string, DomainFeature> = {
     defaultOrder: 150,
     icon: '💼',
     routes: { web: '/workspace/workforce' },
-    roles: ['teacher', 'principal'],
     floor: { group: 'institutional', shape: 'card' },
     time: timeProfileFromCapabilities({ hasReview: true, hasPlan: true }, 'current', 'sealed'),
     label: 'Workforce & Leave',
