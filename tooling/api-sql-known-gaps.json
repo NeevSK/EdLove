@@ -1,0 +1,10 @@
+{
+  "why": "API statements that name a table or column the migrations never create (found 2026-12-30 by scripts/check-api-sql.mjs against a database built by scripts/build-migration-db.sh). The model in packages/schema/schema.zmodel declares each of them; the migrations lag behind it. Remove a line once a migration creates what it names; a statement not listed here fails the check.",
+  "known": [
+    "community/community.ts | column \"is_public\" does not exist",
+    "events/events.ts | relation \"public.school_events\" does not exist",
+    "institutions/institutions.ts | column \"is_public\" of relation \"community_groups\" does not exist",
+    "wellbeing/wellbeing.ts | column \"mood\" does not exist",
+    "wellbeing/wellbeing.ts | column \"mood\" of relation \"mood_logs\" does not exist"
+  ]
+}

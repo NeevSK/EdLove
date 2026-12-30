@@ -95,6 +95,70 @@ One owner per fact: Postgres is the record, and every other store (phone SQLite,
 
 Trying to keep the door open for every possible database today would cost a rewrite of every handler and every row-level policy, for a need no domain shows. These three steps cost days, and they are what makes adding a store later safe.
 
+## Layer against layer (second pass, 30 Dec)
+
+Neev asked for each layer to be compared with the next: the database, the model in the repo, the
+API and its areas, and what the clients use. The live database can't be reached from here, so the
+database below is the one the migrations build. `scripts/build-migration-db.sh` replays all 226
+files in `apps/gurudevi-mobile/supabase/migrations` on plain Postgres 16. All of them apply
+without an error and produce 697 tables and views, 301 policies, 406 functions and 151 triggers.
+Only the vector and geography column types differ from production, where they become `text`.
+
+| Comparison | What was found |
+| :--- | :--- |
+| Migrations vs model (`packages/schema/schema.zmodel`) | The model names 117 tables and the migrations make 697. 19 tables are in the model with no migration (for example `school_events`, `attendance`, `student_grades`, `guardian_notifications`). 33 model columns are missing from the database and 29 database columns are missing from the model. 8 of the model's tables have row-level security turned on with no policy, so no signed-in person can read them. Source: `node scripts/check-database-drift.mjs --database-url <url>`. |
+| API vs migrations | 88 SQL statements in `apps/sanctuary-api/src`. 75 compile against the migrations' database. 6 name something the migrations never make: `community.groups.list` and `ops.institutions.provision` use `community_groups.is_public`, `ops.events.list` reads the `school_events` table, and `wellbeing.mood.list` and `.log` use `mood_logs.mood`. In every case the model declares it and the API follows the model; only the migrations are behind. 7 statements are built at run time and could not be checked. Source: `node scripts/check-api-sql.mjs`. |
+| API vs model | The API touches 15 tables the model doesn't describe. These are the platform's own (`operation_receipts`, `external_effect_intents`, `api_command_audit`, `api_request_budgets`, `record_versions`, `sharing_grants` and others). They exist in the migrations, but the model doesn't know them. |
+| API areas vs contract | Each contract namespace has its own folder in `apps/sanctuary-api/src` (agents, community, events, family, institutions, journey, learning, library, rewards, wellbeing; identity and authority live in security), and each handler maps rows to contract shapes. Consent, records and files are used inside the platform and offer no procedure. This junction is real. |
+| Sync vs everything | PowerSync streams 6 tables (`bonds`, `school_memberships`, `classrooms`, `classroom_students`, `lists`, `todos`), and all 6 are in the model and the migrations. It sends whole rows, and the device can't upload (see above). |
+| Live client code vs migrations | Code that the apps really load reads 18 tables and calls 2 database functions that no migration creates, for example `whispered_moments`, `impact_ripples`, `crystal_discoveries`, `guardian_notifications`, `teacher_professional_records`, `get_spatial_schools` and `record_school_gate_ping`. Most of these reads live in `packages/core/src/adapters/supabase/*` (growth, guardian, uiExperience, profile) and in two web files. Against a database built from the migrations, each one fails at run time. |
+| Leftovers | 574 of the 697 tables are in no layer: not in the model, the API, sync or any live client code. 71 of the model's 117 tables are used by nothing live. |
+
+What this means: there are three written descriptions of the database (the migrations, the model and
+the live project), and they no longer agree. The API is written to the model, and the clients'
+side doors are written to whatever was there at the time. Neev decided on 26 Nov that migrations
+are to be generated from the model, but that isn't built yet, so the model drifts ahead of the
+migrations with nothing to stop it.
+
+### What now refuses new drift and new coupling
+
+- `scripts/check-api-sql.mjs` fails when an API statement names a table or column that the
+  migrations' database lacks. The 6 known mismatches are listed in `tooling/api-sql-known-gaps.json`
+  and each comes off the list once a migration creates what it names. A CI job `api-sql` in
+  `pr-guard.yml` builds the database and runs the check.
+- The ratchet's live counts (table reads, database function calls, Supabase client files, legacy
+  API files, screens importing the v1 client) can only go down. Screens importing the v1 client
+  are now at 4, down from 8: the Library reader, video and collection screens read through the
+  web app's sources and commands.
+- A gap that applies to all of these: `pr-guard.yml` and `storage-contract.yml` run only for pull
+  requests into `main-dev`. Pull requests into `feat/expo-59-rn-89-test` run none of them, so on
+  Neev's current line every one of these checks is ceremonial until the trigger includes that line.
+  The ratchet also already fails on that line for 5 older counts (any, suppressions, files over
+  800 lines, root scripts and effect dependencies), so turning it on there means fixing or
+  re-baselining those first.
+
+### How something new plugs in without coupling (AI, webhooks, RSS, things not yet invented)
+
+The pieces already exist. A new kind of thing uses one of three doors and touches no table directly.
+
+1. **We act on the outside world** (send a message, call an AI model, post to a webhook, push a
+   notification). The command records an intent in `external_effect_intents` inside its own
+   transaction. An `EffectHandler` in `apps/sanctuary-api/src/operations/dispatcher.ts` (capability,
+   effect name, authorize, dispatch, recover) delivers it and retries it. A new provider is one new
+   handler, and nothing else changes. File storage already works this way through
+   `ObjectStoragePort`, which has R2 and Supabase adapters.
+2. **The outside world tells us something** (a webhook arrives, an AI job finishes, a payment
+   clears). One contract procedure for each kind, which checks the sender's signature and records an
+   `operation_receipts` row keyed by the provider's event id, so a repeat is harmless. Nothing
+   inbound is built yet. This is the missing door.
+3. **We go and fetch something** (an RSS feed, a partner's catalogue). A scheduled job calls the
+   same contract procedure that a person would, as a named service bond, and the result is kept as
+   a rebuildable copy labelled with its source. The migrations hold one `pg_cron` schedule today, so
+   scheduled work is nearly all still to be placed.
+
+Agents and MCP servers are clients like the apps: they use the contract and nothing else. They need
+the HTTP and OpenAPI form of the contract (step 5 above), because today the wire is RPC-only.
+
 ## How this was checked
 
 - `git diff --diff-filter=D 308aa4f35^ 308aa4f35` for the deletions, then the imports of each deleted file at the parent commit.

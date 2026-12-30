@@ -119,3 +119,29 @@ jobs:
               -F ref=${{ github.ref }} \
               -F sarif=@semgrep.sarif || true
           fi
+
+  api-sql:
+    # Builds the database from the migrations and compiles every API statement against it, so
+    # an API change that names a table or column the migrations don't create fails here.
+    name: API SQL matches the migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: migrations
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Build the database from the migrations
+        run: scripts/build-migration-db.sh postgresql://postgres:postgres@localhost:5432/migrations
+      - name: Compile the API's SQL against it
+        run: node scripts/check-api-sql.mjs --database-url postgresql://postgres:postgres@localhost:5432/migrations

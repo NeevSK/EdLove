@@ -20,7 +20,7 @@ const DEFAULT_OUT_DIR = path.join(APP_DIR, 'reports', 'db-drift');
 const IGNORE_MANIFEST_PATH = path.join(ROOT, '.driftignore.ast.json');
 
 const args = process.argv.slice(2);
-const options = { outDir: DEFAULT_OUT_DIR, dryRun: false, noWrite: false, failOnDrift: false };
+const options = { outDir: DEFAULT_OUT_DIR, dryRun: false, noWrite: false, failOnDrift: false, databaseUrl: null };
 for (let i = 0; i < args.length; i += 1) {
   const arg = args[i];
   if (arg === '--dry-run') {
@@ -29,6 +29,11 @@ for (let i = 0; i < args.length; i += 1) {
   }
   else if (arg === '--no-write') options.noWrite = true;
   else if (arg === '--fail-on-drift') options.failOnDrift = true;
+  // Any Postgres, such as one built from the migrations, in place of the linked Supabase project.
+  else if (arg === '--database-url' && args[i + 1]) {
+    options.databaseUrl = args[i + 1];
+    i += 1;
+  }
   else if (arg === '--out-dir' && args[i + 1]) {
     options.outDir = path.resolve(ROOT, args[i + 1]);
     i += 1;
@@ -74,7 +79,18 @@ function collectUsage(objectName, files) {
   return { count, references };
 }
 
+function readPostgresQuery(sql) {
+  const query = `SELECT coalesce(json_agg(row_to_json(q)), '[]'::json) FROM (${sql.trim().replace(/;$/, '')}) q`;
+  const output = execFileSync('psql', [options.databaseUrl, '-X', '-q', '-t', '-A', '-c', query], {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+    maxBuffer: 256 * 1024 * 1024,
+  }).trim();
+  return output ? JSON.parse(output) : [];
+}
+
 function readSupabaseQuery(sql) {
+  if (options.databaseUrl) return readPostgresQuery(sql);
   const tempFile = path.join(APP_DIR, '.temp_query.sql');
   fs.writeFileSync(tempFile, sql, 'utf8');
   try {
@@ -295,6 +311,7 @@ if (!options.noWrite) {
       summaryPath,
       ignoreManifestPath: IGNORE_MANIFEST_PATH,
       ignoreWarnings: ignoreManifest.warnings,
+      databaseSource: options.databaseUrl ? 'a Postgres given with --database-url' : undefined,
     }),
     'utf8',
   );

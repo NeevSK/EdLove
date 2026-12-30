@@ -320,6 +320,7 @@ export function renderDriftReport({
   summaryPath,
   ignoreManifestPath,
   ignoreWarnings = [],
+  databaseSource = 'linked Supabase via CLI',
 }) {
   const structuralSection = structuralDrifts.length
     ? structuralDrifts
@@ -353,7 +354,7 @@ tags: [architecture, database, score, audit]
 ## Provenance
 
 - ZModel source: \`packages/schema/schema.zmodel\`
-- DB source: linked Supabase via CLI
+- DB source: ${databaseSource}
 - Ignore source: \`.driftignore.ast.json\`
 
 ## Confidence Model
