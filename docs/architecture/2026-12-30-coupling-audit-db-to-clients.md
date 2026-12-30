@@ -62,7 +62,7 @@ Each step is reversible and uses what already exists. Nothing here deletes files
 3. **Give every feature one data piece.** Each AppCatalog feature gets one data file that is the only thing importing `v1`. Screens receive the feature's own view shapes. A contract change then touches those files, not screens. This is the piece that would have saved the 6 November screens.
 4. **Sync shapes, not tables.** Stream named columns (or views) instead of `SELECT *`, and send offline writes through v1 commands. Then a column rename stays on the server.
 5. **One door for other clients.** Serve a generated plain-HTTP/OpenAPI form of v1 next to RPC (already settled on 26 Nov). Flutter, a product MCP and partners can then use it, and the MCP can be generated from the same contract.
-6. **One schema chain.** Generate migrations from the zmodel (decided 26 Nov, not live yet) and have handlers use it, so zmodel stops being a seventh description.
+6. **One schema chain.** Generate migrations from the zmodel (decided 26 Nov, not live yet) and have handlers use it, so zmodel stops being just one more of the six descriptions.
 7. **Decide the database honestly.** Abstracting away from Postgres would mean rewriting every handler and moving all row-level security into the API. Recommended: treat "Postgres family" as a fixed platform choice, make "new database" mean a new Postgres host, and spend the effort on steps 1 to 6, where the actual breakage came from.
 
 ## How this was checked
