@@ -17,7 +17,7 @@ Checked on `feat/expo-59-rn-89-test` at `e83257bb9` (30 Dec 2026). Numbers come 
 - **One junction is truly decoupled:** the server's v1 contract. It is hand-designed (strict Zod, camelCase, its own errors), and handlers translate rows into it. A table can change without any client noticing.
 - **Everything around it is ceremonial.** The words are there (ports, adapters, boundaries, single source of truth, a boundary checker), but the substance isn't: the "ports" were typed with database row fields and wired to Supabase at import time, screens import data calls directly, and clients still go around the API to the database.
 - **New database tomorrow?** A different *Postgres host* (Singapore, Neon, RDS, self-hosted): yes, hours. A different *engine*: no. Security lives inside Postgres (row-level policies, database functions, Supabase's `authenticated` role and `request.jwt.claims`), the server's "database port" is just a type alias for the `pg` driver, and offline sync streams Postgres tables straight to the phone.
-- **Distributed?** Many copies of the API: yes (stateless, any JWKS issuer, idempotency keys on writes). Distributed *data* or split services: no; one Postgres is the heart and there are no events or outbox.
+- **Distributed?** Many copies of the API: yes (stateless, any JWKS issuer, idempotency keys on writes). Distributed *data* or split services: not yet; one Postgres is the heart, and the outbox carries side effects only, not a change feed.
 - **Other clients, MCP, third parties?** Not yet. The v1 wire is oRPC's RPC format, usable from TypeScript only. No OpenAPI or plain-HTTP form is served, so the Flutter app, a product MCP or a partner can't call it cleanly. (`platform-mcp` is a developer tool for docs and audits, not a door into the product.)
 
 ## What happened on 6 November
@@ -51,7 +51,7 @@ The port existed, but it was shaped like the tables, it had one adapter, and tha
 | 9 | Screens ↔ data | **No seam** | Screens call the wire directly, e.g. `library/LibraryFloor.tsx` uses `v1.library.resources.list` inside the component. There is no per-feature data piece between screen and contract, which is exactly how 6 Nov happened. Any rename in v1 will again reach into screens. |
 | 10 | Authorization | **In three places** | Row-level policies in Postgres, permission SQL inside handlers, and Cedar. The 26 Nov evaluation found them disagreeing (for example `section_head`). |
 | 11 | The guards | **Mixed** | Real: `scripts/ratchet.mjs` (in `check:anti-slop`, run by `pr-guard.yml`) freezes `supabaseFromSites` (277), `directRpcAndRealtimeSites` (31) and `legacyCoreApiImports` (79), so side doors can't grow. But it counts every file in the repo, dead or alive, so it can't tell you which side doors a real screen uses, and it doesn't count screens importing the wire. Ceremonial: `scripts/check-supabase-boundaries.mjs` only bans importing `@supabase/supabase-js` outside `core/src/adapters/`, while `adapters/supabaseClient.ts` re-exports the client, so a UI component (e.g. `CurriculumPulse.tsx`) can read tables and pass. It also isn't part of `check:anti-slop`, so its 4 current violations fail nothing. |
-| 12 | Scaling out | **API yes, data no** | Stateless Hono + oRPC, JWKS auth, idempotency keys (institutions, library, wellbeing, operations): many copies can run. No events or outbox; one Postgres with row-level security is shared by all domains. |
+| 12 | Scaling out | **API yes, data no** | Stateless Hono + oRPC, JWKS auth, idempotency keys (institutions, library, wellbeing, operations): many copies can run. A transactional outbox exists for external side effects (`operation_receipts`, `external_effect_intents`, `operations/dispatcher.ts`), but no change feed other stores could follow, and one Postgres with row-level security is shared by all domains. |
 
 ## What "real decoupling" would take, cheapest first
 
@@ -64,6 +64,36 @@ Each step is reversible and uses what already exists. Nothing here deletes files
 5. **One door for other clients.** Serve a generated plain-HTTP/OpenAPI form of v1 next to RPC (already settled on 26 Nov). Flutter, a product MCP and partners can then use it, and the MCP can be generated from the same contract.
 6. **One schema chain.** Generate migrations from the zmodel (decided 26 Nov, not live yet) and have handlers use it, so zmodel stops being just one more of the six descriptions.
 7. **Decide the database honestly.** Abstracting away from Postgres would mean rewriting every handler and moving all row-level security into the API. Recommended: treat "Postgres family" as a fixed platform choice, make "new database" mean a new Postgres host, and spend the effort on steps 1 to 6, where the actual breakage came from.
+
+## Does any domain need a non-Postgres database?
+
+Not today, and probably not for years: every Gurudevi domain fits Postgres, which here already carries documents (`jsonb`, used ~380 times in the migrations), vectors (`pgvector`), maps (PostGIS), fuzzy text (`pg_trgm`), full-text search (`tsvector`), scheduled jobs (`pg_cron`) and partitioned tables. Phones already keep a second store (SQLite through PowerSync), and `packages/database/src/duckdb.ts` already holds a local analytics port. So Gurudevi already runs several stores at once; what is missing is the rule that keeps them consistent, below.
+
+Graph databases are the one case worth watching, and the usual Postgres graph extension (Apache AGE 1.8, for Postgres 18) is not offered on Supabase, AWS RDS or Google Cloud SQL ([gdotv, May 2026](https://gdotv.com/blog/running-apache-age-docker-cloud); [Supabase discussion](https://github.com/orgs/supabase/discussions/40285)). That only matters if the sign in the table appears.
+
+| Domain | Shape of the data | What Postgres already covers | Sign that would justify another store | What to do today so the door stays open |
+| --- | --- | --- | --- | --- |
+| Identity, bonds, family, enrolment, authority | A graph: people, circles, bonds, guardians, with start and end times | Bond tables with joins; Cedar decides authority from a signed snapshot | Questions of unknown depth ("everyone within 4 links of this child") get slow, or hops become the main query | Keep every relationship as one edge row (from, to, kind, valid from/to), as bonds already are; never hide a relationship inside a JSON blob |
+| Learning: classes, assignments, grades | Classic records that must add up | Tables, transactions, constraints | None expected | Nothing extra; this is what relational databases are for |
+| Attendance | A burst of writes at 7:30 every school morning (about 10,000 schools) | Partitioning by date; one primary can take a lot | The primary's write load stays high after round-trip fixes and batching | Every row carries its school or circle id, so it can be split by school later (Citus-style sharding, or read replicas first) |
+| Wellbeing: journals, thought records | Private, loosely shaped notes | `jsonb` columns per entry | None for the database; privacy is the real question | Keep the fixed fields as columns and only the free part as `jsonb`; plan per-person encryption, not a document database |
+| Community: posts, messages, feeds | Append-heavy, realtime, fan-out | Append-only tables; Supabase Realtime | Message volume or live fan-out overloads the primary | Store messages as append-only rows with ids and times; reach realtime through one channel piece, so a dedicated stream can replace it |
+| Library: resources, collections | Searchable text in Sinhala, Tamil and English, plus files | `tsvector` and `pg_trgm`; files already in object storage | Search quality in Sinhala/Tamil falls short (Postgres has no Sinhala stemmer) or ranking needs tuning | Treat the search index as a copy rebuilt from the records, so a search engine (Meilisearch, Typesense, OpenSearch) can take over |
+| Agents: memory, assistance | Embeddings for "find similar" | `pgvector` | Millions of vectors with heavy filtering get slow | Keep embeddings in their own table keyed by source id and model, so they can be regenerated anywhere |
+| Rewards ledger | Money-like balances | Transactions, append-only ledger | None; a ledger should stay in the transactional database | Nothing extra |
+| Journey: life record | History over time ("what was true then") | Valid-time columns; soft delete with `deleted_at` (decided 27 Nov) | None expected | Keep both times on facts that phones record offline (when it happened, when it was recorded), as the TLA+ check found |
+| Reports and dashboards (principal, zone, ministry) | Big read-only summaries | Views; DuckDB for local analysis | Dashboards slow the live database | Build reports from a copy, never from the live tables directly |
+| School atlas, spatial | Points and areas | PostGIS (`get_spatial_schools`) | None expected | Nothing extra |
+
+### The rule that keeps several stores safe
+
+One owner per fact: Postgres is the record, and every other store (phone SQLite, a search index, a vector or graph copy, a report warehouse) is a copy that can be thrown away and rebuilt from it. Three cheap things today make that possible without building any second database:
+
+1. **One door.** Clients reach data only through the v1 API (steps 1 and 2 above). A copy can then be added behind the API without any client knowing.
+2. **A change record, on the outbox that already exists.** `platform.ts` runs commands through `operations/store.ts`, which writes `operation_receipts` and `external_effect_intents` in the same transaction as the change, and `operations/dispatcher.ts` delivers them. That is an outbox for side effects. What's missing is a plain "this record changed" entry that copies (search, reports, a graph copy) can follow; it belongs in that same pipeline, not in a second one.
+3. **Copies are labelled as copies.** Embeddings, search documents, counters and summaries carry their source id and can be regenerated, so moving them to another engine is a rebuild, not a migration.
+
+Trying to keep the door open for every possible database today would cost a rewrite of every handler and every row-level policy, for a need no domain shows. These three steps cost days, and they are what makes adding a store later safe.
 
 ## How this was checked
 
