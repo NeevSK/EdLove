@@ -2,9 +2,9 @@ name: Monorepo Clockwork Guard 🦅
 
 on:
   push:
-    branches: [ main-dev ]
+    branches: [ main-dev, feat/expo-59-rn-89-test ]
   pull_request:
-    branches: [ main-dev ]
+    branches: [ main-dev, feat/expo-59-rn-89-test ]
 
 permissions:
   contents: read
