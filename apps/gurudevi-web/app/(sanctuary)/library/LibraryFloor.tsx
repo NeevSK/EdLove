@@ -1,6 +1,7 @@
 import { registerTokenResolver } from '@repo/core/api/clientRuntime';
 import { getWebV1Client } from '../../../lib/sanctuary/v1Client';
 import { getSandboxSamples } from '@repo/core/api/sandboxDataset';
+import { roomCatalogOf } from '@repo/core/logic/floor';
 import {
   Button,
   Card,
@@ -10,9 +11,9 @@ import {
   Inline,
   Notice,
   Pebble,
+  SearchField,
   SegmentedControl,
   Stack,
-  SearchField,
 } from '@repo/ui/components/web';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -22,7 +23,7 @@ import {
   Share2,
 } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   listLocalLibraryItems,
   saveLocalLibraryItem,
@@ -30,13 +31,17 @@ import {
 } from '../../../lib/library/localLibraryStore';
 import { useAssetOutbox } from '../../../lib/media/useAssetOutbox';
 import { fileKindOf } from '@repo/core/logic/files/fileKind';
+import { APP_CATALOG } from '../../../lib/appCatalog';
 import { useLibraryCanvas } from '../../../lib/canvas/useLibraryCanvas';
 import { useNavigator } from '../../../lib/navigation/useNavigator';
+import { presentationShows, type RoomPresentationMap } from '../../../lib/roomFeatures';
 import { createBrowserSupabaseClient } from '../../../lib/supabase/browser';
+import { useWorldTheme } from '../../../lib/theme/useWorldTheme';
+import { timeGreeting } from '../../../lib/timeGreeting';
 import { useDomainWorkbench } from '../../../lib/workbench';
 import type { FurnitureDefinition } from '../components/FloorStudioDrawer';
+import { RoomFloor } from '../components/RoomFloor';
 import { SanctuaryFloorCanvas } from '../components/SanctuaryFloorCanvas';
-import { timeGreeting } from '../../../lib/timeGreeting';
 import { TaskStrip } from '../components/TaskStrip';
 import styles from './library.module.css';
 
@@ -272,19 +277,38 @@ export function LibraryFloor({
   accountId,
   displayName,
   mode = 'account',
+  capacity = null,
+  presentation,
 }: Readonly<{
   accountId: string;
   displayName: string;
   mode?: LibraryFloorMode;
+  /** The active bond's capacity: the catalog offers some shelves only to some roles. */
+  capacity?: string | null;
+  /** SanctuaryFeature's decisions from the server; missing means available. */
+  presentation?: RoomPresentationMap;
 }>) {
   const isGuestMode =
     mode === 'explore' || accountId === 'explore-guest' || accountId === 'guest';
   const navigator = useNavigator();
+  const { world } = useWorldTheme();
+  // "See all" on a group shows every feature of that group in place of the floor.
+  const [seeAllGroup, setSeeAllGroup] = useState<string | null>(null);
+  const libraryCatalog = useMemo(
+    () => roomCatalogOf(APP_CATALOG, 'library', capacity, 'web'),
+    [capacity],
+  );
+  /** Whether the Explorer rail offers a catalog feature: it is in this person's Library and shown. */
+  const railOffers = (id: string) =>
+    libraryCatalog.features.some((feature) => feature.id === id) &&
+    presentationShows(presentation, id);
   const canvas = useLibraryCanvas({
     accountId,
     enableRemoteSync: mode === 'account' && Boolean(accountId) && !isGuestMode,
   });
-  const workbench = useDomainWorkbench('library');
+  const workbench = useDomainWorkbench('library', {
+    usageScope: mode === 'explore' ? 'explore' : 'sanctuary',
+  });
   const searchSeqRef = useRef(0);
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
@@ -434,7 +458,9 @@ export function LibraryFloor({
         setResources(parseBrowserLibraryResources(next.items));
         setStatus('ready');
         if (!data.session?.access_token) {
-          setNotice('Viewing Public Educational Commons • Sign in to access your school\'s private archive');
+          setNotice(
+            "Viewing Public Educational Commons • Sign in to access your school's private archive",
+          );
         }
       } catch {
         if (seq !== searchSeqRef.current) return;
@@ -484,7 +510,7 @@ export function LibraryFloor({
           status: 'ready' as const,
           notice: data.session?.access_token
             ? null
-            : 'Viewing Public Educational Commons • Sign in to access your school\'s private archive',
+            : "Viewing Public Educational Commons • Sign in to access your school's private archive",
         };
       } catch {
         return {
@@ -544,6 +570,12 @@ export function LibraryFloor({
     else workbench.open(CATALOG_TASK);
   }
 
+  // The catalog's "Search the library" opens here (/library?search=1).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once, on arrival.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('search') === '1') openCatalog();
+  }, []);
+
   function handleSearchSubmit(searchVal: string) {
     setIsSearching(true);
     void loadResources(searchVal).finally(() => setIsSearching(false));
@@ -558,10 +590,436 @@ export function LibraryFloor({
     if (catalogTask) workbench.close(catalogTask.taskKey);
   }
 
+  /**
+   * How the web draws each Library catalog feature. Which features exist, for
+   * whom, and where they sit come from the catalog and the floor engine.
+   */
+  const shelfDrawings: Readonly<Record<string, () => ReactNode>> = {
+    'library-new': () => (
+      <>
+            {(() => {
+              const hero =
+                resources.find((r) => r.id === 'mangroves') ??
+                resources.find((r) => r.verified) ??
+                resources[0] ??
+                EXPLORE_LIBRARY_RESOURCES[0];
+              if (!hero) return null;
+              const isVideo = hero.type?.toLowerCase() === 'video';
+              const targetHref = isVideo
+                ? `/library/video/${hero.id}`
+                : `/library/reader/${hero.id}`;
+              const isBookmarked = bookmarkedIds.has(hero.id);
+
+              return (
+                <div className={styles.heroShowcase}>
+                  <div className={styles.heroShowcaseBadge}>
+                    <span>✧</span>
+                    <span>FEATURED STUDY GUIDE</span>
+                  </div>
+                  <div>
+                    <h2 className={styles.heroShowcaseTitle}>{hero.title}</h2>
+                    <p className={styles.heroShowcaseDescription}>
+                      {hero.description || 'Verified pedagogical field guide and curricular specification across the Sanctuary Commons.'}
+                    </p>
+                  </div>
+                  <div className={styles.heroShowcaseActions}>
+                    <button
+                      type="button"
+                      className={styles.heroPrimaryAction}
+                      onClick={() => navigator.follow(targetHref, 'library-hero')}
+                    >
+                      <span>{isVideo ? 'Watch Lecture 🎥' : 'Start Reading 📖'}</span>
+                    </button>
+                    <Button
+                      size="sm"
+                      variant={isBookmarked ? 'primary' : 'secondary'}
+                      label={isBookmarked ? 'Saved to Desk' : 'Save to Desk'}
+                      icon={Bookmark}
+                      onClick={() => toggleBookmark(hero.id)}
+                    />
+                    <Button
+                      size="sm"
+                      variant="quiet"
+                      label="Share"
+                      icon={Share2}
+                      onClick={() => {
+                        if (typeof window !== 'undefined' && window.navigator?.clipboard) {
+                          void window.navigator.clipboard.writeText(
+                            `${window.location.origin}/library/${isVideo ? 'video' : 'reader'}/${hero.id}`,
+                          );
+                          setNotice('Resource link copied to clipboard!');
+                          setTimeout(() => setNotice(null), 3000);
+                        }
+                      }}
+                    />
+                  </div>
+                </div>
+              );
+            })()}
+      </>
+    ),
+    'library-search': () => (
+      <>
+            {/* Ambient Instant Search & Format Filter Bar */}
+            <div className={styles.ambientSearchContainer}>
+              <SearchField
+                label="Search titles, topics, and descriptions"
+                placeholder="Search manuscripts, topics, or syllabi (e.g. Mangroves, Physics, Grade 10)..."
+                value={query}
+                onChange={(val) => {
+                  setQuery(val);
+                  void loadResources(val, selectedCategory, selectedSort);
+                }}
+                onSubmit={handleSearchSubmit}
+                onClear={() => {
+                  setQuery('');
+                  void loadResources('', selectedCategory, selectedSort);
+                }}
+                resultCount={status === 'ready' ? resources.length : undefined}
+              />
+
+              <div className={styles.filterToolbar}>
+                <Chips label="Category filter" single className={styles.categoryRow}>
+                  {[
+                    { id: 'All', label: '✨ All Items' },
+                    { id: 'lesson', label: '📖 Lessons' },
+                    { id: 'video', label: '🎥 Lectures' },
+                    { id: 'pdf', label: '📄 Documents' },
+                    { id: 'worksheet', label: '📝 Worksheets' },
+                    { id: 'past_paper', label: '📜 Past Papers' },
+                    { id: 'saved', label: '🔖 Saved Desk' },
+                  ].map((cat) => (
+                    <Chip
+                      key={cat.id}
+                      label={cat.label}
+                      selected={selectedCategory === cat.id}
+                      onClick={() => {
+                        setSelectedCategory(cat.id);
+                        void loadResources(query, cat.id, selectedSort);
+                      }}
+                    />
+                  ))}
+                </Chips>
+
+                <div className={styles.controlsRow}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--ink-soft)' }}>Sort:</span>
+                    <select
+                      className={styles.sortSelect}
+                      value={selectedSort}
+                      onChange={(e) => {
+                        const val = e.target.value as 'recent' | 'popular' | 'most_endorsed';
+                        setSelectedSort(val);
+                        void loadResources(query, selectedCategory, val);
+                      }}
+                    >
+                      <option value="recent">Recent</option>
+                      <option value="popular">Popular</option>
+                      <option value="most_endorsed">Endorsed</option>
+                    </select>
+                  </div>
+
+                  <SegmentedControl<'grid' | 'list'>
+                    label="Layout"
+                    value={cardLayout}
+                    onChange={setCardLayout}
+                    options={[
+                      { value: 'grid', label: 'Grid' },
+                      { value: 'list', label: 'List' },
+                    ]}
+                  />
+                </div>
+              </div>
+            </div>
+              {/* Live Filtered Results (when search query or category filter is active) */}
+              {(query.trim() || selectedCategory !== 'All') ? (
+                <section className={styles.shelfSection} aria-labelledby="filtered-results-heading">
+                  <div className={styles.shelfHeader}>
+                    <h3 id="filtered-results-heading">Filtered Manuscripts ({resources.length})</h3>
+                    <p>
+                      {query.trim() ? `Search for "${query}"` : 'Filtered by format'}
+                      {selectedCategory !== 'All' ? ` • ${selectedCategory}` : ''}
+                    </p>
+                  </div>
+                  {resources.length === 0 ? (
+                    <p className={styles.state} role="status">
+                      No educational resources match this filter. Try a broader search.
+                    </p>
+                  ) : cardLayout === 'grid' ? (
+                    <Grid min="md" gap="between" className={styles.resourceGrid}>
+                      {resources.map((resource) => {
+                        const url = safeResourceUrl(resource.url);
+                        const isVideo = resource.type?.toLowerCase() === 'video';
+                        const targetHref = isVideo
+                          ? `/library/video/${resource.id}`
+                          : `/library/reader/${resource.id}`;
+                        const isBookmarked = bookmarkedIds.has(resource.id);
+                        const isEndorsed = endorsedIds.has(resource.id);
+
+                        return (
+                          <div key={resource.id} className={styles.resourceItem}>
+                            <Card
+                              title={resource.title}
+                              meta={`${resource.type || 'Resource'}${resource.verified ? ' • Verified' : ''}${
+                                resource.subjects?.length > 0
+                                  ? ` • ${resource.subjects.slice(0, 2).join(', ')}`
+                                  : ''
+                              }`}
+                              shape="tile"
+                              emoji={libraryResourceEmoji(resource.type, resource.format)}
+                              href={targetHref}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                navigator.follow(targetHref, 'library-resource');
+                              }}
+                            />
+                            <Inline gap="inside" className={styles.cardActionsInline}>
+                              <Button
+                                size="sm"
+                                variant="quiet"
+                                label={isBookmarked ? 'Saved' : 'Save'}
+                                icon={Bookmark}
+                                onClick={() => toggleBookmark(resource.id)}
+                              />
+                              <Button
+                                size="sm"
+                                variant="quiet"
+                                label={isEndorsed ? 'Endorsed' : 'Endorse'}
+                                icon={Heart}
+                                onClick={() => toggleEndorse(resource.id)}
+                              />
+                              {url ? (
+                                <a
+                                  href={url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className={styles.externalLinkAnchor}
+                                  title="Open external source"
+                                >
+                                  <ExternalLink size={14} aria-hidden />
+                                  <span>Source</span>
+                                </a>
+                              ) : null}
+                            </Inline>
+                          </div>
+                        );
+                      })}
+                    </Grid>
+                  ) : (
+                    <Stack gap="between">
+                      {resources.map((resource) => {
+                        const url = safeResourceUrl(resource.url);
+                        const isVideo = resource.type?.toLowerCase() === 'video';
+                        const targetHref = isVideo
+                          ? `/library/video/${resource.id}`
+                          : `/library/reader/${resource.id}`;
+                        const isBookmarked = bookmarkedIds.has(resource.id);
+                        const isEndorsed = endorsedIds.has(resource.id);
+
+                        return (
+                          <div key={resource.id} className={styles.resourceItem}>
+                            <Card
+                              title={resource.title}
+                              meta={`${resource.type || 'Resource'}${resource.verified ? ' • Verified' : ''}${
+                                resource.subjects?.length > 0
+                                  ? ` • ${resource.subjects.slice(0, 2).join(', ')}`
+                                  : ''
+                              }`}
+                              shape="wide"
+                              emoji={libraryResourceEmoji(resource.type, resource.format)}
+                              href={targetHref}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                navigator.follow(targetHref, 'library-resource');
+                              }}
+                            />
+                            <Inline gap="inside" className={styles.cardActionsInline}>
+                              <Button
+                                size="sm"
+                                variant="quiet"
+                                label={isBookmarked ? 'Saved' : 'Save'}
+                                icon={Bookmark}
+                                onClick={() => toggleBookmark(resource.id)}
+                              />
+                              <Button
+                                size="sm"
+                                variant="quiet"
+                                label={isEndorsed ? 'Endorsed' : 'Endorse'}
+                                icon={Heart}
+                                onClick={() => toggleEndorse(resource.id)}
+                              />
+                              {url ? (
+                                <a
+                                  href={url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className={styles.externalLinkAnchor}
+                                  title="Open external source"
+                                >
+                                  <ExternalLink size={14} aria-hidden />
+                                  <span>Source</span>
+                                </a>
+                              ) : null}
+                            </Inline>
+                          </div>
+                        );
+                      })}
+                    </Stack>
+                  )}
+                </section>
+              ) : null}
+      </>
+    ),
+    'library-continue': () => (
+      <>
+            {/* Saved Desk Shelf (if items exist) */}
+            {(() => {
+              const saved = (resources.length > 0 ? resources : EXPLORE_LIBRARY_RESOURCES).filter(
+                (r) => bookmarkedIds.has(r.id),
+              );
+              if (saved.length === 0) return null;
+              return (
+                <section className={styles.shelfSection} aria-labelledby="saved-shelf-heading">
+                  <div className={styles.shelfHeader}>
+                    <h3 id="saved-shelf-heading">Saved Desk & Pinned Reflections</h3>
+                    <p>
+                      {isGuestMode
+                        ? 'Your locally saved study guides (saved in this browser)'
+                        : 'Your account bookmarks and synchronized study resources'}
+                    </p>
+                  </div>
+                  <Grid min="md" gap="between">
+                    {saved.slice(0, 4).map((res) => {
+                      const isVideo = res.type?.toLowerCase() === 'video';
+                      const targetHref = isVideo
+                        ? `/library/video/${res.id}`
+                        : `/library/reader/${res.id}`;
+                      return (
+                        <div key={res.id} className={styles.resourceItem}>
+                          <Card
+                            title={res.title}
+                            meta={`${res.type || 'Guide'}${res.verified ? ' • Verified' : ''}`}
+                            shape="tile"
+                            emoji={libraryResourceEmoji(res.type, res.format)}
+                            href={targetHref}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              navigator.follow(targetHref, 'library-resource');
+                            }}
+                          />
+                          <Inline gap="inside" className={styles.cardActionsInline}>
+                            <Button
+                              size="sm"
+                              variant="quiet"
+                              label="Remove"
+                              onClick={() => toggleBookmark(res.id)}
+                            />
+                          </Inline>
+                        </div>
+                      );
+                    })}
+                  </Grid>
+                </section>
+              );
+            })()}
+            {/* Continue Learning Shelf */}
+            <section className={styles.shelfSection} aria-labelledby="continue-shelf-heading">
+              <div className={styles.shelfHeader}>
+                <h3 id="continue-shelf-heading">Continue Learning & Field Guides</h3>
+                <p>Hand-picked pedagogical manuscripts and multimedia lectures</p>
+              </div>
+              <Grid min="md" gap="between">
+                {[
+                  ...localItems,
+                  ...(Array.isArray(resources) && resources.length > 0
+                    ? resources.slice(0, 4)
+                    : EXPLORE_LIBRARY_RESOURCES),
+                ].map((res) => {
+                  const isVideo = res.type?.toLowerCase() === 'video';
+                  return (
+                    <div key={res.id}>
+                      <Card
+                        title={res.title}
+                        meta={`${res.type || 'Guide'}${res.verified ? ' • Verified' : ''}`}
+                        shape="tile"
+                        emoji={libraryResourceEmoji(res.type, res.format)}
+                        href={
+                          isVideo
+                            ? `/library/video/${res.id}`
+                            : `/library/reader/${res.id}`
+                        }
+                        onClick={(e) => {
+                          e.preventDefault();
+                          navigator.follow(
+                            isVideo ? `/library/video/${res.id}` : `/library/reader/${res.id}`,
+                            'library-resource',
+                          );
+                        }}
+                      />
+                    </div>
+                  );
+                })}
+              </Grid>
+            </section>
+      </>
+    ),
+    archive: () => (
+      <>
+            {/* Curated Collections Shelf */}
+            <section className={styles.shelfSection} aria-labelledby="collections-shelf-heading">
+              <div className={styles.shelfHeader}>
+                <h3 id="collections-shelf-heading">Curated Study Collections</h3>
+                <p>Themed curricular paths gathered for deep inquiry</p>
+              </div>
+              <Grid min="md" gap="between">
+                {(Array.isArray(collections) ? collections : EXPLORE_COLLECTIONS).map((col) => (
+                  <div key={col.id}>
+                    <Card
+                      title={col.name}
+                      meta={`${col.subjects?.[0] || 'Curriculum'}${('isOfficial' in col ? col.isOfficial : col.is_official) ? ' • Official' : ''} — ${col.description || 'Guided study sequence.'}`}
+                      shape="tile"
+                      emoji="🗂️"
+                      href={`/library/collections/${col.id}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigator.follow(`/library/collections/${col.id}`, 'library-collection');
+                      }}
+                    />
+                  </div>
+                ))}
+              </Grid>
+            </section>
+      </>
+    ),
+    // hub (Tools), library-map (Atlas) and curator open from the Explorer rail's Knowledge
+    // Appliances, so the floor does not draw them a second time.
+    'library-contribute': () => (
+      <section className={styles.shelfSection} aria-labelledby="contribute-shelf-heading">
+        <div className={styles.shelfHeader}>
+          <h3 id="contribute-shelf-heading">Add a resource</h3>
+          <p>Share a lesson, worksheet or field guide for review</p>
+        </div>
+        <Card
+          title="Contribute to the Commons"
+          meta="Submit your own material; curators review it before it reaches the shelves."
+          shape="wide"
+          emoji="✨"
+          href="/library/contribute"
+          onClick={(e) => {
+            e.preventDefault();
+            navigator.follow('/library/contribute', 'library-contribute');
+          }}
+        />
+      </section>
+    ),
+  };
+
   return (
     <SanctuaryFloorCanvas
       appearance={canvas.appearance}
       className={styles.floor}
+      storedAppearance={canvas.storedAppearance}
+      accountId={accountId}
       domain="library"
       furnitureItems={LIBRARY_FURNITURE_ITEMS}
       groupOrder={
@@ -582,7 +1040,11 @@ export function LibraryFloor({
         tasks={workbench.state.tasks}
         focusedTaskKey={workbench.state.focusedTaskKey}
         overviewActive={!catalogIsOpen}
-        onFocusTask={(task) => workbench.focus(task.taskKey)}
+        onFocusTask={(task) => {
+          workbench.focus(task.taskKey);
+          // A screen of its own (the map, the tools) opens on this floor at its own address.
+          if (task.route.startsWith('/library/')) navigator.follow(task.route, 'library-task');
+        }}
         onCloseTask={(task) => workbench.close(task.taskKey)}
         onReorderTask={(taskKey, destinationIndex) => workbench.reorder(taskKey, destinationIndex)}
         onOpenOverview={returnToOverview}
@@ -618,27 +1080,33 @@ export function LibraryFloor({
               <span>⚙️</span>
             </div>
             <div className={styles.appliancesTray}>
-              <Pebble
-                title="Tools Hub"
-                emoji="🛠️"
-                rhythm="OCR & Data"
-                ariaLabel="Open Knowledge Tools Hub"
-                onPress={() => navigator.follow('/library/tools', 'library-appliances')}
-              />
-              <Pebble
-                title="Atlas Map"
-                emoji="🗺️"
-                rhythm="Centers"
-                ariaLabel="Open Learning Centers Atlas Map"
-                onPress={() => navigator.follow('/library/map', 'library-appliances')}
-              />
-              <Pebble
-                title="Curator"
-                emoji="✨"
-                rhythm="Studio"
-                ariaLabel="Open Living Curator Studio"
-                onPress={() => navigator.follow('/library/curator', 'library-appliances')}
-              />
+              {railOffers('hub') ? (
+                <Pebble
+                  title="Tools Hub"
+                  emoji="🛠️"
+                  rhythm="OCR & Data"
+                  ariaLabel="Open Knowledge Tools Hub"
+                  onPress={() => navigator.follow('/library/tools', 'library-appliances')}
+                />
+              ) : null}
+              {railOffers('library-map') ? (
+                <Pebble
+                  title="Atlas Map"
+                  emoji="🗺️"
+                  rhythm="Centers"
+                  ariaLabel="Open Learning Centers Atlas Map"
+                  onPress={() => navigator.follow('/library/map', 'library-appliances')}
+                />
+              ) : null}
+              {railOffers('curator') ? (
+                <Pebble
+                  title="Curator"
+                  emoji="✨"
+                  rhythm="Studio"
+                  ariaLabel="Open Living Curator Studio"
+                  onPress={() => navigator.follow('/library/curator', 'library-appliances')}
+                />
+              ) : null}
               <Pebble
                 title="Upload / Add"
                 emoji="📤"
@@ -952,7 +1420,9 @@ export function LibraryFloor({
               <div className={styles.sectionHeading}>
                 <p className={styles.eyebrow}>Browse</p>
                 <h2 id="resource-catalog-title">Resource catalog</h2>
-                <p>Search verified educational materials made available across the Sanctuary Commons.</p>
+                <p>
+                  Search verified educational materials made available across the Sanctuary Commons.
+                </p>
               </div>
 
               {/* Canonical SearchField */}
@@ -1024,9 +1494,7 @@ export function LibraryFloor({
               </div>
 
               {/* Status and Notices */}
-              {notice ? (
-                <Notice tone="neutral" message={notice} />
-              ) : null}
+              {notice ? <Notice tone="neutral" message={notice} /> : null}
 
               {status === 'loading' ? (
                 <p className={styles.state} role="status">
@@ -1179,399 +1647,42 @@ export function LibraryFloor({
           </div>
         ) : (
           <>
-            {/* Modern Editorial Hero Showcase */}
-            {(() => {
-              const hero =
-                resources.find((r) => r.id === 'mangroves') ??
-                resources.find((r) => r.verified) ??
-                resources[0] ??
-                EXPLORE_LIBRARY_RESOURCES[0];
-              if (!hero) return null;
-              const isVideo = hero.type?.toLowerCase() === 'video';
-              const targetHref = isVideo
-                ? `/library/video/${hero.id}`
-                : `/library/reader/${hero.id}`;
-              const isBookmarked = bookmarkedIds.has(hero.id);
-
-              return (
-                <div className={styles.heroShowcase}>
-                  <div className={styles.heroShowcaseBadge}>
-                    <span>✧</span>
-                    <span>FEATURED STUDY GUIDE</span>
-                  </div>
-                  <div>
-                    <h2 className={styles.heroShowcaseTitle}>{hero.title}</h2>
-                    <p className={styles.heroShowcaseDescription}>
-                      {hero.description || 'Verified pedagogical field guide and curricular specification across the Sanctuary Commons.'}
-                    </p>
-                  </div>
-                  <div className={styles.heroShowcaseActions}>
-                    <button
-                      type="button"
-                      className={styles.heroPrimaryAction}
-                      onClick={() => navigator.follow(targetHref, 'library-hero')}
-                    >
-                      <span>{isVideo ? 'Watch Lecture 🎥' : 'Start Reading 📖'}</span>
-                    </button>
-                    <Button
-                      size="sm"
-                      variant={isBookmarked ? 'primary' : 'secondary'}
-                      label={isBookmarked ? 'Saved to Desk' : 'Save to Desk'}
-                      icon={Bookmark}
-                      onClick={() => toggleBookmark(hero.id)}
-                    />
-                    <Button
-                      size="sm"
-                      variant="quiet"
-                      label="Share"
-                      icon={Share2}
-                      onClick={() => {
-                        if (typeof window !== 'undefined' && window.navigator?.clipboard) {
-                          void window.navigator.clipboard.writeText(
-                            `${window.location.origin}/library/${isVideo ? 'video' : 'reader'}/${hero.id}`,
-                          );
-                          setNotice('Resource link copied to clipboard!');
-                          setTimeout(() => setNotice(null), 3000);
-                        }
-                      }}
-                    />
-                  </div>
-                </div>
-              );
-            })()}
-
-            {/* Ambient Instant Search & Format Filter Bar */}
-            <div className={styles.ambientSearchContainer}>
-              <SearchField
-                label="Search titles, topics, and descriptions"
-                placeholder="Search manuscripts, topics, or syllabi (e.g. Mangroves, Physics, Grade 10)..."
-                value={query}
-                onChange={(val) => {
-                  setQuery(val);
-                  void loadResources(val, selectedCategory, selectedSort);
-                }}
-                onSubmit={handleSearchSubmit}
-                onClear={() => {
-                  setQuery('');
-                  void loadResources('', selectedCategory, selectedSort);
-                }}
-                resultCount={status === 'ready' ? resources.length : undefined}
-              />
-
-              <div className={styles.filterToolbar}>
-                <Chips label="Category filter" single className={styles.categoryRow}>
-                  {[
-                    { id: 'All', label: '✨ All Items' },
-                    { id: 'lesson', label: '📖 Lessons' },
-                    { id: 'video', label: '🎥 Lectures' },
-                    { id: 'pdf', label: '📄 Documents' },
-                    { id: 'worksheet', label: '📝 Worksheets' },
-                    { id: 'past_paper', label: '📜 Past Papers' },
-                    { id: 'saved', label: '🔖 Saved Desk' },
-                  ].map((cat) => (
-                    <Chip
-                      key={cat.id}
-                      label={cat.label}
-                      selected={selectedCategory === cat.id}
-                      onClick={() => {
-                        setSelectedCategory(cat.id);
-                        void loadResources(query, cat.id, selectedSort);
-                      }}
-                    />
-                  ))}
-                </Chips>
-
-                <div className={styles.controlsRow}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <span style={{ fontSize: '0.8rem', color: 'var(--ink-soft)' }}>Sort:</span>
-                    <select
-                      className={styles.sortSelect}
-                      value={selectedSort}
-                      onChange={(e) => {
-                        const val = e.target.value as 'recent' | 'popular' | 'most_endorsed';
-                        setSelectedSort(val);
-                        void loadResources(query, selectedCategory, val);
-                      }}
-                    >
-                      <option value="recent">Recent</option>
-                      <option value="popular">Popular</option>
-                      <option value="most_endorsed">Endorsed</option>
-                    </select>
-                  </div>
-
-                  <SegmentedControl<'grid' | 'list'>
-                    label="Layout"
-                    value={cardLayout}
-                    onChange={setCardLayout}
-                    options={[
-                      { value: 'grid', label: 'Grid' },
-                      { value: 'list', label: 'List' },
-                    ]}
-                  />
-                </div>
-              </div>
-            </div>
-
             {notice ? (
               <div className={styles.state} role="status">
                 <p>{notice}</p>
               </div>
             ) : null}
-
             <div className={styles.shelvesContainer}>
-              {/* Live Filtered Results (when search query or category filter is active) */}
-              {(query.trim() || selectedCategory !== 'All') ? (
-                <section className={styles.shelfSection} aria-labelledby="filtered-results-heading">
-                  <div className={styles.shelfHeader}>
-                    <h3 id="filtered-results-heading">Filtered Manuscripts ({resources.length})</h3>
-                    <p>
-                      {query.trim() ? `Search for "${query}"` : 'Filtered by format'}
-                      {selectedCategory !== 'All' ? ` • ${selectedCategory}` : ''}
-                    </p>
-                  </div>
-                  {resources.length === 0 ? (
-                    <p className={styles.state} role="status">
-                      No educational resources match this filter. Try a broader search.
-                    </p>
-                  ) : cardLayout === 'grid' ? (
-                    <Grid min="md" gap="between" className={styles.resourceGrid}>
-                      {resources.map((resource) => {
-                        const url = safeResourceUrl(resource.url);
-                        const isVideo = resource.type?.toLowerCase() === 'video';
-                        const targetHref = isVideo
-                          ? `/library/video/${resource.id}`
-                          : `/library/reader/${resource.id}`;
-                        const isBookmarked = bookmarkedIds.has(resource.id);
-                        const isEndorsed = endorsedIds.has(resource.id);
-
-                        return (
-                          <div key={resource.id} className={styles.resourceItem}>
-                            <Card
-                              title={resource.title}
-                              meta={`${resource.type || 'Resource'}${resource.verified ? ' • Verified' : ''}${
-                                resource.subjects?.length > 0
-                                  ? ` • ${resource.subjects.slice(0, 2).join(', ')}`
-                                  : ''
-                              }`}
-                              shape="tile"
-                              emoji={libraryResourceEmoji(resource.type, resource.format)}
-                              href={targetHref}
-                              onClick={(e) => {
-                                e.preventDefault();
-                                navigator.follow(targetHref, 'library-resource');
-                              }}
-                            />
-                            <Inline gap="inside" className={styles.cardActionsInline}>
-                              <Button
-                                size="sm"
-                                variant="quiet"
-                                label={isBookmarked ? 'Saved' : 'Save'}
-                                icon={Bookmark}
-                                onClick={() => toggleBookmark(resource.id)}
-                              />
-                              <Button
-                                size="sm"
-                                variant="quiet"
-                                label={isEndorsed ? 'Endorsed' : 'Endorse'}
-                                icon={Heart}
-                                onClick={() => toggleEndorse(resource.id)}
-                              />
-                              {url ? (
-                                <a
-                                  href={url}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className={styles.externalLinkAnchor}
-                                  title="Open external source"
-                                >
-                                  <ExternalLink size={14} aria-hidden />
-                                  <span>Source</span>
-                                </a>
-                              ) : null}
-                            </Inline>
-                          </div>
-                        );
-                      })}
-                    </Grid>
-                  ) : (
-                    <Stack gap="between">
-                      {resources.map((resource) => {
-                        const url = safeResourceUrl(resource.url);
-                        const isVideo = resource.type?.toLowerCase() === 'video';
-                        const targetHref = isVideo
-                          ? `/library/video/${resource.id}`
-                          : `/library/reader/${resource.id}`;
-                        const isBookmarked = bookmarkedIds.has(resource.id);
-                        const isEndorsed = endorsedIds.has(resource.id);
-
-                        return (
-                          <div key={resource.id} className={styles.resourceItem}>
-                            <Card
-                              title={resource.title}
-                              meta={`${resource.type || 'Resource'}${resource.verified ? ' • Verified' : ''}${
-                                resource.subjects?.length > 0
-                                  ? ` • ${resource.subjects.slice(0, 2).join(', ')}`
-                                  : ''
-                              }`}
-                              shape="wide"
-                              emoji={libraryResourceEmoji(resource.type, resource.format)}
-                              href={targetHref}
-                              onClick={(e) => {
-                                e.preventDefault();
-                                navigator.follow(targetHref, 'library-resource');
-                              }}
-                            />
-                            <Inline gap="inside" className={styles.cardActionsInline}>
-                              <Button
-                                size="sm"
-                                variant="quiet"
-                                label={isBookmarked ? 'Saved' : 'Save'}
-                                icon={Bookmark}
-                                onClick={() => toggleBookmark(resource.id)}
-                              />
-                              <Button
-                                size="sm"
-                                variant="quiet"
-                                label={isEndorsed ? 'Endorsed' : 'Endorse'}
-                                icon={Heart}
-                                onClick={() => toggleEndorse(resource.id)}
-                              />
-                              {url ? (
-                                <a
-                                  href={url}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className={styles.externalLinkAnchor}
-                                  title="Open external source"
-                                >
-                                  <ExternalLink size={14} aria-hidden />
-                                  <span>Source</span>
-                                </a>
-                              ) : null}
-                            </Inline>
-                          </div>
-                        );
-                      })}
-                    </Stack>
-                  )}
-                </section>
-              ) : null}
-
-            {/* Saved Desk Shelf (if items exist) */}
-            {(() => {
-              const saved = (resources.length > 0 ? resources : EXPLORE_LIBRARY_RESOURCES).filter(
-                (r) => bookmarkedIds.has(r.id),
-              );
-              if (saved.length === 0) return null;
-              return (
-                <section className={styles.shelfSection} aria-labelledby="saved-shelf-heading">
-                  <div className={styles.shelfHeader}>
-                    <h3 id="saved-shelf-heading">Saved Desk & Pinned Reflections</h3>
-                    <p>
-                      {isGuestMode
-                        ? 'Your locally saved study guides (saved in this browser)'
-                        : 'Your account bookmarks and synchronized study resources'}
-                    </p>
-                  </div>
-                  <Grid min="md" gap="between">
-                    {saved.slice(0, 4).map((res) => {
-                      const isVideo = res.type?.toLowerCase() === 'video';
-                      const targetHref = isVideo
-                        ? `/library/video/${res.id}`
-                        : `/library/reader/${res.id}`;
-                      return (
-                        <div key={res.id} className={styles.resourceItem}>
-                          <Card
-                            title={res.title}
-                            meta={`${res.type || 'Guide'}${res.verified ? ' • Verified' : ''}`}
-                            shape="tile"
-                            emoji={libraryResourceEmoji(res.type, res.format)}
-                            href={targetHref}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              navigator.follow(targetHref, 'library-resource');
-                            }}
-                          />
-                          <Inline gap="inside" className={styles.cardActionsInline}>
-                            <Button
-                              size="sm"
-                              variant="quiet"
-                              label="Remove"
-                              onClick={() => toggleBookmark(res.id)}
-                            />
-                          </Inline>
-                        </div>
-                      );
-                    })}
-                  </Grid>
-                </section>
-              );
-            })()}
-
-            {/* Curated Collections Shelf */}
-            <section className={styles.shelfSection} aria-labelledby="collections-shelf-heading">
-              <div className={styles.shelfHeader}>
-                <h3 id="collections-shelf-heading">Curated Study Collections</h3>
-                <p>Themed curricular paths gathered for deep inquiry</p>
-              </div>
-              <Grid min="md" gap="between">
-                {(Array.isArray(collections) ? collections : EXPLORE_COLLECTIONS).map((col) => (
-                  <div key={col.id}>
-                    <Card
-                      title={col.name}
-                      meta={`${col.subjects?.[0] || 'Curriculum'}${('isOfficial' in col ? col.isOfficial : col.is_official) ? ' • Official' : ''} — ${col.description || 'Guided study sequence.'}`}
-                      shape="tile"
-                      emoji="🗂️"
-                      href={`/library/collections/${col.id}`}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        navigator.follow(`/library/collections/${col.id}`, 'library-collection');
-                      }}
-                    />
-                  </div>
-                ))}
-              </Grid>
-            </section>
-
-            {/* Continue Learning Shelf */}
-            <section className={styles.shelfSection} aria-labelledby="continue-shelf-heading">
-              <div className={styles.shelfHeader}>
-                <h3 id="continue-shelf-heading">Continue Learning & Field Guides</h3>
-                <p>Hand-picked pedagogical manuscripts and multimedia lectures</p>
-              </div>
-              <Grid min="md" gap="between">
-                {[
-                  ...localItems,
-                  ...(Array.isArray(resources) && resources.length > 0
-                    ? resources.slice(0, 4)
-                    : EXPLORE_LIBRARY_RESOURCES),
-                ].map((res) => {
-                  const isVideo = res.type?.toLowerCase() === 'video';
-                  return (
-                    <div key={res.id}>
-                      <Card
-                        title={res.title}
-                        meta={`${res.type || 'Guide'}${res.verified ? ' • Verified' : ''}`}
-                        shape="tile"
-                        emoji={libraryResourceEmoji(res.type, res.format)}
-                        href={
-                          isVideo
-                            ? `/library/video/${res.id}`
-                            : `/library/reader/${res.id}`
-                        }
-                        onClick={(e) => {
-                          e.preventDefault();
-                          navigator.follow(
-                            isVideo ? `/library/video/${res.id}` : `/library/reader/${res.id}`,
-                            'library-resource',
-                          );
-                        }}
-                      />
-                    </div>
-                  );
-                })}
-              </Grid>
-            </section>
+            {seeAllGroup ? (
+              <section aria-labelledby="library-group-heading">
+                <Inline gap="inside">
+                  <Button
+                    size="sm"
+                    variant="quiet"
+                    label="Back to the Library"
+                    onClick={() => setSeeAllGroup(null)}
+                  />
+                </Inline>
+                <h2 id="library-group-heading">
+                  {libraryCatalog.groups.find((g) => g.id === seeAllGroup)?.label ?? 'Library'}
+                </h2>
+                {libraryCatalog.features
+                  .filter(
+                    (f) => f.floor?.group === seeAllGroup && presentationShows(presentation, f.id),
+                  )
+                  .map((f) => (
+                    <div key={f.id}>{shelfDrawings[f.id]?.() ?? null}</div>
+                  ))}
+              </section>
+            ) : (
+              <RoomFloor
+                worldId={world}
+                catalog={libraryCatalog}
+                presentationOf={(id) => presentation?.[id] ?? 'available'}
+                renderPiece={(node) => shelfDrawings[node.id]?.() ?? null}
+                onSeeAll={setSeeAllGroup}
+              />
+            )}
           </div>
         </>
       )}

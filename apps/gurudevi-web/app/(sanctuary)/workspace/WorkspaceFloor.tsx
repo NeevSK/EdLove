@@ -4,7 +4,17 @@ import { getMaxPinnedForWorkspace } from '@repo/core/logic/workspace/canvas';
 import type { DomainTemporalHorizon, WorkbenchTaskDescriptor } from '@repo/core/types';
 import { Link, useRouter } from '@tanstack/react-router';
 import { useNavigator } from '../../../lib/navigation/useNavigator';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { roomFeatures } from '@repo/core/logic/floor';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { APP_CATALOG } from '../../../lib/appCatalog';
+import { presentationShows, type RoomPresentationMap } from '../../../lib/roomFeatures';
+import {
+  PrincipalBrief,
+  PrincipalCurriculum,
+  PrincipalLeaves,
+  PrincipalPulse,
+} from '../admin/principal/principalParts';
+import { FounderBroadcast, FounderPulse, FounderSchools } from '../admin/founder/founderParts';
 import { useWorkspaceCanvas } from '../../../lib/canvas/useWorkspaceCanvas';
 import {
   useWorkspaceDomain,
@@ -66,6 +76,8 @@ type WorkspaceFloorProps = Readonly<{
   isDevPreview?: boolean;
   /** A task a link asked to open (`/workspace?task=attendance`). */
   task?: 'attendance';
+  /** SanctuaryFeature's decisions; missing lists every feature on the person's floor. */
+  presentation?: RoomPresentationMap;
 }>;
 
 const WORKSPACE_FURNITURE_ITEMS: readonly FurnitureDefinition[] = [
@@ -123,6 +135,21 @@ function buildAccountDraftScope(
   };
 }
 
+/**
+ * How the web draws the role parts of the one Workspace overview. Which parts a
+ * capacity has comes from its Workspace floor in the catalog; this only says how
+ * each one looks.
+ */
+const ROLE_PART_DRAWINGS: Readonly<Record<string, (person: { userId?: string }) => ReactNode>> = {
+  'principal-pulse': () => <PrincipalPulse />,
+  'principal-brief': () => <PrincipalBrief />,
+  'principal-curriculum': () => <PrincipalCurriculum />,
+  'principal-leaves': () => <PrincipalLeaves />,
+  'founder-pulse': ({ userId }) => <FounderPulse userId={userId} />,
+  'founder-schools': () => <FounderSchools />,
+  'founder-broadcast': () => <FounderBroadcast />,
+};
+
 export function WorkspaceFloor({
   mode,
   subjectId,
@@ -131,13 +158,28 @@ export function WorkspaceFloor({
   scope,
   isDevPreview = false,
   task: requestedTask,
+  presentation,
 }: WorkspaceFloorProps) {
   const router = useRouter();
   const navigator = useNavigator();
   const exploreCapacity = useExploreCapacity();
   const normalizedCapacity = (mode === 'explore' && !isDevPreview ? exploreCapacity : capacity)?.toLowerCase();
   const voice = workspaceVoice(normalizedCapacity);
-  const features = workspaceFeaturesFor(normalizedCapacity);
+  const features = useMemo(
+    () =>
+      workspaceFeaturesFor(normalizedCapacity).filter((feature) =>
+        presentationShows(presentation, feature.id),
+      ),
+    [normalizedCapacity, presentation],
+  );
+  // The capacity's own parts, drawn on this one overview (its Workspace floor says which).
+  const roleParts = useMemo(
+    () =>
+      roomFeatures(APP_CATALOG, 'workspace', normalizedCapacity ?? null, 'web').filter(
+        (entry) => ROLE_PART_DRAWINGS[entry.id] && presentationShows(presentation, entry.id),
+      ),
+    [normalizedCapacity, presentation],
+  );
 
   const [overview, setOverview] = useState(requestedTask !== 'attendance');
   // A link asking for a task opens it, also when the Workspace is already showing.
@@ -726,6 +768,8 @@ export function WorkspaceFloor({
   return (
     <SanctuaryFloorCanvas
       appearance={canvas.appearance}
+      storedAppearance={canvas.storedAppearance}
+      accountId={subjectId}
       domain="workspace"
       furnitureItems={WORKSPACE_FURNITURE_ITEMS}
       groupOrder={[...canvas.groupOrder]}
@@ -1068,6 +1112,16 @@ export function WorkspaceFloor({
               </div>
             ) : null}
           </LivingCard>
+
+          {roleParts.length > 0 ? (
+            <section aria-label="For your role" className={styles.roleParts} data-role={voice}>
+              {roleParts.map((entry) => (
+                <div key={entry.id} data-feature={entry.id}>
+                  {ROLE_PART_DRAWINGS[entry.id]?.({ userId: subjectId })}
+                </div>
+              ))}
+            </section>
+          ) : null}
 
           <section aria-labelledby="workspace-catalog-title" className={styles.workspaceCatalog}>
             <p className={styles.eyebrow}>Workspace tools</p>

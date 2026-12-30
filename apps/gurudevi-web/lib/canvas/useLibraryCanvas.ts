@@ -90,6 +90,7 @@ export function useLibraryCanvas({
     pinnedCategories,
     togglePin,
     appearance: appearanceHook.appearance,
+    storedAppearance: appearanceHook.stored,
     setAppearance: appearanceHook.setAppearance,
     resetAppearance: appearanceHook.resetAppearance,
     status: appearanceHook.status,

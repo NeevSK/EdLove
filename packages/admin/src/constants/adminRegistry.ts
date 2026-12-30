@@ -298,7 +298,7 @@ export const ADMIN_REGISTRY: Record<string, DomainFeature> = {
     defaultOrder: 60,
     icon: '🛡️',
     routes: { web: '/workspace/guardian' },
-    capabilityId: 'family_bridge',
+    // Not family_bridge: that capability runs in the browser only, and the phone has this portal too.
     floor: { group: 'communications', shape: 'card' },
     time: timeProfileFromCapabilities({ hasReview: true, hasPlan: true }, 'current', 'sealed'),
     label: 'Guardian Portal',
