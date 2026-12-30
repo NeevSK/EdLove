@@ -148,6 +148,110 @@ export const RevokeInviteCodeResult = z.strictObject({
 });
 export type RevokeInviteCodeResult = z.infer<typeof RevokeInviteCodeResult>;
 
+const libraryFoundation = oc.errors({
+  UNAUTHORIZED: {},
+  FORBIDDEN: {},
+  NOT_FOUND: {},
+  SERVICE_UNAVAILABLE: {},
+  TOO_MANY_REQUESTS: {},
+});
+
+export const LibraryEngagementTypeSchema = z.enum(['view', 'use', 'endorse', 'bookmark']);
+export type LibraryEngagementType = z.infer<typeof LibraryEngagementTypeSchema>;
+
+export const LibraryResourceSummarySchema = z.strictObject({
+  id: z.string().uuid(),
+  title: z.string(),
+  description: z.string().nullable(),
+  type: z.string(),
+  format: z.string(),
+  url: z.string().nullable(),
+  thumbnailUrl: z.string().nullable(),
+  subjects: z.array(z.string()),
+  topics: z.array(z.string()),
+  grades: z.array(z.number().int()),
+  verified: z.boolean(),
+  visibility: z.string(),
+  creatorName: z.string().nullable(),
+  views: z.number().int().nonnegative(),
+  usesCount: z.number().int().nonnegative(),
+  endorsements: z.number().int().nonnegative(),
+  bookmarks: z.number().int().nonnegative(),
+});
+export type LibraryResourceSummary = z.infer<typeof LibraryResourceSummarySchema>;
+
+export const LibraryResourcesListInput = z.strictObject({
+  query: z.string().trim().max(120).optional(),
+  subject: z.string().trim().max(80).optional(),
+  type: z.string().trim().max(60).optional(),
+  grade: z.number().int().min(1).max(13).optional(),
+  limit: z.number().int().min(1).max(100).default(24),
+  offset: z.number().int().min(0).default(0),
+});
+export type LibraryResourcesListInput = z.infer<typeof LibraryResourcesListInput>;
+
+export const LibraryResourcesListResult = z.strictObject({
+  items: z.array(LibraryResourceSummarySchema),
+  total: z.number().int().nonnegative(),
+});
+export type LibraryResourcesListResult = z.infer<typeof LibraryResourcesListResult>;
+
+export const LibraryResourceGetInput = z.strictObject({
+  id: z.string().uuid(),
+});
+export type LibraryResourceGetInput = z.infer<typeof LibraryResourceGetInput>;
+
+export const LibraryEngageInput = z.strictObject({
+  resourceId: z.string().uuid(),
+  engagementType: LibraryEngagementTypeSchema,
+  classroomId: z.string().uuid().optional(),
+});
+export type LibraryEngageInput = z.infer<typeof LibraryEngageInput>;
+
+export const LibraryEngageResult = z.strictObject({
+  success: z.boolean(),
+});
+export type LibraryEngageResult = z.infer<typeof LibraryEngageResult>;
+
+export const LibraryCollectionSummarySchema = z.strictObject({
+  id: z.string().uuid(),
+  name: z.string(),
+  description: z.string().nullable(),
+  thumbnailUrl: z.string().nullable(),
+  visibility: z.string(),
+  subjects: z.array(z.string()),
+  grades: z.array(z.number().int()),
+  isOfficial: z.boolean(),
+  resourceIds: z.array(z.string()),
+  forks: z.number().int().nonnegative(),
+  usedByCount: z.number().int().nonnegative(),
+  endorsements: z.number().int().nonnegative(),
+});
+export type LibraryCollectionSummary = z.infer<typeof LibraryCollectionSummarySchema>;
+
+export const LibraryCollectionsListInput = z.strictObject({
+  subject: z.string().trim().max(80).optional(),
+  limit: z.number().int().min(1).max(100).default(24),
+  offset: z.number().int().min(0).default(0),
+});
+export type LibraryCollectionsListInput = z.infer<typeof LibraryCollectionsListInput>;
+
+export const LibraryCollectionsListResult = z.strictObject({
+  items: z.array(LibraryCollectionSummarySchema),
+  total: z.number().int().nonnegative(),
+});
+export type LibraryCollectionsListResult = z.infer<typeof LibraryCollectionsListResult>;
+
+export const LibraryCollectionGetInput = z.strictObject({
+  id: z.string().uuid(),
+});
+export type LibraryCollectionGetInput = z.infer<typeof LibraryCollectionGetInput>;
+
+export const LibraryCollectionDetailSchema = LibraryCollectionSummarySchema.extend({
+  resources: z.array(LibraryResourceSummarySchema),
+});
+export type LibraryCollectionDetail = z.infer<typeof LibraryCollectionDetailSchema>;
+
 export const appContract = {
   identity: {
     session: foundation.input(z.undefined()).output(
@@ -209,6 +313,17 @@ export const appContract = {
       createInviteCode: foundation.input(CreateInviteCodeInput).output(CreateInviteCodeResult),
       listInviteCodes: foundation.input(ListInviteCodesInput).output(ListInviteCodesResult),
       revokeInviteCode: foundation.input(RevokeInviteCodeInput).output(RevokeInviteCodeResult),
+    },
+  },
+  library: {
+    resources: {
+      list: libraryFoundation.input(LibraryResourcesListInput).output(LibraryResourcesListResult),
+      get: libraryFoundation.input(LibraryResourceGetInput).output(LibraryResourceSummarySchema),
+      engage: libraryFoundation.input(LibraryEngageInput).output(LibraryEngageResult),
+    },
+    collections: {
+      list: libraryFoundation.input(LibraryCollectionsListInput).output(LibraryCollectionsListResult),
+      get: libraryFoundation.input(LibraryCollectionGetInput).output(LibraryCollectionDetailSchema),
     },
   },
 } satisfies RouterContract;

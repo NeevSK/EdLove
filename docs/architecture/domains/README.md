@@ -57,8 +57,8 @@ namespace that isn't admitted, or if a domain lacks its Cedar namespace in
 | | | Conversations | `community.conversations` | skeleton |
 | | | Notices | `community.notices` | skeleton |
 | | | Moderation and safety | `community.moderation` | skeleton |
-| Library and commons | `library` | Resources | `library.resources` | card ([draft](library/resources.md)) |
-| | | Collections | `library.collections` | skeleton |
+| Library and commons | `library` | Resources | `library.resources` | admitted ([card](library/resources.md)) |
+| | | Collections | `library.collections` | admitted ([card](library/collections.md)) |
 | | | Authoring and review | `library.editorial` | skeleton |
 | | | Media | `library.media` | skeleton |
 | | | Public commons | `library.commons` | skeleton |

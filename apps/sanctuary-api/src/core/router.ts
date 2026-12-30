@@ -9,6 +9,13 @@ import {
   revokeInviteCode,
   updateInstitution,
 } from '../institutions/institutions';
+import {
+  engageLibraryResource,
+  getLibraryCollection,
+  getLibraryResource,
+  listLibraryCollections,
+  listLibraryResources,
+} from '../library/library';
 import type { Platform } from '../platform';
 import {
   cancelAccountDeletion,
@@ -123,6 +130,37 @@ export const router = api.router({
       revokeInviteCode: api.ops.institutions.revokeInviteCode.handler(({ input, context, signal }) =>
         asAccount(context, signal, (db) =>
           revokeInviteCode(db, context.identity.accountId, input),
+        ),
+      ),
+    },
+  },
+  library: {
+    resources: {
+      list: api.library.resources.list.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) =>
+          listLibraryResources(db, context.identity.accountId, input),
+        ),
+      ),
+      get: api.library.resources.get.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) =>
+          getLibraryResource(db, context.identity.accountId, input),
+        ),
+      ),
+      engage: api.library.resources.engage.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) =>
+          engageLibraryResource(db, context.identity.accountId, input),
+        ),
+      ),
+    },
+    collections: {
+      list: api.library.collections.list.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) =>
+          listLibraryCollections(db, context.identity.accountId, input),
+        ),
+      ),
+      get: api.library.collections.get.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) =>
+          getLibraryCollection(db, context.identity.accountId, input),
         ),
       ),
     },

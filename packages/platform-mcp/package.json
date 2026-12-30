@@ -39,7 +39,7 @@
     "@types/node": "^26.6.12",
     "eslint": "^10.17.0",
     "mcp-remote": "^0.18.3",
-    "typescript": "7.1.1-rc",
+    "typescript": "7.1.2",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "5.1.2"
   },

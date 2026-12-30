@@ -139,7 +139,7 @@ overrides:
   "@zenstackhq/orm>typescript": "npm:@typescript/typescript6@^6.0.2"
   "@repo/schema>typescript": "npm:@typescript/typescript6@^6.0.2"
   "dependency-cruiser>typescript": "npm:@typescript/typescript6@^6.0.2"
-  typescript: '7.1.1-rc'
+  typescript: '7.1.2'
   '@zenstackhq/cli': '3.10.5'
   '@zenstackhq/orm': '3.10.5'
   '@zenstackhq/language': '3.10.5'

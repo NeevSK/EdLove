@@ -1,12 +1,12 @@
 # Temporal Half-Brain Audit
 
-- **Generated:** 2026-12-28T10:40:42.284Z
-- **Files scanned (HEAD):** 2979
+- **Generated:** 2026-12-29T04:04:43.482Z
+- **Files scanned (HEAD):** 2982
 - **Stubs detected:** 12
 - **Workbench files:** 27
 - **Compare ref:** refs/remotes/origin/claude/project-thread-g4vy3a
-- **Clusters found:** 140
-- **History window:** 2026-09-08 → HEAD (279 commits)
+- **Clusters found:** 141
+- **History window:** 2026-09-08 → HEAD (281 commits)
 - **Deleted files missing from HEAD:** 614
 - **Deleted files migrated/renamed:** 266
 
@@ -16,7 +16,7 @@
 | :--- | ---: |
 | `WORKBENCH_SHADOW` | 8 |
 | `STUB_VS_BRANCH_IMPL` | 3 |
-| `DUPLICATE_NAME_ACROSS_ROOTS` | 128 |
+| `DUPLICATE_NAME_ACROSS_ROOTS` | 129 |
 | `CAPABILITY_OVERLAP` | 1 |
 
 ## STUB_VS_BRANCH_IMPL (3)
@@ -104,7 +104,13 @@ Shared I/O signals (orpc:library.engage, orpc:library.getResource, port:@repo/co
 - `2026-11-13` (`7da13272`) **live** — `apps/gurudevi-web/app/(sanctuary)/library/video/[videoId]/VideoPlayerDesk.tsx`
 - `2026-11-24` (`e2d29f04`) **live** — `apps/gurudevi-web/app/(sanctuary)/library/reader/[bookId]/DocumentReaderDesk.tsx`
 
-## DUPLICATE_NAME_ACROSS_ROOTS (128)
+## DUPLICATE_NAME_ACROSS_ROOTS (129)
+
+### `library` (score: 1, severity: info)
+Same component/module name in 2 distinct source roots
+
+- `unknown` (`-`) **live** — `apps/sanctuary-api/src/library/library.ts`
+- `2026-10-27` (`9f37c05a`) **live** — `packages/core/src/api/library.ts`
 
 ### `ThemeProvider` (score: 1, severity: info)
 Same component/module name in 2 distinct source roots
@@ -294,12 +300,6 @@ Same component/module name in 2 distinct source roots
 
 - `2026-11-06` (`308aa4f3`) **live** — `apps/gurudevi-mobile/src/components/school/StepLocation.tsx`
 - `2026-11-06` (`308aa4f3`) **live** — `packages/admin/src/components/school/StepLocation.tsx`
-
-### `SelfFloor` (score: 1, severity: info)
-Same component/module name in 2 distinct source roots
-
-- `2026-11-11` (`30e03044`) **live** — `apps/gurudevi-mobile/src/components/self/SelfFloor.tsx`
-- `2026-11-24` (`e2d29f04`) **live** — `apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx`
 
 ## History: MISSING_FROM_HEAD / STUBBED_IN_HEAD (614)
 

@@ -1014,7 +1014,7 @@
     "react-native-svg": "15.16.2",
     "react-test-renderer": "19.3.1",
     "tailwindcss": "4.3.5",
-    "typescript": "7.1.1-rc",
+    "typescript": "7.1.2",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "5.1.2",
     "vitest-native": "^0.16.1"

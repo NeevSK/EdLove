@@ -71,7 +71,7 @@
     "expo-location": "~59.0.3",
     "react-native-gesture-handler": "~3.5.1",
     "react-native-gifted-charts": "^1.4.83",
-    "typescript": "7.1.1-rc",
+    "typescript": "7.1.2",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "5.1.2"
   },

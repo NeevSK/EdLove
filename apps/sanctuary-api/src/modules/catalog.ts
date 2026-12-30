@@ -95,7 +95,8 @@ export const domainModules: readonly DomainManifest[] = (
     name: `${domain}.${subdomain}` as DomainModule,
     domain,
     status:
-      domain === 'ops' && subdomain === 'institutions'
+      (domain === 'ops' && subdomain === 'institutions') ||
+      (domain === 'library' && (subdomain === 'resources' || subdomain === 'collections'))
         ? ('admitted' as const)
         : ('skeleton' as const),
     needs: base,
@@ -274,6 +275,51 @@ export const capabilities: readonly CapabilityManifest[] = [
     name: 'ops.institutions.revokeInviteCode',
     module: 'ops.institutions',
     kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'library.resources.list',
+    module: 'library.resources',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'library.resources.get',
+    module: 'library.resources',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'library.resources.engage',
+    module: 'library.resources',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'library.collections.list',
+    module: 'library.collections',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'library.collections.get',
+    module: 'library.collections',
+    kind: 'query',
     channels: ['app'],
     assurance: 'session',
     status: 'admitted',

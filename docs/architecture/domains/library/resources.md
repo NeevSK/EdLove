@@ -108,3 +108,12 @@ A pack is the files of one version, with a manifest (`gurudevi-pack.json`) listi
 - **Page body.** Settled as Gurudevi Markdown with named blocks (activity, H5P, video, callouts, hints, maths), not an editor's JSON. See [content authoring and formats](../../2026-11-14-content-authoring-and-formats.md). Which editor teachers get is still open.
 - **Who reviews official content.** Is it per institution or national? _Default:_ per institution, with a separate ministry mark.
 - **Teachers' copies.** Does editing someone else's published work make a fork (a new work) or a suggestion? _Default:_ a fork that credits the original, as `LibraryCollection.original_collection_id` does today.
+
+## Commands
+
+- `library.resources.engage`
+
+## Queries
+
+- `library.resources.list`
+- `library.resources.get`

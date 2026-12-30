@@ -40,7 +40,7 @@
     "@zenstackhq/language": "3.10.5",
     "@zenstackhq/plugin-policy": "3.10.5",
     "@zenstackhq/sdk": "3.10.5",
-    "typescript": "7.1.1-rc"
+    "typescript": "7.1.2"
   },
   "_originalScripts": {
     "generate": "zenstack generate --schema schema.zmodel -o src/generated/orm",

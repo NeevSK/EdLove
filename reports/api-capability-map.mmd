@@ -1,0 +1,12 @@
+flowchart LR
+  subgraph V1["CANONICAL v1 (/api/v1)"]
+    C1["Clients (4/20 called)"] --> K1["v1/contract.ts (20 YES)"]
+    K1 --> R1["core/router.ts (20 WIRED)"]
+    R1 --> M1["Admitted Modules (2/15 platform · 3/43 domain)"]
+    M1 --> D1["core/dbPort.ts (0 G2 evidence)"]
+  end
+
+  subgraph LEGACY["FROZEN PRE-v1"]
+    C2["Web Library Screens (4)"] --> K2["orpcClient.library.*"]
+    K2 --> L2["packages/core/src/api/* (172 files frozen)"]
+  end

@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-28T10:40:42.284Z",
+  "generatedAt": "2026-12-29T04:04:43.482Z",
   "compareRef": "refs/remotes/origin/claude/project-thread-g4vy3a",
   "summary": {
-    "filesScanned": 2979,
+    "filesScanned": 2982,
     "stubs": 12,
     "workbenchFiles": 27,
     "compareOnlyFiles": 408,
-    "totalClusters": 140,
+    "totalClusters": 141,
     "byKind": {
       "WORKBENCH_SHADOW": 8,
       "STUB_VS_BRANCH_IMPL": 3,
-      "DUPLICATE_NAME_ACROSS_ROOTS": 128,
+      "DUPLICATE_NAME_ACROSS_ROOTS": 129,
       "CAPABILITY_OVERLAP": 1
     }
   },
@@ -1058,6 +1058,141 @@
           "lastDate": "2026-11-14",
           "lastSha": "81ed174b484725990915fa6f53a1978a99a48727",
           "lastSubject": "Library, Community and Profile features live in the AppCatalog"
+        }
+      ]
+    },
+    {
+      "kind": "DUPLICATE_NAME_ACROSS_ROOTS",
+      "severity": "info",
+      "key": "library",
+      "reason": "Same component/module name in 2 distinct source roots",
+      "score": 1,
+      "files": [
+        {
+          "path": "apps/sanctuary-api/src/library/library.ts",
+          "source": "head",
+          "baseName": "library.ts",
+          "stem": "library",
+          "lowerStem": "library",
+          "isGenericName": false,
+          "status": "live",
+          "stubMarkers": [],
+          "routeKey": null,
+          "imports": [
+            "@repo/core/api/v1/contract"
+          ],
+          "domainPorts": [
+            "@repo/core/api/v1/contract"
+          ],
+          "tables": [],
+          "rpcs": [],
+          "orpc": [],
+          "placeRefs": [],
+          "exports": [
+            "engageLibraryResource",
+            "getLibraryCollection",
+            "getLibraryResource",
+            "listLibraryCollections",
+            "listLibraryResources"
+          ],
+          "tokens": [
+            "collection",
+            "collections",
+            "engage",
+            "library",
+            "resource",
+            "resources"
+          ],
+          "capabilitySignals": [
+            "port:@repo/core/api/v1/contract"
+          ],
+          "firstDate": null,
+          "lastDate": null,
+          "lastSha": null,
+          "lastSubject": null
+        },
+        {
+          "path": "packages/core/src/api/library.ts",
+          "source": "head",
+          "baseName": "library.ts",
+          "stem": "library",
+          "lowerStem": "library",
+          "isGenericName": false,
+          "status": "live",
+          "stubMarkers": [],
+          "routeKey": null,
+          "imports": [
+            "@repo/core/api/mockData",
+            "@repo/core/api/orpcClient",
+            "@repo/core/api/sandboxDataset",
+            "@repo/core/types/API"
+          ],
+          "domainPorts": [
+            "@repo/core/api/mockData",
+            "@repo/core/api/orpcClient",
+            "@repo/core/api/sandboxDataset"
+          ],
+          "tables": [],
+          "rpcs": [],
+          "orpc": [
+            "library.addToCollection",
+            "library.createCollection",
+            "library.createResource",
+            "library.deleteCollection",
+            "library.deleteResource",
+            "library.engage",
+            "library.forkCollection",
+            "library.getBookmarkedResources",
+            "library.getCollection",
+            "library.getCollections",
+            "library.getCounts",
+            "library.getMapTopology",
+            "library.getResource",
+            "library.getResources",
+            "library.removeFromCollection",
+            "library.reportBrokenLink",
+            "library.searchLibrary",
+            "library.updateCollection",
+            "library.updateResource",
+            "library.verifyResource"
+          ],
+          "placeRefs": [],
+          "exports": [
+            "libraryAPI"
+          ],
+          "tokens": [
+            "api",
+            "library"
+          ],
+          "capabilitySignals": [
+            "orpc:library.addToCollection",
+            "orpc:library.createCollection",
+            "orpc:library.createResource",
+            "orpc:library.deleteCollection",
+            "orpc:library.deleteResource",
+            "orpc:library.engage",
+            "orpc:library.forkCollection",
+            "orpc:library.getBookmarkedResources",
+            "orpc:library.getCollection",
+            "orpc:library.getCollections",
+            "orpc:library.getCounts",
+            "orpc:library.getMapTopology",
+            "orpc:library.getResource",
+            "orpc:library.getResources",
+            "orpc:library.removeFromCollection",
+            "orpc:library.reportBrokenLink",
+            "orpc:library.searchLibrary",
+            "orpc:library.updateCollection",
+            "orpc:library.updateResource",
+            "orpc:library.verifyResource",
+            "port:@repo/core/api/mockData",
+            "port:@repo/core/api/orpcClient",
+            "port:@repo/core/api/sandboxDataset"
+          ],
+          "firstDate": "2026-10-17",
+          "lastDate": "2026-10-27",
+          "lastSha": "9f37c05a9223f78a257d056cc09488677369d9a0",
+          "lastSubject": "wip"
         }
       ]
     },
@@ -2727,7 +2862,7 @@
             "port:@repo/core/logic/managers/factory",
             "port:@repo/core/logic/ports/auth.port"
           ],
-          "firstDate": "2026-09-20",
+          "firstDate": "2026-09-21",
           "lastDate": "2026-11-12",
           "lastSha": "334cd9702a2f91b10c12390ab4df6d38001d9485",
           "lastSubject": "refactor(core): one declaration each for workspace journey, topology, session, manifesto and inventory contracts"
@@ -4634,7 +4769,7 @@
       "kind": "DUPLICATE_NAME_ACROSS_ROOTS",
       "severity": "info",
       "key": "telemetrySink",
-      "reason": "Same component/module name in 2 distinct source roots",
+      "reason": "Same component/module name in 3 distinct source roots",
       "score": 1,
       "files": [
         {
@@ -4711,6 +4846,45 @@
           "lastDate": "2026-11-06",
           "lastSha": "308aa4f35fe99c3c6f7f48d03c579b4f21c0e2c3",
           "lastSubject": "feat(mobile): Arrive journey on the v1 API"
+        },
+        {
+          "path": "apps/gurudevi-web/lib/runtime/telemetrySink.ts",
+          "source": "head",
+          "baseName": "telemetrySink.ts",
+          "stem": "telemetrySink",
+          "lowerStem": "telemetrysink",
+          "isGenericName": false,
+          "status": "live",
+          "stubMarkers": [],
+          "routeKey": null,
+          "imports": [
+            "@repo/core/monitoring",
+            "@repo/core/verger"
+          ],
+          "domainPorts": [
+            "@repo/core/monitoring",
+            "@repo/core/verger"
+          ],
+          "tables": [],
+          "rpcs": [],
+          "orpc": [],
+          "placeRefs": [],
+          "exports": [
+            "vergerTelemetrySink"
+          ],
+          "tokens": [
+            "sink",
+            "telemetry",
+            "verger"
+          ],
+          "capabilitySignals": [
+            "port:@repo/core/monitoring",
+            "port:@repo/core/verger"
+          ],
+          "firstDate": "2026-12-28",
+          "lastDate": "2026-12-28",
+          "lastSha": "e94e0bd008ca89ae78a23c51c57d510607a7504e",
+          "lastSubject": "feat(audit,verger): add temporal half-brain auditor, parity reports, and web telemetrySink"
         }
       ]
     },
@@ -5464,7 +5638,7 @@
             "port:@repo/core/hooks/useAuth",
             "port:@repo/core/hooks/useAuthLifecycle"
           ],
-          "firstDate": "2026-09-20",
+          "firstDate": "2026-10-28",
           "lastDate": "2026-11-12",
           "lastSha": "e3d89ea18411737ae882cbb809d6104a39469297",
           "lastSubject": "refactor(core): hooks reach I/O through effect/bindings; stores may read (not subscribe to) other stores; useAuth leaves the provider"
@@ -8863,6 +9037,36 @@
       "score": 1,
       "files": [
         {
+          "path": "apps/gurudevi-web/spa/routes/_app/profile/security.tsx",
+          "source": "head",
+          "baseName": "security.tsx",
+          "stem": "security",
+          "lowerStem": "security",
+          "isGenericName": false,
+          "status": "live",
+          "stubMarkers": [],
+          "routeKey": "profile/security",
+          "imports": [],
+          "domainPorts": [],
+          "tables": [],
+          "rpcs": [],
+          "orpc": [],
+          "placeRefs": [],
+          "exports": [
+            "Route"
+          ],
+          "tokens": [
+            "profile",
+            "route",
+            "security"
+          ],
+          "capabilitySignals": [],
+          "firstDate": "2026-11-12",
+          "lastDate": "2026-11-24",
+          "lastSha": "e2d29f043bdaabd961a1463bfb71be116eacd287",
+          "lastSubject": "feat(monorepo): synchronize convergence updates across web, mobile, core, and ui"
+        },
+        {
           "path": "apps/sanctuary-api/src/security/security.ts",
           "source": "head",
           "baseName": "security.ts",
@@ -8906,39 +9110,9 @@
             "port:@repo/policies"
           ],
           "firstDate": "2026-11-06",
-          "lastDate": "2026-11-11",
-          "lastSha": "4b147dad6a06472093fe5950c6c41f9e5fc92981",
-          "lastSubject": "refactor(core): settle Tier 0 and Tier 1 bottom-up"
-        },
-        {
-          "path": "apps/gurudevi-web/spa/routes/_app/profile/security.tsx",
-          "source": "head",
-          "baseName": "security.tsx",
-          "stem": "security",
-          "lowerStem": "security",
-          "isGenericName": false,
-          "status": "live",
-          "stubMarkers": [],
-          "routeKey": "profile/security",
-          "imports": [],
-          "domainPorts": [],
-          "tables": [],
-          "rpcs": [],
-          "orpc": [],
-          "placeRefs": [],
-          "exports": [
-            "Route"
-          ],
-          "tokens": [
-            "profile",
-            "route",
-            "security"
-          ],
-          "capabilitySignals": [],
-          "firstDate": "2026-11-12",
-          "lastDate": "2026-11-24",
-          "lastSha": "e2d29f043bdaabd961a1463bfb71be116eacd287",
-          "lastSubject": "feat(monorepo): synchronize convergence updates across web, mobile, core, and ui"
+          "lastDate": "2026-12-28",
+          "lastSha": "4d699294edfb76799648fa6caea880f4c445671e",
+          "lastSubject": "refactor(sanctuary-api): isolate pg types behind core/dbPort.ts seam"
         }
       ]
     },
@@ -12053,7 +12227,7 @@
           "capabilitySignals": [
             "port:@repo/core/store/queries/experienceQueries"
           ],
-          "firstDate": "2026-09-20",
+          "firstDate": "2026-11-06",
           "lastDate": "2026-11-12",
           "lastSha": "7cb99691f0516dccb722cd19ae6781732c406a55",
           "lastSubject": "refactor(core): pure temporal filter with an explicit window, experience reads through a port and Tier 4 queries, effectful files named as adapters, bindings split by weight"
@@ -13245,7 +13419,7 @@
     }
   ],
   "history": {
-    "commitsScanned": 279,
+    "commitsScanned": 281,
     "oldestDate": "2026-09-08",
     "deletedFilesChecked": 982,
     "missingCount": 614,
@@ -22332,6 +22506,7 @@
         "deletedSubject": "refactor(core)!: retire pre-v1 API handlers; Hono 5 across the whole tree",
         "firstDate": "2026-09-08",
         "replacedBy": [
+          "apps/sanctuary-api/src/library/library.ts",
           "apps/gurudevi-web/app/(sanctuary)/library/library.module.css",
           "packages/core/src/api/library.ts",
           "packages/core/src/types/Library.ts"
@@ -23139,6 +23314,7 @@
         "deletedSubject": "feat(api)!: reset to the v1 horizontal foundation",
         "firstDate": "2026-09-08",
         "replacedBy": [
+          "apps/sanctuary-api/src/library/library.ts",
           "apps/gurudevi-web/app/(sanctuary)/library/library.module.css",
           "packages/core/src/api/library.ts",
           "packages/core/src/types/Library.ts"
@@ -24049,6 +24225,7 @@
         "deletedSubject": "feat(mobile): Arrive journey on the v1 API",
         "firstDate": "2026-09-08",
         "replacedBy": [
+          "apps/sanctuary-api/src/library/library.ts",
           "apps/gurudevi-web/app/(sanctuary)/library/library.module.css",
           "packages/core/src/api/library.ts",
           "packages/core/src/types/Library.ts"

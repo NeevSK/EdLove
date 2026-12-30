@@ -42,7 +42,7 @@
     "cross-env": "^10.1.0",
     "tsup": "^9.0.0",
     "tsx": "^4.23.16",
-    "typescript": "7.1.1-rc",
+    "typescript": "7.1.2",
     "vitest": "5.1.2"
   }
 }
