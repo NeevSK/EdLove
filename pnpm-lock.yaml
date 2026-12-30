@@ -2542,6 +2542,9 @@ importers:
       '@intuitui-labs/form-builder-engine':
         specifier: ^0.3.0
         version: 0.3.0(effect@4.2.1)
+      '@repo/core':
+        specifier: workspace:*
+        version: link:../core
       '@repo/ui':
         specifier: workspace:*
         version: link:../ui

@@ -185,7 +185,30 @@ export type {
   WorkbenchTaskLocalStatePolicy,
   WorkbenchTaskResource,
 } from './Workbench';
-export type { DomainFeature, FloorWallpaperConfig, ResolvedWorkspaceSurface, SceneGroundMode, WallpaperPlaybackMode, WorkspaceAppearance, WorkspaceAppearanceMotion, WorkspaceAppearancePreset, WorkspaceLayout, WorkspaceOwnerPackage, WorkspaceRendererConfig, WorkspaceRendererMode, WorkspaceRendererPlatform, WorkspaceRuntimePlatform, WorkspaceSurfaceDefinition, WorkspaceSwitcherDestination, WorkspaceSwitcherTarget, WorkspaceSwitcherTargetId, WorkspaceWallpaper, WorkspaceZoneId } from './Workspace';
+export type {
+  AreaId,
+  DomainFeature,
+  FloorWallpaperConfig,
+  GroundScope,
+  ResolvedWorkspaceSurface,
+  SceneGroundMode,
+  WallpaperPlaybackMode,
+  WorkspaceAppearance,
+  WorkspaceAppearanceMotion,
+  WorkspaceAppearancePreset,
+  WorkspaceFloorSettings,
+  WorkspaceLayout,
+  WorkspaceOwnerPackage,
+  WorkspaceRendererConfig,
+  WorkspaceRendererMode,
+  WorkspaceRendererPlatform,
+  WorkspaceRuntimePlatform,
+  WorkspaceSurfaceDefinition,
+  WorkspaceSwitcherDestination,
+  WorkspaceSwitcherTarget,
+  WorkspaceSwitcherTargetId,
+  WorkspaceWallpaper,
+} from './Workspace';
 export type { FeatureJourneySpec, FeatureLifecycleStage, ScreenSequenceStep, SensoryFeedbackProfile, WorkspaceRolePersona } from './domainEntry';
 export { APIError };
 
@@ -193,6 +216,7 @@ export { APIError };
 export type DeviceInfo = DeviceMetadata & { uniqueId: string };
 export type AppConfig = { env: string; apiHost: string };
 export type AppContext = { user?: User; schoolId?: string };
+export * from './CivicRole';
 export * from './EducationalEconomics';
 export * from './FlowDAG';
 export {
@@ -212,5 +236,4 @@ export type {
 export * from './Growth';
 export type { AppNotification, NotificationStatus } from './notifications';
 export * from './Perspective';
-export * from './CivicRole';
 export * from './PreferredName';

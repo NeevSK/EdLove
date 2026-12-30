@@ -12,6 +12,8 @@ export default function LibraryLayout() {
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }}
       >
         <Stack.Screen name="index" />
+        <Stack.Screen name="shelf" />
+        <Stack.Screen name="item/[id]" />
       </Stack>
     </ErrorBoundary>
   );

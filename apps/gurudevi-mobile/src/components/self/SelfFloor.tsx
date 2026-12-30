@@ -17,7 +17,7 @@ import {
   Pebble,
   Surface,
   Text,
-  useFloorPresence,
+  useScreenGround,
   useRoomScroll,
   useShellLayout,
 } from '@repo/ui/components/native';
@@ -43,7 +43,7 @@ export function practiceGrid(width: number, gap: number): { columns: number; car
 }
 
 export function SelfFloor() {
-  useFloorPresence('full');
+  useScreenGround('room');
   const canvas = useSelfCanvas();
   const scroll = useRoomScroll();
   const insets = useSafeAreaInsets();
@@ -67,7 +67,6 @@ export function SelfFloor() {
         paddingBottom: insets.bottom + (shell.tabs === 'rail' ? 96 : 140),
         gap: shell.stance === 'hud' ? 20 : 28,
       }}
-      showsVerticalScrollIndicator={false}
     >
       <View style={sideBySide ? styles.pair : styles.stack}>
         <WorldEnter index={0} style={sideBySide ? styles.half : undefined}>

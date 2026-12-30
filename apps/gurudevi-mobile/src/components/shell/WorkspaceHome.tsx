@@ -10,7 +10,7 @@ import {
   Notice,
   Surface,
   Text,
-  useFloorPresence,
+  useScreenGround,
   useRoomScroll,
   useShellLayout,
 } from '@repo/ui/components/native';
@@ -74,7 +74,7 @@ const PLACES = [
 
 export function WorkspaceHome({ perspective, note }: { perspective?: string; note?: string }) {
   const router = useNavigator();
-  useFloorPresence('full');
+  useScreenGround('room');
   const scroll = useRoomScroll();
   const insets = useSafeAreaInsets();
   const layout = useShellLayout();

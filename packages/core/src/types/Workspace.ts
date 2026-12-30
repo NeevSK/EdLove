@@ -1,6 +1,12 @@
 import type { Place } from '@repo/core/types/Place';
 
-export type WorkspaceZoneId = 'today' | 'work' | 'institution' | 'outlook' | 'private';
+/**
+ * An area on a room's floor. There is no fixed set: each room names its own
+ * areas in its furniture list (a room may call one "Today" and mark it smart).
+ * Saved layouts written with the old five zones still load, because those
+ * names are just strings a room may or may not use.
+ */
+export type AreaId = string;
 
 export type WorkspaceAppearancePreset = 'default' | 'dawn' | 'garden' | 'night' | 'none';
 export type WorkspaceAppearanceMotion = 'off' | 'subtle';
@@ -29,6 +35,13 @@ export interface FloorWallpaperConfig {
 
 export type SceneGroundMode = 'live' | 'still' | 'image' | 'quiet';
 
+/**
+ * Whose ground a saved appearance is. `world`: the one look every room follows. `room`: this
+ * room chose its own look. Saved appearances from before this field count as the room's own
+ * until a newer every-room change replaces them (see `logic/workspace/ground.ts`).
+ */
+export type GroundScope = 'world' | 'room';
+
 export interface WorkspaceAppearance {
   preset: WorkspaceAppearancePreset;
   motion: WorkspaceAppearanceMotion;
@@ -36,6 +49,12 @@ export interface WorkspaceAppearance {
   worldId?: string;
   wallpaper?: WorkspaceWallpaper | null;
   wallpaperConfig?: FloorWallpaperConfig | null;
+  /** The texture laid over the ground (web: washi grain, aurora mesh, embers, or none). */
+  atmosphere?: string;
+  /** Whose look this is: every room's (`world`) or one room's own (`room`). */
+  groundScope?: GroundScope;
+  /** When this look was last chosen (ISO time). Newer every-room looks replace older room looks. */
+  changedAt?: string;
 }
 
 export type WorkspaceSwitcherTargetId =
@@ -95,7 +114,7 @@ export interface WorkspaceSurfaceDefinition<
   workspaceId: string;
   capabilityKey: TCapabilityKey;
   ownerPackage: WorkspaceOwnerPackage;
-  defaultZone: WorkspaceZoneId;
+  defaultZone: AreaId;
   defaultOrder: number;
   title?: string;
   hiddenByDefault?: boolean;
@@ -113,12 +132,22 @@ export interface WorkspaceLayout<TSurfaceId extends string = string> {
   order: TSurfaceId[];
   hidden: TSurfaceId[];
   pinned: TSurfaceId[];
-  zoneBySurface: Partial<Record<TSurfaceId, WorkspaceZoneId>>;
+  zoneBySurface: Partial<Record<TSurfaceId, AreaId>>;
   groupOrder?: string[];
   isDefault?: boolean;
   surfaceMetadata?: Record<string, unknown>;
   appearance?: WorkspaceAppearance;
+  /** The person's floor settings for this room (or, on the every-room layout, for all rooms). */
+  floor?: WorkspaceFloorSettings;
   updatedAt: string;
+}
+
+/** See core logic/floor/settings.ts: a room follows the world until "just this room" is picked. */
+export interface WorkspaceFloorSettings {
+  density?: 'calm' | 'standard' | 'dense';
+  reorder?: 'smart-areas' | 'everywhere' | 'never';
+  scope: 'world' | 'room';
+  changedAt: string;
 }
 
 export interface WorkspaceRendererConfig {
@@ -130,10 +159,8 @@ export interface WorkspaceRendererConfig {
 
 import type { DomainEntry } from '@repo/core/types/domainEntry';
 
-export interface DomainFeature extends DomainEntry {
-  icon?: string;
-  defaultZone?: string;
-}
+/** One feature in a room's catalog. Same shape as a catalog entry. */
+export type DomainFeature = DomainEntry;
 
 export interface ResolvedWorkspaceSurface<
   TSurfaceId extends string = string,
@@ -142,7 +169,7 @@ export interface ResolvedWorkspaceSurface<
   title: string;
   pinned: boolean;
   hidden: boolean;
-  zone: WorkspaceZoneId;
+  zone: AreaId;
   order: number;
   subtitle?: string;
   summary?: string;

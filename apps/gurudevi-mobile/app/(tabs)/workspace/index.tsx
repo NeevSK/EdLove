@@ -1,11 +1,16 @@
 import { View } from 'react-native';
 import { SchoolConnectionWelcome } from '@repo/admin';
 import { usePermissions, usePerspectiveSwitch } from '@repo/core/logic';
+import { roomCatalogOf } from '@repo/core/logic/floor';
 import { isLocalGuestSessionId } from '@repo/core/types/localGuest';
 import { useAuthorityStatus } from '@repo/core/logic/permissions/hooks/useAuthority';
-import { EmptyState, ErrorState, WaitingSign } from '@repo/ui/components/native';
+import { Card, EmptyState, ErrorState, WaitingSign } from '@repo/ui/components/native';
 import { RouteErrorBoundary } from '@repo/ui/components/ErrorBoundary';
 import { GoTo, useNavigator } from '@repo/ui/components/native/navigation';
+import type { AppHref } from '@repo/core/routing/routeHref';
+import { useMemo } from 'react';
+import { APP_CATALOG } from '@/boot/registerAppCatalog';
+import { RoomFloor } from '@/components/floor/RoomFloor';
 import { resolveWorkspaceRoute } from '@/lib/workspace/routeResolution';
 
 export { RouteErrorBoundary as ErrorBoundary };
@@ -28,6 +33,12 @@ export default function WorkspaceDispatcher() {
     snapshotLoaded: permissionSnapshotLoaded,
     loadDecisions,
   } = useAuthorityStatus();
+  const capacity = context.activeBond?.capacity ?? context.primaryCapacity;
+  // The Workspace tab's one main screen: the floor engine draws the room from its catalog.
+  const catalog = useMemo(
+    () => roomCatalogOf(APP_CATALOG, 'workspace', capacity, 'mobile'),
+    [capacity],
+  );
   const routeResolution = resolveWorkspaceRoute({
     userId: context.userId,
     capacity: context.activeBond?.capacity ?? context.primaryCapacity,
@@ -98,6 +109,20 @@ export default function WorkspaceDispatcher() {
         href={{
           pathname: '/workspace/commercial/[batchId]',
           params: { batchId: routeResolution.target.perspectiveId || 'active' },
+        }}
+      />
+    );
+  }
+
+  if (catalog) {
+    return (
+      <RoomFloor
+        catalog={catalog}
+        userId={context.userId}
+        perspectiveId={activePerspective.id}
+        renderPiece={(p) => {
+          const to = catalog.features.find((f) => f.id === p.id)?.routes?.mobile;
+          return <Card title={p.label} onPress={to ? () => router.push(to as AppHref) : undefined} />;
         }}
       />
     );
