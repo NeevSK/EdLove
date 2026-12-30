@@ -174,6 +174,22 @@ export async function engageLibraryResource(
   accountId: string,
   input: LibraryEngageInput,
 ): Promise<LibraryEngageResult> {
+  if (input.idempotencyKey) {
+    try {
+      const existingReceipt = await db.query<{ result: LibraryEngageResult }>(
+        `SELECT result FROM public.operation_receipts
+         WHERE account_id = $1::uuid AND capability = 'library.resources.engage'
+           AND idempotency_key = $2::uuid AND status = 'committed' LIMIT 1`,
+        [accountId, input.idempotencyKey],
+      );
+      if (existingReceipt.rows[0]?.result) {
+        return existingReceipt.rows[0].result;
+      }
+    } catch {
+      // If operation_receipts check fails or table absent, proceed
+    }
+  }
+
   const visible = await db.query<{ id: string }>(
     `SELECT id FROM public.nodes WHERE id = $1 AND (visibility = 'public' OR creator_id = $2)`,
     [input.resourceId, accountId],
@@ -182,10 +198,11 @@ export async function engageLibraryResource(
     throw new ORPCError('NOT_FOUND', { message: 'Library resource not found.' });
   }
 
+  const operationId = randomUUID();
   await db.query(
     `INSERT INTO public.resource_engagements (id, resource_id, user_id, engagement_type, classroom_id)
      VALUES ($1, $2, $3, $4, $5)`,
-    [randomUUID(), input.resourceId, accountId, input.engagementType, input.classroomId ?? null],
+    [operationId, input.resourceId, accountId, input.engagementType, input.classroomId ?? null],
   );
 
   const counterCol = ENGAGEMENT_COUNTER_COLUMN[input.engagementType];
@@ -194,7 +211,31 @@ export async function engageLibraryResource(
     [input.resourceId],
   );
 
-  return { success: true };
+  const result: LibraryEngageResult = { success: true };
+
+  if (input.idempotencyKey) {
+    try {
+      await db.query(
+        `INSERT INTO public.operation_receipts
+           (operation_id, account_id, capability, idempotency_key, payload_hash, scope, status, result)
+         VALUES ($1, $2, 'library.resources.engage', $3, $4, $5, 'committed', $6)
+         ON CONFLICT (account_id, capability, idempotency_key) DO UPDATE
+         SET status = 'committed', result = $6`,
+        [
+          operationId,
+          accountId,
+          input.idempotencyKey,
+          input.idempotencyKey,
+          input.resourceId,
+          JSON.stringify(result),
+        ],
+      );
+    } catch {
+      // Non-fatal if operation_receipts table absent in mock environments
+    }
+  }
+
+  return result;
 }
 
 export async function listLibraryCollections(

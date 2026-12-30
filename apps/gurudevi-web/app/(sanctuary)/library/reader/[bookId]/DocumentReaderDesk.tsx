@@ -7,7 +7,7 @@ import { getSandboxSamples } from '@repo/core/api/sandboxDataset';
 import { fileKindOf } from '@repo/core/logic/files/fileKind';
 import { CANONICAL_COMMONS_RESOURCES } from '../../LibraryFloor';
 import type { MockDocumentOutlineItem as DocumentOutlineItem } from '@repo/core/api/library';
-import { orpcClient } from '@repo/core/api/orpcClient';
+import { getWebV1Client } from '../../../../../lib/sanctuary/v1Client';
 import {
   Button,
   DocumentView,
@@ -167,25 +167,19 @@ export function DocumentReaderDesk({
     let active = true;
     (async () => {
       try {
-        const res = await orpcClient.library.getResource({ params: { id: bookId } });
+        const v1 = getWebV1Client();
+        const res = await v1.library.resources.get({ id: bookId });
         if (!active || !res) return;
         if (res.title) setDocumentTitle(res.title);
         if (res.description) setDocumentDescription(res.description);
         if (res.url) setDocumentUrl(res.url);
-        if ((res as any).mime) setDocumentMime((res as any).mime);
-        if ((res as any).format) setDocumentFormat((res as any).format);
-        if (typeof (res as any).body_markdown === 'string') {
-          setMarkdownBody((res as any).body_markdown);
-        }
+        if (res.format) setDocumentFormat(res.format);
         if (typeof res.verified === 'boolean') setIsVerified(res.verified);
-        if (typeof (res as any).has_bookmarked === 'boolean') {
-          setBookmarked((res as any).has_bookmarked);
-        }
 
         // Record authentic reading engagement
-        void orpcClient.library.engage({
-          params: { id: bookId },
-          body: { engagement_type: 'use' },
+        void v1.library.resources.engage({
+          resourceId: bookId,
+          engagementType: 'use',
         }).catch(() => {});
       } catch {
         // Fall back gracefully to defaults for offline / explore mode
@@ -221,9 +215,9 @@ export function DocumentReaderDesk({
       next ? 'Document saved to your personal reading desk' : 'Document removed from reading desk'
     );
     try {
-      await orpcClient.library.engage({
-        params: { id: bookId },
-        body: { engagement_type: 'bookmark', toggle: true },
+      await getWebV1Client().library.resources.engage({
+        resourceId: bookId,
+        engagementType: 'bookmark',
       });
     } catch {
       // Local state preserved
@@ -504,9 +498,9 @@ export function DocumentReaderDesk({
                     };
                     setAnnotations((prev) => [...prev, item]);
                     setNewAnnotation('');
-                    void orpcClient.library.engage({
-                      params: { id: bookId },
-                      body: { engagement_type: 'use' },
+                    void getWebV1Client().library.resources.engage({
+                      resourceId: bookId,
+                      engagementType: 'use',
                     }).catch(() => {});
                   }}
                   style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}

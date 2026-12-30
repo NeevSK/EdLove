@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T16:39:56.536Z",
+  "generatedAt": "2026-12-30T17:00:10.431Z",
   "summary": {
     "platformTotal": 15,
     "platformAdmitted": 2,
@@ -19,7 +19,7 @@
       },
       {
         "code": "INTENT_UNCONFIRMED",
-        "count": 12
+        "count": 9
       },
       {
         "code": "INTENT_ONLY",
@@ -47,11 +47,11 @@
       },
       {
         "code": "PRACTICE_NO_EVIDENCE",
-        "count": 20
+        "count": 13
       },
       {
         "code": "PRACTICE_BELOW_BAR",
-        "count": 0
+        "count": 7
       },
       {
         "code": "PRACTICE_STALE",
@@ -59,7 +59,7 @@
       },
       {
         "code": "PRACTICE_NO_CONSUMER",
-        "count": 16
+        "count": 11
       },
       {
         "code": "CHANNEL_UNPROVEN",
@@ -463,6 +463,14 @@
       },
       "practice": {
         "required": "G2",
+        "best": {
+          "capability": "authority.refreshSnapshot",
+          "level": "G1",
+          "passed": true,
+          "test": "offline permission snapshot issuance [cap:authority.refreshSnapshot] > stores one signed snapshot per account and bond that the client verifier accepts",
+          "run": "sanctuary-api-foundation",
+          "at": "2026-12-30T16:59:53.616Z"
+        },
         "consumers": [
           {
             "capability": "authority.refreshSnapshot",
@@ -481,7 +489,7 @@
       },
       "gaps": [
         "INTENT_UNCONFIRMED",
-        "PRACTICE_NO_EVIDENCE",
+        "PRACTICE_BELOW_BAR",
         "CHANNEL_UNPROVEN"
       ]
     },
@@ -506,6 +514,14 @@
       },
       "practice": {
         "required": "G2",
+        "best": {
+          "capability": "identity.createInitialBond",
+          "level": "G1",
+          "passed": true,
+          "test": "identity.createInitialBond [cap:identity.createInitialBond] > creates one second-class personal bond on the account, with its evidence",
+          "run": "sanctuary-api-foundation",
+          "at": "2026-12-30T16:59:53.616Z"
+        },
         "consumers": [
           {
             "capability": "identity.createInitialBond",
@@ -524,7 +540,7 @@
       },
       "gaps": [
         "INTENT_UNCONFIRMED",
-        "PRACTICE_NO_EVIDENCE",
+        "PRACTICE_BELOW_BAR",
         "CHANNEL_UNPROVEN"
       ]
     },
@@ -822,7 +838,23 @@
       },
       "practice": {
         "required": "G2",
-        "consumers": [],
+        "best": {
+          "capability": "library.collections.get",
+          "level": "G1",
+          "passed": true,
+          "test": "library v1 handlers > lists collections and returns ordered collection detail resources [cap:library.collections.list,library.collections.get]",
+          "run": "sanctuary-api-foundation",
+          "at": "2026-12-30T16:59:53.616Z"
+        },
+        "consumers": [
+          {
+            "capability": "library.collections.get",
+            "client": "web",
+            "channel": "app",
+            "file": "apps/gurudevi-web/app/(sanctuary)/library/collections/[id]/CollectionShelfDesk.tsx",
+            "line": 66
+          }
+        ],
         "channels": [
           {
             "channel": "app",
@@ -831,8 +863,7 @@
         ]
       },
       "gaps": [
-        "PRACTICE_NO_EVIDENCE",
-        "PRACTICE_NO_CONSUMER",
+        "PRACTICE_BELOW_BAR",
         "CHANNEL_UNPROVEN"
       ]
     },
@@ -857,7 +888,23 @@
       },
       "practice": {
         "required": "G2",
-        "consumers": [],
+        "best": {
+          "capability": "library.collections.list",
+          "level": "G1",
+          "passed": true,
+          "test": "library v1 handlers > lists collections and returns ordered collection detail resources [cap:library.collections.list,library.collections.get]",
+          "run": "sanctuary-api-foundation",
+          "at": "2026-12-30T16:59:53.616Z"
+        },
+        "consumers": [
+          {
+            "capability": "library.collections.list",
+            "client": "web",
+            "channel": "app",
+            "file": "apps/gurudevi-web/app/(sanctuary)/library/LibraryFloor.tsx",
+            "line": 507
+          }
+        ],
         "channels": [
           {
             "channel": "app",
@@ -866,8 +913,7 @@
         ]
       },
       "gaps": [
-        "PRACTICE_NO_EVIDENCE",
-        "PRACTICE_NO_CONSUMER",
+        "PRACTICE_BELOW_BAR",
         "CHANNEL_UNPROVEN"
       ]
     },
@@ -878,7 +924,7 @@
       "status": "admitted",
       "intent": {
         "card": "docs/architecture/domains/library/resources.md",
-        "cardStatus": "draft",
+        "cardStatus": "admitted",
         "listed": true
       },
       "symbol": {
@@ -892,7 +938,30 @@
       },
       "practice": {
         "required": "G2",
-        "consumers": [],
+        "best": {
+          "capability": "library.resources.engage",
+          "level": "G1",
+          "passed": true,
+          "test": "library v1 handlers > records engagement and increments the corresponding counter [cap:library.resources.engage]",
+          "run": "sanctuary-api-foundation",
+          "at": "2026-12-30T16:59:53.616Z"
+        },
+        "consumers": [
+          {
+            "capability": "library.resources.engage",
+            "client": "web",
+            "channel": "app",
+            "file": "apps/gurudevi-web/app/(sanctuary)/library/reader/[bookId]/DocumentReaderDesk.tsx",
+            "line": 180
+          },
+          {
+            "capability": "library.resources.engage",
+            "client": "web",
+            "channel": "app",
+            "file": "apps/gurudevi-web/app/(sanctuary)/library/video/[videoId]/VideoPlayerDesk.tsx",
+            "line": 60
+          }
+        ],
         "channels": [
           {
             "channel": "app",
@@ -901,9 +970,7 @@
         ]
       },
       "gaps": [
-        "INTENT_UNCONFIRMED",
-        "PRACTICE_NO_EVIDENCE",
-        "PRACTICE_NO_CONSUMER",
+        "PRACTICE_BELOW_BAR",
         "CHANNEL_UNPROVEN"
       ]
     },
@@ -914,7 +981,7 @@
       "status": "admitted",
       "intent": {
         "card": "docs/architecture/domains/library/resources.md",
-        "cardStatus": "draft",
+        "cardStatus": "admitted",
         "listed": true
       },
       "symbol": {
@@ -928,7 +995,30 @@
       },
       "practice": {
         "required": "G2",
-        "consumers": [],
+        "best": {
+          "capability": "library.resources.get",
+          "level": "G1",
+          "passed": true,
+          "test": "library v1 handlers > throws NOT_FOUND when resource is missing or private to another user [cap:library.resources.get]",
+          "run": "sanctuary-api-foundation",
+          "at": "2026-12-30T16:59:53.616Z"
+        },
+        "consumers": [
+          {
+            "capability": "library.resources.get",
+            "client": "web",
+            "channel": "app",
+            "file": "apps/gurudevi-web/app/(sanctuary)/library/reader/[bookId]/DocumentReaderDesk.tsx",
+            "line": 171
+          },
+          {
+            "capability": "library.resources.get",
+            "client": "web",
+            "channel": "app",
+            "file": "apps/gurudevi-web/app/(sanctuary)/library/video/[videoId]/VideoPlayerDesk.tsx",
+            "line": 55
+          }
+        ],
         "channels": [
           {
             "channel": "app",
@@ -937,9 +1027,7 @@
         ]
       },
       "gaps": [
-        "INTENT_UNCONFIRMED",
-        "PRACTICE_NO_EVIDENCE",
-        "PRACTICE_NO_CONSUMER",
+        "PRACTICE_BELOW_BAR",
         "CHANNEL_UNPROVEN"
       ]
     },
@@ -950,7 +1038,7 @@
       "status": "admitted",
       "intent": {
         "card": "docs/architecture/domains/library/resources.md",
-        "cardStatus": "draft",
+        "cardStatus": "admitted",
         "listed": true
       },
       "symbol": {
@@ -964,7 +1052,23 @@
       },
       "practice": {
         "required": "G2",
-        "consumers": [],
+        "best": {
+          "capability": "library.resources.list",
+          "level": "G1",
+          "passed": true,
+          "test": "library v1 handlers > lists resources with visibility filtering and parameterized filters [cap:library.resources.list]",
+          "run": "sanctuary-api-foundation",
+          "at": "2026-12-30T16:59:53.616Z"
+        },
+        "consumers": [
+          {
+            "capability": "library.resources.list",
+            "client": "web",
+            "channel": "app",
+            "file": "apps/gurudevi-web/app/(sanctuary)/library/LibraryFloor.tsx",
+            "line": 428
+          }
+        ],
         "channels": [
           {
             "channel": "app",
@@ -973,9 +1077,7 @@
         ]
       },
       "gaps": [
-        "INTENT_UNCONFIRMED",
-        "PRACTICE_NO_EVIDENCE",
-        "PRACTICE_NO_CONSUMER",
+        "PRACTICE_BELOW_BAR",
         "CHANNEL_UNPROVEN"
       ]
     },

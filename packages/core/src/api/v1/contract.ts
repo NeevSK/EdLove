@@ -205,6 +205,7 @@ export const LibraryEngageInput = z.strictObject({
   resourceId: z.string().uuid(),
   engagementType: LibraryEngagementTypeSchema,
   classroomId: z.string().uuid().optional(),
+  idempotencyKey: z.string().uuid().optional(),
 });
 export type LibraryEngageInput = z.infer<typeof LibraryEngageInput>;
 

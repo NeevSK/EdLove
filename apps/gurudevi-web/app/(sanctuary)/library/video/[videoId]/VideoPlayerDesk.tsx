@@ -1,6 +1,6 @@
 import { getSandboxSamples } from '@repo/core/api/sandboxDataset';
 import type { MockVideoChapter as Chapter } from '@repo/core/api/library';
-import { orpcClient } from '@repo/core/api/orpcClient';
+import { getWebV1Client } from '../../../../../lib/sanctuary/v1Client';
 import { Link } from '@tanstack/react-router';
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './video.module.css';
@@ -51,14 +51,15 @@ export function VideoPlayerDesk({
     let active = true;
     (async () => {
       try {
-        const res = await orpcClient.library.getResource({ params: { id: videoId } });
+        const v1 = getWebV1Client();
+        const res = await v1.library.resources.get({ id: videoId });
         if (!active || !res) return;
         if (res.title) setVideoTitle(res.title);
         if (res.url) setVideoUrl(res.url);
 
-        void orpcClient.library.engage({
-          params: { id: videoId },
-          body: { engagement_type: 'use' },
+        void v1.library.resources.engage({
+          resourceId: videoId,
+          engagementType: 'use',
         }).catch(() => {});
       } catch {
         // Fall back gracefully
@@ -197,9 +198,9 @@ export function VideoPlayerDesk({
     });
 
     // Sync engagement with backend
-    void orpcClient.library.engage({
-      params: { id: videoId },
-      body: { engagement_type: 'use' },
+    void getWebV1Client().library.resources.engage({
+      resourceId: videoId,
+      engagementType: 'use',
     }).catch(() => {});
 
     setNewNoteText('');

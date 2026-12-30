@@ -1,6 +1,6 @@
 ---
 title: "Library · Resources (the content model)"
-status: draft
+status: admitted
 owner: Naveen
 created: 2026-11-14
 scribe: "Claude"

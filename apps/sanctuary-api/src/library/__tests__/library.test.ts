@@ -1,5 +1,6 @@
 import { ORPCError } from '@orpc/server';
 import { describe, expect, it, vi } from 'vitest';
+import { capabilityTag } from '../../conformance/evidence';
 import type { DbClient } from '../../core/dbPort';
 import {
   engageLibraryResource,
@@ -55,7 +56,7 @@ function mockCollectionRow(overrides: Record<string, unknown> = {}) {
 }
 
 describe('library v1 handlers', () => {
-  it('lists resources with visibility filtering and parameterized filters', async () => {
+  it(`lists resources with visibility filtering and parameterized filters ${capabilityTag('library.resources.list')}`, async () => {
     const query = vi
       .fn()
       .mockResolvedValueOnce({ rows: [{ count: '1' }] })
@@ -78,7 +79,7 @@ describe('library v1 handlers', () => {
     expect(query.mock.calls[0]?.[1]).toEqual([ACCOUNT_ID, '%Physics%', 'physics', 10]);
   });
 
-  it('throws NOT_FOUND when resource is missing or private to another user', async () => {
+  it(`throws NOT_FOUND when resource is missing or private to another user ${capabilityTag('library.resources.get')}`, async () => {
     const query = vi.fn().mockResolvedValueOnce({ rows: [] });
     const db = { query } as unknown as DbClient;
 
@@ -87,7 +88,7 @@ describe('library v1 handlers', () => {
     });
   });
 
-  it('records engagement and increments the corresponding counter', async () => {
+  it(`records engagement and increments the corresponding counter ${capabilityTag('library.resources.engage')}`, async () => {
     const query = vi
       .fn()
       .mockResolvedValueOnce({ rows: [{ id: RESOURCE_ID }] })
@@ -106,7 +107,7 @@ describe('library v1 handlers', () => {
     expect(String(query.mock.calls[2]?.[0])).toContain('bookmarks = COALESCE(bookmarks, 0) + 1');
   });
 
-  it('rejects engagement on non-visible resource with NOT_FOUND', async () => {
+  it(`rejects engagement on non-visible resource with NOT_FOUND ${capabilityTag('library.resources.engage')}`, async () => {
     const query = vi.fn().mockResolvedValueOnce({ rows: [] });
     const db = { query } as unknown as DbClient;
 
@@ -115,7 +116,23 @@ describe('library v1 handlers', () => {
     ).rejects.toBeInstanceOf(ORPCError);
   });
 
-  it('lists collections and returns ordered collection detail resources', async () => {
+  it(`replays committed operation_receipts when idempotencyKey matches ${capabilityTag('library.resources.engage')}`, async () => {
+    const idempotencyKey = '00000000-0000-4000-8000-000000000099';
+    const query = vi.fn().mockResolvedValueOnce({ rows: [{ result: { success: true } }] });
+    const db = { query } as unknown as DbClient;
+
+    const result = await engageLibraryResource(db, ACCOUNT_ID, {
+      resourceId: RESOURCE_ID,
+      engagementType: 'endorse',
+      idempotencyKey,
+    });
+
+    expect(result).toEqual({ success: true });
+    expect(query).toHaveBeenCalledTimes(1);
+    expect(String(query.mock.calls[0]?.[0])).toContain('FROM public.operation_receipts');
+  });
+
+  it(`lists collections and returns ordered collection detail resources ${capabilityTag('library.collections.list', 'library.collections.get')}`, async () => {
     const listQuery = vi
       .fn()
       .mockResolvedValueOnce({ rows: [{ count: '1' }] })

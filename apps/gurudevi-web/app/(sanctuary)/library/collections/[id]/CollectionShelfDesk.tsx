@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import React, { useEffect, useState } from 'react';
 import { getSandboxSamples } from '@repo/core/api/sandboxDataset';
 import { orpcClient } from '@repo/core/api/orpcClient';
+import { getWebV1Client } from '../../../../../lib/sanctuary/v1Client';
 import styles from './collection.module.css';
 
 export interface CollectionShelfDeskProps {
@@ -61,35 +62,24 @@ export function CollectionShelfDesk({ id, displayName }: Readonly<CollectionShel
     (async () => {
       setLoading(true);
       try {
-        const col = await orpcClient.library.getCollection({ query: {}, params: { id } });
+        const v1 = getWebV1Client();
+        const col = await v1.library.collections.get({ id });
         if (!active || !col) return;
         if (col.name) setTitle(col.name);
         if (col.description) setDescription(col.description);
         if (col.subjects) setSubjects(col.subjects);
-        if (typeof col.is_official === 'boolean') setIsOfficial(col.is_official);
+        if (typeof col.isOfficial === 'boolean') setIsOfficial(col.isOfficial);
 
-        // Fetch resource details for resource_ids
-        if (Array.isArray(col.resource_ids) && col.resource_ids.length > 0) {
-          const fetched = await Promise.all(
-            col.resource_ids.map(async (resId) => {
-              try {
-                const res = await orpcClient.library.getResource({ params: { id: resId } });
-                const item: CollectionResource = {
-                  id: res.id,
-                  title: res.title,
-                  description: res.description ?? null,
-                  type: res.type ?? 'Guide',
-                  format: res.format,
-                };
-                return item;
-              } catch {
-                return null;
-              }
-            })
+        if (active && Array.isArray(col.resources)) {
+          setResources(
+            col.resources.map((res): CollectionResource => ({
+              id: res.id,
+              title: res.title,
+              description: res.description ?? null,
+              type: res.type ?? 'Guide',
+              format: res.format,
+            })),
           );
-          if (active) {
-            setResources(fetched.filter((r): r is CollectionResource => Boolean(r)));
-          }
         }
       } catch {
         // Fallback to sample collections if explore mode or offline

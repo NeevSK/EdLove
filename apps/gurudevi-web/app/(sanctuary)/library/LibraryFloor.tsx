@@ -1,5 +1,6 @@
 import { registerTokenResolver } from '@repo/core/api/clientRuntime';
 import { orpcClient } from '@repo/core/api/orpcClient';
+import { getWebV1Client } from '../../../lib/sanctuary/v1Client';
 import { getSandboxSamples } from '@repo/core/api/sandboxDataset';
 import {
   Button,
@@ -345,10 +346,10 @@ export function LibraryFloor({
       );
     } catch {}
 
-    void orpcClient.library
-      .engage({
-        params: { id },
-        body: { engagement_type: 'bookmark', toggle: true },
+    void getWebV1Client()
+      .library.resources.engage({
+        resourceId: id,
+        engagementType: 'bookmark',
       })
       .catch(() => {});
   };
@@ -362,10 +363,10 @@ export function LibraryFloor({
 
     if (isGuestMode) return;
 
-    void orpcClient.library
-      .engage({
-        params: { id },
-        body: { engagement_type: 'endorse' },
+    void getWebV1Client()
+      .library.resources.engage({
+        resourceId: id,
+        engagementType: 'endorse',
       })
       .catch(() => {});
   };
@@ -423,18 +424,15 @@ export function LibraryFloor({
           registerTokenResolver(async () => data.session?.access_token ?? null);
         }
 
-        const next = await orpcClient.library.getResources({
-          query: {
-            limit: 40,
-            offset: 0,
-            search: search.trim() || undefined,
-            type: cat === 'All' ? undefined : (cat as any),
-            sort_by: sort,
-            visibility: data.session?.access_token ? undefined : 'public',
-          },
+        const v1 = getWebV1Client();
+        const next = await v1.library.resources.list({
+          limit: 40,
+          offset: 0,
+          query: search.trim() || undefined,
+          type: cat === 'All' ? undefined : cat,
         });
         if (seq !== searchSeqRef.current) return;
-        setResources(parseBrowserLibraryResources(next));
+        setResources(parseBrowserLibraryResources(next.items));
         setStatus('ready');
         if (!data.session?.access_token) {
           setNotice('Viewing Public Educational Commons • Sign in to access your school\'s private archive');
@@ -477,17 +475,13 @@ export function LibraryFloor({
           registerTokenResolver(async () => data.session?.access_token ?? null);
         }
 
-        const next = await orpcClient.library.getResources({
-          query: {
-            limit: 30,
-            offset: 0,
-            sort_by: 'recent',
-            visibility: data.session?.access_token ? undefined : 'public',
-          },
+        const next = await getWebV1Client().library.resources.list({
+          limit: 30,
+          offset: 0,
         });
 
         return {
-          resources: parseBrowserLibraryResources(next),
+          resources: parseBrowserLibraryResources(next.items),
           status: 'ready' as const,
           notice: data.session?.access_token
             ? null
@@ -509,10 +503,12 @@ export function LibraryFloor({
     queryFn: async () => {
       if (mode === 'explore') return EXPLORE_COLLECTIONS;
       try {
-        const next = await orpcClient.library.getCollections({
-          query: { limit: 6 },
+        const v1 = getWebV1Client();
+        const next = await v1.library.collections.list({
+          limit: 6,
+          offset: 0,
         });
-        return Array.isArray(next) && next.length > 0 ? next : EXPLORE_COLLECTIONS;
+        return next.items.length > 0 ? next.items : EXPLORE_COLLECTIONS;
       } catch {
         return EXPLORE_COLLECTIONS;
       }
@@ -1524,7 +1520,7 @@ export function LibraryFloor({
                   <div key={col.id}>
                     <Card
                       title={col.name}
-                      meta={`${col.subjects?.[0] || 'Curriculum'}${col.is_official ? ' • Official' : ''} — ${col.description || 'Guided study sequence.'}`}
+                      meta={`${col.subjects?.[0] || 'Curriculum'}${('isOfficial' in col ? col.isOfficial : col.is_official) ? ' • Official' : ''} — ${col.description || 'Guided study sequence.'}`}
                       shape="tile"
                       emoji="🗂️"
                       href={`/library/collections/${col.id}`}
