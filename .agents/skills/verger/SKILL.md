@@ -32,6 +32,8 @@ wallpaper, online status, background work). The old governor is retired; never r
 - A deaf sensor acts exactly like a silent one: gate on readings received, never on the sense
   switch. A reading that is only re-sent on change (Compute Pressure) never holds a lever on its
   own; pair it with a symptom that ages out.
+- Flutter (`packages/verger-flutter`) measures and records only. Its Kotlin is `verger-android`'s own:
+  nothing there but `VergerModule.kt` may import Expo. Run its tests with `flutter test`.
 - Do not decide open chairs (release preset, calibrated thresholds, budgets); make them config.
 - No paid services (Maestro CLI and Stryker locally only).
 - Report evidence as level (G0 to G5), suite, count, and what it does not prove.

@@ -1,0 +1,24 @@
+name: verger_flutter
+description: "Verger's Flutter half: senses frames in Dart and the device through verger's Android sensors. Measures only; it decides nothing."
+publish_to: "none"
+version: 0.1.0
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: verger.flutter
+        pluginClass: VergerFlutterPlugin

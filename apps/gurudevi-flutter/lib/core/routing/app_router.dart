@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -19,6 +20,7 @@ import '../../features/self/self_screen.dart';
 import '../../features/self/wisdom_screen.dart';
 import '../../features/community/community_screen.dart';
 import '../../features/profile/profile_screen.dart';
+import '../../features/verger_lab/verger_lab_screen.dart';
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -36,6 +38,8 @@ GoRouter createAppRouter({
       if (session.isLoading) return null;
 
       final loc = state.matchedLocation;
+      // Registered only outside release builds; shows this phone's readings, nobody's data.
+      if (loc == '/verger-lab') return null;
       final isAuthFlow = loc == '/welcome' || loc == '/auth';
       final isOnboarding = loc == '/onboarding';
 
@@ -69,6 +73,12 @@ GoRouter createAppRouter({
         path: '/onboarding',
         builder: (context, state) => const OnboardingScreen(),
       ),
+
+      if (!kReleaseMode)
+        GoRoute(
+          path: '/verger-lab',
+          builder: (context, state) => const VergerLabScreen(),
+        ),
 
       // StatefulShellRoute maintains persistent bottom-tab branch state across all 5 rooms
       StatefulShellRoute.indexedStack(

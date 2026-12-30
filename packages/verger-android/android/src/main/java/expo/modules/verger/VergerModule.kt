@@ -76,7 +76,9 @@ class VergerModule : Module() {
 
   @JS
   fun start(options: Map<String, Any?>) {
-    val config = parseConfig(options)
+    // Validated on the calling (JS) thread, so a bad config is a JS exception rather than a
+    // throw on the sensor thread, which would crash the app.
+    val config = SenseConfig.parse(options)
     sense().start(config, currentActivity)
   }
 
@@ -121,32 +123,5 @@ class VergerModule : Module() {
     sense?.destroy()
     sense = null
     super.onDestroy()
-  }
-
-  /**
-   * Validates synchronously, on the calling (JS) thread, so a bad config is a JS exception
-   * rather than a throw on the sensor thread, which would crash the app.
-   */
-  private fun parseConfig(options: Map<String, Any?>): SenseConfig {
-    fun number(key: String): Double {
-      val value = (options[key] as? Number)?.toDouble() ?: throw IllegalArgumentException("start: missing '$key'")
-      require(value.isFinite() && value > 0) { "start: '$key' must be finite and positive" }
-      return value
-    }
-    return SenseConfig(
-      windowMs = number("windowMs"),
-      classification = FrameClassification(
-        minSamples = number("minSamples").toInt(),
-        stressRatio = number("stressRatio"),
-        stressDroppedRatio = number("stressDroppedRatio"),
-        comfortRatio = number("comfortRatio"),
-        comfortDroppedRatio = number("comfortDroppedRatio"),
-        jankFrameFactor = number("jankFrameFactor"),
-      ),
-      headroomWarm = number("headroomWarm"),
-      saturationCores = number("saturationCores"),
-      cpuHeadroomBusyPercent = number("cpuHeadroomBusyPercent"),
-      sensors = Sensors.parse(options["sensors"] as? Map<*, *>),
-    )
   }
 }

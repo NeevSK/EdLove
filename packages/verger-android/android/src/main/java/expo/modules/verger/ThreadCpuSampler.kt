@@ -7,7 +7,9 @@ import java.io.RandomAccessFile
  * The roles the runtime attributes CPU time to. Each is matched by the kernel thread name
  * (`comm`, at most 15 characters). React Native names its JS thread `mqt_v_js` (bridgeless) or
  * `mqt_js`; the names are matched by prefix and confirmed on device in the diagnostics view,
- * which also lists the busiest unmatched threads so a new name is found, not guessed.
+ * which also lists the busiest unmatched threads so a new name is found, not guessed. Flutter
+ * numbers its engine's threads: `1.raster`, and `1.ui` for Dart where Dart does not already run
+ * on the main thread.
  */
 enum class ThreadRole(val wire: String) {
   MAIN("main"),
@@ -20,12 +22,15 @@ enum class ThreadRole(val wire: String) {
 }
 
 object ThreadRoles {
+  private val FLUTTER_UI = Regex("""\d+\.ui""")
+  private val FLUTTER_RASTER = Regex("""\d+\.raster""")
+
   @JvmStatic
   fun of(tid: Int, pid: Int, comm: String): ThreadRole = when {
     tid == pid -> ThreadRole.MAIN
-    comm.startsWith("mqt_v_js") || comm == "mqt_js" -> ThreadRole.JS
+    comm.startsWith("mqt_v_js") || comm == "mqt_js" || FLUTTER_UI.matches(comm) -> ThreadRole.JS
     comm.startsWith("mqt_v_native") || comm == "mqt_native" || comm.startsWith("mqt_native") -> ThreadRole.NATIVE_MODULES
-    comm == "RenderThread" || comm.startsWith("hwuiTask") -> ThreadRole.RENDER
+    comm == "RenderThread" || comm.startsWith("hwuiTask") || FLUTTER_RASTER.matches(comm) -> ThreadRole.RENDER
     comm == "HeapTaskDaemon" || comm.startsWith("hades") || comm.startsWith("FinalizerDaemon") -> ThreadRole.GC
     comm.startsWith("glide") || comm.startsWith("Glide") || comm.startsWith("expo-image") -> ThreadRole.IMAGE
     else -> ThreadRole.OTHER

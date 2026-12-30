@@ -33,19 +33,6 @@ interface SenseEmitter {
   fun emit(name: String, body: Map<String, Any?>)
 }
 
-/** Settings sent from JavaScript at start; every threshold has one source, the TS config. */
-data class SenseConfig(
-  val windowMs: Double,
-  val classification: FrameClassification,
-  val headroomWarm: Double,
-  /** Thread load verger calls saturated; crossing it is always reported. */
-  val saturationCores: Double,
-  /** CPU headroom verger calls a busy system (R11); crossing it is always reported. */
-  val cpuHeadroomBusyPercent: Double,
-  /** Which sensors run; [setSensors] changes it while running. */
-  val sensors: Sensors = Sensors.ALL,
-)
-
 /**
  * The sensing half of the adaptive runtime. It measures and reports; it never decides. All
  * work runs on one low-priority thread, frames are folded into windows there without

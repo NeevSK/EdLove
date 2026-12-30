@@ -23,6 +23,8 @@ dependencies:
   path_provider: ^2.1.4
   path: ^1.9.0
   dzod: ^0.2.0
+  verger_flutter:
+    path: ../../packages/verger-flutter
 
 dev_dependencies:
   flutter_test:

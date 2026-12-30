@@ -2,7 +2,7 @@
 title: "Verger everywhere: one regulator, every platform, everything downstream"
 status: active
 created: 2026-10-24
-updated: 2026-10-24
+updated: 2026-12-30
 owners: [Naveen]
 tags: [verger, architecture, web, react-native, packages]
 ---
@@ -83,6 +83,27 @@ device once, fold it into verger's floors (`vergerFloors`), and admit their work
 registry by its class and the accounts it spends (`admitWork`). Metered is home and unknown is
 never a limit, as in the app. One change from the old policy: background sync no longer waits
 for an unmetered network, which on prepaid mobile data meant it never ran.
+
+## Flutter: measured, not governed
+
+`packages/verger-flutter` senses a Flutter app and records it. It decides nothing and lowers no
+quality; porting the policies to Dart waits until Flutter is a product, because a second copy of
+the reducer is a second thing to keep true.
+
+- **Frames come from Dart** (`FrameTiming`), not from Kotlin: Android's `FrameMetrics` meters the
+  view hierarchy, and Flutter draws to its own surface. A frame costs the longer of its build and
+  its raster, since the two overlap and each has a whole budget. GPU time is not reported, so it is
+  recorded as `null`, never 0. The estimator is held to the same golden vectors as the TypeScript
+  and Kotlin ones.
+- **Everything else comes from the same Kotlin** as on React Native: the plugin compiles
+  `verger-android`'s sources, all but the Expo binding (`VergerModule.kt`), behind a method channel
+  and an event channel. A change to a sensor reaches both apps.
+- **A recording is a `VergerRecording`**: export it from `/verger-lab` and run
+  `pnpm --filter @repo/verger-core compare <file>`. It carries no levers, so add the host's to see
+  what a policy would have lowered.
+- **Not used:** ADPF boost, which needs each frame's work reported from the thread that draws it.
+
+On iOS and elsewhere only frames are sensed.
 
 ## Launch rule, one for both apps
 

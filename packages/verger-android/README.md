@@ -27,6 +27,12 @@ and actuates; every decision is made by `@repo/verger-core` in JavaScript. It kn
 | JS | `index.ts`, `src/mapping.ts` | `createVergerAndroidPort()`: a `RuntimePort` for verger-core. |
 
 A host app adds this package as a dependency; Expo autolinking finds `expo-module.config.json`.
+## Two hosts, one set of sensors
+
+`VergerModule.kt` binds the sensors to Expo; `packages/verger-flutter` compiles every other file here
+and binds them to Flutter. So only `VergerModule.kt` may import Expo: anywhere else it breaks the
+Flutter build. Both read their settings with `SenseConfig.parse`.
+
 The module declares `ACCESS_NETWORK_STATE` (install-time, no prompt) for network sensing.
 
 ## The native event contract
@@ -44,7 +50,7 @@ then run both suites. In a prebuilt Android project: `./gradlew :repo_verger-and
 (the Gradle project name follows the autolinked package name; confirm it in `settings.gradle`).
 
 Without an Android project or SDK: `pnpm verger:android-jvm` compiles every file but the Expo
-binding against the real `android.jar` (API 35) and runs the JUnit suite on the desktop JVM.
+binding against the real `android.jar` (API 36) and runs the JUnit suite on the desktop JVM.
 
 ## Binding on Expo Modules API 2.0 (2026-10-27, merged 2026-10-29)
 

@@ -13,10 +13,10 @@ Read [README.md](README.md) first. Load `.agents/skills/android-build/SKILL.md` 
 
 ## Why this is first
 
-Everything verger does has been proven only at G0 to G3 (types, Vitest, jsdom). On a phone:
-- `VergerSense.kt` and `VergerModule.kt` (they import the Android SDK) have **never compiled**:
-  the cloud session had no Android SDK. The pure Kotlin (signals, estimator, display modes, exit
-  reasons, thread sampler, network and battery mapping) passes 30 JVM tests.
+Almost everything verger does has been proven only at G0 to G3 (types, Vitest, jsdom). The one
+phone session on record is a debug build on an A52 (Android 14, Expo 58) with bounded checks:
+nothing on Expo 59, no release build, no low-memory phone. The Kotlin compiles and its JVM tests
+pass; what is unproven is how it behaves on a phone:
 - Every threshold is provisional: memory classes (5 GiB, 9 GiB), weak link (1000 kbps, 60 s),
   heat from battery (40/45/50 °C), battery low (20 %), frame ratios.
 - The battery temperature unit (tenths of a degree) is an assumption.
@@ -35,17 +35,17 @@ Everything verger does has been proven only at G0 to G3 (types, Vitest, jsdom). 
 1. `pnpm install` at the root. `pnpm verger:check` must pass.
 2. Build the dev client per the android-build skill. A development build runs verger's `lab`
    preset by default (`resolveVergerLaunch`, `dev: true`).
-3. Expect Kotlin compile errors in `VergerSense.kt` and `VergerModule.kt` the first time. Fix
-   them one at a time. Do **not** change behaviour while fixing: if a fix needs a design choice,
-   write it down and ask.
+3. The checkout must hold every file `app.json` names; on 2026-12-30 it did not
+   ([open-items.md](open-items.md), "Found on 2026-12-30").
 4. Run the module's JVM tests through Gradle as well (the build file passes
-   `-Dverger.fixtures` and `-Dverger.contract`): they must still be 30/30.
+   `-Dverger.fixtures` and `-Dverger.contract`): all must pass.
 5. Android lint `NewApi` at minSdk 28 will flag any call above the minimum. Every flagged call
    needs a version check, not a suppression.
 
 ## F2. See what verger sees
 
-There is no dev lab yet (phase D). Until then, read the snapshot in a development build:
+Open the development-only route `/verger-lab` (`VergerLabScreen`), which also exports the
+recording. To read the snapshot in code instead:
 
 ```tsx
 // Temporary, development builds only; never commit it.

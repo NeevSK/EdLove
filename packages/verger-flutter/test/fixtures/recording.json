@@ -1,0 +1,40 @@
+{
+  "policyVersion": 0,
+  "options": {
+    "at": 1000,
+    "levers": [],
+    "memorySensing": true,
+    "capacity": {
+      "totalMemoryBytes": 4000000000,
+      "isLowRamDevice": null,
+      "memoryClassMb": null,
+      "sdkInt": 34,
+      "cpuCores": null,
+      "refreshRateHz": null,
+      "supportsRenderEffect": true,
+      "supportsRuntimeShader": false,
+      "refreshRatesHz": [],
+      "supportsCpuHints": false,
+      "buildFingerprint": null
+    }
+  },
+  "events": [
+    { "type": "thermal", "at": 1500, "status": "moderate", "headroom": 0.9, "sensedAt": 1499 },
+    {
+      "type": "frame-window",
+      "at": 2000,
+      "window": {
+        "startMs": 1000,
+        "endMs": 1500,
+        "frames": 30,
+        "averageMs": 24,
+        "targetMs": 16.5,
+        "worstMs": 40,
+        "droppedRatio": 0.25,
+        "stages": { "uiMs": 6, "renderMs": 24, "gpuMs": null, "delayMs": 0.5 }
+      }
+    },
+    { "type": "power", "at": 3000, "saver": true }
+  ],
+  "dropped": 1
+}

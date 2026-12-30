@@ -28,6 +28,14 @@ class ThreadCpuSamplerTest {
     assertEquals(ThreadRole.OTHER, ThreadRoles.of(105, 100, "OkHttp Dispatch"))
   }
 
+  @Test
+  fun classifiesFlutterThreads() {
+    assertEquals(ThreadRole.JS, ThreadRoles.of(101, 100, "1.ui"))
+    assertEquals(ThreadRole.RENDER, ThreadRoles.of(102, 100, "12.raster"))
+    assertEquals(ThreadRole.OTHER, ThreadRoles.of(103, 100, "1.io"))
+    assertEquals(ThreadRole.OTHER, ThreadRoles.of(104, 100, "my.ui"))
+  }
+
   /** Runs against the real procfs of this JVM: a busy thread named like RN's JS thread. */
   @Test
   fun attributesRealCpuToTheNamedThread() {

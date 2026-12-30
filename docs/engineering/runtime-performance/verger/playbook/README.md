@@ -2,7 +2,7 @@
 title: "Verger playbook: start here (for any agent continuing the work)"
 status: active
 created: 2026-10-24
-updated: 2026-10-25
+updated: 2026-12-30
 owners: [Naveen]
 tags: [verger, playbook, agents, guardrails]
 ---
@@ -23,7 +23,8 @@ If something here conflicts with your instinct, this page wins; if it conflicts 
 3. It watches its own moves (the outcome ledger) and will adapt itself (loop 2); people change
    its rules (loop 3) ([second-order-loop.md](../second-order-loop.md)).
 4. It runs on Android natively (`@repo/verger-android`), and in JavaScript on the web
-   (`@repo/verger-web`); React reads it without a provider (`@repo/verger-react`).
+   (`@repo/verger-web`); React reads it without a provider (`@repo/verger-react`). Flutter only
+   measures so far (`packages/verger-flutter`).
 5. Gurudevi is its first host: levers, workloads, view and launch rule live in
    `packages/core/src/verger` (`@repo/core/verger`).
 
@@ -41,9 +42,8 @@ next): [pipeline.md](../pipeline.md). Verification doctrine: [verification.md](.
 | — | C. Envelope (verger-p5), D. Loops 2 and 3, B4 and B7: built; their guides stay as reference | [C-envelope.md](C-envelope.md), [D-loops.md](D-loops.md), [B-sensing.md](B-sensing.md) | — |
 | — | Open items and known hazards | [open-items.md](open-items.md) | read before any phase |
 
-Why F first: every result so far is G0 to G3 (types, mocks, jsdom). Nothing has run on a phone,
-the Android Kotlin that imports the SDK has never been compiled, and every threshold is
-provisional. One afternoon on real phones is worth more than any further design.
+Why F first: nearly every result so far is G0 to G3 (types, mocks, jsdom). One debug build has run
+on one phone (an A52, on Expo 58), and every threshold is provisional. One afternoon on real phones is worth more than any further design.
 
 ## 3. Rules that are never broken
 

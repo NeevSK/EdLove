@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../core/auth/auth_session_notifier.dart';
 import '../../core/auth/perspective_notifier.dart';
 import '../../core/theme/tokens.g.dart';
@@ -138,6 +140,15 @@ class ProfileScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: GuruSpacing.xl),
+
+          if (!kReleaseMode) ...[
+            GuruButton(
+              label: 'Verger lab',
+              variant: GuruButtonVariant.subtle,
+              onPressed: () => context.push('/verger-lab'),
+            ),
+            const SizedBox(height: GuruSpacing.md),
+          ],
 
           // Sign Out Button
           GuruButton(

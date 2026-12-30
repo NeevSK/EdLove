@@ -12,7 +12,8 @@ Read before any phase. Mark an item resolved with its commit and evidence; never
 
 ## Unverified on a device (phase F resolves)
 
-- `VergerSense.kt`, `VergerModule.kt` never compiled (no Android SDK in the cloud session).
+- **Resolved 2026-11-22:** `VergerSense.kt`, `VergerModule.kt` compile (evidence below). Was: never
+  compiled (no Android SDK in the cloud session).
 - Battery temperature assumed in tenths of a degree (`BatterySignals.temperatureC`).
 - Reported total memory per phone size: only the A52's (7.3 GiB, 8 GB phone) is measured; the
   4, 6 and 12 GB figures in tests are typical values.
@@ -61,6 +62,14 @@ Read before any phase. Mark an item resolved with its commit and evidence; never
   and web suites never started, because `jsdom` was in no manifest. Now declared where it is used;
   cause and history in `docs/architecture/dependencies.md`, "Tests". A gate result from a machine
   with an old `node_modules` does not prove the lockfile: check on a clean install.
+- **Open, needs Naveen's machine:** a clean checkout cannot generate the Android project.
+  `apps/gurudevi-mobile/app.json` names the config plugins `withAndroidDebugTrustAnchors`,
+  `withProfileableBuild`, `withGradleWrapperVersion` and `withSubprojectsBuildConfig`, and the splash
+  image `assets/splash-poster-line-draw-transparent.png`; none is in git. `.gitignore`'s
+  `apps/**/*.js` hides the plugins, so they were never committed. Fix: `git add -f` them from the
+  machine that builds the app, and un-ignore `apps/gurudevi-mobile/plugins/`.
+- **Open:** Flutter is measured, not governed ([everywhere.md](../everywhere.md), "Flutter"). Not
+  proven on a phone: that the readings arrive, the thread names, the cost of measuring.
 
 ## Unexplained
 
