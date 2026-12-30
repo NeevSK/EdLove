@@ -298,6 +298,15 @@ vocabularies:
     - zmodel: GuardianAssessmentPermission.permission_key
 
 # Screen features (packages/*/src/constants/*Registry.ts) and the capabilities they call.
-# Empty today: no feature names a capability yet, so every feature shows as
-# FEATURE_NO_CAPABILITY until it is linked here.
-features: {}
+# A feature is linked only to the v1 capabilities its screens call today. A feature
+# left out shows as FEATURE_NO_CAPABILITY until its screens move onto the v1 API.
+features:
+  # /library overview (LibraryFloor) and its reader, video and collection screens
+  library/archive:
+    - library.resources.list
+    - library.resources.get
+    - library.resources.engage
+    - library.resources.bookmarked
+    - library.collections.list
+    - library.collections.get
+    - library.collections.fork
