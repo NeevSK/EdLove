@@ -159,6 +159,38 @@ The pieces already exist. A new kind of thing uses one of three doors and touche
 Agents and MCP servers are clients like the apps: they use the contract and nothing else. They need
 the HTTP and OpenAPI form of the contract (step 5 above), because today the wire is RPC-only.
 
+## Doors closed for good, and the first fixes (third pass, 30 Dec)
+
+**New side doors are refused by name.** `tooling/door-ledger.json` lists every file that still opens
+a side door, with how many times. The ratchet fails when a file not on the list opens one, or a
+listed file opens more. `ratchet --update` only lowers numbers and drops files that reach zero, so
+the list can only be grown by a hand edit a reviewer sees. At the start: 277 table reads in 49
+files, 16 database function calls in 9, 60 files on the Supabase client, 23 files calling the pre-v1
+API (nobody serves it), 36 using only its helpers or types, and 3 screens importing the v1 client.
+
+**Fixed:**
+- Web onboarding called the pre-v1 `onboarding.createInitialBond` and `completeOnboarding`, which no
+  server answers, so a new web account could not get its first bond. It now asks the surface
+  command `createInitialBond`, which calls v1 `identity.createInitialBond` (that also marks
+  onboarding done). A principal's first bond comes with their school; the form says so instead of
+  sending a capacity the API refuses.
+- Signed-in community circles read the pre-v1 `community.getGroups`; they now read v1
+  `community.groups.list`. The v1 list has no member count, so the count is null and the screens
+  leave it out rather than show 0.
+- Migration `20261230190000_catch_up_api_columns_and_school_events.sql` adds what the API reads and
+  the model declares but no migration made: `mood_logs.mood` and `community_groups.is_public` (both
+  already in the live database per the 14 Dec schema dump, so no-ops there) and `school_events`
+  (missing everywhere, so `ops.events.list` fails today). The API SQL check now finds 0 gaps.
+  The migration is written, not applied.
+
+**Still open, each needs a v1 capability before its screen can move:** staff presence and leave
+(MorningSituationalBrief), plan and notices (planBridge), kiosk and claim-a-spot, attendance,
+assignment submissions, Library contribute, curate and map, Thuthimal claims, community posts,
+comments and conversations, account security (credential list, unlink, password), the events
+stream. The phone's table reads sit in `packages/core` adapters (growth, guardian, profile, UI
+experience, school); v1 covers only parts of them. LibraryFloor and SettingsFloor import the v1
+client directly; the floor-port pull request rewrites both, so they move after it lands.
+
 ## How this was checked
 
 - `git diff --diff-filter=D 308aa4f35^ 308aa4f35` for the deletions, then the imports of each deleted file at the parent commit.

@@ -1,4 +1,4 @@
-import type { AccountDeletion } from '@repo/core/api/v1/contract';
+import type { AccountDeletion, InitialBondCapacity } from '@repo/core/api/v1/contract';
 import type { NotificationItem } from '../../app/(sanctuary)/notifications/notificationFeed';
 import type { CommunityAnnouncement } from '../../lib/community/announcements-contract';
 import type { CommunityGroupsResult } from '../../lib/community/groups';
@@ -8,8 +8,10 @@ import type {
   LibraryUse,
 } from '../../lib/library/contracts';
 
+/** The capacities a person can start in by themselves; others come from an institution. */
+export { INITIAL_BOND_CAPACITIES } from '@repo/core/api/v1/contract';
 /** Screens name the deletion request through the surface, never through the wire contract. */
-export type { AccountDeletion };
+export type { AccountDeletion, InitialBondCapacity };
 
 /** A query a screen can run, whatever answers it: local sample data on Explore, the v1 API on sanctuary. */
 export interface Source<T> {
@@ -32,6 +34,11 @@ export interface Sources {
 
 /** Every change a screen can ask for. Each surface supplies one implementation of this set. */
 export interface Commands {
+  /** The signed-in person's first bond; it also marks onboarding done. Rejects where there is no account. */
+  readonly createInitialBond: (input: {
+    readonly capacity: InitialBondCapacity;
+    readonly displayName: string;
+  }) => Promise<void>;
   readonly requestAccountDeletion: () => Promise<AccountDeletion>;
   readonly cancelAccountDeletion: () => Promise<AccountDeletion>;
   /** Copies a collection into the person's own; resolves with the copy's name. */
@@ -45,8 +52,7 @@ export interface Commands {
  * recovering an account and finishing an email link happen on sanctuary.
  */
 export type AccountHome =
-  | { readonly kind: 'here' }
-  | { readonly kind: 'elsewhere'; readonly origin: string };
+  { readonly kind: 'here' } | { readonly kind: 'elsewhere'; readonly origin: string };
 
 /**
  * The addresses of `spa/routes/_account` (sign-in, recovery, onboarding, email links). A surface

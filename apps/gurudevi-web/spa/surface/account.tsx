@@ -1,6 +1,8 @@
 import { assertSecureApiUrl } from '@repo/core/api/transportSecurity';
 import { createAuthenticatedV1Client } from '@repo/core/api/v1/client';
 import type { LibraryResourceSummary } from '@repo/core/api/v1/contract';
+import type { CommunityGroupsResult } from '@repo/core/types/communityView';
+import { ORPCError } from '@orpc/client';
 import type { AuthorizedEntryResult } from '@repo/core/web-authorized-entry';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
@@ -8,7 +10,6 @@ import { AuthProvider, useAuth } from '../../app/(sanctuary)/auth/AuthProvider';
 import { notificationFeed } from '../../app/(sanctuary)/notifications/notificationFeed';
 import { EXPLORE_COMMUNITY_GROUPS } from '../../app/(sanctuary)/community/exploreGroups';
 import { getExploreSampleAnnouncements } from '../../lib/community/announcements-contract';
-import { loadCommunityGroups } from '../../lib/community/groups';
 import type { LibraryResourceView } from '../../lib/library/contracts';
 import { resolveSanctuaryDevSession } from '../../lib/sanctuary/devSession';
 import { createBrowserSupabaseClient } from '../../lib/supabase/browser';
@@ -130,7 +131,7 @@ export const sources: Sources = {
     queryKey: ['account', 'community-groups'],
     queryFn: async () => {
       const token = await accessToken();
-      if (token) return loadCommunityGroups(token);
+      if (token) return communityGroupsFromV1();
       // A development preview has no account behind it, so it browses the sample circles.
       if (import.meta.env.DEV)
         return { kind: 'ready', groups: [...EXPLORE_COMMUNITY_GROUPS], hasMore: false };
@@ -160,6 +161,28 @@ export const sources: Sources = {
   }),
 };
 
+const COMMUNITY_GROUPS_PAGE = 30;
+
+/** The circles the person's bonds reach; one more than a page is asked for to know if there are more. */
+async function communityGroupsFromV1(): Promise<CommunityGroupsResult> {
+  try {
+    const { items } = await v1().community.groups.list({ limit: COMMUNITY_GROUPS_PAGE + 1 });
+    return {
+      kind: 'ready',
+      groups: items.slice(0, COMMUNITY_GROUPS_PAGE).map((group) => ({
+        id: group.id,
+        name: group.name,
+        description: group.description,
+        memberCount: null,
+      })),
+      hasMore: items.length > COMMUNITY_GROUPS_PAGE,
+    };
+  } catch (error) {
+    if (error instanceof ORPCError && error.code === 'FORBIDDEN') return { kind: 'denied' };
+    return { kind: 'unavailable' };
+  }
+}
+
 /** The wire's resource, cut to what the Library screens show; the screens never see the wire. */
 function libraryResourceView(resource: LibraryResourceSummary): LibraryResourceView {
   return {
@@ -174,6 +197,9 @@ function libraryResourceView(resource: LibraryResourceSummary): LibraryResourceV
 }
 
 export const commands: Commands = {
+  createInitialBond: async ({ capacity, displayName }) => {
+    await v1().identity.createInitialBond({ capacity, displayName });
+  },
   requestAccountDeletion: () => v1().identity.deletion.request(),
   cancelAccountDeletion: () => v1().identity.deletion.cancel(),
   forkLibraryCollection: async (id) => {

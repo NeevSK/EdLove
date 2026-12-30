@@ -721,7 +721,7 @@ function CommunityGroupCard({
         ) : null}
       </div>
       <footer className={styles.meta}>
-        <span>{group.memberCount} members</span>
+        {group.memberCount === null ? null : <span>{group.memberCount} members</span>}
       </footer>
     </article>
   );

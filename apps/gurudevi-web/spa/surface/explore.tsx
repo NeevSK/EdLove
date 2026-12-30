@@ -53,6 +53,7 @@ export const sources: Sources = {
 
 /** Explore has no account, so there is nothing to delete and nothing to record; no screen offers it here. */
 export const commands: Commands = {
+  createInitialBond: () => Promise.reject(new Error('Explore has no account.')),
   requestAccountDeletion: () => Promise.reject(new Error('Explore has no account.')),
   cancelAccountDeletion: () => Promise.reject(new Error('Explore has no account.')),
   forkLibraryCollection: () => Promise.reject(new Error('Explore has no Library API.')),

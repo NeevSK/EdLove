@@ -1,20 +1,16 @@
 import {
-  completeOnboarding,
-  createInitialBond,
-  createOnboardingCompletionKey,
-} from '@repo/core/api/onboardingClient';
-import {
   CANONICAL_CIVIC_ROLES,
   CANONICAL_NAME_PROMPTS,
   type CivicRoleId,
   extractCandidateName,
   extractFirstName,
 } from '@repo/core/types';
-import { Link } from '@tanstack/react-router';
+import { Link, useRouter } from '@tanstack/react-router';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { resolveCanonicalDeviceAccount } from '@/lib/sanctuary/canonicalDeviceAccount';
 import { maskEmail, saveDeviceAccount } from '@/lib/sanctuary/deviceAccountRegistry';
 import { resolveSurfaceUrl } from '@/lib/surface-urls';
+import { INITIAL_BOND_CAPACITIES, type InitialBondCapacity } from '../../../spa/surface/sources';
 import { browserAuthRuntime } from '../auth/browserAuth';
 import { PreferredNameEntry } from '../components/PreferredNameEntry';
 import { RoleCardGrid } from '../components/RoleCardGrid';
@@ -69,6 +65,11 @@ function unavailableMessage(status: number | null): string {
   return 'We could not establish your sanctuary right now. Nothing was completed; please retry.';
 }
 
+/** A capacity a person can start in by themselves; a principal's bond comes with their school. */
+function initialBondCapacity(capacity: string): InitialBondCapacity | null {
+  return INITIAL_BOND_CAPACITIES.find((item) => item === capacity) ?? null;
+}
+
 function errorStatus(error: unknown): number | null {
   if (typeof error !== 'object' || error === null) return null;
   const status = Reflect.get(error, 'status');
@@ -76,8 +77,8 @@ function errorStatus(error: unknown): number | null {
 }
 
 export function OnboardingForm() {
+  const { commands } = useRouter().options.context;
   const [step, setStep] = useState<JourneyStep>('name');
-  const [completionKey] = useState(createOnboardingCompletionKey);
   const [state, setState] = useState<FormState>('ready');
   const [message, setMessage] = useState('');
   const [displayName, setDisplayName] = useState('');
@@ -181,6 +182,13 @@ export function OnboardingForm() {
       return;
     }
 
+    const capacity = initialBondCapacity(selectedCapacity);
+    if (!capacity) {
+      setState('error');
+      setMessage(unavailableMessage(403));
+      return;
+    }
+
     setState('submitting');
     setMessage('');
     try {
@@ -188,15 +196,7 @@ export function OnboardingForm() {
         accessToken: identity.session.access_token,
         subject: identity.session.user.id,
       };
-      await createInitialBond(
-        {
-          orientation: selectedCapacity,
-          confirmCapacityChange: false,
-          context: { displayName: displayName.trim() },
-        },
-        expectedSession,
-      );
-      await completeOnboarding({ idempotencyKey: completionKey }, expectedSession);
+      await commands.createInitialBond({ capacity, displayName: displayName.trim() });
 
       // Save profile into device registry for seamless multi-account per device switching
       try {

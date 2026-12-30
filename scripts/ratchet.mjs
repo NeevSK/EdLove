@@ -15,6 +15,7 @@
 import { execFileSync, execSync } from 'node:child_process';
 import { RG_REFERENCE_ARGS } from '../tooling/reference-only.mjs';
 import { machineDefinitions } from './lib/machine-definitions.mjs';
+import { checkDoors, writeLedger } from './lib/door-ledger.mjs';
 import { APP_ENTRY_ROOTS, liveAppFiles } from './lib/reachability.mjs';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -24,6 +25,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const REPO_ROOT = resolve(__dirname, '..');
 const RATCHET_FILE = resolve(REPO_ROOT, 'tooling/ratchet.json');
+const DOOR_LEDGER_FILE = resolve(REPO_ROOT, 'tooling/door-ledger.json');
 
 // rg exits 1 for "no matches" and 2 for an error. An error must fail the gate: reading it as 0
 // once let every metric pass while a stray Windows `NUL` folder made rg fail (2026-11-08).
@@ -523,6 +525,28 @@ async function main() {
   }
 
   console.log('----------------------------------------------------------------------');
+
+  // The ledger: a door may close, never open, and only in a file it already names.
+  const doors = checkDoors(REPO_ROOT, DOOR_LEDGER_FILE);
+  if (doors.first) {
+    writeLedger(DOOR_LEDGER_FILE, {
+      why: 'Every file that still opens a side door, by name. A file not listed may open none; a listed file may not open more. See scripts/lib/door-ledger.mjs.',
+      doors: doors.measured,
+    });
+    console.log(`\nDoor ledger recorded in ${DOOR_LEDGER_FILE}.`);
+  } else {
+    console.log('\nDoor ledger (files named in tooling/door-ledger.json)');
+    for (const [door, total] of Object.entries(doors.totals)) console.log(`  ${door.padEnd(18)} ${total}`);
+    for (const line of doors.closed) console.log(`  ↓ closed  ${line}`);
+    for (const line of doors.opened) console.error(`  ✖ opened  ${line}`);
+    if (doors.opened.length > 0) {
+      console.error('\n[FAIL] A side door was opened. Go through the v1 API (screens: spa/surface Sources/Commands).');
+      console.error('Only a hand edit of tooling/door-ledger.json, seen in review, can allow one.');
+      process.exit(1);
+    }
+    if (isUpdate) writeLedger(DOOR_LEDGER_FILE, doors.lowered);
+    else if (doors.closed.length > 0) canRatchetDown = true;
+  }
 
   if (hasRegression && !isUpdate) {
     console.error('\n[FAIL] Architectural metrics regressed beyond the permitted ceiling!');

@@ -39,6 +39,8 @@ export const sources: Sources = {
 };
 
 export const commands: Commands = {
+  createInitialBond: (input) =>
+    isGuestShowroom() ? explore.commands.createInitialBond(input) : account.commands.createInitialBond(input),
   requestAccountDeletion: () =>
     isGuestShowroom()
       ? explore.commands.requestAccountDeletion()
