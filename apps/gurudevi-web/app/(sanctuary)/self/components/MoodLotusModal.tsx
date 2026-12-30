@@ -1,7 +1,8 @@
 import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AccountSafeTrySelfPracticeAdapter } from '../../../../lib/sanctuary/selfExplore';
 import { MOOD_CHOICES } from '../../../../lib/sanctuary/selfWellbeing';
-import { type MoodLog, type MoodValue } from '@repo/core/types/Wellbeing';
+import { type MoodEntry, type MoodValue } from '@repo/core/types/Wellbeing';
+import { useRouter } from '@tanstack/react-router';
 import styles from '../self-floor.module.css';
 import { ScrollArea } from '@repo/ui/components/web';
 import { BreathGuide } from './BreathGuide';
@@ -33,7 +34,8 @@ export function MoodLotusModal({
   useEffect(() => {
     setActiveTab(initialTab);
   }, [initialTab]);
-  const [history, setHistory] = useState<readonly MoodLog[]>([]);
+  const { sources, commands } = useRouter().options.context;
+  const [history, setHistory] = useState<readonly MoodEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [selectedMood, setSelectedMood] = useState<MoodValue | null>(null);
@@ -58,13 +60,13 @@ export function MoodLotusModal({
             ? practiceAdapter.loadMoodHistoryForDate(selectedDate)
             : practiceAdapter.loadMoodHistory();
         setHistory(Array.isArray(raw) ? raw : []);
-      } else throw new Error('Account mood history is not admitted by the current API foundation.');
+      } else setHistory(await sources.moodHistory().queryFn());
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'We could not load your mood history.');
     } finally {
       setLoading(false);
     }
-  }, [isPracticing, practiceAdapter, selectedDate, isReview]);
+  }, [isPracticing, practiceAdapter, selectedDate, isReview, sources]);
 
   useEffect(() => {
     let active = true;
@@ -109,10 +111,10 @@ export function MoodLotusModal({
     setSaving(true);
     setError(null);
     try {
-      let entry: MoodLog;
-      if (isPracticing && practiceAdapter) {
-        entry = practiceAdapter.logMood({ mood: selectedMood, note });
-      } else throw new Error('Account mood check-ins are not admitted by the current API foundation.');
+      const entry: MoodEntry =
+        isPracticing && practiceAdapter
+          ? practiceAdapter.logMood({ mood: selectedMood, note })
+          : await commands.logMood({ mood: selectedMood, note });
       setHistory((current) => [entry, ...(Array.isArray(current) ? current : [])].slice(0, 8));
       setNote('');
       setSelectedMood(null);

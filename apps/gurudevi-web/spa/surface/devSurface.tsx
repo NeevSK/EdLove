@@ -36,6 +36,7 @@ export const sources: Sources = {
     isGuestShowroom() ? explore.sources.libraryResource(id) : account.sources.libraryResource(id),
   libraryCollection: (id) =>
     isGuestShowroom() ? explore.sources.libraryCollection(id) : account.sources.libraryCollection(id),
+  moodHistory: () => (isGuestShowroom() ? explore.sources.moodHistory() : account.sources.moodHistory()),
 };
 
 export const commands: Commands = {
@@ -57,6 +58,8 @@ export const commands: Commands = {
     isGuestShowroom()
       ? explore.commands.recordLibraryUse(resourceId, use)
       : account.commands.recordLibraryUse(resourceId, use),
+  logMood: (input) =>
+    isGuestShowroom() ? explore.commands.logMood(input) : account.commands.logMood(input),
 };
 
 export const accountHome: AccountHome = {

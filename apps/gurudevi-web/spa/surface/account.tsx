@@ -1,6 +1,8 @@
 import { assertSecureApiUrl } from '@repo/core/api/transportSecurity';
 import { createAuthenticatedV1Client } from '@repo/core/api/v1/client';
-import type { LibraryResourceSummary } from '@repo/core/api/v1/contract';
+import type { LibraryResourceSummary, MoodLogItem } from '@repo/core/api/v1/contract';
+import type { MoodEntry } from '@repo/core/types/Wellbeing';
+import { MOOD_CHOICES } from '../../lib/sanctuary/selfWellbeing';
 import type { CommunityGroupsResult } from '@repo/core/types/communityView';
 import { ORPCError } from '@orpc/client';
 import type { AuthorizedEntryResult } from '@repo/core/web-authorized-entry';
@@ -159,7 +161,24 @@ export const sources: Sources = {
       };
     },
   }),
+  moodHistory: () => ({
+    queryKey: ['v1', 'wellbeing', 'mood'],
+    queryFn: async () => (await v1().wellbeing.mood.list({ limit: MOOD_HISTORY_LIMIT })).items.map(moodEntry),
+  }),
 };
+
+const MOOD_HISTORY_LIMIT = 30;
+
+/** The wire's check-in as the Mood Lotus shows it; a mood this app does not know shows as none. */
+function moodEntry(item: MoodLogItem): MoodEntry {
+  return {
+    id: item.id,
+    mood_score: item.moodScore,
+    mood: MOOD_CHOICES.find((choice) => choice.value === item.mood)?.value ?? null,
+    note: item.note,
+    created_at: item.createdAt,
+  };
+}
 
 const COMMUNITY_GROUPS_PAGE = 30;
 
@@ -208,6 +227,17 @@ export const commands: Commands = {
   },
   recordLibraryUse: async (resourceId, use) => {
     await v1().library.resources.engage({ resourceId, engagementType: use });
+  },
+  logMood: async ({ mood, note }) => {
+    const choice = MOOD_CHOICES.find((candidate) => candidate.value === mood);
+    if (!choice) throw new Error('Choose how you are feeling before saving this check-in.');
+    const saved = await v1().wellbeing.mood.log({
+      moodScore: choice.score,
+      mood: choice.value,
+      note: note?.trim() || undefined,
+      idempotencyKey: crypto.randomUUID(),
+    });
+    return moodEntry(saved);
   },
 };
 
