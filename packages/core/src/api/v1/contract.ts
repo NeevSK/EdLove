@@ -253,6 +253,186 @@ export const LibraryCollectionDetailSchema = LibraryCollectionSummarySchema.exte
 });
 export type LibraryCollectionDetail = z.infer<typeof LibraryCollectionDetailSchema>;
 
+export const LibraryBookmarkedListInput = z.strictObject({
+  limit: z.number().int().min(1).max(100).default(40),
+  offset: z.number().int().min(0).default(0),
+});
+export type LibraryBookmarkedListInput = z.infer<typeof LibraryBookmarkedListInput>;
+
+export const LibraryCountsResult = z.strictObject({
+  resources: z.number().int().nonnegative(),
+  collections: z.number().int().nonnegative(),
+});
+export type LibraryCountsResult = z.infer<typeof LibraryCountsResult>;
+
+export const LibraryCollectionForkInput = z.strictObject({
+  id: z.string().uuid(),
+  idempotencyKey: z.string().uuid().optional(),
+});
+export type LibraryCollectionForkInput = z.infer<typeof LibraryCollectionForkInput>;
+
+export const LibraryCollectionForkResult = LibraryCollectionSummarySchema;
+export type LibraryCollectionForkResult = z.infer<typeof LibraryCollectionForkResult>;
+
+// ─── Wellbeing · Mood ────────────────────────────────────────────────────────
+export const MoodLogItemSchema = z.strictObject({
+  id: z.string().uuid(),
+  moodScore: z.number().int(),
+  mood: z.string().nullable(),
+  note: z.string().nullable(),
+  createdAt: z.string(),
+});
+export type MoodLogItem = z.infer<typeof MoodLogItemSchema>;
+
+export const MoodListInput = z.strictObject({
+  limit: z.number().int().min(1).max(100).default(30),
+});
+export type MoodListInput = z.infer<typeof MoodListInput>;
+
+export const MoodListResult = z.strictObject({
+  items: z.array(MoodLogItemSchema),
+});
+export type MoodListResult = z.infer<typeof MoodListResult>;
+
+export const MoodLogInput = z.strictObject({
+  moodScore: z.number().int().min(1).max(10),
+  mood: z.string().trim().max(60).optional(),
+  note: z.string().trim().max(1000).optional(),
+  idempotencyKey: z.string().uuid().optional(),
+});
+export type MoodLogInput = z.infer<typeof MoodLogInput>;
+
+// ─── Learning · Classrooms ───────────────────────────────────────────────────
+export const ClassroomSummarySchema = z.strictObject({
+  id: z.string().uuid(),
+  schoolId: z.string().nullable(),
+  teacherId: z.string().nullable(),
+  name: z.string(),
+  handle: z.string().nullable(),
+  subject: z.string().nullable(),
+  description: z.string().nullable(),
+});
+export type ClassroomSummary = z.infer<typeof ClassroomSummarySchema>;
+
+export const ClassroomListInput = z.strictObject({
+  schoolId: z.string().uuid().optional(),
+  limit: z.number().int().min(1).max(100).default(40),
+});
+export type ClassroomListInput = z.infer<typeof ClassroomListInput>;
+
+export const ClassroomListResult = z.strictObject({
+  items: z.array(ClassroomSummarySchema),
+});
+export type ClassroomListResult = z.infer<typeof ClassroomListResult>;
+
+// ─── Ops · Events ────────────────────────────────────────────────────────────
+export const SchoolEventSummarySchema = z.strictObject({
+  id: z.string().uuid(),
+  schoolId: z.string().nullable(),
+  title: z.string(),
+  description: z.string().nullable(),
+  date: z.string(),
+  time: z.string().nullable(),
+  location: z.string().nullable(),
+  type: z.string(),
+  requiresRsvp: z.boolean(),
+});
+export type SchoolEventSummary = z.infer<typeof SchoolEventSummarySchema>;
+
+export const SchoolEventListInput = z.strictObject({
+  schoolId: z.string().uuid().optional(),
+  limit: z.number().int().min(1).max(100).default(30),
+});
+export type SchoolEventListInput = z.infer<typeof SchoolEventListInput>;
+
+export const SchoolEventListResult = z.strictObject({
+  items: z.array(SchoolEventSummarySchema),
+});
+export type SchoolEventListResult = z.infer<typeof SchoolEventListResult>;
+
+// ─── Family · Access ─────────────────────────────────────────────────────────
+export const FamilyLinkSummarySchema = z.strictObject({
+  id: z.string().uuid(),
+  studentId: z.string(),
+  guardianId: z.string(),
+  relationshipType: z.string(),
+  verificationStatus: z.string(),
+  createdAt: z.string(),
+});
+export type FamilyLinkSummary = z.infer<typeof FamilyLinkSummarySchema>;
+
+export const FamilyAccessListResult = z.strictObject({
+  items: z.array(FamilyLinkSummarySchema),
+});
+export type FamilyAccessListResult = z.infer<typeof FamilyAccessListResult>;
+
+// ─── Community · Groups ──────────────────────────────────────────────────────
+export const CommunityGroupSummarySchema = z.strictObject({
+  id: z.string().uuid(),
+  schoolId: z.string(),
+  name: z.string(),
+  description: z.string().nullable(),
+  groupType: z.string().nullable(),
+  joinPolicy: z.string().nullable(),
+  isPublic: z.boolean(),
+});
+export type CommunityGroupSummary = z.infer<typeof CommunityGroupSummarySchema>;
+
+export const CommunityGroupListInput = z.strictObject({
+  schoolId: z.string().uuid().optional(),
+  limit: z.number().int().min(1).max(100).default(30),
+});
+export type CommunityGroupListInput = z.infer<typeof CommunityGroupListInput>;
+
+export const CommunityGroupListResult = z.strictObject({
+  items: z.array(CommunityGroupSummarySchema),
+});
+export type CommunityGroupListResult = z.infer<typeof CommunityGroupListResult>;
+
+// ─── Journey · Record ────────────────────────────────────────────────────────
+export const JourneyGrowthStateSchema = z.strictObject({
+  bhumiStage: z.string(),
+  banyanStage: z.string().nullable(),
+  riverStage: z.string().nullable(),
+  crystalTier: z.string().nullable(),
+  presenceSignals: z.number().int().nonnegative(),
+  nourishingSignals: z.number().int().nonnegative(),
+  witnessingSignals: z.number().int().nonnegative(),
+  weavingSignals: z.number().int().nonnegative(),
+});
+export type JourneyGrowthState = z.infer<typeof JourneyGrowthStateSchema>;
+
+// ─── Rewards · Ledger ────────────────────────────────────────────────────────
+export const RewardsBalanceSchema = z.strictObject({
+  balance: z.number().int(),
+  totalEarned: z.number().int().nonnegative(),
+  totalSpent: z.number().int().nonnegative(),
+  dailyCount: z.number().int().nonnegative(),
+});
+export type RewardsBalance = z.infer<typeof RewardsBalanceSchema>;
+
+// ─── Agents · Memory ─────────────────────────────────────────────────────────
+export const AgentMessageSummarySchema = z.strictObject({
+  id: z.string().uuid(),
+  threadId: z.string(),
+  role: z.string(),
+  content: z.string(),
+  privacyMode: z.string(),
+  createdAt: z.string(),
+});
+export type AgentMessageSummary = z.infer<typeof AgentMessageSummarySchema>;
+
+export const AgentMemoryListInput = z.strictObject({
+  threadId: z.string().trim().max(120).optional(),
+  limit: z.number().int().min(1).max(100).default(40),
+});
+export type AgentMemoryListInput = z.infer<typeof AgentMemoryListInput>;
+
+export const AgentMemoryListResult = z.strictObject({
+  items: z.array(AgentMessageSummarySchema),
+});
+export type AgentMemoryListResult = z.infer<typeof AgentMemoryListResult>;
+
 export const appContract = {
   identity: {
     session: foundation.input(z.undefined()).output(
@@ -315,16 +495,62 @@ export const appContract = {
       listInviteCodes: foundation.input(ListInviteCodesInput).output(ListInviteCodesResult),
       revokeInviteCode: foundation.input(RevokeInviteCodeInput).output(RevokeInviteCodeResult),
     },
+    events: {
+      list: foundation.input(SchoolEventListInput).output(SchoolEventListResult),
+    },
+  },
+  wellbeing: {
+    mood: {
+      list: foundation.input(MoodListInput).output(MoodListResult),
+      log: foundation.input(MoodLogInput).output(MoodLogItemSchema),
+    },
+  },
+  learning: {
+    classrooms: {
+      list: foundation.input(ClassroomListInput).output(ClassroomListResult),
+    },
+  },
+  family: {
+    access: {
+      list: foundation.input(z.undefined()).output(FamilyAccessListResult),
+    },
+  },
+  community: {
+    groups: {
+      list: foundation.input(CommunityGroupListInput).output(CommunityGroupListResult),
+    },
+  },
+  journey: {
+    record: {
+      read: foundation.input(z.undefined()).output(JourneyGrowthStateSchema.nullable()),
+    },
+  },
+  rewards: {
+    ledger: {
+      balance: foundation.input(z.undefined()).output(RewardsBalanceSchema.nullable()),
+    },
+  },
+  agents: {
+    memory: {
+      list: foundation.input(AgentMemoryListInput).output(AgentMemoryListResult),
+    },
   },
   library: {
     resources: {
       list: libraryFoundation.input(LibraryResourcesListInput).output(LibraryResourcesListResult),
       get: libraryFoundation.input(LibraryResourceGetInput).output(LibraryResourceSummarySchema),
       engage: libraryFoundation.input(LibraryEngageInput).output(LibraryEngageResult),
+      bookmarked: libraryFoundation
+        .input(LibraryBookmarkedListInput)
+        .output(LibraryResourcesListResult),
+      counts: libraryFoundation.input(z.undefined()).output(LibraryCountsResult),
     },
     collections: {
       list: libraryFoundation.input(LibraryCollectionsListInput).output(LibraryCollectionsListResult),
       get: libraryFoundation.input(LibraryCollectionGetInput).output(LibraryCollectionDetailSchema),
+      fork: libraryFoundation
+        .input(LibraryCollectionForkInput)
+        .output(LibraryCollectionForkResult),
     },
   },
 } satisfies RouterContract;

@@ -29,11 +29,11 @@ namespace that isn't admitted, or if a domain lacks its Cedar namespace in
 
 | Domain | Namespace | Subdomain | Namespace | Status |
 | --- | --- | --- | --- | --- |
-| Wellbeing | `wellbeing` | Mood and energy | `wellbeing.mood` | skeleton |
+| Wellbeing | `wellbeing` | Mood and energy | `wellbeing.mood` | admitted ([card](wellbeing/mood.md)) |
 | | | Journals and thought records | `wellbeing.journal` | skeleton |
 | | | Reflection | `wellbeing.reflection` | skeleton |
 | | | Practice and goals | `wellbeing.practice` | skeleton |
-| Learning | `learning` | Classrooms | `learning.classrooms` | skeleton |
+| Learning | `learning` | Classrooms | `learning.classrooms` | admitted ([card](learning/classrooms.md)) |
 | | | Teaching relations | `learning.relations` | card ([draft](learning/relations.md)) |
 | | | Lessons and materials | `learning.lessons` | skeleton |
 | | | Assignments and submissions | `learning.assignments` | skeleton |
@@ -47,12 +47,12 @@ namespace that isn't admitted, or if a domain lacks its Cedar namespace in
 | | | Staff and workforce | `ops.staff` | skeleton |
 | | | Welfare | `ops.welfare` | skeleton |
 | | | Inventory | `ops.inventory` | skeleton |
-| | | Events and forms | `ops.events` | skeleton |
+| | | Events and forms | `ops.events` | admitted ([card](ops/events.md)) |
 | | | Fees and accounting | `ops.finance` | skeleton |
 | | | Tutoring institutes | `ops.tutoring` | skeleton |
 | Family and guardianship | `family` | Guardian verification | `family.verification` | skeleton |
-| | | Guardian access | `family.access` | skeleton |
-| Community and messaging | `community` | Groups | `community.groups` | skeleton |
+| | | Guardian access | `family.access` | admitted ([card](family/access.md)) |
+| Community and messaging | `community` | Groups | `community.groups` | admitted ([card](community/groups.md)) |
 | | | Posts and reactions | `community.posts` | skeleton |
 | | | Conversations | `community.conversations` | skeleton |
 | | | Notices | `community.notices` | skeleton |
@@ -63,22 +63,22 @@ namespace that isn't admitted, or if a domain lacks its Cedar namespace in
 | | | Media | `library.media` | skeleton |
 | | | Public commons | `library.commons` | skeleton |
 | Journey and profile | `journey` | Profile | `journey.profile` | skeleton |
-| | | Life record | `journey.record` | skeleton |
+| | | Life record | `journey.record` | admitted ([card](journey/record.md)) |
 | | | Achievements and milestones | `journey.achievements` | skeleton |
 | | | Careers and portfolio | `journey.portfolio` | skeleton |
 | | | Transitions | `journey.transitions` | skeleton |
-| Rewards | `rewards` | Ledger | `rewards.ledger` | skeleton (owner to confirm: own domain or part of Journey) |
+| Rewards | `rewards` | Ledger | `rewards.ledger` | admitted ([card](rewards/ledger.md)) |
 | AI and agents | `agents` | Assistance | `agents.assist` | skeleton |
 | | | Agent runs and proposals | `agents.runs` | skeleton |
 | | | Delegation grants | `agents.delegation` | skeleton |
-| | | Agent memory | `agents.memory` | skeleton |
+| | | Agent memory | `agents.memory` | admitted ([card](agents/memory.md)) |
 
 ## Platform modules
 
 | Module | Namespace | Status |
 | --- | --- | --- |
-| Identity and accounts | `identity` | admitted (`session`, `scopes`, `entry`, `createInitialBond`, `syncGrant`, `deletion.status`, `deletion.request`, `deletion.cancel`; [card](platform/identity.md), draft) |
-| Bonds and authority | `authority` | admitted (`refreshSnapshot`; boundary in `security.ts`; domain namespaces permit nothing yet; [card](platform/authority.md), draft) |
+| Identity and accounts | `identity` | admitted (`session`, `scopes`, `entry`, `createInitialBond`, `syncGrant`, `deletion.status`, `deletion.request`, `deletion.cancel`; [card](platform/identity.md)) |
+| Bonds and authority | `authority` | admitted (`refreshSnapshot`; boundary in `security.ts`; domain namespaces permit nothing yet; [card](platform/authority.md)) |
 | Durable operations | `operations` | skeleton (store and dispatcher implemented internally) |
 | Request budgets | `budgets` | skeleton |
 | Devices and trust | `devices` | skeleton |

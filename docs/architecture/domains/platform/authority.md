@@ -1,6 +1,6 @@
 ---
 title: "Platform · Bonds and authority"
-status: "draft"
+status: "admitted"
 owner: "Naveen"
 created: 2026-11-08
 updated: 2026-11-08

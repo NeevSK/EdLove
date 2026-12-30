@@ -1,5 +1,4 @@
 import { registerTokenResolver } from '@repo/core/api/clientRuntime';
-import { orpcClient } from '@repo/core/api/orpcClient';
 import { getWebV1Client } from '../../../lib/sanctuary/v1Client';
 import { getSandboxSamples } from '@repo/core/api/sandboxDataset';
 import {
@@ -384,11 +383,11 @@ export function LibraryFloor({
 
       if (cat === 'saved') {
         try {
-          const client = orpcClient.library as any;
-          if (typeof client.getBookmarkedResources === 'function' && !isGuestMode) {
-            const saved = await client.getBookmarkedResources({ query: {} });
+          if (!isGuestMode) {
+            const v1 = getWebV1Client();
+            const saved = await v1.library.resources.bookmarked({ limit: 40, offset: 0 });
             if (seq !== searchSeqRef.current) return;
-            setResources(parseBrowserLibraryResources(saved));
+            setResources(parseBrowserLibraryResources(saved.items));
             setStatus('ready');
             return;
           }

@@ -31,7 +31,7 @@ units, and O/L or A/L bundles without duplicating resource content.
 
 ## Commands
 
-- _(none admitted in v1 yet)_
+- `library.collections.fork`
 
 ## Queries
 

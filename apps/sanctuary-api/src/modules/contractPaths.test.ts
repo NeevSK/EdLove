@@ -14,7 +14,10 @@ const nested = {
 describe('contract paths', () => {
   it('flattens the v1 contract to dotted capability names', () => {
     expect(procedurePaths(appContract)).toEqual([
+      'agents.memory.list',
       'authority.refreshSnapshot',
+      'community.groups.list',
+      'family.access.list',
       'identity.createInitialBond',
       'identity.deletion.cancel',
       'identity.deletion.request',
@@ -23,17 +26,26 @@ describe('contract paths', () => {
       'identity.scopes',
       'identity.session',
       'identity.syncGrant',
+      'journey.record.read',
+      'learning.classrooms.list',
+      'library.collections.fork',
       'library.collections.get',
       'library.collections.list',
+      'library.resources.bookmarked',
+      'library.resources.counts',
       'library.resources.engage',
       'library.resources.get',
       'library.resources.list',
+      'ops.events.list',
       'ops.institutions.createInviteCode',
       'ops.institutions.handleAvailable',
       'ops.institutions.listInviteCodes',
       'ops.institutions.provision',
       'ops.institutions.revokeInviteCode',
       'ops.institutions.update',
+      'rewards.ledger.balance',
+      'wellbeing.mood.list',
+      'wellbeing.mood.log',
     ]);
   });
 

@@ -95,8 +95,15 @@ export const domainModules: readonly DomainManifest[] = (
     name: `${domain}.${subdomain}` as DomainModule,
     domain,
     status:
-      (domain === 'ops' && subdomain === 'institutions') ||
-      (domain === 'library' && (subdomain === 'resources' || subdomain === 'collections'))
+      (domain === 'ops' && (subdomain === 'institutions' || subdomain === 'events')) ||
+      (domain === 'library' && (subdomain === 'resources' || subdomain === 'collections')) ||
+      (domain === 'wellbeing' && subdomain === 'mood') ||
+      (domain === 'learning' && subdomain === 'classrooms') ||
+      (domain === 'family' && subdomain === 'access') ||
+      (domain === 'community' && subdomain === 'groups') ||
+      (domain === 'journey' && subdomain === 'record') ||
+      (domain === 'rewards' && subdomain === 'ledger') ||
+      (domain === 'agents' && subdomain === 'memory')
         ? ('admitted' as const)
         : ('skeleton' as const),
     needs: base,
@@ -308,6 +315,24 @@ export const capabilities: readonly CapabilityManifest[] = [
     requiredEvidence: 'G2',
   },
   {
+    name: 'library.resources.bookmarked',
+    module: 'library.resources',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'library.resources.counts',
+    module: 'library.resources',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
     name: 'library.collections.list',
     module: 'library.collections',
     kind: 'query',
@@ -319,6 +344,96 @@ export const capabilities: readonly CapabilityManifest[] = [
   {
     name: 'library.collections.get',
     module: 'library.collections',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'library.collections.fork',
+    module: 'library.collections',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'ops.events.list',
+    module: 'ops.events',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'wellbeing.mood.list',
+    module: 'wellbeing.mood',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'wellbeing.mood.log',
+    module: 'wellbeing.mood',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'learning.classrooms.list',
+    module: 'learning.classrooms',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'family.access.list',
+    module: 'family.access',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.groups.list',
+    module: 'community.groups',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'journey.record.read',
+    module: 'journey.record',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'rewards.ledger.balance',
+    module: 'rewards.ledger',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'agents.memory.list',
+    module: 'agents.memory',
     kind: 'query',
     channels: ['app'],
     assurance: 'session',

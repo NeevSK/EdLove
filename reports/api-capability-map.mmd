@@ -1,8 +1,8 @@
 flowchart LR
   subgraph V1["CANONICAL v1 (/api/v1)"]
-    C1["Clients (4/20 called)"] --> K1["v1/contract.ts (20 YES)"]
-    K1 --> R1["core/router.ts (20 WIRED)"]
-    R1 --> M1["Admitted Modules (2/15 platform · 3/43 domain)"]
+    C1["Clients (4/32 called)"] --> K1["v1/contract.ts (32 YES)"]
+    K1 --> R1["core/router.ts (32 WIRED)"]
+    R1 --> M1["Admitted Modules (2/15 platform · 11/43 domain)"]
     M1 --> D1["core/dbPort.ts (0 G2 evidence)"]
   end
 

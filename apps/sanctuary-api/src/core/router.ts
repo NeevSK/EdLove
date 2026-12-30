@@ -9,13 +9,24 @@ import {
   revokeInviteCode,
   updateInstitution,
 } from '../institutions/institutions';
+import { listAgentMemory } from '../agents/agents';
+import { listCommunityGroups } from '../community/community';
+import { listSchoolEvents } from '../events/events';
+import { listFamilyLinks } from '../family/family';
+import { readJourneyRecord } from '../journey/journey';
+import { listClassrooms } from '../learning/learning';
 import {
   engageLibraryResource,
+  forkLibraryCollection,
   getLibraryCollection,
+  getLibraryCounts,
   getLibraryResource,
+  listBookmarkedResources,
   listLibraryCollections,
   listLibraryResources,
 } from '../library/library';
+import { readRewardsBalance } from '../rewards/rewards';
+import { listMoodLogs, logMood } from '../wellbeing/wellbeing';
 import type { Platform } from '../platform';
 import {
   cancelAccountDeletion,
@@ -133,6 +144,71 @@ export const router = api.router({
         ),
       ),
     },
+    events: {
+      list: api.ops.events.list.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) =>
+          listSchoolEvents(db, context.identity.accountId, input),
+        ),
+      ),
+    },
+  },
+  wellbeing: {
+    mood: {
+      list: api.wellbeing.mood.list.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => listMoodLogs(db, context.identity.accountId, input)),
+      ),
+      log: api.wellbeing.mood.log.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => logMood(db, context.identity.accountId, input)),
+      ),
+    },
+  },
+  learning: {
+    classrooms: {
+      list: api.learning.classrooms.list.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) =>
+          listClassrooms(db, context.identity.accountId, input),
+        ),
+      ),
+    },
+  },
+  family: {
+    access: {
+      list: api.family.access.list.handler(({ context, signal }) =>
+        asAccount(context, signal, (db) => listFamilyLinks(db, context.identity.accountId)),
+      ),
+    },
+  },
+  community: {
+    groups: {
+      list: api.community.groups.list.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) =>
+          listCommunityGroups(db, context.identity.accountId, input),
+        ),
+      ),
+    },
+  },
+  journey: {
+    record: {
+      read: api.journey.record.read.handler(({ context, signal }) =>
+        asAccount(context, signal, (db) => readJourneyRecord(db, context.identity.accountId)),
+      ),
+    },
+  },
+  rewards: {
+    ledger: {
+      balance: api.rewards.ledger.balance.handler(({ context, signal }) =>
+        asAccount(context, signal, (db) => readRewardsBalance(db, context.identity.accountId)),
+      ),
+    },
+  },
+  agents: {
+    memory: {
+      list: api.agents.memory.list.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) =>
+          listAgentMemory(db, context.identity.accountId, input),
+        ),
+      ),
+    },
   },
   library: {
     resources: {
@@ -151,6 +227,14 @@ export const router = api.router({
           engageLibraryResource(db, context.identity.accountId, input),
         ),
       ),
+      bookmarked: api.library.resources.bookmarked.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) =>
+          listBookmarkedResources(db, context.identity.accountId, input),
+        ),
+      ),
+      counts: api.library.resources.counts.handler(({ context, signal }) =>
+        asAccount(context, signal, (db) => getLibraryCounts(db, context.identity.accountId)),
+      ),
     },
     collections: {
       list: api.library.collections.list.handler(({ input, context, signal }) =>
@@ -161,6 +245,11 @@ export const router = api.router({
       get: api.library.collections.get.handler(({ input, context, signal }) =>
         asAccount(context, signal, (db) =>
           getLibraryCollection(db, context.identity.accountId, input),
+        ),
+      ),
+      fork: api.library.collections.fork.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) =>
+          forkLibraryCollection(db, context.identity.accountId, input),
         ),
       ),
     },

@@ -1,7 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import React, { useEffect, useState } from 'react';
 import { getSandboxSamples } from '@repo/core/api/sandboxDataset';
-import { orpcClient } from '@repo/core/api/orpcClient';
 import { getWebV1Client } from '../../../../../lib/sanctuary/v1Client';
 import styles from './collection.module.css';
 
@@ -36,13 +35,9 @@ export function CollectionShelfDesk({ id, displayName }: Readonly<CollectionShel
     setForking(true);
     setForkNotice(null);
     try {
-      const client = orpcClient.library as any;
-      if (typeof client.forkCollection === 'function') {
-        const res = await client.forkCollection({ params: { id } });
-        setForkNotice(`Collection successfully forked as "${res?.name ?? `${title} (Fork)`}"! Available in your curated workbench.`);
-      } else {
-        setForkNotice(`Collection copied to your personal study workbench.`);
-      }
+      const v1 = getWebV1Client();
+      const res = await v1.library.collections.fork({ id });
+      setForkNotice(`Collection successfully forked as "${res.name}"! Available in your curated workbench.`);
     } catch {
       setForkNotice(`Collection copied to your local session workspace.`);
     } finally {

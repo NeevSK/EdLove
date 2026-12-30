@@ -117,3 +117,5 @@ A pack is the files of one version, with a manifest (`gurudevi-pack.json`) listi
 
 - `library.resources.list`
 - `library.resources.get`
+- `library.resources.bookmarked`
+- `library.resources.counts`

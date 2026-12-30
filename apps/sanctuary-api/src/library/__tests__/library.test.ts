@@ -4,8 +4,11 @@ import { capabilityTag } from '../../conformance/evidence';
 import type { DbClient } from '../../core/dbPort';
 import {
   engageLibraryResource,
+  forkLibraryCollection,
   getLibraryCollection,
+  getLibraryCounts,
   getLibraryResource,
+  listBookmarkedResources,
   listLibraryCollections,
   listLibraryResources,
 } from '../library';
@@ -157,5 +160,53 @@ describe('library v1 handlers', () => {
     expect(detail.resources).toHaveLength(1);
     expect(detail.resources[0]?.id).toBe(RESOURCE_ID);
     expect(String(getQuery.mock.calls[1]?.[0])).toContain('ORDER BY cn.position ASC');
+  });
+
+  it(`lists bookmarked resources ordered by latest bookmark ${capabilityTag('library.resources.bookmarked')}`, async () => {
+    const query = vi
+      .fn()
+      .mockResolvedValueOnce({ rows: [{ count: '1' }] })
+      .mockResolvedValueOnce({ rows: [mockResourceRow()] });
+    const result = await listBookmarkedResources({ query } as unknown as DbClient, ACCOUNT_ID, {
+      limit: 20,
+      offset: 0,
+    });
+    expect(result.total).toBe(1);
+    expect(result.items[0]?.id).toBe(RESOURCE_ID);
+    expect(String(query.mock.calls[0]?.[0])).toContain("engagement_type = 'bookmark'");
+  });
+
+  it(`returns visible library resource and collection counts ${capabilityTag('library.resources.counts')}`, async () => {
+    const query = vi
+      .fn()
+      .mockResolvedValueOnce({ rows: [{ count: '12' }] })
+      .mockResolvedValueOnce({ rows: [{ count: '4' }] });
+    const result = await getLibraryCounts({ query } as unknown as DbClient, ACCOUNT_ID);
+    expect(result).toEqual({ resources: 12, collections: 4 });
+  });
+
+  it(`forks a visible collection into the caller library ${capabilityTag('library.collections.fork')}`, async () => {
+    const src = mockCollectionRow();
+    const forked = mockCollectionRow({
+      id: '00000000-0000-4000-8000-000000000098',
+      name: 'O/L Science Pack (Fork)',
+      visibility: 'private',
+      is_official: false,
+      forks: 0,
+    });
+    const query = vi
+      .fn()
+      .mockResolvedValueOnce({ rows: [src] })
+      .mockResolvedValueOnce({ rows: [forked] })
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [] });
+    const result = await forkLibraryCollection({ query } as unknown as DbClient, ACCOUNT_ID, {
+      id: COLLECTION_ID,
+    });
+    expect(result.name).toBe('O/L Science Pack (Fork)');
+    expect(result.visibility).toBe('private');
+    expect(result.isOfficial).toBe(false);
+    expect(String(query.mock.calls[2]?.[0])).toContain('INSERT INTO public.collection_nodes');
+    expect(String(query.mock.calls[3]?.[0])).toContain('forks = COALESCE(forks, 0) + 1');
   });
 });

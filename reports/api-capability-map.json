@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-30T17:00:10.431Z",
+  "generatedAt": "2026-12-30T17:10:12.614Z",
   "summary": {
     "platformTotal": 15,
     "platformAdmitted": 2,
     "domainTotal": 43,
-    "domainAdmitted": 3,
+    "domainAdmitted": 11,
     "channelsTotal": 6,
     "channelsAdmitted": 1,
-    "v1Capabilities": 20,
+    "v1Capabilities": 32,
     "conformanceGaps": [
       {
         "code": "INTENT_NO_CARD",
@@ -19,7 +19,7 @@
       },
       {
         "code": "INTENT_UNCONFIRMED",
-        "count": 9
+        "count": 0
       },
       {
         "code": "INTENT_ONLY",
@@ -51,7 +51,7 @@
       },
       {
         "code": "PRACTICE_BELOW_BAR",
-        "count": 7
+        "count": 19
       },
       {
         "code": "PRACTICE_STALE",
@@ -59,11 +59,11 @@
       },
       {
         "code": "PRACTICE_NO_CONSUMER",
-        "count": 11
+        "count": 21
       },
       {
         "code": "CHANNEL_UNPROVEN",
-        "count": 20
+        "count": 32
       }
     ],
     "legacyCoreApiFiles": 172,
@@ -159,7 +159,7 @@
         "name": "wellbeing.mood",
         "domain": "wellbeing",
         "subdomain": "mood",
-        "status": "skeleton"
+        "status": "admitted"
       },
       {
         "name": "wellbeing.journal",
@@ -183,7 +183,7 @@
         "name": "learning.classrooms",
         "domain": "learning",
         "subdomain": "classrooms",
-        "status": "skeleton"
+        "status": "admitted"
       },
       {
         "name": "learning.relations",
@@ -267,7 +267,7 @@
         "name": "ops.events",
         "domain": "ops",
         "subdomain": "events",
-        "status": "skeleton"
+        "status": "admitted"
       },
       {
         "name": "ops.finance",
@@ -291,13 +291,13 @@
         "name": "family.access",
         "domain": "family",
         "subdomain": "access",
-        "status": "skeleton"
+        "status": "admitted"
       },
       {
         "name": "community.groups",
         "domain": "community",
         "subdomain": "groups",
-        "status": "skeleton"
+        "status": "admitted"
       },
       {
         "name": "community.posts",
@@ -363,7 +363,7 @@
         "name": "journey.record",
         "domain": "journey",
         "subdomain": "record",
-        "status": "skeleton"
+        "status": "admitted"
       },
       {
         "name": "journey.achievements",
@@ -387,7 +387,7 @@
         "name": "rewards.ledger",
         "domain": "rewards",
         "subdomain": "ledger",
-        "status": "skeleton"
+        "status": "admitted"
       },
       {
         "name": "agents.assist",
@@ -411,7 +411,7 @@
         "name": "agents.memory",
         "domain": "agents",
         "subdomain": "memory",
-        "status": "skeleton"
+        "status": "admitted"
       }
     ],
     "channels": [
@@ -443,13 +443,56 @@
   },
   "capabilities": [
     {
+      "capability": "agents.memory.list",
+      "module": "agents.memory",
+      "kind": "query",
+      "status": "admitted",
+      "intent": {
+        "card": "docs/architecture/domains/agents/memory.md",
+        "cardStatus": "admitted",
+        "listed": true
+      },
+      "symbol": {
+        "declared": true,
+        "contract": true,
+        "docDrift": []
+      },
+      "code": {
+        "handler": true,
+        "policy": "unmeasured"
+      },
+      "practice": {
+        "required": "G2",
+        "best": {
+          "capability": "agents.memory.list",
+          "level": "G1",
+          "passed": true,
+          "test": "admitted v1 domain slices > lists caller AI memory messages [cap:agents.memory.list]",
+          "run": "sanctuary-api-foundation",
+          "at": "2026-12-30T17:09:50.929Z"
+        },
+        "consumers": [],
+        "channels": [
+          {
+            "channel": "app",
+            "proven": false
+          }
+        ]
+      },
+      "gaps": [
+        "PRACTICE_BELOW_BAR",
+        "PRACTICE_NO_CONSUMER",
+        "CHANNEL_UNPROVEN"
+      ]
+    },
+    {
       "capability": "authority.refreshSnapshot",
       "module": "authority",
       "kind": "command",
       "status": "admitted",
       "intent": {
         "card": "docs/architecture/domains/platform/authority.md",
-        "cardStatus": "draft",
+        "cardStatus": "admitted",
         "listed": true
       },
       "symbol": {
@@ -469,7 +512,7 @@
           "passed": true,
           "test": "offline permission snapshot issuance [cap:authority.refreshSnapshot] > stores one signed snapshot per account and bond that the client verifier accepts",
           "run": "sanctuary-api-foundation",
-          "at": "2026-12-30T16:59:53.616Z"
+          "at": "2026-12-30T17:09:50.929Z"
         },
         "consumers": [
           {
@@ -488,8 +531,93 @@
         ]
       },
       "gaps": [
-        "INTENT_UNCONFIRMED",
         "PRACTICE_BELOW_BAR",
+        "CHANNEL_UNPROVEN"
+      ]
+    },
+    {
+      "capability": "community.groups.list",
+      "module": "community.groups",
+      "kind": "query",
+      "status": "admitted",
+      "intent": {
+        "card": "docs/architecture/domains/community/groups.md",
+        "cardStatus": "admitted",
+        "listed": true
+      },
+      "symbol": {
+        "declared": true,
+        "contract": true,
+        "docDrift": []
+      },
+      "code": {
+        "handler": true,
+        "policy": "unmeasured"
+      },
+      "practice": {
+        "required": "G2",
+        "best": {
+          "capability": "community.groups.list",
+          "level": "G1",
+          "passed": true,
+          "test": "admitted v1 domain slices > lists public or owned community groups [cap:community.groups.list]",
+          "run": "sanctuary-api-foundation",
+          "at": "2026-12-30T17:09:50.929Z"
+        },
+        "consumers": [],
+        "channels": [
+          {
+            "channel": "app",
+            "proven": false
+          }
+        ]
+      },
+      "gaps": [
+        "PRACTICE_BELOW_BAR",
+        "PRACTICE_NO_CONSUMER",
+        "CHANNEL_UNPROVEN"
+      ]
+    },
+    {
+      "capability": "family.access.list",
+      "module": "family.access",
+      "kind": "query",
+      "status": "admitted",
+      "intent": {
+        "card": "docs/architecture/domains/family/access.md",
+        "cardStatus": "admitted",
+        "listed": true
+      },
+      "symbol": {
+        "declared": true,
+        "contract": true,
+        "docDrift": []
+      },
+      "code": {
+        "handler": true,
+        "policy": "unmeasured"
+      },
+      "practice": {
+        "required": "G2",
+        "best": {
+          "capability": "family.access.list",
+          "level": "G1",
+          "passed": true,
+          "test": "admitted v1 domain slices > lists family guardian relationships for caller [cap:family.access.list]",
+          "run": "sanctuary-api-foundation",
+          "at": "2026-12-30T17:09:50.929Z"
+        },
+        "consumers": [],
+        "channels": [
+          {
+            "channel": "app",
+            "proven": false
+          }
+        ]
+      },
+      "gaps": [
+        "PRACTICE_BELOW_BAR",
+        "PRACTICE_NO_CONSUMER",
         "CHANNEL_UNPROVEN"
       ]
     },
@@ -500,7 +628,7 @@
       "status": "admitted",
       "intent": {
         "card": "docs/architecture/domains/platform/identity.md",
-        "cardStatus": "draft",
+        "cardStatus": "admitted",
         "listed": true
       },
       "symbol": {
@@ -520,7 +648,7 @@
           "passed": true,
           "test": "identity.createInitialBond [cap:identity.createInitialBond] > creates one second-class personal bond on the account, with its evidence",
           "run": "sanctuary-api-foundation",
-          "at": "2026-12-30T16:59:53.616Z"
+          "at": "2026-12-30T17:09:50.929Z"
         },
         "consumers": [
           {
@@ -539,7 +667,6 @@
         ]
       },
       "gaps": [
-        "INTENT_UNCONFIRMED",
         "PRACTICE_BELOW_BAR",
         "CHANNEL_UNPROVEN"
       ]
@@ -551,7 +678,7 @@
       "status": "admitted",
       "intent": {
         "card": "docs/architecture/domains/platform/identity.md",
-        "cardStatus": "draft",
+        "cardStatus": "admitted",
         "listed": true
       },
       "symbol": {
@@ -574,7 +701,6 @@
         ]
       },
       "gaps": [
-        "INTENT_UNCONFIRMED",
         "PRACTICE_NO_EVIDENCE",
         "PRACTICE_NO_CONSUMER",
         "CHANNEL_UNPROVEN"
@@ -587,7 +713,7 @@
       "status": "admitted",
       "intent": {
         "card": "docs/architecture/domains/platform/identity.md",
-        "cardStatus": "draft",
+        "cardStatus": "admitted",
         "listed": true
       },
       "symbol": {
@@ -610,7 +736,6 @@
         ]
       },
       "gaps": [
-        "INTENT_UNCONFIRMED",
         "PRACTICE_NO_EVIDENCE",
         "PRACTICE_NO_CONSUMER",
         "CHANNEL_UNPROVEN"
@@ -623,7 +748,7 @@
       "status": "admitted",
       "intent": {
         "card": "docs/architecture/domains/platform/identity.md",
-        "cardStatus": "draft",
+        "cardStatus": "admitted",
         "listed": true
       },
       "symbol": {
@@ -646,7 +771,6 @@
         ]
       },
       "gaps": [
-        "INTENT_UNCONFIRMED",
         "PRACTICE_NO_EVIDENCE",
         "PRACTICE_NO_CONSUMER",
         "CHANNEL_UNPROVEN"
@@ -659,7 +783,7 @@
       "status": "admitted",
       "intent": {
         "card": "docs/architecture/domains/platform/identity.md",
-        "cardStatus": "draft",
+        "cardStatus": "admitted",
         "listed": true
       },
       "symbol": {
@@ -690,7 +814,6 @@
         ]
       },
       "gaps": [
-        "INTENT_UNCONFIRMED",
         "PRACTICE_NO_EVIDENCE",
         "CHANNEL_UNPROVEN"
       ]
@@ -702,7 +825,7 @@
       "status": "admitted",
       "intent": {
         "card": "docs/architecture/domains/platform/identity.md",
-        "cardStatus": "draft",
+        "cardStatus": "admitted",
         "listed": true
       },
       "symbol": {
@@ -725,7 +848,6 @@
         ]
       },
       "gaps": [
-        "INTENT_UNCONFIRMED",
         "PRACTICE_NO_EVIDENCE",
         "PRACTICE_NO_CONSUMER",
         "CHANNEL_UNPROVEN"
@@ -738,7 +860,7 @@
       "status": "admitted",
       "intent": {
         "card": "docs/architecture/domains/platform/identity.md",
-        "cardStatus": "draft",
+        "cardStatus": "admitted",
         "listed": true
       },
       "symbol": {
@@ -761,7 +883,6 @@
         ]
       },
       "gaps": [
-        "INTENT_UNCONFIRMED",
         "PRACTICE_NO_EVIDENCE",
         "PRACTICE_NO_CONSUMER",
         "CHANNEL_UNPROVEN"
@@ -774,7 +895,7 @@
       "status": "admitted",
       "intent": {
         "card": "docs/architecture/domains/platform/identity.md",
-        "cardStatus": "draft",
+        "cardStatus": "admitted",
         "listed": true
       },
       "symbol": {
@@ -812,8 +933,143 @@
         ]
       },
       "gaps": [
-        "INTENT_UNCONFIRMED",
         "PRACTICE_NO_EVIDENCE",
+        "CHANNEL_UNPROVEN"
+      ]
+    },
+    {
+      "capability": "journey.record.read",
+      "module": "journey.record",
+      "kind": "query",
+      "status": "admitted",
+      "intent": {
+        "card": "docs/architecture/domains/journey/record.md",
+        "cardStatus": "admitted",
+        "listed": true
+      },
+      "symbol": {
+        "declared": true,
+        "contract": true,
+        "docDrift": []
+      },
+      "code": {
+        "handler": true,
+        "policy": "unmeasured"
+      },
+      "practice": {
+        "required": "G2",
+        "best": {
+          "capability": "journey.record.read",
+          "level": "G1",
+          "passed": true,
+          "test": "admitted v1 domain slices > reads caller journey growth state [cap:journey.record.read]",
+          "run": "sanctuary-api-foundation",
+          "at": "2026-12-30T17:09:50.929Z"
+        },
+        "consumers": [],
+        "channels": [
+          {
+            "channel": "app",
+            "proven": false
+          }
+        ]
+      },
+      "gaps": [
+        "PRACTICE_BELOW_BAR",
+        "PRACTICE_NO_CONSUMER",
+        "CHANNEL_UNPROVEN"
+      ]
+    },
+    {
+      "capability": "learning.classrooms.list",
+      "module": "learning.classrooms",
+      "kind": "query",
+      "status": "admitted",
+      "intent": {
+        "card": "docs/architecture/domains/learning/classrooms.md",
+        "cardStatus": "admitted",
+        "listed": true
+      },
+      "symbol": {
+        "declared": true,
+        "contract": true,
+        "docDrift": []
+      },
+      "code": {
+        "handler": true,
+        "policy": "unmeasured"
+      },
+      "practice": {
+        "required": "G2",
+        "best": {
+          "capability": "learning.classrooms.list",
+          "level": "G1",
+          "passed": true,
+          "test": "admitted v1 domain slices > lists teacher classrooms scoped by account and optional school [cap:learning.classrooms.list]",
+          "run": "sanctuary-api-foundation",
+          "at": "2026-12-30T17:09:50.929Z"
+        },
+        "consumers": [],
+        "channels": [
+          {
+            "channel": "app",
+            "proven": false
+          }
+        ]
+      },
+      "gaps": [
+        "PRACTICE_BELOW_BAR",
+        "PRACTICE_NO_CONSUMER",
+        "CHANNEL_UNPROVEN"
+      ]
+    },
+    {
+      "capability": "library.collections.fork",
+      "module": "library.collections",
+      "kind": "command",
+      "status": "admitted",
+      "intent": {
+        "card": "docs/architecture/domains/library/collections.md",
+        "cardStatus": "admitted",
+        "listed": true
+      },
+      "symbol": {
+        "declared": true,
+        "contract": true,
+        "docDrift": []
+      },
+      "code": {
+        "handler": true,
+        "policy": "unmeasured"
+      },
+      "practice": {
+        "required": "G2",
+        "best": {
+          "capability": "library.collections.fork",
+          "level": "G1",
+          "passed": true,
+          "test": "library v1 handlers > forks a visible collection into the caller library [cap:library.collections.fork]",
+          "run": "sanctuary-api-foundation",
+          "at": "2026-12-30T17:09:50.929Z"
+        },
+        "consumers": [
+          {
+            "capability": "library.collections.fork",
+            "client": "web",
+            "channel": "app",
+            "file": "apps/gurudevi-web/app/(sanctuary)/library/collections/[id]/CollectionShelfDesk.tsx",
+            "line": 39
+          }
+        ],
+        "channels": [
+          {
+            "channel": "app",
+            "proven": false
+          }
+        ]
+      },
+      "gaps": [
+        "PRACTICE_BELOW_BAR",
         "CHANNEL_UNPROVEN"
       ]
     },
@@ -844,7 +1100,7 @@
           "passed": true,
           "test": "library v1 handlers > lists collections and returns ordered collection detail resources [cap:library.collections.list,library.collections.get]",
           "run": "sanctuary-api-foundation",
-          "at": "2026-12-30T16:59:53.616Z"
+          "at": "2026-12-30T17:09:50.929Z"
         },
         "consumers": [
           {
@@ -852,7 +1108,7 @@
             "client": "web",
             "channel": "app",
             "file": "apps/gurudevi-web/app/(sanctuary)/library/collections/[id]/CollectionShelfDesk.tsx",
-            "line": 66
+            "line": 61
           }
         ],
         "channels": [
@@ -894,7 +1150,7 @@
           "passed": true,
           "test": "library v1 handlers > lists collections and returns ordered collection detail resources [cap:library.collections.list,library.collections.get]",
           "run": "sanctuary-api-foundation",
-          "at": "2026-12-30T16:59:53.616Z"
+          "at": "2026-12-30T17:09:50.929Z"
         },
         "consumers": [
           {
@@ -902,7 +1158,7 @@
             "client": "web",
             "channel": "app",
             "file": "apps/gurudevi-web/app/(sanctuary)/library/LibraryFloor.tsx",
-            "line": 507
+            "line": 506
           }
         ],
         "channels": [
@@ -914,6 +1170,99 @@
       },
       "gaps": [
         "PRACTICE_BELOW_BAR",
+        "CHANNEL_UNPROVEN"
+      ]
+    },
+    {
+      "capability": "library.resources.bookmarked",
+      "module": "library.resources",
+      "kind": "query",
+      "status": "admitted",
+      "intent": {
+        "card": "docs/architecture/domains/library/resources.md",
+        "cardStatus": "admitted",
+        "listed": true
+      },
+      "symbol": {
+        "declared": true,
+        "contract": true,
+        "docDrift": []
+      },
+      "code": {
+        "handler": true,
+        "policy": "unmeasured"
+      },
+      "practice": {
+        "required": "G2",
+        "best": {
+          "capability": "library.resources.bookmarked",
+          "level": "G1",
+          "passed": true,
+          "test": "library v1 handlers > lists bookmarked resources ordered by latest bookmark [cap:library.resources.bookmarked]",
+          "run": "sanctuary-api-foundation",
+          "at": "2026-12-30T17:09:50.929Z"
+        },
+        "consumers": [
+          {
+            "capability": "library.resources.bookmarked",
+            "client": "web",
+            "channel": "app",
+            "file": "apps/gurudevi-web/app/(sanctuary)/library/LibraryFloor.tsx",
+            "line": 388
+          }
+        ],
+        "channels": [
+          {
+            "channel": "app",
+            "proven": false
+          }
+        ]
+      },
+      "gaps": [
+        "PRACTICE_BELOW_BAR",
+        "CHANNEL_UNPROVEN"
+      ]
+    },
+    {
+      "capability": "library.resources.counts",
+      "module": "library.resources",
+      "kind": "query",
+      "status": "admitted",
+      "intent": {
+        "card": "docs/architecture/domains/library/resources.md",
+        "cardStatus": "admitted",
+        "listed": true
+      },
+      "symbol": {
+        "declared": true,
+        "contract": true,
+        "docDrift": []
+      },
+      "code": {
+        "handler": true,
+        "policy": "unmeasured"
+      },
+      "practice": {
+        "required": "G2",
+        "best": {
+          "capability": "library.resources.counts",
+          "level": "G1",
+          "passed": true,
+          "test": "library v1 handlers > returns visible library resource and collection counts [cap:library.resources.counts]",
+          "run": "sanctuary-api-foundation",
+          "at": "2026-12-30T17:09:50.929Z"
+        },
+        "consumers": [],
+        "channels": [
+          {
+            "channel": "app",
+            "proven": false
+          }
+        ]
+      },
+      "gaps": [
+        "PRACTICE_BELOW_BAR",
+        "PRACTICE_NO_CONSUMER",
         "CHANNEL_UNPROVEN"
       ]
     },
@@ -944,7 +1293,7 @@
           "passed": true,
           "test": "library v1 handlers > records engagement and increments the corresponding counter [cap:library.resources.engage]",
           "run": "sanctuary-api-foundation",
-          "at": "2026-12-30T16:59:53.616Z"
+          "at": "2026-12-30T17:09:50.929Z"
         },
         "consumers": [
           {
@@ -1001,7 +1350,7 @@
           "passed": true,
           "test": "library v1 handlers > throws NOT_FOUND when resource is missing or private to another user [cap:library.resources.get]",
           "run": "sanctuary-api-foundation",
-          "at": "2026-12-30T16:59:53.616Z"
+          "at": "2026-12-30T17:09:50.929Z"
         },
         "consumers": [
           {
@@ -1058,7 +1407,7 @@
           "passed": true,
           "test": "library v1 handlers > lists resources with visibility filtering and parameterized filters [cap:library.resources.list]",
           "run": "sanctuary-api-foundation",
-          "at": "2026-12-30T16:59:53.616Z"
+          "at": "2026-12-30T17:09:50.929Z"
         },
         "consumers": [
           {
@@ -1066,7 +1415,7 @@
             "client": "web",
             "channel": "app",
             "file": "apps/gurudevi-web/app/(sanctuary)/library/LibraryFloor.tsx",
-            "line": 428
+            "line": 427
           }
         ],
         "channels": [
@@ -1078,6 +1427,49 @@
       },
       "gaps": [
         "PRACTICE_BELOW_BAR",
+        "CHANNEL_UNPROVEN"
+      ]
+    },
+    {
+      "capability": "ops.events.list",
+      "module": "ops.events",
+      "kind": "query",
+      "status": "admitted",
+      "intent": {
+        "card": "docs/architecture/domains/ops/events.md",
+        "cardStatus": "admitted",
+        "listed": true
+      },
+      "symbol": {
+        "declared": true,
+        "contract": true,
+        "docDrift": []
+      },
+      "code": {
+        "handler": true,
+        "policy": "unmeasured"
+      },
+      "practice": {
+        "required": "G2",
+        "best": {
+          "capability": "ops.events.list",
+          "level": "G1",
+          "passed": true,
+          "test": "admitted v1 domain slices > lists school events [cap:ops.events.list]",
+          "run": "sanctuary-api-foundation",
+          "at": "2026-12-30T17:09:50.929Z"
+        },
+        "consumers": [],
+        "channels": [
+          {
+            "channel": "app",
+            "proven": false
+          }
+        ]
+      },
+      "gaps": [
+        "PRACTICE_BELOW_BAR",
+        "PRACTICE_NO_CONSUMER",
         "CHANNEL_UNPROVEN"
       ]
     },
@@ -1290,9 +1682,154 @@
         "PRACTICE_NO_CONSUMER",
         "CHANNEL_UNPROVEN"
       ]
+    },
+    {
+      "capability": "rewards.ledger.balance",
+      "module": "rewards.ledger",
+      "kind": "query",
+      "status": "admitted",
+      "intent": {
+        "card": "docs/architecture/domains/rewards/ledger.md",
+        "cardStatus": "admitted",
+        "listed": true
+      },
+      "symbol": {
+        "declared": true,
+        "contract": true,
+        "docDrift": []
+      },
+      "code": {
+        "handler": true,
+        "policy": "unmeasured"
+      },
+      "practice": {
+        "required": "G2",
+        "best": {
+          "capability": "rewards.ledger.balance",
+          "level": "G1",
+          "passed": true,
+          "test": "admitted v1 domain slices > reads caller rewards balance [cap:rewards.ledger.balance]",
+          "run": "sanctuary-api-foundation",
+          "at": "2026-12-30T17:09:50.929Z"
+        },
+        "consumers": [],
+        "channels": [
+          {
+            "channel": "app",
+            "proven": false
+          }
+        ]
+      },
+      "gaps": [
+        "PRACTICE_BELOW_BAR",
+        "PRACTICE_NO_CONSUMER",
+        "CHANNEL_UNPROVEN"
+      ]
+    },
+    {
+      "capability": "wellbeing.mood.list",
+      "module": "wellbeing.mood",
+      "kind": "query",
+      "status": "admitted",
+      "intent": {
+        "card": "docs/architecture/domains/wellbeing/mood.md",
+        "cardStatus": "admitted",
+        "listed": true
+      },
+      "symbol": {
+        "declared": true,
+        "contract": true,
+        "docDrift": []
+      },
+      "code": {
+        "handler": true,
+        "policy": "unmeasured"
+      },
+      "practice": {
+        "required": "G2",
+        "best": {
+          "capability": "wellbeing.mood.list",
+          "level": "G1",
+          "passed": true,
+          "test": "admitted v1 domain slices > lists and logs mood entries idempotently [cap:wellbeing.mood.list,wellbeing.mood.log]",
+          "run": "sanctuary-api-foundation",
+          "at": "2026-12-30T17:09:50.929Z"
+        },
+        "consumers": [],
+        "channels": [
+          {
+            "channel": "app",
+            "proven": false
+          }
+        ]
+      },
+      "gaps": [
+        "PRACTICE_BELOW_BAR",
+        "PRACTICE_NO_CONSUMER",
+        "CHANNEL_UNPROVEN"
+      ]
+    },
+    {
+      "capability": "wellbeing.mood.log",
+      "module": "wellbeing.mood",
+      "kind": "command",
+      "status": "admitted",
+      "intent": {
+        "card": "docs/architecture/domains/wellbeing/mood.md",
+        "cardStatus": "admitted",
+        "listed": true
+      },
+      "symbol": {
+        "declared": true,
+        "contract": true,
+        "docDrift": []
+      },
+      "code": {
+        "handler": true,
+        "policy": "unmeasured"
+      },
+      "practice": {
+        "required": "G2",
+        "best": {
+          "capability": "wellbeing.mood.log",
+          "level": "G1",
+          "passed": true,
+          "test": "admitted v1 domain slices > lists and logs mood entries idempotently [cap:wellbeing.mood.list,wellbeing.mood.log]",
+          "run": "sanctuary-api-foundation",
+          "at": "2026-12-30T17:09:50.929Z"
+        },
+        "consumers": [],
+        "channels": [
+          {
+            "channel": "app",
+            "proven": false
+          }
+        ]
+      },
+      "gaps": [
+        "PRACTICE_BELOW_BAR",
+        "PRACTICE_NO_CONSUMER",
+        "CHANNEL_UNPROVEN"
+      ]
     }
   ],
   "sanctuaryModules": [
+    {
+      "folder": "agents",
+      "path": "apps/sanctuary-api/src/agents",
+      "files": [
+        "agents.ts"
+      ],
+      "followsSameNamePattern": true
+    },
+    {
+      "folder": "community",
+      "path": "apps/sanctuary-api/src/community",
+      "files": [
+        "community.ts"
+      ],
+      "followsSameNamePattern": true
+    },
     {
       "folder": "conformance",
       "path": "apps/sanctuary-api/src/conformance",
@@ -1325,6 +1862,22 @@
       "followsSameNamePattern": false
     },
     {
+      "folder": "events",
+      "path": "apps/sanctuary-api/src/events",
+      "files": [
+        "events.ts"
+      ],
+      "followsSameNamePattern": true
+    },
+    {
+      "folder": "family",
+      "path": "apps/sanctuary-api/src/family",
+      "files": [
+        "family.ts"
+      ],
+      "followsSameNamePattern": true
+    },
+    {
       "folder": "files",
       "path": "apps/sanctuary-api/src/files",
       "files": [
@@ -1340,6 +1893,22 @@
       "path": "apps/sanctuary-api/src/institutions",
       "files": [
         "institutions.ts"
+      ],
+      "followsSameNamePattern": true
+    },
+    {
+      "folder": "journey",
+      "path": "apps/sanctuary-api/src/journey",
+      "files": [
+        "journey.ts"
+      ],
+      "followsSameNamePattern": true
+    },
+    {
+      "folder": "learning",
+      "path": "apps/sanctuary-api/src/learning",
+      "files": [
+        "learning.ts"
       ],
       "followsSameNamePattern": true
     },
@@ -1378,6 +1947,14 @@
       "followsSameNamePattern": true
     },
     {
+      "folder": "rewards",
+      "path": "apps/sanctuary-api/src/rewards",
+      "files": [
+        "rewards.ts"
+      ],
+      "followsSameNamePattern": true
+    },
+    {
       "folder": "security",
       "path": "apps/sanctuary-api/src/security",
       "files": [
@@ -1385,6 +1962,14 @@
         "security.ts",
         "syncCredentials.ts",
         "syncGrant.ts"
+      ],
+      "followsSameNamePattern": true
+    },
+    {
+      "folder": "wellbeing",
+      "path": "apps/sanctuary-api/src/wellbeing",
+      "files": [
+        "wellbeing.ts"
       ],
       "followsSameNamePattern": true
     }

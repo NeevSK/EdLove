@@ -118,17 +118,29 @@ function parseCatalogModules() {
     }
   }
 
+  const admittedPairs = new Set();
+  const statusBlock = text.match(/status:\s*([\s\S]*?)\?\s*\('admitted'/);
+  if (statusBlock) {
+    const expr = statusBlock[1];
+    for (const m of expr.matchAll(/domain === '([^']+)' && subdomain === '([^']+)'/g)) {
+      admittedPairs.add(`${m[1]}.${m[2]}`);
+    }
+    for (const m of expr.matchAll(/domain === '([^']+)' && \(([^)]+)\)/g)) {
+      for (const s of m[2].matchAll(/subdomain === '([^']+)'/g)) {
+        admittedPairs.add(`${m[1]}.${s[1]}`);
+      }
+    }
+  }
+
   const domainModules = [];
   for (const [domain, subs] of Object.entries(domains)) {
     for (const sub of subs) {
-      const admitted =
-        (domain === 'ops' && sub === 'institutions') ||
-        (domain === 'library' && (sub === 'resources' || sub === 'collections'));
+      const fullName = `${domain}.${sub}`;
       domainModules.push({
-        name: `${domain}.${sub}`,
+        name: fullName,
         domain,
         subdomain: sub,
-        status: admitted ? 'admitted' : 'skeleton',
+        status: admittedPairs.has(fullName) ? 'admitted' : 'skeleton',
       });
     }
   }
