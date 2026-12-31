@@ -25,14 +25,14 @@ describe('domain-namespaced Cedar engine', () => {
   it.each(['Learning', 'Ops', 'Wellbeing', 'Library'])(
     'preserves source policy ids and forbid precedence for synthetic %s capabilities',
     (namespace) => {
+      // Added inside the namespace, beside whatever an admitted card already declares there.
       const schema = set.schema.replace(
-        `namespace ${namespace} {}`,
+        `namespace ${namespace} {`,
         `namespace ${namespace} {
         entity Record;
         action "inspect" appliesTo {
           principal: [Platform::Account], resource: [Record], context: { bond: Platform::Bond }
-        };
-      }`,
+        };`,
       );
       const permit = `permit(principal, action == ${namespace}::Action::"inspect", resource);`;
       const forbid = `forbid(principal, action == ${namespace}::Action::"inspect", resource)
@@ -102,20 +102,67 @@ describe('domain-namespaced Cedar engine', () => {
     ]);
   });
 
-  it.each([
-    'Wellbeing',
-    'Learning',
-    'Ops',
-    'Family',
-    'Community',
-    'Library',
-    'Journey',
-    'Rewards',
-    'Agents',
-  ])('denies %s capabilities while no policy permits them', (namespace) => {
-    expect(decideCapability(set, { ...request, capability: `${namespace}::anything` })).toEqual({
-      permitted: false,
-      policies: [],
+  it.each(['Wellbeing', 'Ops', 'Family', 'Community', 'Library', 'Journey', 'Rewards', 'Agents'])(
+    'denies %s capabilities while no policy permits them',
+    (namespace) => {
+      expect(decideCapability(set, { ...request, capability: `${namespace}::anything` })).toEqual({
+        permitted: false,
+        policies: [],
+      });
+    },
+  );
+
+  describe('learning.assignments.create', () => {
+    const create = {
+      ...request,
+      capability: 'Learning::assignments.create',
+      resource: {
+        type: 'Classroom',
+        id: 'c-1',
+        attributes: { schoolId: 'school-1', taughtByActor: true },
+      },
+    };
+
+    it('permits the teacher of the classroom through a first-class bond to its school', () => {
+      expect(decideCapability(set, create)).toEqual({
+        permitted: true,
+        policies: ['learning/assignments.cedar#0'],
+      });
+    });
+
+    it('permits a classroom outside a school through the personal teacher bond', () => {
+      expect(
+        decideCapability(set, {
+          ...create,
+          bond: { ...create.bond, entityType: 'PERSONAL', entityId: 'person-1' },
+          resource: { ...create.resource, attributes: { schoolId: '', taughtByActor: true } },
+        }).permitted,
+      ).toBe(true);
+    });
+
+    it.each([
+      ['someone who does not teach it', {}, { taughtByActor: false }],
+      ['a student bond', { capacity: 'student' }, {}],
+      ['a second-class bond', { citizenship: 'SECOND_CLASS' }, {}],
+      ['a bond to another school', { entityId: 'school-2' }, {}],
+      ['a personal bond on a school classroom', { entityType: 'PERSONAL' }, {}],
+    ])('denies %s', (_, bond, attributes) => {
+      expect(
+        decideCapability(set, {
+          ...create,
+          bond: { ...create.bond, ...bond },
+          resource: {
+            ...create.resource,
+            attributes: { ...create.resource.attributes, ...attributes },
+          },
+        }).permitted,
+      ).toBe(false);
+    });
+
+    it('fails closed on a Learning action no card declares', () => {
+      expect(() =>
+        decideCapability(set, { ...create, capability: 'Learning::anything' }),
+      ).toThrow();
     });
   });
 
@@ -131,10 +178,9 @@ describe('domain-namespaced Cedar engine', () => {
       entity Assignment { schoolId: String };
       action "submit" appliesTo {
         principal: [Platform::Account], resource: [Assignment], context: { bond: Platform::Bond }
-      };
-    }`;
+      };`;
     const withPolicy = createModularPolicySet({
-      schemas: [set.schema.replace(/namespace Learning \{\}/, learning)],
+      schemas: [set.schema.replace('namespace Learning {', learning)],
       policies: [
         `permit(principal, action == Learning::Action::"submit", resource)
          when { context.bond.capacity == "teacher" && context.bond.citizenship == "FIRST_CLASS" };`,

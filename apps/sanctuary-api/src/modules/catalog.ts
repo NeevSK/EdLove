@@ -98,7 +98,7 @@ export const domainModules: readonly DomainManifest[] = (
       (domain === 'ops' && (subdomain === 'institutions' || subdomain === 'events')) ||
       (domain === 'library' && (subdomain === 'resources' || subdomain === 'collections')) ||
       (domain === 'wellbeing' && subdomain === 'mood') ||
-      (domain === 'learning' && subdomain === 'classrooms') ||
+      (domain === 'learning' && (subdomain === 'classrooms' || subdomain === 'assignments')) ||
       (domain === 'family' && subdomain === 'access') ||
       (domain === 'community' && subdomain === 'groups') ||
       (domain === 'journey' && subdomain === 'record') ||
@@ -390,6 +390,15 @@ export const capabilities: readonly CapabilityManifest[] = [
     name: 'learning.classrooms.list',
     module: 'learning.classrooms',
     kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'learning.assignments.create',
+    module: 'learning.assignments',
+    kind: 'command',
     channels: ['app'],
     assurance: 'session',
     status: 'admitted',

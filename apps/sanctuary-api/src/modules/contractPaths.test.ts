@@ -27,6 +27,7 @@ describe('contract paths', () => {
       'identity.session',
       'identity.syncGrant',
       'journey.record.read',
+      'learning.assignments.create',
       'learning.classrooms.list',
       'library.collections.fork',
       'library.collections.get',

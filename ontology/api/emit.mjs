@@ -174,7 +174,11 @@ for (const area of AREAS) {
     const verb = id.split('.').at(-1);
     if (verb !== op.name) errors.push(`${id}: the operation is named ${op.name}, not ${verb}`);
     const idempotent = !!state('idempotent', op);
-    const extra = idempotent ? ['  idempotencyKey: z.uuid(),'] : [];
+    // A command acts through one bond, which the server re-reads under lock.
+    const extra = [
+      ...(state('requiresBond', op) ? ['  bondId: z.uuid(),'] : []),
+      ...(idempotent ? ['  idempotencyKey: z.uuid(),'] : []),
+    ];
     const input = declare(
       `${pascal(id.split('.')[1])}${pascal(verb)}Input`,
       objectOf(op.parameters, extra, true),
@@ -188,10 +192,9 @@ for (const area of AREAS) {
     const codes = problems.map((p) => p.properties.get('code').type.value).sort();
     const output =
       ok.length === 1 ? zodOf(ok[0]) : `z.union([${ok.map((t) => zodOf(t)).join(', ')}])`;
-    const allErrors = [
-      ...FOUNDATION_ERRORS,
-      ...codes.filter((c) => !FOUNDATION_ERRORS.includes(c)),
-    ];
+    // An idempotent command answers CONFLICT when its key comes back with another payload.
+    const declared = idempotent ? [...FOUNDATION_ERRORS, 'CONFLICT'] : FOUNDATION_ERRORS;
+    const allErrors = [...declared, ...codes.filter((c) => !declared.includes(c))];
     const errs = `    .errors({ ${allErrors.map((c) => `${c}: {}`).join(', ')} })`;
     const errLines =
       errs.length <= 100

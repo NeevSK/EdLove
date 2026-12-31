@@ -12,6 +12,8 @@ namespace Learning.Assignments;
 
 alias ClassroomClosed = Problem<"CLASSROOM_CLOSED">;
 alias DueInPast = Problem<"DUE_IN_PAST">;
+/** Until assignments.max_points holds decimals, a maximum score is a whole number from 1 to 10000. */
+alias MaxScoreInvalid = Problem<"MAX_SCORE_INVALID">;
 
 /** A teacher sets work for their classroom. Event: assignment published. */
 @capability("learning.assignments.create")
@@ -28,4 +30,4 @@ op create(
   /** With its offset. null or left out: no due time. */
   dueAt?: offsetDateTime | null,
   maxScore: Decimal,
-): Assignment | NotFound | ClassroomClosed | DueInPast;
+): Assignment | NotFound | ClassroomClosed | DueInPast | MaxScoreInvalid;

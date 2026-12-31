@@ -556,6 +556,12 @@ capabilities:
     match: exact
   learning.classrooms.list:
     reads: [Classroom, Bond]
+  learning.assignments.create:
+    transition: assignment.create
+    match: close
+    why: >-
+      The table has no state column, so the assignment is reported open rather than stored
+      open, and max_points holds whole points while the step's maxScore is a Decimal.
   community.groups.list:
     reads: [Group, Bond]
   family.access.list:

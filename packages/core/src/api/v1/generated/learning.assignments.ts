@@ -8,6 +8,7 @@ export const AssignmentsCreateInput = z.strictObject({
   title: z.string().trim().min(1).max(200),
   dueAt: z.iso.datetime({ offset: true }).nullable().optional(),
   maxScore: z.string().regex(/^-?[0-9]+(\.[0-9]{1,4})?$/),
+  bondId: z.uuid(),
   idempotencyKey: z.uuid(),
 });
 export type AssignmentsCreateInput = z.infer<typeof AssignmentsCreateInput>;
@@ -35,8 +36,10 @@ export const learningAssignmentsContract = {
       FORBIDDEN: {},
       SERVICE_UNAVAILABLE: {},
       TOO_MANY_REQUESTS: {},
+      CONFLICT: {},
       CLASSROOM_CLOSED: {},
       DUE_IN_PAST: {},
+      MAX_SCORE_INVALID: {},
       NOT_FOUND: {},
     })
     .input(AssignmentsCreateInput)
@@ -57,6 +60,6 @@ export const learningAssignmentsManifest = [
     offline: false,
     idempotent: true,
     rate: 'write',
-    errors: ['CLASSROOM_CLOSED', 'DUE_IN_PAST', 'NOT_FOUND'],
+    errors: ['CLASSROOM_CLOSED', 'DUE_IN_PAST', 'MAX_SCORE_INVALID', 'NOT_FOUND'],
   },
 ] as const;

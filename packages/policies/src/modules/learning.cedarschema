@@ -1,3 +1,18 @@
-// The learning domain's Cedar namespace. It permits nothing until a subdomain card
-// is admitted; see docs/architecture/module-structure.md#cedar-as-modules-too.
-namespace Learning {}
+// The learning domain's Cedar namespace. An action is declared here only when its
+// subdomain card admits the capability; see docs/architecture/module-structure.md#cedar-as-modules-too.
+// Action ids are the capability's name inside the domain: learning.assignments.create is
+// Learning::Action::"assignments.create".
+namespace Learning {
+  // A classroom as the command sees it. schoolId is "" for a classroom outside a school;
+  // taughtByActor is whether the acting account is its teacher, read under lock.
+  entity Classroom {
+    schoolId: String,
+    taughtByActor: Bool,
+  };
+
+  action "assignments.create" appliesTo {
+    principal: [Platform::Account],
+    resource: [Classroom],
+    context: { bond: Platform::Bond },
+  };
+}

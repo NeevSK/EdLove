@@ -137,8 +137,11 @@ export function decideCapability(set: ModularPolicySet, request: ModularRequest)
   const [namespace, name, ...rest] = request.capability.split('::');
   if (!namespace || !name || rest.length || !set.namespaces.includes(namespace))
     throw new Error(`Unknown capability namespace: ${request.capability}`);
-  // Empty skeletons have no declared actions and can never permit a request.
-  if (Object.keys(set.policyMap).length === 0) return { permitted: false, policies: [] };
+  // A namespace with no policy naming its actions is a skeleton: it has no declared actions
+  // and can never permit a request. A policy that leaves its action open (`action` alone)
+  // doesn't count, so such a namespace still denies.
+  if (!Object.values(set.policyMap).some((policy) => policy.includes(`${namespace}::Action::`)))
+    return { permitted: false, policies: [] };
   const bond = { type: 'Platform::Bond', id: request.bond.id };
   const answer = cedar.isAuthorized({
     schema: set.schema,

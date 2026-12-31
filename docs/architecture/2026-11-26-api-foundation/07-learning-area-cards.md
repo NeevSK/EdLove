@@ -105,7 +105,7 @@ are designed steps that are not built yet. The build closes them, and the ceilin
 | Capabilities not anchored (`CAPABILITY_UNANCHORED`) | 17 | 0 |
 | Tables with no class (`TABLE_NO_CLASS`) | 92 | 71 |
 | Values that differ (`VALUES_DIFFER`) | 30 | 27 |
-| Steps no capability carries out (`TRANSITION_NOT_BUILT`) | 20 | 51 |
+| Steps no capability carries out (`TRANSITION_NOT_BUILT`) | 20 | 50 (51 until `learning.assignments.create` was built) |
 | Classes with no table (`CLASS_NOT_STORED`) | 0 | 2 (OfficialRecord, RecordResponse) |
 | Slots with no column (`SLOT_NOT_STORED`) | 34 | 71 |
 | Slots stored differently (`SLOT_DIFFERS`) | 3 | 10 |
@@ -118,10 +118,18 @@ the ontology, with its reason (a reversible default, not Neev's decision). It is
 `journey.record.read` and `rewards.ledger.balance` read summaries worked out from other facts
 (per-person counts, a balance). They are anchored as outside the ontology rather than given classes.
 
-## Next, after Neev has seen this
+## What is built, and what is next
 
-Nothing is built until Neev has seen levels 1 to 4. After that, the build order is:
+Neev asked on 31 December to carry the design through (no real data is on production yet), so
+the first two steps are built on the working defaults:
 
-1. The generator and our own TypeSpec emitter (tool-selection steps 2 to 4).
-2. `learning.assignments` end to end: spec, generated contract, handlers, and behaviour tests against the migrations database.
-3. The other Learning subdomains, admitting each card as it is built.
+1. The generator (`ontology/scripts/generate.py`) and our own TypeSpec emitter
+   (`ontology/api/emit.mjs`), both checked in `ontology/check.sh`.
+2. `learning.assignments.create` end to end: the spec in `ontology/api/learning/assignments.tsp`,
+   the generated contract and manifest, the handler, the `Learning::"assignments.create"` Cedar
+   policy, the catalog entry and the admitted card. It runs through the platform's command path
+   (receipts, audit, RLS). G1 unit tests and a G2 test over a real socket on PostgreSQL 16 with
+   the real assignments RLS cover it.
+
+Next: the other `learning.assignments` operations, then the other Learning subdomains, admitting
+each card as it is built.

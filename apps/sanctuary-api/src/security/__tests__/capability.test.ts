@@ -14,10 +14,9 @@ const learning = `namespace Learning {
   entity Assignment { schoolId: String };
   action "submit" appliesTo {
     principal: [Platform::Account], resource: [Assignment], context: { bond: Platform::Bond }
-  };
-}`;
+  };`;
 const teacherSubmits = createModularPolicySet({
-  schemas: [loadModularPolicySet().schema.replace(/namespace Learning \{\}/, learning)],
+  schemas: [loadModularPolicySet().schema.replace('namespace Learning {', learning)],
   policies: [
     `permit(principal, action == Learning::Action::"submit", resource)
      when { context.bond.citizenship == "FIRST_CLASS" && resource.schoolId == context.bond.entityId };`,
@@ -116,9 +115,14 @@ describe('domain capability authority boundary', () => {
       capacity: 'teacher',
     });
     try {
+      // A namespace no card has admitted yet denies everything.
+      await expect(
+        security.authorizeCapability(scope, { ...submit('school-1'), name: 'Ops::submit' }, signal),
+      ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+      // Learning has admitted actions now; one it never declared fails closed.
       await expect(
         security.authorizeCapability(scope, submit('school-1'), signal),
-      ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+      ).rejects.toMatchObject({ code: 'SERVICE_UNAVAILABLE' });
     } finally {
       await pool.end();
     }

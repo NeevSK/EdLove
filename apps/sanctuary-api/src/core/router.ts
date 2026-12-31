@@ -14,6 +14,7 @@ import { listCommunityGroups } from '../community/community';
 import { listSchoolEvents } from '../events/events';
 import { listFamilyLinks } from '../family/family';
 import { readJourneyRecord } from '../journey/journey';
+import { createAssignment } from '../learning/assignments';
 import { listClassrooms } from '../learning/learning';
 import {
   engageLibraryResource,
@@ -168,6 +169,11 @@ export const router = api.router({
         asAccount(context, signal, (db) =>
           listClassrooms(db, context.identity.accountId, input),
         ),
+      ),
+    },
+    assignments: {
+      create: api.learning.assignments.create.handler(({ input, context, signal }) =>
+        createAssignment(context, input, signal ?? AbortSignal.timeout(5000)),
       ),
     },
   },

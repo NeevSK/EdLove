@@ -2,6 +2,7 @@ import { oc, type RouterContract, type RouterContractClient } from '@orpc/contra
 import { z } from 'zod';
 import { isEdloveAccountId } from '../../logic/schemas/edloveUuidV8';
 import { SchoolLevelSchema } from '../../logic/schemas/school.schema';
+import { learningAssignmentsContract } from './generated/learning.assignments';
 
 const foundation = oc.errors({
   UNAUTHORIZED: {},
@@ -509,6 +510,8 @@ export const appContract = {
     classrooms: {
       list: foundation.input(ClassroomListInput).output(ClassroomListResult),
     },
+    // Generated from ontology/api/learning/assignments.tsp; change the spec, not this.
+    assignments: learningAssignmentsContract,
   },
   family: {
     access: {

@@ -36,7 +36,7 @@ namespace that isn't admitted, or if a domain lacks its Cedar namespace in
 | Learning | `learning` | Classrooms | `learning.classrooms` | admitted ([card](learning/classrooms.md)) |
 | | | Teaching relations | `learning.relations` | card ([draft](learning/relations.md)) |
 | | | Lessons and materials | `learning.lessons` | card ([draft](learning/lessons.md)) |
-| | | Assignments and submissions | `learning.assignments` | card ([draft](learning/assignments.md)) |
+| | | Assignments and submissions | `learning.assignments` | admitted ([card](learning/assignments.md)) |
 | | | Assessments and quizzes | `learning.assessments` | card ([draft](learning/assessments.md)) |
 | | | Grading | `learning.grading` | card ([draft](learning/grading.md)) |
 | | | Classroom notes | `learning.notes` | card ([draft](learning/notes.md)) |
