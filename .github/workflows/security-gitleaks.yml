@@ -25,6 +25,11 @@ jobs:
 
       - name: Setup Gitleaks
         uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7
+        env:
+          # gitleaks-action v2 refuses to scan a pull request without the token. A personal
+          # account needs no GITLEAKS_LICENSE.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml
         with:
           config: .gitleaks.toml
           args: '--verbose --redact --no-banner'
