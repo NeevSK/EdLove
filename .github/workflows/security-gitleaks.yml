@@ -36,9 +36,11 @@ jobs:
 
       - name: Upload SARIF results
         if: always()
-        uses: github/codeql-action@1190a975f95ce23525efb6a3fc21ea29567c1b52
+        # The repository root of codeql-action is a stub that always fails; upload-sarif is the action.
+        uses: github/codeql-action/upload-sarif@1190a975f95ce23525efb6a3fc21ea29567c1b52
         with:
-          sarif_file: gitleaks.sarif
+          # gitleaks-action v2 writes its report to results.sarif.
+          sarif_file: results.sarif
           category: gitleaks
 
       - name: Comment PR with findings
@@ -48,7 +50,7 @@ jobs:
           script: |
             const fs = require('fs');
             const path = require('path');
-            const sarifPath = path.join(process.env.GITHUB_WORKSPACE, 'gitleaks.sarif');
+            const sarifPath = path.join(process.env.GITHUB_WORKSPACE, 'results.sarif');
             if (fs.existsSync(sarifPath)) {
               const sarif = JSON.parse(fs.readFileSync(sarifPath, 'utf8'));
               const findings = sarif.runs?.[0]?.results?.length || 0;
