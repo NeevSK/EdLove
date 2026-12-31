@@ -1,0 +1,123 @@
+---
+title: "Learning · Assignments and submissions"
+status: draft
+owner: Naveen
+created: 2026-12-31
+scribe: "Claude"
+tags: [architecture, domains, learning, assignments, card]
+---
+
+# Learning · Assignments and submissions
+
+`learning.assignments` owns the work a teacher sets a classroom, and the work students hand in
+for it. It is the first subdomain worked top down, on the working defaults in the
+[API design doc](https://claude.ai/artifact/4Q16Wf7dUzaevQiuFG3ga5). Those defaults say
+Learning goes first, and an agent may run queries but may only propose commands. The ontology
+classes are `Assignment` and `Submission` in [`ontology/gurudevi.yaml`](../../../../ontology/gurudevi.yaml).
+Each command below carries out the lifecycle step of the same name.
+
+## Is this a new subdomain?
+
+| Question | Answer |
+| --- | --- |
+| Owns facts no one else owns? | Yes. Assignments and submissions. Marks belong to `learning.grading`. |
+| Its own lifecycle? | Yes. An assignment is open, closed or withdrawn. A submission is fixed once handed in. |
+| Its own invariants? | Yes. One submission per student per assignment, judged at hand-in time. |
+| A different authority? | Yes. The classroom's teacher sets work. Only its students hand work in. |
+| A different privacy class? | Yes. A submission is visible to its student and the classroom's teachers only. |
+
+## Facts it owns
+
+- **Assignment** (`assignments`): classroom, optional lesson, title, due time with offset (`null` means no due time), the most marks possible as an exact decimal, and state.
+- **Submission** (`submissions`): assignment, student, answer text and attachments, and the time it was handed in. The grade and feedback columns on that table belong to `learning.grading`.
+
+## Invariants
+
+1. A student hands in at most one submission per assignment (`one-submission-per-student`).
+2. A submission is judged against the assignment as it was when it was handed in, not when it reached the server (`submission-at-hand-in-time`). Work handed in offline while the assignment was open is kept.
+3. An assignment is open only while its classroom is (`assignment-within-classroom`).
+4. The most marks possible never drops below a mark already given.
+
+## Lifecycle
+
+| Fact | States | Who moves it |
+| --- | --- | --- |
+| Assignment | `open` → `closed` → `open` again; `open` → `ended` (withdrawn) | The classroom's teacher |
+| Submission | handed in, then fixed | The student |
+
+## Authority
+
+- Teachers of the classroom set, change, close, reopen and withdraw assignments.
+- Students of the classroom read open and closed assignments and hand in work.
+- A principal reads assignments for the school's classrooms and does not change them.
+- Agents run the queries. They only propose commands, which the person then approves.
+
+## Privacy and visibility class
+
+- Assignments are classroom-visible.
+- A submission is visible to its student and the classroom's teachers.
+- Guardians see work only through Family.
+
+## Mutation kind per fact
+
+- **Assignment:** editable, with its history kept by the audit.
+- **Submission:** append-only. There is no resubmission today.
+
+## Retention class and horizon
+
+Assignments and submissions are institution records. They are kept with the classroom
+after it closes, under the records lifecycle in
+[data governance](../../data-governance-and-records.md).
+
+## Commands
+
+| Command | Takes → gives | Errors beyond the shared ones | Offline | Rate |
+| --- | --- | --- | --- | --- |
+| `learning.assignments.create` | classroomId, title, dueAt?, maxScore, lessonId? → assignment; event *assignment published* | `CLASSROOM_CLOSED`, `DUE_IN_PAST` | no | write |
+| `learning.assignments.update` | assignmentId, changed fields → assignment | `ASSIGNMENT_WITHDRAWN`, `DUE_IN_PAST`, `MAX_BELOW_GIVEN_MARKS` | no | write |
+| `learning.assignments.close` | assignmentId → assignment | `SUBMISSIONS_CLOSED` | yes | write |
+| `learning.assignments.reopen` | assignmentId → assignment | `ASSIGNMENT_WITHDRAWN` | yes | write |
+| `learning.assignments.withdraw` | assignmentId → assignment; event *assignment withdrawn* | `ASSIGNMENT_WITHDRAWN` | no | write |
+| `learning.assignments.submit` | assignmentId, answer (at most 20,000 characters), attachments? → submissionId, submittedAt; event *work submitted* | `SUBMISSIONS_CLOSED`, `ALREADY_SUBMITTED` | yes, checked at hand-in time | write |
+
+Every command that creates something takes an idempotency key.
+
+## Queries
+
+| Query | Takes → gives | Offline | Rate |
+| --- | --- | --- | --- |
+| `learning.assignments.list` | classroomId, state?, cursor, limit → assignments, newest first. A student sees their own submission and any published mark on each one. | yes, synced | read |
+| `learning.assignments.get` | assignmentId → the assignment, and the caller's own submission if they are a student | yes, synced | read |
+| `learning.assignments.submissions` | assignmentId, cursor, limit → the submissions, and who has not handed in (teachers only) | yes, synced | read |
+
+## Events it publishes
+
+`learning.assignment.published`, `learning.assignment.withdrawn` and `learning.work.submitted`.
+They carry identifiers, never answer text.
+
+## What it reads from other subdomains
+
+- `learning.classrooms`: the classroom, its state and its members (through bonds).
+- `learning.lessons`: the lesson an assignment goes with.
+- `learning.grading`: published marks, for a student's own list.
+
+## Standards it maps to
+
+- **OneRoster 1.2.** This maps to its line items, and to results through grading.
+- **LTI 1.3 AGS.** This applies only if a partner tool sets work.
+
+## What this means for the current schema
+
+Checked against `packages/schema/schema.zmodel` on 2026-12-31:
+
+- `assignments` has no state column.
+- `max_points` is a whole number, where the design wants an exact decimal.
+- `due_date` has no time zone.
+- `submissions` holds `grade` and `feedback`, which belong to grading.
+
+These gaps are counted in [`ontology/links/links.yaml`](../../../../ontology/links/links.yaml).
+
+## Open questions
+
+- **Resubmission.** May a student hand in again before the due time? _Default:_ no, as the table enforces today.
+- **Late work.** Is work taken after the due time while the assignment is still open, and marked late? _Default:_ yes, it is taken and marked late, and the teacher closes the assignment to stop it.

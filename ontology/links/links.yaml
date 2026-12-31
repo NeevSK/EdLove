@@ -232,6 +232,153 @@ classes:
           valid_to: {match: missing, why: "No time is kept for when a code was withdrawn."}
           recorded_at: {match: missing}
 
+  # Learning (31 Dec 2026). Two stores exist for marks (student_grades on a classroom,
+  # grade_marks on a grade class, term and subject) and the ontology keeps one class for both.
+  Classroom:
+    stored_in:
+      - model: Classroom
+        match: close
+        why: A classroom row names its one teacher in teacher_id instead of a teacher bond.
+        slots:
+          id: {field: id, match: exact}
+          name: {field: name, match: exact}
+          institution: {field: school_id, match: exact}
+          subject: {field: subject, match: differs, why: "Free text, not a Subject row."}
+          academic_cycle: {field: academic_year, match: differs, why: "A year string, not an AcademicCycle row."}
+          grade_classes: {match: missing, why: "Kept in its own table, classroom_grade_classes (ClassroomGradeClass)."}
+          state: {field: is_archived, match: close, why: "A true/false flag: true is ended."}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
+          valid_to: {field: deleted_at, match: close, why: "Soft deletion keeps the row."}
+          recorded_at: {match: missing}
+    also_in: [PersonalClassroom, ClassroomStudent, ClassroomJoinRequest, ClassroomGradingSettings, ClassroomGradeClass, ClassroomLegacyRecord]
+
+  Subject:
+    stored_in:
+      - model: Subject
+        match: exact
+        slots:
+          id: {field: id, match: exact}
+          name: {field: name, match: exact}
+          institution: {field: school_id, match: exact}
+          state: {field: is_active, match: close, why: "A true/false flag: false is ended."}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
+          valid_to: {match: missing, why: "No time is kept for when a subject stopped."}
+          recorded_at: {match: missing}
+    also_in: [GradeClassSubject]
+
+  Term:
+    stored_in:
+      - model: Term
+        match: exact
+        slots:
+          id: {field: id, match: exact}
+          name: {field: name, match: exact}
+          academic_cycle: {field: academic_cycle_id, match: exact}
+          drawn_by: {match: missing, why: "Drawn by the school of its academic cycle; no column of its own."}
+          valid_from: {field: starts_at, match: exact}
+          valid_to: {field: ends_at, match: exact}
+          recorded_at: {field: created_at, match: close, why: "Set once per row."}
+
+  Lesson:
+    stored_in:
+      - model: Lesson
+        match: close
+        why: No withdrawn state; a lesson is draft until published_at is set.
+        slots:
+          id: {field: id, match: exact}
+          title: {field: title, match: exact}
+          classroom: {field: classroom_id, match: exact}
+          content: {field: content, match: exact}
+          state: {field: published_at, match: close, why: "Empty is draft, set is published; no ended."}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
+          valid_to: {match: missing}
+          recorded_at: {match: missing}
+
+  Assignment:
+    stored_in:
+      - model: Assignment
+        match: close
+        why: No open or closed state is kept; every assignment takes work.
+        slots:
+          id: {field: id, match: exact}
+          classroom: {field: classroom_id, match: exact}
+          lesson: {field: lesson_id, match: exact}
+          title: {field: title, match: exact}
+          due_at: {field: due_date, match: close, why: "Stored without the school's time zone."}
+          max_score: {field: max_points, match: differs, why: "A whole number, not an exact decimal."}
+          state: {match: missing, why: "No open, closed or withdrawn column."}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
+          valid_to: {match: missing}
+          recorded_at: {match: missing}
+
+  Submission:
+    stored_in:
+      - model: AssignmentSubmission
+        match: close
+        why: The row also holds a grade and feedback, which belong to GradeMark.
+        slots:
+          id: {field: id, match: exact}
+          assignment: {field: assignment_id, match: exact}
+          person: {field: student_id, match: exact}
+          content: {field: content, match: exact}
+          valid_from: {field: submitted_at, match: exact}
+          valid_to: {match: missing, why: "Fixed once handed in; nothing ends it."}
+          recorded_at: {match: missing}
+
+  GradeMark:
+    stored_in:
+      - model: Grade
+        match: close
+        why: Marks on a classroom, with letter grade and GPA worked out and stored beside them.
+        slots:
+          id: {field: id, match: exact}
+          person: {field: student_id, match: exact}
+          classroom: {field: classroom_id, match: exact}
+          assignment: {field: assignment_id, match: exact}
+          submission: {match: missing}
+          subject: {match: missing}
+          term: {match: missing}
+          marks_earned: {field: marks, match: differs, why: "Floating point, not an exact decimal."}
+          max_score: {match: missing, why: "Read from the assignment."}
+          graded_by: {field: graded_by, match: exact}
+          state: {field: publication_state, match: close, why: "draft and published; deleted_at stands in for ended."}
+          valid_from: {field: graded_at, match: exact}
+          valid_to: {field: deleted_at, match: close, why: "Soft deletion keeps the row."}
+          recorded_at: {field: created_at, match: close, why: "Set once per row."}
+      - model: GradeMark
+        match: close
+        why: Marks on a grade class, term and subject; no classroom.
+        slots:
+          id: {field: id, match: exact}
+          person: {field: student_id, match: exact}
+          classroom: {field: grade_class_id, match: differs, why: "A grade class, not a classroom."}
+          assignment: {field: assignment_id, match: exact}
+          submission: {field: submission_id, match: exact}
+          subject: {field: subject_id, match: exact}
+          term: {field: term_id, match: exact}
+          marks_earned: {field: marks_earned, match: differs, why: "Floating point, not an exact decimal."}
+          max_score: {field: max_points, match: differs, why: "Floating point, not an exact decimal."}
+          graded_by: {field: graded_by, match: exact}
+          state: {field: publication_state, match: close, why: "draft and published; no ended."}
+          valid_from: {field: graded_at, match: exact}
+          valid_to: {match: missing}
+          recorded_at: {field: created_at, match: close, why: "Set once per row."}
+
+  ClassroomNote:
+    stored_in:
+      - model: ClassroomNote
+        match: close
+        why: A note can be rewritten in place, and a note marked visibility internal is readable by the whole school.
+        slots:
+          id: {field: id, match: exact}
+          classroom: {field: classroom_id, match: exact}
+          author: {field: author_id, match: exact}
+          content: {field: content, match: exact}
+          visibility: {field: visibility, match: close, why: "note_type private also hides a note."}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
+          valid_to: {match: missing}
+          recorded_at: {match: missing}
+
 # Each API capability in apps/sanctuary-api/src/modules/catalog.ts, anchored to the ontology.
 #   transition: the ontology change it carries out (with match and why)
 #   reads / edits: the classes it reads or changes without a lifecycle step
@@ -284,6 +431,8 @@ capabilities:
   ops.institutions.revokeInviteCode:
     transition: invite.withdraw
     match: exact
+  learning.classrooms.list:
+    reads: [Classroom, Bond]
 
 # Ontology values and where the code spells the same set. links.py compares every source
 # with the ontology enum, and names words spelt more than one way.

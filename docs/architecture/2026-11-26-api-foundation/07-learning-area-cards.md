@@ -1,0 +1,123 @@
+---
+title: "Learning area, top down"
+status: "draft, on working defaults"
+created: 2026-12-31
+updated: 2026-12-31
+author: "Neev"
+scribe: "Claude"
+tags: [api, learning, capabilities, ontology]
+---
+
+# Learning area, top down
+
+Learning is the first area designed top down, as level 6 of
+[04-api-from-zero-top-down.md](04-api-from-zero-top-down.md) asks. This step produced three things:
+
+- 5 subdomain cards, with 28 capabilities on them.
+- 8 classes in the ontology.
+- The links from those classes to today's tables.
+
+One capability already runs (`learning.classrooms.list`). None of the others is built.
+
+**This rests on working defaults, not on Neev's decisions.** The defaults are listed in the live
+doc, https://claude.ai/artifact/4Q16Wf7dUzaevQiuFG3ga5, under "Working defaults until Neev decides".
+If Neev changes a default, the cards that follow from it change too.
+
+## Where each part lives
+
+| Part | File |
+| --- | --- |
+| Capability cards (the nine questions per capability) | [classrooms](../domains/learning/classrooms.md) (designed section), [lessons](../domains/learning/lessons.md), [assignments and submissions](../domains/learning/assignments.md), [grading](../domains/learning/grading.md), [notes](../domains/learning/notes.md) |
+| Cards written earlier, unchanged | [teaching relations](../domains/learning/relations.md), [assessments](../domains/learning/assessments.md) |
+| What exists and how it changes | [`ontology/gurudevi.yaml`](../../../ontology/gurudevi.yaml), Learning section: Classroom, Subject, Term, Lesson, Assignment, Submission, GradeMark, ClassroomNote |
+| Ontology to tables | [`ontology/links/links.yaml`](../../../ontology/links/links.yaml) |
+
+Each command on a card has the same name as a lifecycle step in the ontology. For example,
+`learning.assignments.submit` carries out `submission.hand_in`.
+
+## The card
+
+A card answers the seven questions from level 3, plus the two that working default 3 adds:
+
+1. **Purpose**: one sentence.
+2. **Kind**: query or command.
+3. **Who may**: capacity, through a bond on what, and what an agent may do. Working default 4b: an agent may run queries, and may only propose commands.
+4. **Takes and gives**: the input and the result.
+5. **What changes**: the ontology step and the event.
+6. **What can go wrong**: named errors beyond the shared ones. The shared ones are `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `INVALID_INPUT`, `RATE_LIMITED` and `UNAVAILABLE`.
+7. **Offline**: whether the phone may do it first and sync later.
+8. **What the person is told**: only an error code, never a sentence. The phone words each code in Sinhala, Tamil or English.
+9. **Rate class**: `read`, `write` or `bulk`.
+
+The level 4 rules hold for every card, so the cards do not repeat them:
+
+- Commands that create something take an idempotency key.
+- Marks and scores are exact decimals carried as strings.
+- Times carry an offset.
+- Lists page by cursor and limit.
+- In a change, an omitted field is kept and `null` clears it.
+
+## What Learning owns, and what it only reads
+
+| Owned here | Read from elsewhere |
+| --- | --- |
+| Classroom, Lesson, Assignment, Submission, GradeMark, ClassroomNote, teaching relations, assessment attempts | Person, Bond, Enrollment (platform layer); Institution, GradeClass, AcademicCycle, Subject, Term, attendance, timetables (Institution operations) |
+
+Three rules shape the area:
+
+- **Joining a classroom is an Enrollment**, with the classroom as its circle, like joining any circle. Learning sees only the bond that the enrollment forms.
+- **A teacher's observation about one student is a moment in their teaching relation.** The two of them see it, and the school sees only that the relation exists. Notes about a whole class stay with their author. This follows the [relations card](../domains/learning/relations.md) (working default 1b).
+- **Offline acts are judged at the time they were done.** Two rules say this: `submission-at-hand-in-time` and `mark-at-act-time`.
+
+## Which screens these serve
+
+| Screen feature (AppCatalog) | Capabilities |
+| --- | --- |
+| classroom/teacher (Teacher Studio) | classrooms.list, .get, .members; lessons.\*; assignments.\* |
+| classroom/student (Student Journey) | classrooms.list; assignments.list, .get, .submit; grading.mine |
+| classroom/gradebook | grading.gradebook, .give, .publish |
+| classroom/submissions | assignments.submissions |
+| classroom/editorial | lessons.\* |
+| classroom/claim | an enrollment of way `invite_code`, not Learning |
+| classroom/attendance, qr_scanner, timetable | Institution operations (working default 2a) |
+| classroom/plan | Institution operations events and notices (plan-and-bridge) |
+| classroom/climate | not placed yet. It may read a classroom's mood from Wellbeing, which raises a consent question. |
+
+## What the stored model does differently
+
+Each card ends with what its schema lacks, and `ontology/check.sh` counts the gaps.
+Across the area:
+
+- **Two generations hold the same facts.** One is `classrooms`, `classroom_students`, `attendance` and `student_grades`. The other is the October layer: grade classes, teaching assignments, `daily_attendance` and `grade_marks`. The ontology has one class for each fact. The relations card proposes retiring the old layer as its callers move. That retirement needs Neev's yes (the Deletion Veto).
+- **The classroom names one teacher** in `teacher_id`, not through a teacher bond. Co-teachers would need a bond.
+- **Marks are floating point.** The API carries them as exact decimals.
+
+## Counts after this step
+
+These are the counts from `python -I ontology/scripts/links.py check`. The new gaps are designed
+steps that are not built yet. The build closes them, and the ceilings in
+`tooling/ratchet.json` move with them.
+
+| Gap | Before | After |
+| --- | --- | --- |
+| Tables with no class (`TABLE_NO_CLASS`) | 92 | 78 |
+| Values that differ (`VALUES_DIFFER`) | 30 | 27 |
+| Steps no capability carries out (`TRANSITION_NOT_BUILT`) | 20 | 36 |
+| Slots with no column (`SLOT_NOT_STORED`) | 34 | 53 |
+| Slots stored differently (`SLOT_DIFFERS`) | 3 | 10 |
+| Capabilities not anchored (`CAPABILITY_UNANCHORED`) | 17 | 16 |
+
+Two checks already failed on `feat/expo-59-rn-89-test` before this step:
+
+- 16 library, wellbeing and other capabilities added after PR #159 are not yet anchored in links.yaml.
+- The tables they write have no ontology class.
+
+Both stay open for their own areas.
+
+## Next, after Neev has seen this
+
+Nothing is built until Neev has seen levels 1 to 4. After that, the build order is:
+
+1. The generator and our own TypeSpec emitter (tool-selection steps 2 to 4).
+2. `learning.assignments` end to end: spec, generated contract, handlers, and behaviour tests against the migrations database.
+3. The other Learning subdomains, admitting each card as it is built.

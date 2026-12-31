@@ -35,11 +35,11 @@ namespace that isn't admitted, or if a domain lacks its Cedar namespace in
 | | | Practice and goals | `wellbeing.practice` | skeleton |
 | Learning | `learning` | Classrooms | `learning.classrooms` | admitted ([card](learning/classrooms.md)) |
 | | | Teaching relations | `learning.relations` | card ([draft](learning/relations.md)) |
-| | | Lessons and materials | `learning.lessons` | skeleton |
-| | | Assignments and submissions | `learning.assignments` | skeleton |
+| | | Lessons and materials | `learning.lessons` | card ([draft](learning/lessons.md)) |
+| | | Assignments and submissions | `learning.assignments` | card ([draft](learning/assignments.md)) |
 | | | Assessments and quizzes | `learning.assessments` | card ([draft](learning/assessments.md)) |
-| | | Grading | `learning.grading` | skeleton |
-| | | Classroom notes | `learning.notes` | skeleton |
+| | | Grading | `learning.grading` | card ([draft](learning/grading.md)) |
+| | | Classroom notes | `learning.notes` | card ([draft](learning/notes.md)) |
 | Institution operations | `ops` | Schools and academic structure | `ops.institutions` | admitted (`provision`, `handleAvailable`, `update`, `createInviteCode`, `listInviteCodes`, `revokeInviteCode`; [card](ops/institutions.md)) |
 | | | Enrolment | `ops.enrolment` | skeleton |
 | | | Timetables | `ops.timetables` | skeleton |

@@ -14,7 +14,8 @@
 #
 # Scope: build step 1 = the shared case from
 # docs/architecture/2026-11-26-api-foundation/05-ontology-tools-tested-on-one-case.md
-# (Person, Institution, Bond, Enrollment, Authority).
+# (Person, Institution, Bond, Enrollment, Authority), then joining and school structure, then
+# the Learning area (31 Dec 2026).
 
 id: https://gurudevi.lk/ontology
 name: gurudevi
@@ -121,6 +122,37 @@ annotations:
         class: Authority
         at: valid_from
         evidence: docs/architecture/2026-11-26-api-foundation/evidence/ontolab/tla/OfflineMarks.tla
+
+      # Learning (31 Dec 2026)
+      - id: assignment-within-classroom
+        says: An assignment is only open while its classroom is.
+        kind: within_interval
+        class: Assignment
+        via: classroom
+
+      - id: one-submission-per-student
+        says: A student hands in at most one piece of work for each assignment.
+        kind: unique_while
+        class: Submission
+        keys: [assignment, person]
+        when: {}
+
+      - id: submission-at-hand-in-time
+        says: >-
+          Work is checked against the assignment as it was when the student handed it in
+          (its valid time), not when it reached the server. Work handed in offline while the
+          assignment was open is kept, even if it arrives after the assignment closed.
+        kind: checked_at
+        class: Submission
+        at: valid_from
+
+      - id: mark-at-act-time
+        says: >-
+          Marks given offline are checked against the teacher's bond and the mark power as
+          they were when the marks were given.
+        kind: checked_at
+        class: GradeMark
+        at: valid_from
 
 classes:
   # -------------------------------------------------------------------------------------
@@ -742,6 +774,343 @@ classes:
               who: [principal, founder]
               why: The institution takes the code back; bonds already made with it go on.
 
+  # -------------------------------------------------------------------------------------
+  # Learning (area chosen first, working default 31 Dec 2026; Neev can change it). Names are
+  # the existing code's: Classroom, Subject, Term, Lesson, Assignment, Submission, GradeMark,
+  # ClassroomNote. Capability cards: docs/architecture/domains/learning/ (overview in
+  # docs/architecture/2026-11-26-api-foundation/07-learning-area-cards.md). Attendance and
+  # timetables belong to Institution operations (working default 2a) and are not here.
+  # -------------------------------------------------------------------------------------
+  Classroom:
+    is_a: Circle
+    description: >-
+      A teaching circle: one teacher's class of students for a subject, inside a school (and
+      then usually linked to grade classes) or on its own, as a tutor's class.
+    mixins:
+      - Holon
+      - Bitemporal
+    slots:
+      - id
+      - name
+      - institution
+      - subject
+      - academic_cycle
+      - grade_classes
+      - state
+    slot_usage:
+      state:
+        range: HolonState
+      institution:
+        required: false
+        description: The school the classroom is part of; empty for a tutor's own classroom.
+      subject:
+        required: false
+      academic_cycle:
+        required: false
+    rules:
+      - description: A closed classroom must say when it closed.
+        preconditions:
+          slot_conditions:
+            state:
+              equals_string: ended
+        postconditions:
+          slot_conditions:
+            valid_to:
+              required: true
+    annotations:
+      ufo: kind
+      # Teachers and students belong to a classroom through bonds (capacity teacher or
+      # student); joining it is an Enrollment like any circle (code, request, or placed by
+      # the school from a grade class).
+      lifecycle:
+        value:
+          state: state
+          start: active
+          create:
+            id: classroom.create
+            who: [person, principal]
+            why: >-
+              A teacher opens a classroom and holds it as its teacher, or a school opens one
+              for a subject and grade classes.
+          transitions:
+            - id: classroom.close
+              from: active
+              to: ended
+              who: [teacher, principal]
+              why: The classroom stops at the end of its year or earlier; its work and marks are kept.
+
+  Subject:
+    description: A subject a school teaches (for example Mathematics), with its own code.
+    mixins:
+      - Structure
+      - Bitemporal
+    slots:
+      - id
+      - name
+      - institution
+      - state
+    slot_usage:
+      state:
+        range: HolonState
+    annotations:
+      ufo: kind
+      lifecycle:
+        value:
+          state: state
+          within: institution
+          start: active
+          create:
+            id: subject.add
+            who: [principal]
+            why: A school starts teaching a subject.
+          transitions:
+            - id: subject.retire
+              from: active
+              to: ended
+              who: [principal]
+              why: The school stops teaching a subject; marks given in it are kept.
+
+  Term:
+    description: A part of an academic cycle that marks are given in (a term or a semester).
+    mixins:
+      - Context
+      - Bitemporal
+    slots:
+      - id
+      - name
+      - academic_cycle
+      - drawn_by
+    annotations:
+      ufo: kind
+
+  Lesson:
+    description: What a teacher prepares for a classroom to learn from, with its materials.
+    mixins:
+      - Structure
+      - Bitemporal
+    slots:
+      - id
+      - title
+      - classroom
+      - content
+      - state
+    slot_usage:
+      state:
+        range: PublicationState
+      content:
+        required: false
+    annotations:
+      ufo: kind
+      lifecycle:
+        value:
+          state: state
+          within: classroom
+          start: draft
+          create:
+            id: lesson.write
+            who: [teacher]
+            why: A teacher prepares a lesson; only they see it until it is published.
+          transitions:
+            - id: lesson.publish
+              from: draft
+              to: published
+              who: [teacher]
+              why: The classroom's students can now see the lesson.
+            - id: lesson.withdraw
+              from: published
+              to: ended
+              who: [teacher]
+              why: The teacher takes a lesson back; its history is kept.
+            - id: lesson.withdraw
+              from: draft
+              to: ended
+              who: [teacher]
+              why: The teacher drops a lesson before publishing it.
+
+  Assignment:
+    description: >-
+      Work a teacher sets a classroom: what to hand in, by when (or with no due time), and
+      out of how many marks.
+    mixins:
+      - Norm
+      - Bitemporal
+    slots:
+      - id
+      - classroom
+      - lesson
+      - title
+      - due_at
+      - max_score
+      - state
+    slot_usage:
+      state:
+        range: AssignmentState
+      lesson:
+        required: false
+      due_at:
+        required: false
+    rules:
+      - description: A withdrawn assignment must say when it was withdrawn.
+        preconditions:
+          slot_conditions:
+            state:
+              equals_string: ended
+        postconditions:
+          slot_conditions:
+            valid_to:
+              required: true
+    annotations:
+      ufo: mode
+      lifecycle:
+        value:
+          state: state
+          within: classroom
+          start: open
+          create:
+            id: assignment.create
+            who: [teacher]
+            why: A teacher sets work for their classroom; event assignment published.
+          transitions:
+            - id: assignment.close
+              from: open
+              to: closed
+              who: [teacher]
+              why: No more work is taken; work already handed in stays.
+            - id: assignment.reopen
+              from: closed
+              to: open
+              who: [teacher]
+              why: The teacher takes work again, for example for a late student.
+            - id: assignment.withdraw
+              from: open
+              to: ended
+              who: [teacher]
+              why: The teacher takes the assignment back; work handed in is kept.
+
+  Submission:
+    description: >-
+      Work a student hands in for an assignment, once. Fixed once handed in; the student is
+      its author.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - assignment
+      - person
+      - content
+    slot_usage:
+      person:
+        description: The student who handed the work in.
+      content:
+        required: false
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: submission.hand_in
+            who: [student]
+            why: A student hands in work, often from a phone without a connection; event work submitted.
+
+  GradeMark:
+    description: >-
+      The marks a teacher gives a student, for an assignment or a term's work in a subject.
+      It counts because the teacher recognises the work; students and guardians see it once
+      published.
+    mixins:
+      - Recognition
+      - Bitemporal
+    slots:
+      - id
+      - person
+      - classroom
+      - assignment
+      - submission
+      - subject
+      - term
+      - marks_earned
+      - max_score
+      - graded_by
+      - state
+    slot_usage:
+      person:
+        description: The student the marks are for.
+      assignment:
+        required: false
+      submission:
+        required: false
+      subject:
+        required: false
+      term:
+        required: false
+      state:
+        range: PublicationState
+    rules:
+      - description: A withdrawn mark must say when it was withdrawn.
+        preconditions:
+          slot_conditions:
+            state:
+              equals_string: ended
+        postconditions:
+          slot_conditions:
+            valid_to:
+              required: true
+    annotations:
+      ufo: relator
+      lifecycle:
+        value:
+          state: state
+          within: classroom
+          start: draft
+          create:
+            id: mark.give
+            who: [teacher]
+            needs: mark
+            why: A teacher gives marks; only teachers see them while they are a draft.
+          transitions:
+            - id: mark.publish
+              from: draft
+              to: published
+              who: [teacher]
+              needs: mark
+              why: The student, and guardians as consent allows, can now see the marks; event marks published.
+            - id: mark.withdraw
+              from: draft
+              to: ended
+              who: [teacher]
+              why: The teacher drops a draft mark.
+            - id: mark.withdraw
+              from: published
+              to: ended
+              who: [teacher, principal]
+              why: A published mark is taken back, for example to correct it; its history is kept.
+
+  ClassroomNote:
+    description: >-
+      A note a teacher writes about a classroom as a whole, kept with its author unless they
+      share it. What a teacher notices about one student is not a classroom note: it is a
+      moment in their teaching relation (docs/architecture/domains/learning/relations.md),
+      seen by the two of them.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - classroom
+      - author
+      - content
+      - visibility
+    annotations:
+      ufo: event
+      # A correction is a new note that says which note it corrects; a note is never rewritten.
+      lifecycle:
+        value:
+          create:
+            id: note.write
+            who: [teacher]
+            why: A teacher writes down what they noticed in class.
+
 slots:
   id:
     identifier: true
@@ -752,7 +1121,7 @@ slots:
     description: The name a person chooses to be shown by.
   name:
     required: true
-    description: The institution's name.
+    description: The name it is known by.
   person:
     range: Person
     required: true
@@ -836,6 +1205,64 @@ slots:
     maximum_value: 13
     required: true
     description: School grade, 1 to 13.
+  classroom:
+    range: Classroom
+    required: true
+    description: The classroom this belongs to.
+  grade_classes:
+    range: GradeClass
+    multivalued: true
+    required: false
+    description: The grade classes a school classroom teaches.
+  subject:
+    range: Subject
+    required: true
+    description: The subject this is in.
+  term:
+    range: Term
+    required: true
+    description: The term this belongs to.
+  lesson:
+    range: Lesson
+    description: The lesson this goes with.
+  assignment:
+    range: Assignment
+    required: true
+    description: The assignment this is for.
+  submission:
+    range: Submission
+    required: false
+    description: The handed-in work this is about.
+  title:
+    required: true
+    description: A short title.
+  content:
+    description: The written text.
+  due_at:
+    range: datetime
+    description: When work is due, with its time zone. Empty means no due time.
+  max_score:
+    range: decimal
+    required: true
+    description: The most marks possible.
+  marks_earned:
+    range: decimal
+    required: true
+    description: The marks given, never more than max_score.
+  graded_by:
+    range: Person
+    required: true
+    description: The teacher who gave the marks.
+    annotations:
+      reality: recognised_by
+  author:
+    range: Person
+    required: true
+    description: The person who wrote it.
+  visibility:
+    range: NoteVisibility
+    required: true
+    description: Who in the school may read a note.
 
 enums:
   Capacity:
@@ -899,3 +1326,21 @@ enums:
       enrol: {}
       invite: {}
       view_reports: {}
+  PublicationState:
+    description: Whether something a teacher made is only theirs yet, out for others to see, or withdrawn.
+    permissible_values:
+      draft: {}
+      published: {}
+      ended: {}
+  AssignmentState:
+    description: Lifecycle of an assignment.
+    permissible_values:
+      open: {description: Work is taken.}
+      closed: {description: No more work is taken.}
+      ended: {description: Withdrawn; work already handed in is kept.}
+  NoteVisibility:
+    description: Who in the school may read a classroom note (the code's values).
+    permissible_values:
+      teacher: {description: "The author only, and the classroom's other teachers."}
+      internal: {description: The school's staff.}
+      public: {description: The classroom's teachers and students.}
