@@ -12,6 +12,8 @@ extern dec command(target: Reflection.Operation);
 extern dec capability(target: Reflection.Operation, id: valueof string);
 /** The ontology lifecycle step this command carries out. The emitter refuses an unknown step. */
 extern dec step(target: Reflection.Operation, id: valueof string);
+/** A command that changes a fact's fields without moving its state names the class it edits. */
+extern dec edits(target: Reflection.Operation, className: valueof string);
 /** Who may: a person holding an active bond in one of these capacities on the entity. */
 extern dec requiresBond(target: Reflection.Operation, entity: valueof string, capacities: valueof string[]);
 /** An agent acting for the person may call it ("run") or only prepare it for approval ("propose"). */
@@ -29,6 +31,8 @@ model Problem<Code extends string> {
   code: Code;
 }
 alias NotFound = Problem<"NOT_FOUND">;
+/** A cursor this list did not hand out. */
+alias BadCursor = Problem<"BAD_CURSOR">;
 
 @format("uuid")
 scalar Id extends string;

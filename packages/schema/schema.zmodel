@@ -350,6 +350,9 @@ model Assignment {
   lesson_id    String?
   due_date     DateTime?
   max_points   Int      @default(100)
+  // open, closed, ended (withdrawn); the lifecycle is in ontology/gurudevi.yaml.
+  state            String   @default("open")
+  state_changed_at DateTime @default(now())
   created_at   DateTime @default(now())
   updated_at   DateTime @updatedAt
 
@@ -452,6 +455,8 @@ model AssignmentSubmission {
   content         String?
   photo_url       String?
   submitted_at    DateTime @default(now())
+  // When the student handed it in by their device; differs from submitted_at offline.
+  handed_in_at    DateTime?
   grade           Int?
   feedback        String?
   graded_at       DateTime?

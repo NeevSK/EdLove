@@ -10,6 +10,7 @@ stateDiagram-v2
   open --> closed: assignment.close (teacher)
   closed --> open: assignment.reopen (teacher)
   open --> ended: assignment.withdraw (teacher)
+  closed --> ended: assignment.withdraw (teacher)
 
 %% Authority
 stateDiagram-v2

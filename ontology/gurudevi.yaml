@@ -992,6 +992,13 @@ classes:
               to: ended
               who: [teacher]
               why: The teacher takes the assignment back; work handed in is kept.
+            - id: assignment.withdraw
+              from: closed
+              to: ended
+              who: [teacher]
+              why: >-
+                The same step from a closed assignment, so a teacher needn't reopen it first
+                (working default, 2026-12-31).
 
   Submission:
     description: >-

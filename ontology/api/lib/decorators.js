@@ -8,6 +8,7 @@ export const $decorators = {
     command: (ctx, t) => put(ctx, 'kind', t, 'command'),
     capability: (ctx, t, id) => put(ctx, 'capability', t, id),
     step: (ctx, t, id) => put(ctx, 'step', t, id),
+    edits: (ctx, t, cls) => put(ctx, 'edits', t, cls),
     requiresBond: (ctx, t, entity, capacities) =>
       put(ctx, 'requiresBond', t, { entity, capacities }),
     delegable: (ctx, t, mode) => put(ctx, 'delegable', t, mode),

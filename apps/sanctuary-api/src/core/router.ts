@@ -14,7 +14,17 @@ import { listCommunityGroups } from '../community/community';
 import { listSchoolEvents } from '../events/events';
 import { listFamilyLinks } from '../family/family';
 import { readJourneyRecord } from '../journey/journey';
-import { createAssignment } from '../learning/assignments';
+import {
+  closeAssignment,
+  createAssignment,
+  getAssignment,
+  listAssignments,
+  listSubmissions,
+  reopenAssignment,
+  submitWork,
+  updateAssignment,
+  withdrawAssignment,
+} from '../learning/assignments';
 import { listClassrooms } from '../learning/learning';
 import {
   engageLibraryResource,
@@ -174,6 +184,30 @@ export const router = api.router({
     assignments: {
       create: api.learning.assignments.create.handler(({ input, context, signal }) =>
         createAssignment(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      update: api.learning.assignments.update.handler(({ input, context, signal }) =>
+        updateAssignment(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      close: api.learning.assignments.close.handler(({ input, context, signal }) =>
+        closeAssignment(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      reopen: api.learning.assignments.reopen.handler(({ input, context, signal }) =>
+        reopenAssignment(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      withdraw: api.learning.assignments.withdraw.handler(({ input, context, signal }) =>
+        withdrawAssignment(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      submit: api.learning.assignments.submit.handler(({ input, context, signal }) =>
+        submitWork(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      list: api.learning.assignments.list.handler(({ input, context, signal }) =>
+        listAssignments(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      get: api.learning.assignments.get.handler(({ input, context, signal }) =>
+        getAssignment(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      submissions: api.learning.assignments.submissions.handler(({ input, context, signal }) =>
+        listSubmissions(context, input, signal ?? AbortSignal.timeout(5000)),
       ),
     },
   },

@@ -3,14 +3,20 @@
 // Action ids are the capability's name inside the domain: learning.assignments.create is
 // Learning::Action::"assignments.create".
 namespace Learning {
-  // A classroom as the command sees it. schoolId is "" for a classroom outside a school;
-  // taughtByActor is whether the acting account is its teacher, read under lock.
+  // A classroom as a request sees it, read under lock by the command. schoolId is "" for a
+  // classroom outside a school. taughtByActor: the acting account is its teacher.
+  // enrolledActor: the acting account is an active student on its roll.
   entity Classroom {
     schoolId: String,
     taughtByActor: Bool,
+    enrolledActor: Bool,
   };
 
-  action "assignments.create" appliesTo {
+  // learning.assignments (docs/architecture/domains/learning/assignments.md). Every action
+  // is decided on the assignment's classroom.
+  action "assignments.create", "assignments.update", "assignments.close", "assignments.reopen",
+    "assignments.withdraw", "assignments.submit", "assignments.list", "assignments.get",
+    "assignments.submissions" appliesTo {
     principal: [Platform::Account],
     resource: [Classroom],
     context: { bond: Platform::Bond },

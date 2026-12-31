@@ -105,9 +105,9 @@ are designed steps that are not built yet. The build closes them, and the ceilin
 | Capabilities not anchored (`CAPABILITY_UNANCHORED`) | 17 | 0 |
 | Tables with no class (`TABLE_NO_CLASS`) | 92 | 71 |
 | Values that differ (`VALUES_DIFFER`) | 30 | 27 |
-| Steps no capability carries out (`TRANSITION_NOT_BUILT`) | 20 | 50 (51 until `learning.assignments.create` was built) |
+| Steps no capability carries out (`TRANSITION_NOT_BUILT`) | 20 | 46 (51 before `learning.assignments` was built: 50 after create, 46 after the rest) |
 | Classes with no table (`CLASS_NOT_STORED`) | 0 | 2 (OfficialRecord, RecordResponse) |
-| Slots with no column (`SLOT_NOT_STORED`) | 34 | 71 |
+| Slots with no column (`SLOT_NOT_STORED`) | 34 | 69 (71 before the assignment state and hand-in time columns) |
 | Slots stored differently (`SLOT_DIFFERS`) | 3 | 10 |
 | Writes to tables no class models (`CAPABILITY_TOUCHES_UNMODELLED`) | 12 | 4 |
 
@@ -130,6 +130,19 @@ the first two steps are built on the working defaults:
    policy, the catalog entry and the admitted card. It runs through the platform's command path
    (receipts, audit, RLS). G1 unit tests and a G2 test over a real socket on PostgreSQL 16 with
    the real assignments RLS cover it.
+3. The rest of `learning.assignments`, the same way: `update`, `close`, `reopen`, `withdraw` and
+   `submit`, and the queries `list`, `get` and `submissions`. Close, reopen and withdraw follow
+   the ontology's lifecycle through the generated `canMove`. A student hands in work judged at
+   hand-in time, so work done offline before a close is kept. The Cedar policies give the
+   teacher, the student on the roll and the school's principal their own verbs. The emitter
+   gained `@edits` for a command that changes fields without a lifecycle step. The new columns
+   it needs (`assignments.state`, `state_changed_at`, `submissions.handed_in_at`) are in
+   migration `20261231100000_assignment_state_and_hand_in_time.sql`, not applied anywhere yet.
+   G2 tests cover all nine on PostgreSQL 16 with the real assignments and submissions RLS.
 
-Next: the other `learning.assignments` operations, then the other Learning subdomains, admitting
-each card as it is built.
+Two gaps are still open there, both written on the card: a principal's reads come back empty
+until the database grants school leaders a read policy, and the events are not sent until a
+notice subscriber exists.
+
+Next: the other Learning subdomains (lessons, grading, notes), admitting each card as it is
+built.

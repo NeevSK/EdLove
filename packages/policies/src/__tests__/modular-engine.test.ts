@@ -112,57 +112,106 @@ describe('domain-namespaced Cedar engine', () => {
     },
   );
 
-  describe('learning.assignments.create', () => {
-    const create = {
-      ...request,
-      capability: 'Learning::assignments.create',
-      resource: {
-        type: 'Classroom',
-        id: 'c-1',
-        attributes: { schoolId: 'school-1', taughtByActor: true },
+  describe('learning.assignments', () => {
+    const classroom = (
+      attributes: Partial<Record<'schoolId' | 'taughtByActor' | 'enrolledActor', string | boolean>>,
+    ) => ({
+      type: 'Classroom',
+      id: 'c-1',
+      attributes: {
+        schoolId: 'school-1',
+        taughtByActor: false,
+        enrolledActor: false,
+        ...attributes,
       },
-    };
-
-    it('permits the teacher of the classroom through a first-class bond to its school', () => {
-      expect(decideCapability(set, create)).toEqual({
-        permitted: true,
-        policies: ['learning/assignments.cedar#0'],
-      });
     });
+    const ask = (
+      verb: string,
+      bond: Partial<ModularRequest['bond']>,
+      attributes: Parameters<typeof classroom>[0],
+    ) =>
+      decideCapability(set, {
+        ...request,
+        capability: `Learning::assignments.${verb}`,
+        bond: { ...request.bond, ...bond },
+        resource: classroom(attributes),
+      });
+    const teacherVerbs = [
+      'create',
+      'update',
+      'close',
+      'reopen',
+      'withdraw',
+      'list',
+      'get',
+      'submissions',
+    ];
 
-    it('permits a classroom outside a school through the personal teacher bond', () => {
-      expect(
-        decideCapability(set, {
-          ...create,
-          bond: { ...create.bond, entityType: 'PERSONAL', entityId: 'person-1' },
-          resource: { ...create.resource, attributes: { schoolId: '', taughtByActor: true } },
-        }).permitted,
-      ).toBe(true);
+    it.each(teacherVerbs)(
+      'lets the classroom teacher %s through a first-class school bond',
+      (verb) => {
+        expect(ask(verb, {}, { taughtByActor: true })).toEqual({
+          permitted: true,
+          policies: ['learning/assignments.cedar#0'],
+        });
+      },
+    );
+
+    it('lets a teacher work in a classroom outside a school through their personal bond', () => {
+      const personal = {
+        entityType: 'PERSONAL',
+        entityId: 'person-1',
+        citizenship: 'SECOND_CLASS',
+      };
+      expect(ask('create', personal, { schoolId: '', taughtByActor: true }).permitted).toBe(true);
+      // A personal bond never reaches a school's classroom.
+      expect(ask('create', personal, { taughtByActor: true }).permitted).toBe(false);
     });
 
     it.each([
-      ['someone who does not teach it', {}, { taughtByActor: false }],
-      ['a student bond', { capacity: 'student' }, {}],
-      ['a second-class bond', { citizenship: 'SECOND_CLASS' }, {}],
-      ['a bond to another school', { entityId: 'school-2' }, {}],
-      ['a personal bond on a school classroom', { entityType: 'PERSONAL' }, {}],
-    ])('denies %s', (_, bond, attributes) => {
-      expect(
-        decideCapability(set, {
-          ...create,
-          bond: { ...create.bond, ...bond },
-          resource: {
-            ...create.resource,
-            attributes: { ...create.resource.attributes, ...attributes },
-          },
-        }).permitted,
-      ).toBe(false);
+      ['someone who does not teach it', {}, {}],
+      [
+        'a second-class bond to the school',
+        { citizenship: 'SECOND_CLASS' },
+        { taughtByActor: true },
+      ],
+      ['a bond to another school', { entityId: 'school-2' }, { taughtByActor: true }],
+      [
+        'a student bond, even on the roll',
+        { capacity: 'student' },
+        { taughtByActor: true, enrolledActor: true },
+      ],
+    ])("refuses teachers' work to %s", (_, bond, attributes) => {
+      expect(ask('update', bond, attributes).permitted).toBe(false);
+      expect(ask('submissions', bond, attributes).permitted).toBe(false);
+    });
+
+    it('lets a student on the roll hand in and read, and nothing more', () => {
+      const student = { capacity: 'student' };
+      for (const verb of ['submit', 'list', 'get'])
+        expect(ask(verb, student, { enrolledActor: true }), verb).toMatchObject({
+          permitted: true,
+          policies: ['learning/assignments.cedar#1'],
+        });
+      for (const verb of ['create', 'close', 'withdraw', 'submissions'])
+        expect(ask(verb, student, { enrolledActor: true }).permitted, verb).toBe(false);
+      expect(ask('submit', student, {}).permitted).toBe(false);
+      // A teacher who is not on the roll can't hand work in.
+      expect(ask('submit', {}, { taughtByActor: true }).permitted).toBe(false);
+    });
+
+    it("lets a principal read their school's assignments, not submissions, and change nothing", () => {
+      const principal = { capacity: 'principal' };
+      expect(ask('list', principal, {}).policies).toEqual(['learning/assignments.cedar#2']);
+      expect(ask('get', principal, {}).permitted).toBe(true);
+      for (const verb of ['submissions', 'create', 'close', 'submit'])
+        expect(ask(verb, principal, {}).permitted, verb).toBe(false);
+      expect(ask('list', { ...principal, entityId: 'school-2' }, {}).permitted).toBe(false);
+      expect(ask('list', principal, { schoolId: '' }).permitted).toBe(false);
     });
 
     it('fails closed on a Learning action no card declares', () => {
-      expect(() =>
-        decideCapability(set, { ...create, capability: 'Learning::anything' }),
-      ).toThrow();
+      expect(() => ask('anything', {}, { taughtByActor: true })).toThrow();
     });
   });
 

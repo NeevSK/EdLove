@@ -39,6 +39,7 @@ const lifecycleSrc = readFileSync(
   'utf8',
 );
 const steps = new Set([...lifecycleSrc.matchAll(/id: '([a-z_.]+)'/g)].map((m) => m[1]));
+const classes = new Set([...lifecycleSrc.matchAll(/^  ([A-Z]\w*): \{$/gm)].map((m) => m[1]));
 
 const errors = [];
 const stale = [];
@@ -75,7 +76,9 @@ for (const area of AREAS) {
   function scalarZod(s) {
     for (let x = s; x; x = x.baseScalar) {
       if (x.name === 'Id') return 'z.uuid()';
-      if (x.name === 'Decimal') return 'z.string().regex(/^-?[0-9]+(\\.[0-9]{1,4})?$/)';
+      // Declared once, so every use reads Decimal and its pattern lives in one place.
+      if (x.name === 'Decimal')
+        return declare('Decimal', 'z.string().regex(/^-?[0-9]+(\\.[0-9]{1,4})?$/)');
       if (x.name === 'offsetDateTime') return 'z.iso.datetime({ offset: true })';
       if (x.name === 'plainDate') return 'z.iso.date()';
       if (['int32', 'int64', 'integer', 'safeint'].includes(x.name)) return 'z.number().int()';
@@ -127,9 +130,11 @@ for (const area of AREAS) {
       case 'Model': {
         if (t.indexer && t.name === 'Array') return `z.array(${zodOf(t.indexer.value)})`;
         const body = objectOf(t);
-        const isTemplate = t.templateMapper || !t.name;
-        if (isTemplate) return body;
-        return declare(t.name, body);
+        if (!t.name) return body;
+        // A template instance gets a name of its own: Page<AssignmentView> is AssignmentViewPage.
+        const args = t.templateMapper?.args ?? [];
+        const name = args.length ? `${args.map((a) => a.name ?? '').join('')}${t.name}` : t.name;
+        return declare(name, body);
       }
       default:
         errors.push(`${area.spec}: no Zod mapping for ${t.kind}`);
@@ -167,8 +172,13 @@ for (const area of AREAS) {
       continue;
     }
     const step = state('step', op);
-    if (kind === 'command' && !step)
-      errors.push(`${id}: a command names the ontology step it carries out (@step)`);
+    const edits = state('edits', op);
+    if (kind === 'command' && !step && !edits)
+      errors.push(
+        `${id}: a command names the ontology step it carries out (@step) or the class it edits (@edits)`,
+      );
+    if (edits && !classes.has(edits))
+      errors.push(`${id}: @edits names ${edits}, which has no lifecycle in the ontology`);
     if (step && !steps.has(step))
       errors.push(`${id}: step ${step} is not in the ontology's lifecycles`);
     const verb = id.split('.').at(-1);
@@ -208,6 +218,7 @@ for (const area of AREAS) {
       name: id,
       kind,
       step: step ?? null,
+      edits: edits ?? null,
       requiresBond: bond ? { entity: bond.entity, capacities: [...bond.capacities] } : null,
       delegable: state('delegable', op) ?? null,
       offline: !!state('offline', op),

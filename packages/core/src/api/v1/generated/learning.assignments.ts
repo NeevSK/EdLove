@@ -2,16 +2,15 @@
 import { oc } from '@orpc/contract';
 import { z } from 'zod';
 
-export const AssignmentsCreateInput = z.strictObject({
-  classroomId: z.uuid(),
-  lessonId: z.uuid().nullable().optional(),
-  title: z.string().trim().min(1).max(200),
-  dueAt: z.iso.datetime({ offset: true }).nullable().optional(),
-  maxScore: z.string().regex(/^-?[0-9]+(\.[0-9]{1,4})?$/),
+export const AssignmentsCloseInput = z.strictObject({
+  assignmentId: z.uuid(),
   bondId: z.uuid(),
   idempotencyKey: z.uuid(),
 });
-export type AssignmentsCreateInput = z.infer<typeof AssignmentsCreateInput>;
+export type AssignmentsCloseInput = z.infer<typeof AssignmentsCloseInput>;
+
+export const Decimal = z.string().regex(/^-?[0-9]+(\.[0-9]{1,4})?$/);
+export type Decimal = z.infer<typeof Decimal>;
 
 export const AssignmentState = z.enum(['open', 'closed', 'ended']);
 export type AssignmentState = z.infer<typeof AssignmentState>;
@@ -22,14 +21,144 @@ export const Assignment = z.strictObject({
   lessonId: z.uuid().nullable(),
   title: z.string(),
   dueAt: z.iso.datetime({ offset: true }).nullable(),
-  maxScore: z.string().regex(/^-?[0-9]+(\.[0-9]{1,4})?$/),
+  maxScore: Decimal,
   state: AssignmentState,
   validFrom: z.iso.datetime({ offset: true }),
 });
 export type Assignment = z.infer<typeof Assignment>;
 
+export const AssignmentsCreateInput = z.strictObject({
+  classroomId: z.uuid(),
+  lessonId: z.uuid().nullable().optional(),
+  title: z.string().trim().min(1).max(200),
+  dueAt: z.iso.datetime({ offset: true }).nullable().optional(),
+  maxScore: Decimal,
+  bondId: z.uuid(),
+  idempotencyKey: z.uuid(),
+});
+export type AssignmentsCreateInput = z.infer<typeof AssignmentsCreateInput>;
+
+export const AssignmentsGetInput = z.strictObject({
+  assignmentId: z.uuid(),
+  bondId: z.uuid(),
+});
+export type AssignmentsGetInput = z.infer<typeof AssignmentsGetInput>;
+
+export const MyWork = z.strictObject({
+  submissionId: z.uuid(),
+  handedInAt: z.iso.datetime({ offset: true }),
+  late: z.boolean(),
+  mark: Decimal.nullable(),
+});
+export type MyWork = z.infer<typeof MyWork>;
+
+export const AssignmentView = z.strictObject({
+  assignment: Assignment,
+  mine: MyWork.nullable(),
+});
+export type AssignmentView = z.infer<typeof AssignmentView>;
+
+export const AssignmentsListInput = z.strictObject({
+  classroomId: z.uuid(),
+  state: AssignmentState.optional(),
+  cursor: z.string().trim().optional(),
+  limit: z.number().int().min(1).max(100).optional(),
+  bondId: z.uuid(),
+});
+export type AssignmentsListInput = z.infer<typeof AssignmentsListInput>;
+
+export const AssignmentViewPage = z.strictObject({
+  items: z.array(AssignmentView),
+  nextCursor: z.string().nullable(),
+});
+export type AssignmentViewPage = z.infer<typeof AssignmentViewPage>;
+
+export const AssignmentsReopenInput = z.strictObject({
+  assignmentId: z.uuid(),
+  bondId: z.uuid(),
+  idempotencyKey: z.uuid(),
+});
+export type AssignmentsReopenInput = z.infer<typeof AssignmentsReopenInput>;
+
+export const AssignmentsSubmissionsInput = z.strictObject({
+  assignmentId: z.uuid(),
+  cursor: z.string().trim().optional(),
+  limit: z.number().int().min(1).max(100).optional(),
+  bondId: z.uuid(),
+});
+export type AssignmentsSubmissionsInput = z.infer<typeof AssignmentsSubmissionsInput>;
+
+export const HandedIn = z.strictObject({
+  id: z.uuid(),
+  assignmentId: z.uuid(),
+  personId: z.uuid(),
+  content: z.string().nullable(),
+  validFrom: z.iso.datetime({ offset: true }),
+  handedInAt: z.iso.datetime({ offset: true }),
+  late: z.boolean(),
+});
+export type HandedIn = z.infer<typeof HandedIn>;
+
+export const RollEntry = z.strictObject({
+  personId: z.uuid().nullable(),
+  fullName: z.string().nullable(),
+});
+export type RollEntry = z.infer<typeof RollEntry>;
+
+export const SubmissionRow = z.strictObject({
+  submission: HandedIn,
+  student: RollEntry,
+});
+export type SubmissionRow = z.infer<typeof SubmissionRow>;
+
+export const SubmissionsPage = z.strictObject({
+  items: z.array(SubmissionRow),
+  nextCursor: z.string().nullable(),
+  notHandedIn: z.array(RollEntry),
+});
+export type SubmissionsPage = z.infer<typeof SubmissionsPage>;
+
+export const AssignmentsSubmitInput = z.strictObject({
+  assignmentId: z.uuid(),
+  answer: z.string().trim().min(1).max(20000),
+  handedInAt: z.iso.datetime({ offset: true }).optional(),
+  bondId: z.uuid(),
+  idempotencyKey: z.uuid(),
+});
+export type AssignmentsSubmitInput = z.infer<typeof AssignmentsSubmitInput>;
+
+export const AssignmentsUpdateInput = z.strictObject({
+  assignmentId: z.uuid(),
+  title: z.string().trim().min(1).max(200).optional(),
+  lessonId: z.uuid().nullable().optional(),
+  dueAt: z.iso.datetime({ offset: true }).nullable().optional(),
+  maxScore: Decimal.optional(),
+  bondId: z.uuid(),
+  idempotencyKey: z.uuid(),
+});
+export type AssignmentsUpdateInput = z.infer<typeof AssignmentsUpdateInput>;
+
+export const AssignmentsWithdrawInput = z.strictObject({
+  assignmentId: z.uuid(),
+  bondId: z.uuid(),
+  idempotencyKey: z.uuid(),
+});
+export type AssignmentsWithdrawInput = z.infer<typeof AssignmentsWithdrawInput>;
+
 /** learning.assignments: the procedures, for the v1 contract. */
 export const learningAssignmentsContract = {
+  close: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      CONFLICT: {},
+      ASSIGNMENT_WITHDRAWN: {},
+      NOT_FOUND: {},
+    })
+    .input(AssignmentsCloseInput)
+    .output(Assignment),
   create: oc
     .errors({
       UNAUTHORIZED: {},
@@ -44,14 +173,114 @@ export const learningAssignmentsContract = {
     })
     .input(AssignmentsCreateInput)
     .output(Assignment),
+  get: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      NOT_FOUND: {},
+    })
+    .input(AssignmentsGetInput)
+    .output(AssignmentView),
+  list: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      BAD_CURSOR: {},
+    })
+    .input(AssignmentsListInput)
+    .output(AssignmentViewPage),
+  reopen: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      CONFLICT: {},
+      ASSIGNMENT_WITHDRAWN: {},
+      CLASSROOM_CLOSED: {},
+      NOT_FOUND: {},
+    })
+    .input(AssignmentsReopenInput)
+    .output(Assignment),
+  submissions: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      BAD_CURSOR: {},
+      NOT_FOUND: {},
+    })
+    .input(AssignmentsSubmissionsInput)
+    .output(SubmissionsPage),
+  submit: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      CONFLICT: {},
+      ALREADY_SUBMITTED: {},
+      NOT_FOUND: {},
+      SUBMISSIONS_CLOSED: {},
+    })
+    .input(AssignmentsSubmitInput)
+    .output(HandedIn),
+  update: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      CONFLICT: {},
+      ASSIGNMENT_WITHDRAWN: {},
+      DUE_IN_PAST: {},
+      MAX_BELOW_GIVEN_MARKS: {},
+      MAX_SCORE_INVALID: {},
+      NOT_FOUND: {},
+    })
+    .input(AssignmentsUpdateInput)
+    .output(Assignment),
+  withdraw: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      CONFLICT: {},
+      ASSIGNMENT_WITHDRAWN: {},
+      NOT_FOUND: {},
+    })
+    .input(AssignmentsWithdrawInput)
+    .output(Assignment),
 };
 
 /** learning.assignments: what each capability declares, for the catalog and the conformance audit. */
 export const learningAssignmentsManifest = [
   {
+    name: 'learning.assignments.close',
+    kind: 'command',
+    step: 'assignment.close',
+    edits: null,
+    requiresBond: {
+      entity: 'CLASSROOM',
+      capacities: ['teacher'],
+    },
+    delegable: 'propose',
+    offline: false,
+    idempotent: true,
+    rate: 'write',
+    errors: ['ASSIGNMENT_WITHDRAWN', 'NOT_FOUND'],
+  },
+  {
     name: 'learning.assignments.create',
     kind: 'command',
     step: 'assignment.create',
+    edits: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher'],
@@ -61,5 +290,116 @@ export const learningAssignmentsManifest = [
     idempotent: true,
     rate: 'write',
     errors: ['CLASSROOM_CLOSED', 'DUE_IN_PAST', 'MAX_SCORE_INVALID', 'NOT_FOUND'],
+  },
+  {
+    name: 'learning.assignments.get',
+    kind: 'query',
+    step: null,
+    edits: null,
+    requiresBond: {
+      entity: 'CLASSROOM',
+      capacities: ['teacher', 'student', 'principal'],
+    },
+    delegable: 'run',
+    offline: false,
+    idempotent: false,
+    rate: 'read',
+    errors: ['NOT_FOUND'],
+  },
+  {
+    name: 'learning.assignments.list',
+    kind: 'query',
+    step: null,
+    edits: null,
+    requiresBond: {
+      entity: 'CLASSROOM',
+      capacities: ['teacher', 'student', 'principal'],
+    },
+    delegable: 'run',
+    offline: false,
+    idempotent: false,
+    rate: 'read',
+    errors: ['BAD_CURSOR'],
+  },
+  {
+    name: 'learning.assignments.reopen',
+    kind: 'command',
+    step: 'assignment.reopen',
+    edits: null,
+    requiresBond: {
+      entity: 'CLASSROOM',
+      capacities: ['teacher'],
+    },
+    delegable: 'propose',
+    offline: false,
+    idempotent: true,
+    rate: 'write',
+    errors: ['ASSIGNMENT_WITHDRAWN', 'CLASSROOM_CLOSED', 'NOT_FOUND'],
+  },
+  {
+    name: 'learning.assignments.submissions',
+    kind: 'query',
+    step: null,
+    edits: null,
+    requiresBond: {
+      entity: 'CLASSROOM',
+      capacities: ['teacher'],
+    },
+    delegable: 'run',
+    offline: false,
+    idempotent: false,
+    rate: 'read',
+    errors: ['BAD_CURSOR', 'NOT_FOUND'],
+  },
+  {
+    name: 'learning.assignments.submit',
+    kind: 'command',
+    step: 'submission.hand_in',
+    edits: null,
+    requiresBond: {
+      entity: 'CLASSROOM',
+      capacities: ['student'],
+    },
+    delegable: 'propose',
+    offline: true,
+    idempotent: true,
+    rate: 'write',
+    errors: ['ALREADY_SUBMITTED', 'NOT_FOUND', 'SUBMISSIONS_CLOSED'],
+  },
+  {
+    name: 'learning.assignments.update',
+    kind: 'command',
+    step: null,
+    edits: 'Assignment',
+    requiresBond: {
+      entity: 'CLASSROOM',
+      capacities: ['teacher'],
+    },
+    delegable: 'propose',
+    offline: false,
+    idempotent: true,
+    rate: 'write',
+    errors: [
+      'ASSIGNMENT_WITHDRAWN',
+      'DUE_IN_PAST',
+      'MAX_BELOW_GIVEN_MARKS',
+      'MAX_SCORE_INVALID',
+      'NOT_FOUND',
+    ],
+  },
+  {
+    name: 'learning.assignments.withdraw',
+    kind: 'command',
+    step: 'assignment.withdraw',
+    edits: null,
+    requiresBond: {
+      entity: 'CLASSROOM',
+      capacities: ['teacher'],
+    },
+    delegable: 'propose',
+    offline: false,
+    idempotent: true,
+    rate: 'write',
+    errors: ['ASSIGNMENT_WITHDRAWN', 'NOT_FOUND'],
   },
 ] as const;

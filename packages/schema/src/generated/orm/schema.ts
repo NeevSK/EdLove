@@ -1431,6 +1431,18 @@ export class SchemaType implements SchemaDef {
                     attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal(100) }] }] as readonly AttributeApplication[],
                     default: 100 as FieldDefault
                 },
+                state: {
+                    name: "state",
+                    type: "String",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("open") }] }] as readonly AttributeApplication[],
+                    default: "open" as FieldDefault
+                },
+                state_changed_at: {
+                    name: "state_changed_at",
+                    type: "DateTime",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
+                    default: ExpressionUtils.call("now") as FieldDefault
+                },
                 created_at: {
                     name: "created_at",
                     type: "DateTime",
@@ -1822,6 +1834,11 @@ export class SchemaType implements SchemaDef {
                     type: "DateTime",
                     attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
                     default: ExpressionUtils.call("now") as FieldDefault
+                },
+                handed_in_at: {
+                    name: "handed_in_at",
+                    type: "DateTime",
+                    optional: true
                 },
                 grade: {
                     name: "grade",

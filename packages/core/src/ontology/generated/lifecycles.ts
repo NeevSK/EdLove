@@ -20,6 +20,7 @@ export const lifecycles = {
       { id: 'assignment.close', from: 'open', to: 'closed', who: ['teacher'] },
       { id: 'assignment.reopen', from: 'closed', to: 'open', who: ['teacher'] },
       { id: 'assignment.withdraw', from: 'open', to: 'ended', who: ['teacher'] },
+      { id: 'assignment.withdraw', from: 'closed', to: 'ended', who: ['teacher'] },
     ],
   },
   Authority: {

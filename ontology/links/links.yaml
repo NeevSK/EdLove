@@ -298,7 +298,7 @@ classes:
     stored_in:
       - model: Assignment
         match: close
-        why: No open or closed state is kept; every assignment takes work.
+        why: Dates are stored without the school's time zone, and the maximum is whole points.
         slots:
           id: {field: id, match: exact}
           classroom: {field: classroom_id, match: exact}
@@ -306,7 +306,7 @@ classes:
           title: {field: title, match: exact}
           due_at: {field: due_date, match: close, why: "Stored without the school's time zone."}
           max_score: {field: max_points, match: differs, why: "A whole number, not an exact decimal."}
-          state: {match: missing, why: "No open, closed or withdrawn column."}
+          state: {field: state, match: exact}
           valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
           valid_to: {match: missing}
           recorded_at: {match: missing}
@@ -321,9 +321,9 @@ classes:
           assignment: {field: assignment_id, match: exact}
           person: {field: student_id, match: exact}
           content: {field: content, match: exact}
-          valid_from: {field: submitted_at, match: exact}
+          valid_from: {field: handed_in_at, match: close, why: "Older rows have none; submitted_at stands in."}
           valid_to: {match: missing, why: "Fixed once handed in; nothing ends it."}
-          recorded_at: {match: missing}
+          recorded_at: {field: submitted_at, match: exact}
 
   GradeMark:
     stored_in:
@@ -560,8 +560,31 @@ capabilities:
     transition: assignment.create
     match: close
     why: >-
-      The table has no state column, so the assignment is reported open rather than stored
-      open, and max_points holds whole points while the step's maxScore is a Decimal.
+      max_points holds whole points while the step's maxScore is a Decimal. The state column
+      comes with migration 20261231100000, not applied yet.
+  learning.assignments.update:
+    edits: [Assignment]
+  learning.assignments.close:
+    transition: assignment.close
+    match: exact
+  learning.assignments.reopen:
+    transition: assignment.reopen
+    match: exact
+  learning.assignments.withdraw:
+    transition: assignment.withdraw
+    match: exact
+  learning.assignments.submit:
+    transition: submission.hand_in
+    match: close
+    why: >-
+      The device's hand-in time is clamped to the server's clock, and a hand-in is judged
+      against state_changed_at rather than a full history of the assignment's states.
+  learning.assignments.list:
+    reads: [Assignment, Submission, Classroom]
+  learning.assignments.get:
+    reads: [Assignment, Submission, Classroom]
+  learning.assignments.submissions:
+    reads: [Assignment, Submission, Classroom]
   community.groups.list:
     reads: [Group, Bond]
   family.access.list:
