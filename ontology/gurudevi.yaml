@@ -1171,7 +1171,8 @@ classes:
     description: >-
       How a person said they felt at one moment, with an optional note. Readable only by the
       person: no school, platform or admin reader, and it never enters an institution's
-      records or any count across people.
+      records or any count across people. This is a working default (31 Dec 2026) taken from
+      the surveillance review, not Neev's decision; Neev can change it.
     mixins:
       - Course
       - Bitemporal
@@ -1381,7 +1382,8 @@ classes:
     description: >-
       One message in a person's conversation with the companion, theirs or the companion's.
       Readable only by the person. They choose whether it is kept, kept for a while, or not
-      kept at all.
+      kept at all. Owner-only with no admin reader is a working default (31 Dec 2026) taken
+      from the surveillance review, not Neev's decision; Neev can change it.
     mixins:
       - Course
       - Bitemporal

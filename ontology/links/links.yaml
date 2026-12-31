@@ -400,7 +400,7 @@ classes:
     stored_in:
       - model: MoodLog
         match: close
-        why: The schema lets a platform-admin bond read it too; the ontology says only the person.
+        why: "The schema lets a platform-admin bond read it too; the ontology says only the person (working default from the surveillance review, not Neev's decision)."
         slots:
           id: {field: id, match: exact}
           person: {field: user_id, match: exact}
@@ -590,6 +590,18 @@ capabilities:
     outside: >-
       Reads user_energy_balances, a balance worked out from earning and spending. It records
       nothing that happened, so it has no class.
+
+# Platform plumbing: tables the API writes that record how a request was handled, not
+# anything that happened in the world, so no class is stored in them. Each is named
+# with its reason; links.py refuses a name without one. A write to a table listed here
+# is not counted as CAPABILITY_TOUCHES_UNMODELLED. Default chosen 31 Dec 2026, not by
+# Neev; easy to reverse by deleting the line.
+platform_tables:
+  operation_receipts: >-
+    The completed-request record (account, idempotency key, operation id) that makes a
+    repeated command safe; outside effects go to external_effect_intents. It describes the API's own handling of a request, not a
+    fact about people, circles or learning. Note: it is created by a migration but is
+    still missing from schema.zmodel, so TABLE_NOT_IN_SCHEMA still reports it.
 
 # Ontology values and where the code spells the same set. links.py compares every source
 # with the ontology enum, and names words spelt more than one way.

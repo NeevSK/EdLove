@@ -470,6 +470,15 @@ def build(root: Path, with_conformance: bool = False) -> Graph:
             fn_cache.setdefault("", set())
         return fn_cache
 
+    # Platform plumbing: tables named one by one in links.yaml, each with why it
+    # is outside the ontology. A write to one is not a gap; a name without a
+    # reason is refused, so the list cannot become a blanket exemption.
+    platform_tables = {}
+    for name, why in (links.get("platform_tables") or {}).items():
+        if not isinstance(why, str) or not why.strip():
+            raise SystemExit(f"links.yaml platform_tables.{name}: give the reason it is outside the ontology")
+        platform_tables[name] = why.strip()
+
     trans_links = defaultdict(list)
     for c in caps:
         cid = g.node(f"capability:{c['name']}", kind=c["kind"])
@@ -497,7 +506,9 @@ def build(root: Path, with_conformance: bool = False) -> Graph:
                     g.gap("TABLE_NOT_IN_SCHEMA", tid, "read or written by the API, absent from schema.zmodel")
                 g.node(tid, note="not in schema.zmodel")
             g.edge(tid, f"{rel}_by", cid)
-            if rel == "writes" and not stored.get(table_model.get(name, "")):
+            if name in platform_tables:
+                g.node(tid, platform=platform_tables[name])
+            elif rel == "writes" and not stored.get(table_model.get(name, "")):
                 g.gap("CAPABILITY_TOUCHES_UNMODELLED", cid, f"writes {name}, which no class is stored in")
         lk = (links.get("capabilities") or {}).get(c["name"])
         if lk is None:
