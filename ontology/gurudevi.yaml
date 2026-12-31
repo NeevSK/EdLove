@@ -146,6 +146,12 @@ annotations:
         class: Submission
         at: valid_from
 
+      - id: share-within-note
+        says: A note is shared only while it exists, and only by its writer.
+        kind: within_interval
+        class: NoteShare
+        via: note
+
       - id: mark-at-act-time
         says: >-
           Marks given offline are checked against the teacher's bond and the mark power as
@@ -1088,10 +1094,12 @@ classes:
 
   ClassroomNote:
     description: >-
-      A note a teacher writes about a classroom as a whole, kept with its author unless they
-      share it. What a teacher notices about one student is not a classroom note: it is a
-      moment in their teaching relation (docs/architecture/domains/learning/relations.md),
-      seen by the two of them.
+      A note a teacher writes in a classroom. It is personal: only its writer reads it until
+      they share it (Neev, 31 Dec 2026: a personal note by a student, teacher or principal is
+      readable only by its writer unless they explicitly share it; anything the school
+      officially needs is asked for, never read from notes). What a teacher notices about
+      one student is a moment in their teaching relation
+      (docs/architecture/domains/learning/relations.md), private to the teacher in the same way.
     mixins:
       - Course
       - Bitemporal
@@ -1100,7 +1108,6 @@ classes:
       - classroom
       - author
       - content
-      - visibility
     annotations:
       ufo: event
       # A correction is a new note that says which note it corrects; a note is never rewritten.
@@ -1109,7 +1116,290 @@ classes:
           create:
             id: note.write
             who: [teacher]
-            why: A teacher writes down what they noticed in class.
+            why: A teacher writes down what they noticed, for themselves.
+
+  NoteShare:
+    description: >-
+      The writer's own choice to let others read one of their notes: the classroom's other
+      teachers, the school's staff, or the classroom. Only the writer gives it, and they can
+      take it back. Nothing else widens who reads a note.
+    mixins:
+      - Norm
+      - Bitemporal
+    slots:
+      - id
+      - note
+      - visibility
+      - state
+    slot_usage:
+      state:
+        range: AuthorityState
+    rules:
+      - description: A withdrawn share must say when it was withdrawn.
+        preconditions:
+          slot_conditions:
+            state:
+              equals_string: ended
+        postconditions:
+          slot_conditions:
+            valid_to:
+              required: true
+    annotations:
+      ufo: mode
+      lifecycle:
+        value:
+          state: state
+          start: held
+          create:
+            id: note.share
+            who: [person]
+            why: The note's writer lets others read it.
+          transitions:
+            - id: note.unshare
+              from: held
+              to: ended
+              who: [person]
+              why: The writer takes the share back; the note is theirs alone again.
+
+  # -------------------------------------------------------------------------------------
+  # The things the v1 capabilities added after PR #159 already read or write (31 Dec 2026):
+  # Wellbeing, Library, Family, Institution operations events and the companion's
+  # messages. Names are the existing code's models. Summaries worked out from other facts
+  # (growth state, energy balance) are not classes; links.yaml says why.
+  # -------------------------------------------------------------------------------------
+  MoodLog:
+    description: >-
+      How a person said they felt at one moment, with an optional note. Readable only by the
+      person: no school, platform or admin reader, and it never enters an institution's
+      records or any count across people.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - person
+      - mood_score
+      - content
+    slot_usage:
+      person:
+        description: The person whose mood it is.
+      content:
+        description: The person's own note.
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: mood.log
+            who: [person]
+            why: A person notes how they feel, often offline.
+
+  LibraryResource:
+    description: >-
+      Something in the library to learn from: a document, a video, a link, an activity.
+      Its author or institution owns it; anyone it is visible to may use it.
+    mixins:
+      - Structure
+      - Bitemporal
+    slots:
+      - id
+      - title
+      - author
+      - institution
+      - state
+    slot_usage:
+      author:
+        required: false
+        description: The person who added it; empty for resources brought in from outside.
+      institution:
+        required: false
+        description: The school it belongs to; empty for the public commons.
+      state:
+        range: PublicationState
+    annotations:
+      ufo: kind
+      lifecycle:
+        value:
+          state: state
+          start: published
+          create:
+            id: resource.add
+            who: [person, teacher, principal]
+            why: Someone adds a resource to the library.
+          transitions:
+            - id: resource.withdraw
+              from: published
+              to: ended
+              who: [person, principal]
+              why: The author or the school takes a resource back; uses already made of it stay.
+
+  LibraryCollection:
+    description: >-
+      An ordered set of library resources someone puts together (a course, a reading list).
+      A collection may be forked: copied into a new one that names the one it came from.
+    mixins:
+      - Structure
+      - Bitemporal
+    slots:
+      - id
+      - name
+      - author
+      - institution
+      - forked_from
+      - state
+    slot_usage:
+      author:
+        required: false
+        description: The person who made it.
+      institution:
+        required: false
+        description: The school it belongs to; empty for the public commons.
+      state:
+        range: PublicationState
+    annotations:
+      ufo: kind
+      lifecycle:
+        value:
+          state: state
+          start: published
+          create:
+            - id: collection.make
+              who: [person, teacher, principal]
+              why: Someone puts resources together into a collection.
+            - id: collection.fork
+              who: [person, teacher]
+              why: Someone copies a collection to make it their own; the copy names its source.
+          transitions:
+            - id: collection.withdraw
+              from: published
+              to: ended
+              who: [person, principal]
+              why: The maker takes a collection back; forks made from it stay.
+
+  ResourceEngagement:
+    description: >-
+      One use of a library resource by a person: they viewed it, used it, endorsed it or
+      bookmarked it.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - person
+      - resource
+      - engagement_type
+      - classroom
+    slot_usage:
+      person:
+        description: The person who used the resource.
+      classroom:
+        required: false
+        description: The classroom it was used in, if any.
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: resource.engage
+            who: [person]
+            why: A person uses a resource; the library counts it.
+
+  SchoolEvent:
+    description: Something a school plans for a day (a sports meet, a parents' meeting, an exam).
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - institution
+      - title
+    slot_usage:
+      institution:
+        required: false
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: event.plan
+            who: [principal, teacher]
+            why: A school puts an event on its calendar; families hear of it at a calm hour.
+
+  GuardianLink:
+    description: >-
+      That a person looks after a student (a parent or other guardian). The school verifies
+      it before the guardian may see anything about the student (Family, working default 2c).
+    mixins:
+      - Coupling
+      - Bitemporal
+    slots:
+      - id
+      - guardian
+      - student
+      - state
+    slot_usage:
+      state:
+        range: GuardianLinkState
+    rules:
+      - description: An ended guardian link must say when it ended.
+        preconditions:
+          slot_conditions:
+            state:
+              equals_string: ended
+        postconditions:
+          slot_conditions:
+            valid_to:
+              required: true
+    annotations:
+      ufo: relator
+      lifecycle:
+        value:
+          state: state
+          start: pending
+          create:
+            id: guardian_link.claim
+            who: [person]
+            why: A guardian says they look after a student; nothing is shown until it is verified.
+          transitions:
+            - id: guardian_link.verify
+              from: pending
+              to: verified
+              who: [principal]
+              why: The school confirms the guardian.
+            - id: guardian_link.end
+              from: pending
+              to: ended
+              who: [principal, person]
+              why: The claim is turned down or taken back.
+            - id: guardian_link.end
+              from: verified
+              to: ended
+              who: [principal, person]
+              why: The link ends; what the guardian saw before stays in the audit.
+
+  AiMessage:
+    description: >-
+      One message in a person's conversation with the companion, theirs or the companion's.
+      Readable only by the person. They choose whether it is kept, kept for a while, or not
+      kept at all.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - person
+      - content
+    slot_usage:
+      person:
+        description: The person whose conversation it is.
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: ai_message.send
+            who: [person, system]
+            why: The person or the companion says something in their conversation.
 
 slots:
   id:
@@ -1262,7 +1552,39 @@ slots:
   visibility:
     range: NoteVisibility
     required: true
-    description: Who in the school may read a note.
+    description: Who a note's writer has shared it with.
+  note:
+    range: ClassroomNote
+    required: true
+    description: The note this is about.
+  mood_score:
+    range: integer
+    required: true
+    description: How the person rated their mood.
+  resource:
+    range: LibraryResource
+    required: true
+    description: The library resource this is about.
+  engagement_type:
+    range: EngagementType
+    required: true
+    description: What the person did with the resource.
+  forked_from:
+    range: LibraryCollection
+    required: false
+    description: The collection this one was copied from.
+  guardian:
+    range: Person
+    required: true
+    description: The person who looks after the student.
+    annotations:
+      ufo: mediation
+  student:
+    range: Person
+    required: true
+    description: The student a guardian looks after.
+    annotations:
+      ufo: mediation
 
 enums:
   Capacity:
@@ -1339,8 +1661,21 @@ enums:
       closed: {description: No more work is taken.}
       ended: {description: Withdrawn; work already handed in is kept.}
   NoteVisibility:
-    description: Who in the school may read a classroom note (the code's values).
+    description: Who a note's writer shares it with (the code's values; without a share, only the writer reads it).
     permissible_values:
-      teacher: {description: "The author only, and the classroom's other teachers."}
+      teacher: {description: "The classroom's other teachers."}
       internal: {description: The school's staff.}
       public: {description: The classroom's teachers and students.}
+  EngagementType:
+    description: What a person did with a library resource (the code's values).
+    permissible_values:
+      view: {}
+      use: {}
+      endorse: {}
+      bookmark: {}
+  GuardianLinkState:
+    description: Lifecycle of a guardian link.
+    permissible_values:
+      pending: {description: "Claimed, not yet verified by the school."}
+      verified: {}
+      ended: {}

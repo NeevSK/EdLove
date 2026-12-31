@@ -368,15 +368,132 @@ classes:
     stored_in:
       - model: ClassroomNote
         match: close
-        why: A note can be rewritten in place, and a note marked visibility internal is readable by the whole school.
+        why: A note can be rewritten in place, and its visibility column defaults to teacher, not to its writer alone.
         slots:
           id: {field: id, match: exact}
           classroom: {field: classroom_id, match: exact}
           author: {field: author_id, match: exact}
           content: {field: content, match: exact}
-          visibility: {field: visibility, match: close, why: "note_type private also hides a note."}
           valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
           valid_to: {match: missing}
+          recorded_at: {match: missing}
+
+  NoteShare:
+    stored_in:
+      - model: ClassroomNote
+        match: differs
+        why: >-
+          No share is recorded. The visibility column on the note stands for one, set when the
+          note is written and defaulting to teacher, so a note is shared without its writer
+          choosing it.
+        slots:
+          id: {field: id, match: close, why: "The note's own id; a share has none."}
+          note: {field: id, match: close, why: "The share is a column of the note it widens."}
+          visibility: {field: visibility, match: close, why: "note_type private also hides a note."}
+          state: {match: missing, why: "No share can be taken back separately."}
+          valid_from: {match: missing}
+          valid_to: {match: missing}
+          recorded_at: {match: missing}
+
+  # Things the capabilities added after PR #159 read or write (31 Dec 2026).
+  MoodLog:
+    stored_in:
+      - model: MoodLog
+        match: close
+        why: The schema lets a platform-admin bond read it too; the ontology says only the person.
+        slots:
+          id: {field: id, match: exact}
+          person: {field: user_id, match: exact}
+          mood_score: {field: mood_score, match: exact}
+          content: {field: note, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not when the person felt it."}
+          valid_to: {match: missing, why: "Fixed once noted; nothing ends it."}
+          recorded_at: {match: missing}
+
+  LibraryResource:
+    stored_in:
+      - model: LibraryResource
+        match: close
+        why: The row also holds counters (views, uses, endorsements, bookmarks) worked out from engagements.
+        slots:
+          id: {field: id, match: exact}
+          title: {field: title, match: exact}
+          author: {field: creator_id, match: exact}
+          institution: {field: school_id, match: exact}
+          state: {match: missing, why: "No withdrawn state; link_status says whether a link still works."}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
+          valid_to: {match: missing}
+          recorded_at: {match: missing}
+
+  LibraryCollection:
+    stored_in:
+      - model: LibraryCollection
+        match: close
+        why: The resources are kept twice, in resource_ids and in collection_nodes.
+        slots:
+          id: {field: id, match: exact}
+          name: {field: name, match: exact}
+          author: {field: creator_id, match: exact}
+          institution: {field: school_id, match: exact}
+          forked_from: {field: original_collection_id, match: exact}
+          state: {match: missing, why: "No withdrawn state."}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
+          valid_to: {match: missing}
+          recorded_at: {match: missing}
+    also_in: [CollectionNode]
+
+  ResourceEngagement:
+    stored_in:
+      - model: ResourceEngagement
+        match: exact
+        slots:
+          id: {field: id, match: exact}
+          person: {field: user_id, match: exact}
+          resource: {field: resource_id, match: exact}
+          engagement_type: {field: engagement_type, match: close, why: "Free text, not a closed set."}
+          classroom: {field: classroom_id, match: exact}
+          valid_from: {field: created_at, match: exact}
+          valid_to: {match: missing, why: "Fixed once it happened."}
+          recorded_at: {match: missing}
+
+  SchoolEvent:
+    stored_in:
+      - model: SchoolEvent
+        match: close
+        why: The day and the time are kept apart (date, and time as text), with no time zone.
+        slots:
+          id: {field: id, match: exact}
+          institution: {field: school_id, match: exact}
+          title: {field: title, match: exact}
+          valid_from: {field: date, match: close, why: "The day of the event, without its time zone."}
+          valid_to: {match: missing}
+          recorded_at: {field: created_at, match: close, why: "Set once per row."}
+
+  GuardianLink:
+    stored_in:
+      - model: StudentGuardianRelationship
+        match: close
+        why: No end is kept; a link is deleted or left pending.
+        slots:
+          id: {field: id, match: exact}
+          guardian: {field: guardian_id, match: exact}
+          student: {field: student_id, match: exact}
+          state: {field: verification_status, match: close, why: "pending and verified; no ended."}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
+          valid_to: {match: missing}
+          recorded_at: {match: missing}
+
+  AiMessage:
+    stored_in:
+      - model: AiMessage
+        match: close
+        why: privacy_mode and expires_at say how long it is kept; the ontology keeps that choice with the person.
+        slots:
+          id: {field: id, match: exact}
+          person: {field: user_id, match: exact}
+          content: {field: content, match: exact}
+          valid_from: {field: created_at, match: exact}
+          valid_to: {field: expires_at, match: close, why: "When a temporary message stops being kept."}
           recorded_at: {match: missing}
 
 # Each API capability in apps/sanctuary-api/src/modules/catalog.ts, anchored to the ontology.
@@ -433,6 +550,46 @@ capabilities:
     match: exact
   learning.classrooms.list:
     reads: [Classroom, Bond]
+  community.groups.list:
+    reads: [Group, Bond]
+  family.access.list:
+    reads: [GuardianLink, Authority]
+  ops.events.list:
+    reads: [SchoolEvent]
+  wellbeing.mood.list:
+    reads: [MoodLog]
+  wellbeing.mood.log:
+    transition: mood.log
+    match: exact
+  library.resources.list:
+    reads: [LibraryResource]
+  library.resources.get:
+    reads: [LibraryResource]
+  library.resources.counts:
+    reads: [LibraryResource, LibraryCollection]
+  library.resources.bookmarked:
+    reads: [ResourceEngagement, LibraryResource]
+  library.resources.engage:
+    transition: resource.engage
+    match: close
+    why: It also raises the resource's stored counters, which the ontology works out from engagements.
+  library.collections.list:
+    reads: [LibraryCollection]
+  library.collections.get:
+    reads: [LibraryCollection, LibraryResource]
+  library.collections.fork:
+    transition: collection.fork
+    match: exact
+  agents.memory.list:
+    reads: [AiMessage]
+  journey.record.read:
+    outside: >-
+      Reads user_growth_state, per-person counts worked out from a person's activity. It
+      records nothing that happened, so it has no class.
+  rewards.ledger.balance:
+    outside: >-
+      Reads user_energy_balances, a balance worked out from earning and spending. It records
+      nothing that happened, so it has no class.
 
 # Ontology values and where the code spells the same set. links.py compares every source
 # with the ontology enum, and names words spelt more than one way.
