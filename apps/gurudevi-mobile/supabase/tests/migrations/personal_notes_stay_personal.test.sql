@@ -10,7 +10,7 @@ END $$;
 CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 SET search_path = public, extensions;
 BEGIN;
-SELECT plan(12);
+SELECT plan(14);
 
 INSERT INTO auth.users (id, email, raw_user_meta_data, raw_app_meta_data) VALUES
  ('f1310000-0000-4000-8000-000000000001', 'notes-student@example.invalid', '{}', '{}'),
@@ -95,6 +95,20 @@ SELECT is(:seen, 0, 'a signed-in stranger sees nothing');
 SELECT ok((SELECT prosrc FROM pg_proc WHERE oid = 'public.get_student_longitudinal_history'::regproc)
  LIKE '%entity_type <> ''study_note'' or sle.student_id = current_accessor_id%',
  'the audited history reader returns study notes to their writer only');
+
+-- An observation a principal writes about a teacher is an official record that teacher reads.
+INSERT INTO public.principal_observations (id, school_id, principal_id, teacher_id, content, type)
+ VALUES ('f1350000-0000-4000-8000-000000000001', 'f1320000-0000-4000-8000-000000000001', :'guardian', :'teacher', 'fixture walkthrough', 'walkthrough');
+SELECT FROM set_config('request.jwt.claim.sub', 'f1310000-0000-4000-8000-000000000002', true);
+SET LOCAL ROLE authenticated;
+SELECT count(*) AS seen FROM public.principal_observations \gset
+RESET ROLE;
+SELECT is(:seen, 1, 'a teacher reads what was written about them');
+SELECT FROM set_config('request.jwt.claim.sub', 'f1310000-0000-4000-8000-000000000004', true);
+SET LOCAL ROLE authenticated;
+SELECT count(*) AS seen FROM public.principal_observations \gset
+RESET ROLE;
+SELECT is(:seen, 0, 'nobody else reads it');
 
 SELECT * FROM finish();
 ROLLBACK;

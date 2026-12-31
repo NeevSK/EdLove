@@ -21,10 +21,9 @@
 --      way 20261025017000 already does for security_audit_logs.
 --   5. get_student_longitudinal_history no longer returns another person's study notes.
 --
--- Not touched here: the study-note rows and audit rows already copied. They stay as they
--- are until the owner decides what happens to them (keep hidden, delete, or move each
--- one back to its writer's own note history). The policy in step 3 already hides them
--- from everyone but the writer.
+--   6. Deletes the study-note copies and personal-note audit rows made before now.
+--   7. Lets a teacher read the principal's observations about them (official record);
+--      the principal's own diary (principal_notes) stays private.
 
 BEGIN;
 
@@ -199,5 +198,28 @@ begin
     end if;
 end;
 $function$;
+
+-- 6. Copies made before this migration are deleted (owner, 31 Dec 2026: no production
+--    data yet; option B in docs/decisions/2026-12-31-personal-notes-stay-personal.md).
+--    Each personal note that still exists stays in classroom_notes; copies of notes the
+--    writer deleted go, as the writer asked when they deleted them.
+DELETE FROM public.student_longitudinal_events WHERE entity_type = 'study_note';
+DELETE FROM audit.logs
+WHERE table_name = 'classroom_notes'
+  AND ('personal' IN (old_data ->> 'note_type', new_data ->> 'note_type'));
+
+-- 7. A principal's observation of a teacher (walkthrough, concern, praise) is an official
+--    record about that teacher, so the teacher can read it. The principal's own policy is
+--    recreated as the live database has it (the migrations had lost it: dropping
+--    users.school_id with CASCADE in 20260504000000 took the old one). principal_notes,
+--    the principal's own diary, stays readable by its writer only.
+DROP POLICY IF EXISTS "observations_principal_own" ON public.principal_observations;
+CREATE POLICY "observations_principal_own" ON public.principal_observations
+  FOR ALL TO authenticated
+  USING (public.get_my_id() = principal_id AND public.get_my_active_school_id() = school_id);
+DROP POLICY IF EXISTS "observations_teacher_reads_own" ON public.principal_observations;
+CREATE POLICY "observations_teacher_reads_own" ON public.principal_observations
+  FOR SELECT TO authenticated
+  USING (teacher_id = public.get_my_id());
 
 COMMIT;

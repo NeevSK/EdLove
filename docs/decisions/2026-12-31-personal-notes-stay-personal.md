@@ -1,6 +1,6 @@
 ---
 title: "Personal notes stay personal"
-status: "rule accepted; personal-vs-official split proposed"
+status: "accepted 31 Dec 2026; API side of the split goes to the API design"
 created: 2026-12-31
 author: "Neev"
 scribe: "Claude"
@@ -57,7 +57,7 @@ these tables).
 ## What the migration does
 
 `20261231010000_personal_notes_stay_personal.sql`, proven by
-`supabase/tests/migrations/personal_notes_stay_personal.test.sql` (12/12 on a database
+`supabase/tests/migrations/personal_notes_stay_personal.test.sql` (14/14 on a database
 built from every migration; the first 3 fail without the migration and the rest cannot
 run):
 
@@ -73,13 +73,17 @@ run):
    `security_audit_logs`. It also removes `anon` from the parent and stops clients writing
    to it. Rows are written only by the `SECURITY DEFINER` capture triggers.
 5. Makes `get_student_longitudinal_history` return study notes to their writer only.
+6. Deletes the copies made before now (option B below).
+7. Lets a teacher read the principal's observations about them, and recreates the
+   principal's own policy as the live database has it (the migrations had lost it when
+   `users.school_id` was dropped with `CASCADE`). `principal_notes` stays writer-only.
 
-Not applied to any live database. Applying it is Neev's call.
+Not applied to any live database. Neev said on 31 Dec that production holds no real
+data yet, and asked for the suggested way to be implemented.
 
-## Notes already copied: Neev decides
+## Notes already copied: option B chosen
 
-After the migration, the copied `study_note` rows (and any personal-note rows in
-`audit.logs`) stay where they are, and only the writer can read them. The options:
+The options were:
 
 | Option | What happens | Can it be undone? |
 | --- | --- | --- |
@@ -87,13 +91,13 @@ After the migration, the copied `study_note` rows (and any personal-note rows in
 | B. Delete the copies | Delete `study_note` rows from `student_longitudinal_events` and personal-note rows from `audit.logs`. Notes that still exist stay in `classroom_notes`. Notes the student already deleted disappear for good, which is what they asked for when they deleted them | No |
 | C. Give them back, then delete | For notes the student deleted, offer the last text back to them once (for example as a restorable draft), then do B | No, after the delete |
 
-Recommendation: **B**. Each live note still exists in `classroom_notes`, so B loses
+Chosen: **B** (in step 6). Each live note still exists in `classroom_notes`, so B loses
 nothing the student wanted to keep, and it ends the copies of notes they chose to delete.
 Take a backup first and check for a legal hold, as the governance page requires.
 
-## Teachers' and principals' notes: proposed, not changed
+## Teachers' and principals' notes: the split
 
-Today, `principal_notes` (with an optional `context_teacher_id`) and `principal_observations`
+Before this change, `principal_notes` (with an optional `context_teacher_id`) and `principal_observations`
 (walkthrough, note, concern or praise, tied to a `teacher_id`) are both readable only by
 the principal who wrote them. That fits Neev's rule for a personal note. It clashes with
 the review's rule 2 (nothing is written about a teacher that the teacher cannot read)
@@ -111,7 +115,8 @@ are about". The proposal is to make that choice explicit for each note:
   school needs. The person it is about can always read it and add their response, and is
   told when one is written. It is never edited, only corrected (governance mutation kind
   "Corrected"). For teachers, `principal_observations` becomes this: walkthroughs, concerns
-  and praise are visible to the teacher. The student equivalent is the existing
+  and praise are visible to the teacher. The read rule is in this migration; the
+  teacher's reply and the notice when one is written need the API. The student equivalent is the existing
   `observation` entity type in the student record, readable by the student.
 - **Sharing** turns a personal note into something others can read, and only the writer
   can do it. Sharing with a person or a group is a grant (owner kind Shared: given,
@@ -144,7 +149,7 @@ the model is meant to be the source:
   is `lesson`, `arrival` or `departure`, and school leaders can read and write it.
 - D, platform admin reading wellbeing data: confirmed in the model only. In the database,
   `mood_logs` is owner-only.
-- B, principal files on teachers: confirmed, owner-only. On this branch I found no screen
+- B, principal files on teachers: confirmed, owner-only before this change. On this branch I found no screen
   that renders `PrincipalObservationsSection` (it is exported from `@repo/admin`).
 - E, F, G, H: not checked.
 
