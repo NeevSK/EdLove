@@ -150,7 +150,7 @@ For one new capability, an agent touches three hand-written files and one line i
 
 6. **Your words only.** Terms come from you and the existing code. New terms need your yes before they enter the ontology.
 
-7. **Pinned versions.** LinkML 1.12.1, CUE 0.14.2, Alloy 6.2.0, TLA+ tools 1.8.0, TypeSpec 1.18.0, ZenStack 3.10.3, Cedar as already pinned, and ontouml-js 0.5.0.
+7. **Pinned versions.** LinkML 1.12.1, CUE 0.14.2, Alloy 6.2.0, TLA+ tools 1.7.4 (changed from 1.8.0 on 2026-12-31: the 1.8.0 download is a nightly build that changes under its name, so it cannot be pinned), TypeSpec 1.18.0, ZenStack 3.10.3, Cedar as already pinned, and ontouml-js 0.5.0.
 
 ## What gets built, in order
 
