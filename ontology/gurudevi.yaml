@@ -1161,6 +1161,82 @@ classes:
               who: [person]
               why: The writer takes the share back; the note is theirs alone again.
 
+  OfficialRecord:
+    description: >-
+      Something the school officially records about a person, written openly and for a reason
+      the school needs: a teacher's concern about a student, a principal's walkthrough or
+      praise of a teacher. The person it is about can always read it, is told when one is
+      written, and can answer it. It is never edited, only corrected. A personal note becomes
+      one only when its writer makes it official (decision record
+      docs/decisions/2026-12-31-personal-notes-stay-personal.md, the split). Working default
+      from that record, not a decision of Neev's.
+    mixins:
+      - Recognition
+      - Bitemporal
+    slots:
+      - id
+      - person
+      - recorded_by
+      - content
+      - reason
+      - made_from
+      - corrects
+      - state
+    slot_usage:
+      person:
+        description: The person the record is about; they can always read it.
+      state:
+        range: RecordState
+    annotations:
+      ufo: relator
+      lifecycle:
+        value:
+          state: state
+          start: written
+          create:
+            - id: record.write
+              who: [teacher, principal]
+              why: >-
+                Written openly about a person, with the reason the school needs it. Event
+                record written; the person it is about is told.
+            - id: record.make_official
+              who: [person]
+              why: >-
+                The writer of a personal note makes it official. The note stays theirs; the
+                record is a copy the person it is about can see, and is told about.
+          transitions:
+            - id: record.correct
+              from: written
+              to: corrected
+              who: [person]
+              why: >-
+                Only its writer corrects it, by writing a new record that names this one.
+                This one stays readable, marked corrected, with the person's answers beside it.
+
+  RecordResponse:
+    description: >-
+      What the person an official record is about says back. It stays beside the record, and
+      the school cannot remove or edit it.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - record
+      - person
+      - content
+    slot_usage:
+      person:
+        description: The person the record is about, who answers it.
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: record.respond
+            who: [person]
+            why: The person a record is about adds their side. Event record answered; the writer is told.
+
   # -------------------------------------------------------------------------------------
   # The things the v1 capabilities added after PR #159 already read or write (31 Dec 2026):
   # Wellbeing, Library, Family, Institution operations events and the companion's
@@ -1551,6 +1627,25 @@ slots:
     range: Person
     required: true
     description: The person who wrote it.
+  recorded_by:
+    range: Person
+    required: true
+    description: The person who wrote an official record, and so recognises it.
+    annotations:
+      reality: recognised_by
+  reason:
+    required: true
+    description: Why the school needs this recorded.
+  made_from:
+    range: ClassroomNote
+    description: The personal note it was made official from, if any. Only that note's writer can do this.
+  corrects:
+    range: OfficialRecord
+    description: The record this one corrects, if any.
+  record:
+    range: OfficialRecord
+    required: true
+    description: The official record this answers.
   visibility:
     range: NoteVisibility
     required: true
@@ -1650,6 +1745,11 @@ enums:
       enrol: {}
       invite: {}
       view_reports: {}
+  RecordState:
+    description: Whether an official record stands as written or has been corrected by a newer one.
+    permissible_values:
+      written: {}
+      corrected: {}
   PublicationState:
     description: Whether something a teacher made is only theirs yet, out for others to see, or withdrawn.
     permissible_values:

@@ -395,6 +395,12 @@ classes:
           valid_to: {match: missing}
           recorded_at: {match: missing}
 
+  # OfficialRecord and RecordResponse (31 Dec 2026, the personal-notes split) have no table
+  # in schema.zmodel yet, so both count as CLASS_NOT_STORED. Today's nearest tables are
+  # principal_observations (records about teachers) and student_observations (about
+  # students); both are created by migrations but are not in the model. Nothing stores a
+  # response. PR #163 gives principal_observations its read rule.
+
   # Things the capabilities added after PR #159 read or write (31 Dec 2026).
   MoodLog:
     stored_in:

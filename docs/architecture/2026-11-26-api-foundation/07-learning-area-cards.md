@@ -13,8 +13,8 @@ tags: [api, learning, capabilities, ontology]
 Learning is the first area designed top down, as level 6 of
 [04-api-from-zero-top-down.md](04-api-from-zero-top-down.md) asks. This step produced three things:
 
-- 5 subdomain cards, with 30 capabilities on them.
-- 9 classes in the ontology.
+- 5 subdomain cards, with 36 capabilities on them.
+- 11 classes in the ontology.
 - The links from those classes to today's tables.
 
 One capability already runs (`learning.classrooms.list`). None of the others is built.
@@ -29,7 +29,7 @@ If Neev changes a default, the cards that follow from it change too.
 | --- | --- |
 | Capability cards (the nine questions per capability) | [classrooms](../domains/learning/classrooms.md) (designed section), [lessons](../domains/learning/lessons.md), [assignments and submissions](../domains/learning/assignments.md), [grading](../domains/learning/grading.md), [notes](../domains/learning/notes.md) |
 | Cards written earlier, unchanged | [teaching relations](../domains/learning/relations.md), [assessments](../domains/learning/assessments.md) |
-| What exists and how it changes | [`ontology/gurudevi.yaml`](../../../ontology/gurudevi.yaml), Learning section: Classroom, Subject, Term, Lesson, Assignment, Submission, GradeMark, ClassroomNote, NoteShare |
+| What exists and how it changes | [`ontology/gurudevi.yaml`](../../../ontology/gurudevi.yaml), Learning section: Classroom, Subject, Term, Lesson, Assignment, Submission, GradeMark, ClassroomNote, NoteShare, OfficialRecord, RecordResponse |
 | Ontology to tables | [`ontology/links/links.yaml`](../../../ontology/links/links.yaml) |
 
 Each command on a card has the same name as a lifecycle step in the ontology. For example,
@@ -61,12 +61,12 @@ The level 4 rules hold for every card, so the cards do not repeat them:
 
 | Owned here | Read from elsewhere |
 | --- | --- |
-| Classroom, Lesson, Assignment, Submission, GradeMark, ClassroomNote, teaching relations, assessment attempts | Person, Bond, Enrollment (platform layer); Institution, GradeClass, AcademicCycle, Subject, Term, attendance, timetables (Institution operations) |
+| Classroom, Lesson, Assignment, Submission, GradeMark, ClassroomNote, official records about students, teaching relations, assessment attempts | Person, Bond, Enrollment (platform layer); Institution, GradeClass, AcademicCycle, Subject, Term, attendance, timetables (Institution operations) |
 
 Three rules shape the area:
 
 - **Joining a classroom is an Enrollment**, with the classroom as its circle, like joining any circle. Learning sees only the bond that the enrollment forms.
-- **A note is personal** (Neev, 31 Dec 2026). A note by a student, a teacher or a principal is readable only by its writer unless they explicitly share it. Anything the school officially needs is asked for, never read from notes. A teacher's observation about one student is a moment in their teaching relation, private to the teacher until they reveal it to the student ([relations card](../domains/learning/relations.md), [notes card](../domains/learning/notes.md)).
+- **A note is personal** (Neev, 31 Dec 2026). A note by a student, a teacher or a principal is readable only by its writer unless they explicitly share it. Anything the school officially needs is asked for, never read from notes. A teacher's observation about one student is a moment in their teaching relation, private to the teacher until they reveal it to the student ([relations card](../domains/learning/relations.md), [notes card](../domains/learning/notes.md)). What the school needs is an **official record**: written openly, always readable by the person it is about, who is told and can answer. Only a note's writer can make it official (working default from the [personal-notes decision](../../decisions/2026-12-31-personal-notes-stay-personal.md), PR #163).
 - **Offline acts are judged at the time they were done.** Two rules say this: `submission-at-hand-in-time` and `mark-at-act-time`.
 
 ## Which screens these serve
@@ -105,16 +105,15 @@ are designed steps that are not built yet. The build closes them, and the ceilin
 | Capabilities not anchored (`CAPABILITY_UNANCHORED`) | 17 | 0 |
 | Tables with no class (`TABLE_NO_CLASS`) | 92 | 71 |
 | Values that differ (`VALUES_DIFFER`) | 30 | 27 |
-| Steps no capability carries out (`TRANSITION_NOT_BUILT`) | 20 | 47 |
+| Steps no capability carries out (`TRANSITION_NOT_BUILT`) | 20 | 51 |
+| Classes with no table (`CLASS_NOT_STORED`) | 0 | 2 (OfficialRecord, RecordResponse) |
 | Slots with no column (`SLOT_NOT_STORED`) | 34 | 71 |
 | Slots stored differently (`SLOT_DIFFERS`) | 3 | 10 |
-| Writes to tables no class models (`CAPABILITY_TOUCHES_UNMODELLED`) | 12 | 7 (ceiling 5) |
+| Writes to tables no class models (`CAPABILITY_TOUCHES_UNMODELLED`) | 12 | 4 |
 
-The last row still fails, and on purpose. Two of the 7 are `library.collections.fork` and
-`library.resources.engage` writing `operation_receipts`. That table is in the migrations but not in
-`schema.zmodel`, so no class can be linked to it. It passes once the table enters the model, or
-once receipts are marked as platform records outside the ontology. Either is Neev's call, and
-the ceiling stays at 5 until then.
+`operation_receipts` is named in `links.yaml` under `platform_tables` as platform plumbing outside
+the ontology, with its reason (a reversible default, not Neev's decision). It is still missing from
+`schema.zmodel`, so `TABLE_NOT_IN_SCHEMA` still reports it.
 
 `journey.record.read` and `rewards.ledger.balance` read summaries worked out from other facts
 (per-person counts, a balance). They are anchored as outside the ontology rather than given classes.
