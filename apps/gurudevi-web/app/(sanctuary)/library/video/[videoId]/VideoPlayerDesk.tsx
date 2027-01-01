@@ -1,7 +1,6 @@
 import { getSandboxSamples } from '@repo/core/api/sandboxDataset';
 import type { MockVideoChapter as Chapter } from '@repo/core/api/library';
-import { getWebV1Client } from '../../../../../lib/sanctuary/v1Client';
-import { Link } from '@tanstack/react-router';
+import { Link, useRouter } from '@tanstack/react-router';
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './video.module.css';
 
@@ -27,6 +26,8 @@ export function VideoPlayerDesk({
   displayName,
   capacity,
 }: Readonly<VideoPlayerDeskProps>) {
+  // The surface's sources and commands, which the app hands every route.
+  const { sources, commands } = useRouter().options.context;
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -51,16 +52,12 @@ export function VideoPlayerDesk({
     let active = true;
     (async () => {
       try {
-        const v1 = getWebV1Client();
-        const res = await v1.library.resources.get({ id: videoId });
+        const res = await sources.libraryResource(videoId).queryFn();
         if (!active || !res) return;
         if (res.title) setVideoTitle(res.title);
         if (res.url) setVideoUrl(res.url);
 
-        void v1.library.resources.engage({
-          resourceId: videoId,
-          engagementType: 'use',
-        }).catch(() => {});
+        void commands.recordLibraryUse(videoId, 'use').catch(() => {});
       } catch {
         // Fall back gracefully
       }
@@ -68,7 +65,7 @@ export function VideoPlayerDesk({
     return () => {
       active = false;
     };
-  }, [videoId]);
+  }, [videoId, sources, commands]);
 
   // Sync video time updates
   const handleTimeUpdate = () => {
@@ -198,10 +195,7 @@ export function VideoPlayerDesk({
     });
 
     // Sync engagement with backend
-    void getWebV1Client().library.resources.engage({
-      resourceId: videoId,
-      engagementType: 'use',
-    }).catch(() => {});
+    void commands.recordLibraryUse(videoId, 'use').catch(() => {});
 
     setNewNoteText('');
   };

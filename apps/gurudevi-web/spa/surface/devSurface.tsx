@@ -32,9 +32,16 @@ export const sources: Sources = {
   notifications: () => (isGuestShowroom() ? explore.sources.notifications() : account.sources.notifications()),
   communityGroups: () => (isGuestShowroom() ? explore.sources.communityGroups() : account.sources.communityGroups()),
   accountDeletion: () => (isGuestShowroom() ? explore.sources.accountDeletion() : account.sources.accountDeletion()),
+  libraryResource: (id) =>
+    isGuestShowroom() ? explore.sources.libraryResource(id) : account.sources.libraryResource(id),
+  libraryCollection: (id) =>
+    isGuestShowroom() ? explore.sources.libraryCollection(id) : account.sources.libraryCollection(id),
+  moodHistory: () => (isGuestShowroom() ? explore.sources.moodHistory() : account.sources.moodHistory()),
 };
 
 export const commands: Commands = {
+  createInitialBond: (input) =>
+    isGuestShowroom() ? explore.commands.createInitialBond(input) : account.commands.createInitialBond(input),
   requestAccountDeletion: () =>
     isGuestShowroom()
       ? explore.commands.requestAccountDeletion()
@@ -43,6 +50,16 @@ export const commands: Commands = {
     isGuestShowroom()
       ? explore.commands.cancelAccountDeletion()
       : account.commands.cancelAccountDeletion(),
+  forkLibraryCollection: (id) =>
+    isGuestShowroom()
+      ? explore.commands.forkLibraryCollection(id)
+      : account.commands.forkLibraryCollection(id),
+  recordLibraryUse: (resourceId, use) =>
+    isGuestShowroom()
+      ? explore.commands.recordLibraryUse(resourceId, use)
+      : account.commands.recordLibraryUse(resourceId, use),
+  logMood: (input) =>
+    isGuestShowroom() ? explore.commands.logMood(input) : account.commands.logMood(input),
 };
 
 export const accountHome: AccountHome = {

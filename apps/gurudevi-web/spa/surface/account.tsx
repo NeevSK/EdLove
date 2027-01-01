@@ -1,5 +1,10 @@
 import { assertSecureApiUrl } from '@repo/core/api/transportSecurity';
 import { createAuthenticatedV1Client } from '@repo/core/api/v1/client';
+import type { LibraryResourceSummary, MoodLogItem } from '@repo/core/api/v1/contract';
+import type { MoodEntry } from '@repo/core/types/Wellbeing';
+import { MOOD_CHOICES } from '../../lib/sanctuary/selfWellbeing';
+import type { CommunityGroupsResult } from '@repo/core/types/communityView';
+import { ORPCError } from '@orpc/client';
 import type { AuthorizedEntryResult } from '@repo/core/web-authorized-entry';
 import { useQuery } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
@@ -7,7 +12,7 @@ import { AuthProvider, useAuth } from '../../app/(sanctuary)/auth/AuthProvider';
 import { notificationFeed } from '../../app/(sanctuary)/notifications/notificationFeed';
 import { EXPLORE_COMMUNITY_GROUPS } from '../../app/(sanctuary)/community/exploreGroups';
 import { getExploreSampleAnnouncements } from '../../lib/community/announcements-contract';
-import { loadCommunityGroups } from '../../lib/community/groups';
+import type { LibraryResourceView } from '../../lib/library/contracts';
 import { resolveSanctuaryDevSession } from '../../lib/sanctuary/devSession';
 import { createBrowserSupabaseClient } from '../../lib/supabase/browser';
 import { readAccountEntry } from '../../lib/sanctuary/accountEntry';
@@ -128,7 +133,7 @@ export const sources: Sources = {
     queryKey: ['account', 'community-groups'],
     queryFn: async () => {
       const token = await accessToken();
-      if (token) return loadCommunityGroups(token);
+      if (token) return communityGroupsFromV1();
       // A development preview has no account behind it, so it browses the sample circles.
       if (import.meta.env.DEV)
         return { kind: 'ready', groups: [...EXPLORE_COMMUNITY_GROUPS], hasMore: false };
@@ -139,11 +144,101 @@ export const sources: Sources = {
     queryKey: ['v1', 'identity', 'deletion'],
     queryFn: () => v1().identity.deletion.status(),
   }),
+  libraryResource: (id) => ({
+    queryKey: ['v1', 'library', 'resource', id],
+    queryFn: async () => libraryResourceView(await v1().library.resources.get({ id })),
+  }),
+  libraryCollection: (id) => ({
+    queryKey: ['v1', 'library', 'collection', id],
+    queryFn: async () => {
+      const collection = await v1().library.collections.get({ id });
+      return {
+        name: collection.name,
+        description: collection.description,
+        subjects: collection.subjects,
+        isOfficial: collection.isOfficial,
+        resources: collection.resources.map(libraryResourceView),
+      };
+    },
+  }),
+  moodHistory: () => ({
+    queryKey: ['v1', 'wellbeing', 'mood'],
+    queryFn: async () => (await v1().wellbeing.mood.list({ limit: MOOD_HISTORY_LIMIT })).items.map(moodEntry),
+  }),
 };
 
+const MOOD_HISTORY_LIMIT = 30;
+
+/** The wire's check-in as the Mood Lotus shows it; a mood this app does not know shows as none. */
+function moodEntry(item: MoodLogItem): MoodEntry {
+  return {
+    id: item.id,
+    mood_score: item.moodScore,
+    mood: MOOD_CHOICES.find((choice) => choice.value === item.mood)?.value ?? null,
+    note: item.note,
+    created_at: item.createdAt,
+  };
+}
+
+const COMMUNITY_GROUPS_PAGE = 30;
+
+/** The circles the person's bonds reach; one more than a page is asked for to know if there are more. */
+async function communityGroupsFromV1(): Promise<CommunityGroupsResult> {
+  try {
+    const { items } = await v1().community.groups.list({ limit: COMMUNITY_GROUPS_PAGE + 1 });
+    return {
+      kind: 'ready',
+      groups: items.slice(0, COMMUNITY_GROUPS_PAGE).map((group) => ({
+        id: group.id,
+        name: group.name,
+        description: group.description,
+        memberCount: null,
+      })),
+      hasMore: items.length > COMMUNITY_GROUPS_PAGE,
+    };
+  } catch (error) {
+    if (error instanceof ORPCError && error.code === 'FORBIDDEN') return { kind: 'denied' };
+    return { kind: 'unavailable' };
+  }
+}
+
+/** The wire's resource, cut to what the Library screens show; the screens never see the wire. */
+function libraryResourceView(resource: LibraryResourceSummary): LibraryResourceView {
+  return {
+    id: resource.id,
+    title: resource.title,
+    description: resource.description,
+    type: resource.type,
+    format: resource.format,
+    url: resource.url,
+    verified: resource.verified,
+  };
+}
+
 export const commands: Commands = {
+  createInitialBond: async ({ capacity, displayName }) => {
+    await v1().identity.createInitialBond({ capacity, displayName });
+  },
   requestAccountDeletion: () => v1().identity.deletion.request(),
   cancelAccountDeletion: () => v1().identity.deletion.cancel(),
+  forkLibraryCollection: async (id) => {
+    const copy = await v1().library.collections.fork({ id });
+    return { name: copy.name };
+  },
+  recordLibraryUse: async (resourceId, use) => {
+    await v1().library.resources.engage({ resourceId, engagementType: use });
+  },
+  logMood: async ({ mood, note }) => {
+    const choice = MOOD_CHOICES.find((candidate) => candidate.value === mood);
+    if (!choice) throw new Error('Choose how you are feeling before saving this check-in.');
+    const saved = await v1().wellbeing.mood.log({
+      moodScore: choice.score,
+      mood: choice.value,
+      note: note?.trim() || undefined,
+      idempotencyKey: crypto.randomUUID(),
+    });
+    return moodEntry(saved);
+  },
 };
 
 let client: ReturnType<typeof createAuthenticatedV1Client> | undefined;

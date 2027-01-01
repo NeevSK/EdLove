@@ -34,7 +34,8 @@ export type CommunityGroupView = Readonly<{
   id: string;
   name: string;
   description: string | null;
-  memberCount: number;
+  /** Null where the source does not count members (the v1 group list does not). */
+  memberCount: number | null;
 }>;
 
 export type CommunityGroupsResult =

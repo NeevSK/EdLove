@@ -85,6 +85,10 @@ tagged evidence (`capabilityTag()`) and callers, and fails if a gap count rises.
 imports the frozen pre-v1 `@repo/core/api/*` (ratchet `legacyCoreApiImports`). Clients get no
 new direct database paths until the v1 API covers them (owner, 2026-11-11): `.from()`, `.rpc()` and
 realtime call sites are frozen (ratchets `supabaseFromSites`, `directRpcAndRealtimeSites`).
+The door ledger (`tooling/door-ledger.json`, checked by the ratchet) names every file that still
+opens a side door (`.from`, `.rpc`, the Supabase client, a pre-v1 API call, a screen importing the v1
+client): a file not named may open none, a named file may not open more, and `ratchet --update` only
+lowers it. Screens reach data through `spa/surface` Sources and Commands.
 The whole system is modelled in C4 at `docs/architecture/model/gurudevi.c4` (LikeC4): query it
 through the `likec4` MCP server, check it with `pnpm exec likec4 validate docs/architecture/model`,
 and keep it current when a hop changes. Measure hops live with `scripts/probe-hops.mjs`. Bedrock first:

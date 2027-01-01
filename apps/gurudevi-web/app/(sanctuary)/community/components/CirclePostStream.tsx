@@ -80,7 +80,7 @@ export function CirclePostStream({
           <p className={styles.circleStreamDescription}>{feedDescription}</p>
           <div className={styles.circleStreamStats}>
             {selectedGroup ? (
-              <span className={styles.statPill}>👥 {selectedGroup.memberCount} members · Shared circle</span>
+              <span className={styles.statPill}>👥 {selectedGroup.memberCount === null ? '' : `${selectedGroup.memberCount} members · `}Shared circle</span>
             ) : (
               <span className={styles.statPill}>🌐 All Circles · Open Commons</span>
             )}

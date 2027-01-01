@@ -7,7 +7,6 @@ import { getSandboxSamples } from '@repo/core/api/sandboxDataset';
 import { fileKindOf } from '@repo/core/logic/files/fileKind';
 import { CANONICAL_COMMONS_RESOURCES } from '../../LibraryFloor';
 import type { MockDocumentOutlineItem as DocumentOutlineItem } from '@repo/core/api/library';
-import { getWebV1Client } from '../../../../../lib/sanctuary/v1Client';
 import {
   Button,
   DocumentView,
@@ -31,7 +30,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { Link } from '@tanstack/react-router';
+import { Link, useRouter } from '@tanstack/react-router';
 import React, { useEffect, useState } from 'react';
 import styles from './reader.module.css';
 
@@ -57,6 +56,8 @@ export function DocumentReaderDesk({
   displayName,
   capacity,
 }: Readonly<DocumentReaderDeskProps>) {
+  // The surface's sources and commands, which the app hands every route.
+  const { sources, commands } = useRouter().options.context;
   // Reading state
   const [theme, setTheme] = useState<ReadingTheme>('vellum');
   const [currentPage, setCurrentPage] = useState(1);
@@ -167,8 +168,7 @@ export function DocumentReaderDesk({
     let active = true;
     (async () => {
       try {
-        const v1 = getWebV1Client();
-        const res = await v1.library.resources.get({ id: bookId });
+        const res = await sources.libraryResource(bookId).queryFn();
         if (!active || !res) return;
         if (res.title) setDocumentTitle(res.title);
         if (res.description) setDocumentDescription(res.description);
@@ -177,10 +177,7 @@ export function DocumentReaderDesk({
         if (typeof res.verified === 'boolean') setIsVerified(res.verified);
 
         // Record authentic reading engagement
-        void v1.library.resources.engage({
-          resourceId: bookId,
-          engagementType: 'use',
-        }).catch(() => {});
+        void commands.recordLibraryUse(bookId, 'use').catch(() => {});
       } catch {
         // Fall back gracefully to defaults for offline / explore mode
       }
@@ -188,7 +185,7 @@ export function DocumentReaderDesk({
     return () => {
       active = false;
     };
-  }, [bookId]);
+  }, [bookId, sources, commands]);
 
   // Keyboard navigation for page flipping & zen mode
   useEffect(() => {
@@ -215,10 +212,7 @@ export function DocumentReaderDesk({
       next ? 'Document saved to your personal reading desk' : 'Document removed from reading desk'
     );
     try {
-      await getWebV1Client().library.resources.engage({
-        resourceId: bookId,
-        engagementType: 'bookmark',
-      });
+      await commands.recordLibraryUse(bookId, 'bookmark');
     } catch {
       // Local state preserved
     }
@@ -498,10 +492,7 @@ export function DocumentReaderDesk({
                     };
                     setAnnotations((prev) => [...prev, item]);
                     setNewAnnotation('');
-                    void getWebV1Client().library.resources.engage({
-                      resourceId: bookId,
-                      engagementType: 'use',
-                    }).catch(() => {});
+                    void commands.recordLibraryUse(bookId, 'use').catch(() => {});
                   }}
                   style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}
                 >

@@ -1,5 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { createTestRouter, render as renderInSurface } from '../support/render';
+import { commands as exploreCommands, sources as exploreSources } from '../../spa/surface/explore';
 import { SelfOverview } from '../../app/(sanctuary)/self/components/SelfOverview';
 import { MoodLotusModal } from '../../app/(sanctuary)/self/components/MoodLotusModal';
 import { resolveSelfFeatureManifest } from '@repo/self/features/catalog';
@@ -83,9 +85,15 @@ describe('Temporal Floor Adaptation (G1)', () => {
     });
   });
 
+  // The modal reads moods through the surface; Explore's answers stand in for an account here.
+  const renderInRouter = (ui: Parameters<typeof renderInSurface>[0]) =>
+    renderInSurface(ui, {
+      router: createTestRouter('/', { sources: exploreSources, commands: exploreCommands }),
+    });
+
   describe('MoodLotusModal dynamic temporal posture', () => {
     it('renders live check-in form when in current mode', () => {
-      render(
+      renderInRouter(
         <MoodLotusModal
           onClose={vi.fn()}
           temporalIntent="current"
@@ -98,7 +106,7 @@ describe('Temporal Floor Adaptation (G1)', () => {
     });
 
     it('renders archival view with notice when in review mode on past date', async () => {
-      render(
+      renderInRouter(
         <MoodLotusModal
           onClose={vi.fn()}
           temporalIntent="review"
@@ -116,7 +124,7 @@ describe('Temporal Floor Adaptation (G1)', () => {
     });
 
     it('renders holding space intention view when in plan mode on future date', () => {
-      render(
+      renderInRouter(
         <MoodLotusModal
           onClose={vi.fn()}
           temporalIntent="plan"

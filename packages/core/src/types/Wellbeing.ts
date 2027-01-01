@@ -113,6 +113,9 @@ export interface MoodLog {
   created_at: string;
 }
 
+/** A mood as a screen shows it: whose it is is known from the session, so it is left out. */
+export type MoodEntry = Omit<MoodLog, 'user_id'>;
+
 export interface SleepLog {
   id: string;
   user_id: string;
