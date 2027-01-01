@@ -43,6 +43,7 @@ import {
   withdrawLeave,
 } from '../ops/presence';
 import * as attendance from '../ops/attendance';
+import * as structure from '../institutions/structure';
 import {
   closeAssignment,
   createAssignment,
@@ -230,6 +231,30 @@ export const router = api.router({
         asAccount(context, signal, (db) =>
           revokeInviteCode(db, context.identity.accountId, input),
         ),
+      ),
+      structure: api.ops.institutions.structure.handler(({ input, context, signal }) =>
+        structure.structure(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      addSection: api.ops.institutions.addSection.handler(({ input, context, signal }) =>
+        structure.addSection(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      closeSection: api.ops.institutions.closeSection.handler(({ input, context, signal }) =>
+        structure.closeSection(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      addGrade: api.ops.institutions.addGrade.handler(({ input, context, signal }) =>
+        structure.addGrade(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      drawCycle: api.ops.institutions.drawCycle.handler(({ input, context, signal }) =>
+        structure.drawCycle(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      redrawCycle: api.ops.institutions.redrawCycle.handler(({ input, context, signal }) =>
+        structure.redrawCycle(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      openClass: api.ops.institutions.openClass.handler(({ input, context, signal }) =>
+        structure.openClass(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      closeClass: api.ops.institutions.closeClass.handler(({ input, context, signal }) =>
+        structure.closeClass(context, input, signal ?? AbortSignal.timeout(5000)),
       ),
     },
     events: {

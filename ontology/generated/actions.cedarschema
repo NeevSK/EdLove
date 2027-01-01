@@ -16,6 +16,7 @@ namespace Gurudevi {
   entity Enrollment;
   entity EnrollmentPolicy;
   entity GradeClass;
+  entity GradeLevel;
   entity GradeMark;
   entity Group;
   entity GuardianLink;
@@ -41,6 +42,7 @@ namespace Gurudevi {
   entity Submission;
   entity Term;
   entity TuitionBatch;
+  action "academic_cycle.draw" appliesTo { principal: [Person], resource: [AcademicCycle] };
   action "ai_message.send" appliesTo { principal: [Person], resource: [AiMessage] };
   action "assignment.close" appliesTo { principal: [Person], resource: [Assignment] };
   action "assignment.create" appliesTo { principal: [Person], resource: [Assignment] };
@@ -68,6 +70,7 @@ namespace Gurudevi {
   action "enrollment.lapse" appliesTo { principal: [Person], resource: [Enrollment] };
   action "enrollment.start" appliesTo { principal: [Person], resource: [Enrollment] };
   action "event.plan" appliesTo { principal: [Person], resource: [SchoolEvent] };
+  action "grade.add" appliesTo { principal: [Person], resource: [GradeLevel] };
   action "grade_class.close" appliesTo { principal: [Person], resource: [GradeClass] };
   action "grade_class.create" appliesTo { principal: [Person], resource: [GradeClass] };
   action "group.close" appliesTo { principal: [Person], resource: [Group] };

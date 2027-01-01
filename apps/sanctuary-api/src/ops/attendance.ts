@@ -26,7 +26,7 @@ import {
 import { decodeCursor, encodeCursor } from '../core/cursor';
 import type { DbClient } from '../core/dbPort';
 import type { ActiveScope, Capability } from '../security/security';
-import { type Context, opsArea } from './school';
+import { type Context, opsArea, readSchoolDate } from './school';
 
 const { schoolCapability, schoolCommand, schoolQuery } = opsArea('attendance');
 
@@ -53,17 +53,6 @@ interface Facts {
 }
 
 const dayNumber = (day: string) => Date.parse(`${day}T00:00:00Z`) / 86_400_000;
-
-async function readToday(db: Db, schoolId: string) {
-  const row = (
-    await db.query<{ day: string }>(
-      `select to_char((now() at time zone s.timezone)::date, 'YYYY-MM-DD') as day
-         from public.schools s where s.id::text = $1`,
-      [schoolId],
-    )
-  ).rows[0];
-  return row?.day;
-}
 
 /** A grade class of the bond's school, and whether the caller teaches it now. */
 async function readGradeClass(db: Db, schoolId: string, gradeClassId: string, accountId: string) {
@@ -105,7 +94,7 @@ async function readGradeClass(db: Db, schoolId: string, gradeClassId: string, ac
 /** The school's today and, when named, the grade class, read with the decision. */
 function classCapability(verb: string, facts: Facts, gradeClassId?: string) {
   return schoolCapability(verb, async (db, schoolId, scope) => {
-    facts.today = await readToday(db, schoolId);
+    facts.today = await readSchoolDate(db, schoolId);
     if (gradeClassId)
       facts.gradeClass = await readGradeClass(db, schoolId, gradeClassId, scope.identity.accountId);
   });
@@ -431,7 +420,7 @@ export function correctMark(
   // The mark's class is found with the decision, so a teacher of another class is told so
   // rather than that the mark does not exist.
   const capability = schoolCapability('correctMark', async (db, schoolId, scope) => {
-    facts.today = await readToday(db, schoolId);
+    facts.today = await readSchoolDate(db, schoolId);
     const row = (
       await db.query<{ grade_class_id: string }>(
         `select grade_class_id::text from public.daily_attendance

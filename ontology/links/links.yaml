@@ -176,6 +176,19 @@ classes:
           valid_to: {field: deleted_at, match: close, why: "Soft deletion keeps the row."}
           recorded_at: {match: missing}
 
+  GradeLevel:
+    stored_in:
+      - model: GradeLevel
+        match: exact
+        slots:
+          id: {field: id, match: exact}
+          institution: {field: school_id, match: exact}
+          section: {field: section_id, match: exact}
+          grade: {field: grade_number, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
+          valid_to: {match: missing, why: "Nothing removes a grade from a section yet; no end time is kept."}
+          recorded_at: {field: created_at, match: close, why: "Set once per row."}
+
   GradeClass:
     stored_in:
       - model: GradeClass
@@ -952,6 +965,30 @@ capabilities:
     reads: [AttendanceMark, GradeClass]
   ops.attendance.report:
     reads: [AttendanceMark]
+  ops.institutions.structure:
+    reads: [Section, GradeClass, AcademicCycle]
+  ops.institutions.addSection:
+    transition: section.create
+    match: exact
+  ops.institutions.closeSection:
+    transition: section.close
+    match: close
+    why: Soft deletion (deleted_at); refused while the section has classes open in a running or coming cycle.
+  ops.institutions.addGrade:
+    transition: grade.add
+    match: exact
+  ops.institutions.drawCycle:
+    transition: academic_cycle.draw
+    match: exact
+  ops.institutions.redrawCycle:
+    edits: [AcademicCycle]
+  ops.institutions.openClass:
+    transition: grade_class.create
+    match: exact
+  ops.institutions.closeClass:
+    transition: grade_class.close
+    match: close
+    why: Stored as status archived; no end time is kept.
   devices.list:
     reads: [DeviceLink, Device]
   devices.register:

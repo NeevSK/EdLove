@@ -2,6 +2,14 @@
 // A step not listed here cannot happen. Handlers check moves with canMove().
 
 export const lifecycles = {
+  AcademicCycle: {
+    field: null,
+    start: null,
+    within: null,
+    states: [],
+    create: [{ id: 'academic_cycle.draw', who: ['principal'] }],
+    transitions: [],
+  },
   AiMessage: {
     field: null,
     start: null,
@@ -127,6 +135,14 @@ export const lifecycles = {
     states: ['active', 'ended'],
     create: [{ id: 'grade_class.create', who: ['principal'] }],
     transitions: [{ id: 'grade_class.close', from: 'active', to: 'ended', who: ['principal'] }],
+  },
+  GradeLevel: {
+    field: null,
+    start: null,
+    within: null,
+    states: [],
+    create: [{ id: 'grade.add', who: ['principal'] }],
+    transitions: [],
   },
   GradeMark: {
     field: 'state',

@@ -2320,3 +2320,278 @@ describe(`ops.attendance on PostgreSQL ${['myClasses', 'roll', 'markRoll', 'corr
     ).rejects.toMatchObject({ code: 'BAD_RANGE' });
   });
 });
+
+describe(`ops.institutions structure on PostgreSQL ${['structure', 'addSection', 'closeSection', 'addGrade', 'drawCycle', 'redrawCycle', 'openClass', 'closeClass'].map((verb) => capabilityTag(`ops.institutions.${verb}`)).join(' ')}`, () => {
+  let day = '';
+  let made: string[] = [];
+  const shift = (days: number) =>
+    new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+  const helpers: Record<string, string> = {
+    has_capacity_in_school: `create function public.has_capacity_in_school(p_capacity text, p_school_id uuid)
+      returns boolean language plpgsql security definer as $f$
+      begin return exists (select 1 from public.bonds where user_id = public.get_my_id()
+        and capacity = p_capacity and entity_id = p_school_id::text); end; $f$`,
+    has_capacity: `create function public.has_capacity(p_capacity text, p_entity_id text default 'GLOBAL')
+      returns boolean language plpgsql security definer as $f$
+      begin return exists (select 1 from public.bonds where user_id = public.get_my_id()
+        and capacity = p_capacity and entity_id = p_entity_id); end; $f$`,
+    academic_lifecycle_is_school_member: `create function public.academic_lifecycle_is_school_member(p_school_id uuid)
+      returns boolean language sql stable security definer set search_path to 'public', 'pg_temp' as $f$
+      select public.get_my_id() is not null and (
+        public.has_capacity_in_school('student', p_school_id)
+        or public.has_capacity_in_school('teacher', p_school_id)
+        or public.has_capacity_in_school('principal', p_school_id)); $f$`,
+    academic_lifecycle_is_leader: `create function public.academic_lifecycle_is_leader(p_school_id uuid)
+      returns boolean language sql stable security definer set search_path to 'public', 'pg_temp' as $f$
+      select public.get_my_id() is not null and (
+        public.has_capacity_in_school('principal', p_school_id)
+        or public.has_capacity_in_school('section_head', p_school_id)
+        or public.has_capacity_in_school('grade_head', p_school_id)
+        or public.has_capacity('admin', 'GLOBAL')); $f$`,
+  };
+
+  beforeAll(async () => {
+    await pool.query('delete from public.api_request_budgets where account_id = any($1::uuid[])', [
+      [teacher, stranger, student, principal],
+    ]);
+    day = (
+      await pool.query<{ d: string }>(
+        `select to_char((now() at time zone 'Asia/Colombo')::date, 'YYYY-MM-DD') as d`,
+      )
+    ).rows[0]?.d ?? '';
+    // The live helpers the structure policies call, where the foundation database lacks them.
+    made = (
+      await pool.query<{ name: string }>(
+        `select n.name from unnest($1::text[]) as n(name)
+          where not exists (select 1 from pg_proc p join pg_namespace s on s.oid = p.pronamespace
+                             where s.nspname = 'public' and p.proname = n.name)`,
+        [Object.keys(helpers)],
+      )
+    ).rows.map((r) => r.name);
+    for (const name of Object.keys(helpers))
+      if (made.includes(name)) await pool.query(helpers[name] ?? '');
+    // The structure tables with their live columns, keys, checks and policies (14 Dec schema dump).
+    await pool.query(`
+      create table public.schools (id uuid primary key, name text not null,
+        timezone text not null default 'Asia/Colombo');
+      create table public.sections (id uuid primary key default gen_random_uuid(),
+        school_id uuid not null references public.schools(id), name text not null, name_si text,
+        name_ta text, grade_range text, section_head_id uuid,
+        created_at timestamptz not null default now(), deleted_at timestamptz,
+        updated_at timestamptz not null default now(),
+        constraint sections_school_id_name_key unique (school_id, name));
+      create table public.academic_grade_levels (id uuid primary key default gen_random_uuid(),
+        section_id uuid not null references public.sections(id),
+        school_id uuid not null references public.schools(id),
+        grade_number integer not null check (grade_number between 1 and 13), label text,
+        created_by uuid references public.users(id), created_at timestamptz not null default now(),
+        updated_at timestamptz not null default now(),
+        constraint academic_grade_levels_section_grade_key unique (section_id, grade_number),
+        unique (id, school_id));
+      create table public.academic_cycles (id uuid primary key default gen_random_uuid(),
+        school_id uuid not null references public.schools(id), name text not null,
+        start_date date not null, end_date date not null, is_current boolean default false,
+        created_at timestamptz not null default now(), starts_at timestamptz not null,
+        ends_at timestamptz not null, status text not null default 'planned'
+          check (status in ('planned', 'active', 'completed', 'archived')),
+        created_by uuid, updated_at timestamptz not null default now(),
+        constraint valid_dates check (start_date <= end_date), unique (id, school_id));
+      create unique index academic_cycles_school_name_lifecycle_key on public.academic_cycles (school_id, name);
+      create table public.grade_classes (id uuid primary key default gen_random_uuid(),
+        school_id uuid not null references public.schools(id), grade_level_id uuid not null,
+        academic_cycle_id uuid not null, name text not null, status text not null default 'active'
+          check (status in ('active', 'archived')), created_by uuid references public.users(id),
+        created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
+        constraint grade_classes_cycle_level_name_key unique (academic_cycle_id, grade_level_id, name),
+        foreign key (grade_level_id, school_id) references public.academic_grade_levels(id, school_id),
+        foreign key (academic_cycle_id, school_id) references public.academic_cycles(id, school_id));
+      create table public.student_grade_class_enrollments (id uuid primary key default gen_random_uuid(),
+        school_id uuid not null, academic_cycle_id uuid not null,
+        grade_class_id uuid not null references public.grade_classes(id), student_id uuid not null,
+        effective_from timestamptz not null, effective_to timestamptz,
+        status text not null default 'active', is_primary boolean not null default true);
+      alter table public.sections enable row level security;
+      alter table public.academic_grade_levels enable row level security;
+      alter table public.academic_cycles enable row level security;
+      alter table public.grade_classes enable row level security;
+      alter table public.student_grade_class_enrollments enable row level security;
+      grant select, insert, update, delete on public.sections, public.academic_grade_levels,
+        public.academic_cycles, public.grade_classes to authenticated;
+      grant select on public.student_grade_class_enrollments to authenticated;
+      create policy "School leaders can create sections" on public.sections for insert
+        with check ((has_capacity_in_school('principal'::text, school_id)
+          or has_capacity_in_school('section_head'::text, school_id) or has_capacity('admin'::text, 'GLOBAL'::text)));
+      create policy "School leaders can update sections" on public.sections for update
+        using ((has_capacity_in_school('principal'::text, school_id)
+          or has_capacity_in_school('section_head'::text, school_id) or has_capacity('admin'::text, 'GLOBAL'::text)));
+      create policy "School members can view sections" on public.sections for select
+        using ((has_capacity_in_school('student'::text, school_id) or has_capacity_in_school('teacher'::text, school_id)
+          or has_capacity_in_school('principal'::text, school_id)));
+      create policy "academic_grade_levels_leader_write" on public.academic_grade_levels for all
+        to authenticated using (academic_lifecycle_is_leader(school_id)) with check (academic_lifecycle_is_leader(school_id));
+      create policy "academic_grade_levels_member_read" on public.academic_grade_levels for select
+        to authenticated using (academic_lifecycle_is_school_member(school_id));
+      create policy "academic_cycles_leader_write" on public.academic_cycles for all
+        to authenticated using (academic_lifecycle_is_leader(school_id)) with check (academic_lifecycle_is_leader(school_id));
+      create policy "academic_cycles_member_read" on public.academic_cycles for select
+        to authenticated using (academic_lifecycle_is_school_member(school_id));
+      create policy "grade_classes_leader_write" on public.grade_classes for all
+        to authenticated using (academic_lifecycle_is_leader(school_id)) with check (academic_lifecycle_is_leader(school_id));
+      create policy "grade_classes_member_read" on public.grade_classes for select
+        to authenticated using (academic_lifecycle_is_school_member(school_id));
+      create policy "student_grade_class_enrollments_self_or_school_read" on public.student_grade_class_enrollments
+        for select to authenticated using (((student_id = get_my_id()) or academic_lifecycle_is_school_member(school_id)));
+    `);
+    await pool.query(`insert into public.schools(id, name) values ($1, 'Fixture school')`, [school]);
+  });
+  afterAll(async () => {
+    await pool.query(`
+      drop table if exists public.student_grade_class_enrollments, public.grade_classes,
+        public.academic_cycles, public.academic_grade_levels, public.sections, public.schools;
+    `);
+    for (const name of ['academic_lifecycle_is_leader', 'academic_lifecycle_is_school_member', 'has_capacity', 'has_capacity_in_school'])
+      if (made.includes(name)) await pool.query(`drop function public.${name}`);
+  });
+
+  const inst = (who: Who) => client(who).ops.institutions;
+  const bond = (who: Who) => ({ bondId: as(who).bondId });
+  let running = '';
+  let coming = '';
+  let past = '';
+  let primary = '';
+  let fifth = '';
+  let fiveA = '';
+
+  it('draws school years that never overlap, and works out where each stands', async () => {
+    const year = await inst('principal').drawCycle({
+      ...as('principal'),
+      name: '2027',
+      startsOn: shift(-10),
+      endsOn: shift(300),
+    });
+    expect(year).toMatchObject({ name: '2027', drawnById: school, startsOn: shift(-10), endsOn: shift(300), phase: 'running' });
+    running = year.id;
+    const stored = await pool.query<{ status: string; starts: string; ends: string }>(
+      `select status, to_char(starts_at at time zone 'Asia/Colombo', 'YYYY-MM-DD HH24:MI') as starts,
+              to_char(ends_at at time zone 'Asia/Colombo', 'YYYY-MM-DD HH24:MI') as ends
+         from public.academic_cycles where id = $1`,
+      [running],
+    );
+    expect(stored.rows[0]).toEqual({ status: 'active', starts: `${shift(-10)} 00:00`, ends: `${shift(301)} 00:00` });
+    await expect(
+      inst('principal').drawCycle({ ...as('principal'), name: 'Overlap', startsOn: shift(200), endsOn: shift(400) }),
+    ).rejects.toMatchObject({ code: 'CYCLE_DATES' });
+    await expect(
+      inst('principal').drawCycle({ ...as('principal'), name: 'Backwards', startsOn: shift(500), endsOn: shift(499) }),
+    ).rejects.toMatchObject({ code: 'CYCLE_DATES' });
+    await expect(
+      inst('principal').drawCycle({ ...as('principal'), name: '2027', startsOn: shift(500), endsOn: shift(600) }),
+    ).rejects.toMatchObject({ code: 'CYCLE_EXISTS' });
+    const next = await inst('principal').drawCycle({ ...as('principal'), name: 'Next', startsOn: shift(301), endsOn: shift(600) });
+    expect(next.phase).toBe('planned');
+    coming = next.id;
+    const renamed = await inst('principal').redrawCycle({ ...as('principal'), cycleId: coming, name: '2028' });
+    expect(renamed).toMatchObject({ name: '2028', startsOn: shift(301), endsOn: shift(600) });
+    await expect(
+      inst('principal').redrawCycle({ ...as('principal'), cycleId: coming, startsOn: shift(250) }),
+    ).rejects.toMatchObject({ code: 'CYCLE_DATES' });
+    await expect(
+      inst('principal').redrawCycle({ ...as('principal'), cycleId: randomUUID(), name: 'Nowhere' }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    past = (await inst('principal').drawCycle({ ...as('principal'), name: '2025', startsOn: shift(-400), endsOn: shift(-20) })).id;
+    await expect(
+      inst('teacher').drawCycle({ ...as('teacher'), name: 'Mine', startsOn: shift(700), endsOn: shift(800) }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  });
+
+  it('marks out sections, holds each grade once, and opens classes in a running or coming year', async () => {
+    const section = await inst('principal').addSection({ ...as('principal'), name: 'Primary', nameSi: 'ප්‍රාථමික' });
+    expect(section).toMatchObject({ name: 'Primary', nameSi: 'ප්‍රාථමික', nameTa: null, state: 'active', grades: [] });
+    primary = section.id;
+    await expect(inst('principal').addSection({ ...as('principal'), name: 'Primary' })).rejects.toMatchObject({
+      code: 'SECTION_EXISTS',
+    });
+    const junior = await inst('principal').addSection({ ...as('principal'), name: 'Junior' });
+    const withGrade = await inst('principal').addGrade({ ...as('principal'), sectionId: primary, grade: 5 });
+    expect(withGrade.grades.map((g) => g.grade)).toEqual([5]);
+    fifth = withGrade.grades[0]?.gradeId ?? '';
+    await expect(inst('principal').addGrade({ ...as('principal'), sectionId: junior.id, grade: 5 })).rejects.toMatchObject({
+      code: 'GRADE_EXISTS',
+    });
+    await expect(inst('principal').addGrade({ ...as('principal'), sectionId: randomUUID(), grade: 6 })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
+
+    const opened = await inst('principal').openClass({ ...as('principal'), gradeId: fifth, cycleId: running, name: '5A' });
+    expect(opened).toMatchObject({ name: '5A', grade: 5, academicCycleId: running, state: 'active', students: 0 });
+    fiveA = opened.id;
+    await expect(
+      inst('principal').openClass({ ...as('principal'), gradeId: fifth, cycleId: running, name: '5A' }),
+    ).rejects.toMatchObject({ code: 'CLASS_EXISTS' });
+    await expect(
+      inst('principal').openClass({ ...as('principal'), gradeId: fifth, cycleId: past, name: '5A' }),
+    ).rejects.toMatchObject({ code: 'CYCLE_OVER' });
+    expect(
+      (await inst('principal').openClass({ ...as('principal'), gradeId: fifth, cycleId: coming, name: '5A' })).academicCycleId,
+    ).toBe(coming);
+    await expect(
+      inst('teacher').openClass({ ...as('teacher'), gradeId: fifth, cycleId: running, name: '5B' }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  });
+
+  it("shows any member the school's arrangement, with the running year's classes", async () => {
+    await pool.query(
+      `insert into public.student_grade_class_enrollments
+         (school_id, academic_cycle_id, grade_class_id, student_id, effective_from)
+       values ($1, $2, $3, $4, now() - interval '1 day')`,
+      [school, running, fiveA, student],
+    );
+    const seen = await inst('student').structure(bond('student'));
+    expect(seen.cycleId).toBe(running);
+    expect(seen.cycles.map((c) => [c.name, c.phase])).toEqual([
+      ['2025', 'over'],
+      ['2027', 'running'],
+      ['2028', 'planned'],
+    ]);
+    expect(seen.sections.map((s) => s.name)).toEqual(['Junior', 'Primary']);
+    const five = seen.sections.find((s) => s.id === primary)?.grades[0];
+    expect(five?.classes.map((c) => [c.name, c.students])).toEqual([['5A', 1]]);
+    const later = await inst('teacher').structure({ ...bond('teacher'), cycleId: coming });
+    expect(later.sections.find((s) => s.id === primary)?.grades[0]?.classes.map((c) => c.students)).toEqual([0]);
+    await expect(inst('teacher').structure({ ...bond('teacher'), cycleId: randomUUID() })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
+  });
+
+  it('closes classes and sections, keeping them', async () => {
+    await expect(inst('principal').closeSection({ ...as('principal'), sectionId: primary })).rejects.toMatchObject({
+      code: 'SECTION_IN_USE',
+    });
+    const closed = await inst('principal').closeClass({ ...as('principal'), gradeClassId: fiveA });
+    expect(closed).toMatchObject({ state: 'ended', students: 1 });
+    await expect(inst('principal').closeClass({ ...as('principal'), gradeClassId: fiveA })).rejects.toMatchObject({
+      code: 'CLASS_CLOSED',
+    });
+    // The class opened for the coming year still holds the section open.
+    await expect(inst('principal').closeSection({ ...as('principal'), sectionId: primary })).rejects.toMatchObject({
+      code: 'SECTION_IN_USE',
+    });
+    const comingClass = (
+      await pool.query<{ id: string }>(
+        'select id::text from public.grade_classes where academic_cycle_id = $1',
+        [coming],
+      )
+    ).rows[0]?.id;
+    await inst('principal').closeClass({ ...as('principal'), gradeClassId: comingClass ?? '' });
+    const ended = await inst('principal').closeSection({ ...as('principal'), sectionId: primary });
+    expect(ended.state).toBe('ended');
+    await expect(inst('principal').closeSection({ ...as('principal'), sectionId: primary })).rejects.toMatchObject({
+      code: 'SECTION_CLOSED',
+    });
+    await expect(inst('principal').addGrade({ ...as('principal'), sectionId: primary, grade: 6 })).rejects.toMatchObject({
+      code: 'SECTION_CLOSED',
+    });
+    const rows = await pool.query('select count(*)::int as n from public.sections where id = $1', [primary]);
+    expect(rows.rows[0]).toEqual({ n: 1 });
+  });
+});

@@ -209,6 +209,35 @@ describe('domain-namespaced Cedar engine', () => {
     });
   });
 
+  describe('ops.institutions structure', () => {
+    const ask = (verb: string, bond: Partial<ModularRequest['bond']>, schoolId = 'school-1') =>
+      decideCapability(set, {
+        ...request,
+        capability: `Ops::institutions.${verb}`,
+        bond: { ...request.bond, capacity: 'principal', ...bond },
+        resource: { type: 'School', id: schoolId, attributes: { schoolId } },
+      });
+
+    it('lets any member read how their school is arranged, and no one else', () => {
+      for (const capacity of ['student', 'teacher', 'principal']) {
+        expect(ask('structure', { capacity }).policies, capacity).toEqual(['ops/institutions.cedar#0']);
+        expect(ask('structure', { capacity }, 'school-2').permitted, capacity).toBe(false);
+      }
+      expect(ask('structure', { capacity: 'guardian' }).permitted).toBe(false);
+      expect(ask('structure', { citizenship: 'SECOND_CLASS' }).permitted).toBe(false);
+    });
+
+    it("lets only the school's principal arrange it", () => {
+      for (const verb of ['addSection', 'closeSection', 'addGrade', 'drawCycle', 'redrawCycle', 'openClass', 'closeClass']) {
+        expect(ask(verb, {}).policies, verb).toEqual(['ops/institutions.cedar#1']);
+        expect(ask(verb, {}, 'school-2').permitted, verb).toBe(false);
+        expect(ask(verb, { capacity: 'teacher' }).permitted, verb).toBe(false);
+        expect(ask(verb, { capacity: 'student' }).permitted, verb).toBe(false);
+        expect(ask(verb, { citizenship: 'SECOND_CLASS' }).permitted, verb).toBe(false);
+      }
+    });
+  });
+
   describe('learning.assignments', () => {
     const classroom = (
       attributes: Partial<Record<'schoolId' | 'taughtByActor' | 'enrolledActor', string | boolean>>,

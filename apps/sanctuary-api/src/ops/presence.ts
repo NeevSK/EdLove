@@ -23,7 +23,7 @@ import {
 } from '@repo/core/api/v1/generated/ops.staff';
 import { decodeCursor, encodeCursor } from '../core/cursor';
 import type { DbClient } from '../core/dbPort';
-import { type Context, opsArea } from './school';
+import { type Context, opsArea, readSchoolDate } from './school';
 
 const { schoolCapability, schoolCommand, schoolQuery } = opsArea('staff');
 
@@ -35,14 +35,7 @@ const PAGE = 50;
  */
 function schoolDay(verb: string, day: { value?: string }) {
   return schoolCapability(verb, async (db, schoolId) => {
-    const row = (
-      await db.query<{ day: string }>(
-        `select to_char((now() at time zone s.timezone)::date, 'YYYY-MM-DD') as day
-           from public.schools s where s.id::text = $1`,
-        [schoolId],
-      )
-    ).rows[0];
-    day.value = row?.day;
+    day.value = await readSchoolDate(db, schoolId);
   });
 }
 

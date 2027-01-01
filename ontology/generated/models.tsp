@@ -210,6 +210,15 @@ model GradeClass {
   validFrom: offsetDateTime;
 }
 
+/** One grade a school holds (1 to 13), in one of its sections. Each grade is held once in a school; a grade class is a class of one grade in one academic cycle. */
+model GradeLevel {
+  id: Id;
+  institutionId: Id;
+  sectionId: Id;
+  grade: int32;
+  validFrom: offsetDateTime;
+}
+
 /** The marks a teacher gives a student, for an assignment or a term's work in a subject. It counts because the teacher recognises the work; students and guardians see it once published. */
 model GradeMark {
   id: Id;

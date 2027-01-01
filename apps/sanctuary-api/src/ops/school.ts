@@ -14,7 +14,7 @@ export type Context = {
 };
 
 /** An ops subdomain whose operations act on the bond's school. */
-export type OpsArea = 'staff' | 'attendance';
+export type OpsArea = 'staff' | 'attendance' | 'institutions';
 
 const capabilityName = (area: OpsArea, verb: string) => `Ops::${area}.${verb}` as const;
 
@@ -40,6 +40,24 @@ function schoolCapability(
       return { id: scope.entityId, attributes: { schoolId: scope.entityId } };
     },
   };
+}
+
+/**
+ * The school's own date (its time zone) as YYYY-MM-DD, read in the service read of the decision:
+ * RLS does not show every caller the school's row.
+ */
+export async function readSchoolDate(
+  db: Parameters<Capability['resolveResource']>[0],
+  schoolId: string,
+): Promise<string | undefined> {
+  const row = (
+    await db.query<{ day: string }>(
+      `select to_char((now() at time zone s.timezone)::date, 'YYYY-MM-DD') as day
+         from public.schools s where s.id::text = $1`,
+      [schoolId],
+    )
+  ).rows[0];
+  return row?.day;
 }
 
 export async function resolve(context: Context, bondId: string, signal: AbortSignal) {

@@ -50,11 +50,46 @@ It governs both:
 - `ops.institutions.update`
 - `ops.institutions.createInviteCode`
 - `ops.institutions.revokeInviteCode`
+- `ops.institutions.addSection`
+- `ops.institutions.closeSection`
+- `ops.institutions.addGrade`
+- `ops.institutions.drawCycle`
+- `ops.institutions.redrawCycle`
+- `ops.institutions.openClass`
+- `ops.institutions.closeClass`
 
 ## Queries
 
 - `ops.institutions.handleAvailable`
 - `ops.institutions.listInviteCodes`
+- `ops.institutions.structure`
+
+## Structure
+
+Added 1 January 2027, top down from `ontology/api/ops/institutions.tsp` (handlers:
+`apps/sanctuary-api/src/institutions/structure.ts`; policy:
+`packages/policies/src/modules/ops/institutions.cedar`). A school's principal arranges it: the
+sections (`sections`), the grades each holds (`grade_levels`, each grade once in a school), the
+school years it draws (`academic_cycles`) and the grade classes it opens in them
+(`grade_classes`, for example 7B in 2027). Any member of the school reads it through
+`structure`. It brings back `school.createSection`, `getSections`, `createGrade`, `getGrades`,
+`sections.createSchoolSection`, `listSchoolSections` and `academicCycles.create`, `update`,
+`getAll` and `getCurrent` from before the 6 November move, which read and wrote the tables
+directly.
+
+- **Nothing is deleted.** Closing a section sets `deleted_at` (Neev's soft-deletion rule) and is
+  refused while it has classes open in a running or coming cycle (`SECTION_IN_USE`). Closing a
+  class sets it `archived`; its roll and marks stay. Before the pivot a cycle could be deleted;
+  that is not built (see Open questions).
+- **A cycle is drawn, not lived.** Whether it is planned, running or over is worked out from its
+  days and the school's today, never read from the stored `status`, which is kept in step on
+  each write. Cycles of one school do not overlap (`CYCLE_DATES`).
+- **The school's dates.** A cycle's instants (`starts_at`, `ends_at`) run from the first day's
+  midnight to the midnight after the last day, in the school's time zone.
+- **No new data rules.** The live policies already let the school's principal write these
+  tables and its members read them. They count a bond whether active or ended
+  (`has_capacity_in_school`); the API admits only active bonds, and the wider fix is left to the
+  owner since 35 live policies call that helper.
 
 ## Events it publishes
 
@@ -68,3 +103,8 @@ It governs both:
 
 - `identity`: Verified account identities for founders and members.
 - `authority`: Active ReBAC bonds and scopes.
+
+## Open questions
+
+- **Deleting a school year.** Before the pivot `academicCycles.delete` removed a cycle. Kept out:
+  a cycle holds classes, rolls and marks, and Neev's rule keeps history. Redraw it instead.

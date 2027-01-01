@@ -62,6 +62,10 @@ const AREAS = [
     spec: 'ontology/api/ops/attendance.tsp',
     out: 'packages/core/src/api/v1/generated/ops.attendance.ts',
   },
+  {
+    spec: 'ontology/api/ops/institutions.tsp',
+    out: 'packages/core/src/api/v1/generated/ops.institutions.ts',
+  },
 ];
 const FOUNDATION_ERRORS = ['UNAUTHORIZED', 'FORBIDDEN', 'SERVICE_UNAVAILABLE', 'TOO_MANY_REQUESTS'];
 

@@ -4,6 +4,7 @@ import { isEdloveAccountId } from '../../logic/schemas/edloveUuidV8';
 import { SchoolLevelSchema } from '../../logic/schemas/school.schema';
 import { devicesContract } from './generated/devices';
 import { opsAttendanceContract } from './generated/ops.attendance';
+import { opsInstitutionsContract } from './generated/ops.institutions';
 import { opsStaffContract } from './generated/ops.staff';
 import { learningAssignmentsContract } from './generated/learning.assignments';
 import { learningClassroomsContract } from './generated/learning.classrooms';
@@ -503,6 +504,8 @@ export const appContract = {
       createInviteCode: foundation.input(CreateInviteCodeInput).output(CreateInviteCodeResult),
       listInviteCodes: foundation.input(ListInviteCodesInput).output(ListInviteCodesResult),
       revokeInviteCode: foundation.input(RevokeInviteCodeInput).output(RevokeInviteCodeResult),
+      // The school's structure, generated from ontology/api/ops/institutions.tsp.
+      ...opsInstitutionsContract,
     },
     events: {
       list: foundation.input(SchoolEventListInput).output(SchoolEventListResult),

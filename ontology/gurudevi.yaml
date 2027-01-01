@@ -640,6 +640,27 @@ classes:
               who: [principal]
               why: The section stops; its history and its classes' history are kept.
 
+  GradeLevel:
+    description: >-
+      One grade a school holds (1 to 13), in one of its sections. Each grade is held once in a
+      school; a grade class is a class of one grade in one academic cycle.
+    mixins:
+      - Structure
+      - Bitemporal
+    slots:
+      - id
+      - institution
+      - section
+      - grade
+    annotations:
+      ufo: kind
+      lifecycle:
+        value:
+          create:
+            id: grade.add
+            who: [principal]
+            why: A section of the school takes on a grade.
+
   GradeClass:
     is_a: Circle
     description: One class of one grade in one academic cycle (for example 7B in 2026), within a school.
@@ -739,6 +760,13 @@ classes:
       ufo: kind
       # A context is drawn, not lived through: its valid time is the span it frames, and
       # whether it is planned, running or over follows from that time and today's date.
+      # It ends by being redrawn, so it has a drawing step and no states.
+      lifecycle:
+        value:
+          create:
+            id: academic_cycle.draw
+            who: [principal]
+            why: A school draws the span of its school year.
 
   InviteCode:
     description: >-
@@ -1825,6 +1853,10 @@ slots:
     description: The institution that draws this span of time.
     annotations:
       reality: drawn_by
+  section:
+    range: Section
+    required: true
+    description: The section this belongs to.
   grade:
     range: integer
     minimum_value: 1
