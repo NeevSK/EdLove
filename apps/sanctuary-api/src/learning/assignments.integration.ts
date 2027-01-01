@@ -2904,3 +2904,255 @@ describe(`ops.enrolment on PostgreSQL ${['classMembers', 'unplaced', 'place', 'm
     }
   });
 });
+
+describe(`community.groups on PostgreSQL ${['get', 'create', 'update', 'join', 'leave', 'members', 'decide', 'acceptAll', 'setRole', 'remove'].map((verb) => capabilityTag(`community.groups.${verb}`)).join(' ')}`, () => {
+  const otherSchool = randomUUID();
+  const elsewhere = randomUUID();
+  let made: string[] = [];
+  const wanted = ['is_group_member', 'is_group_admin', 'update_group_member_count'];
+  // The live definitions (14 Dec schema dump), made where the foundation database lacks them.
+  const live: Record<string, string> = {
+    is_group_member: `create function public.is_group_member(p_group_id uuid) returns boolean
+      language sql security definer set search_path to 'public' as $f$
+      select exists (select 1 from community_group_members where group_id = p_group_id
+        and user_id = get_my_id() and status = 'active'); $f$`,
+    is_group_admin: `create function public.is_group_admin(p_group_id uuid) returns boolean
+      language sql stable security definer set search_path to 'public', 'pg_temp' as $f$
+      select exists (select 1 from public.community_group_members where group_id = p_group_id
+        and user_id = get_my_id() and role = 'admin' and status = 'active'); $f$`,
+    update_group_member_count: `create function public.update_group_member_count() returns trigger
+      language plpgsql set search_path to 'public' as $f$
+      begin
+        if tg_op = 'INSERT' or tg_op = 'UPDATE' then
+          update public.community_groups set member_count = (select count(*) from public.community_group_members
+            where group_id = new.group_id and status = 'active') where id = new.group_id;
+        end if;
+        if tg_op = 'DELETE' then
+          update public.community_groups set member_count = (select count(*) from public.community_group_members
+            where group_id = old.group_id and status = 'active') where id = old.group_id;
+        end if;
+        return null;
+      end; $f$`,
+  };
+
+  beforeAll(async () => {
+    await pool.query('delete from public.api_request_budgets where account_id = any($1::uuid[])', [
+      [teacher, stranger, student, principal],
+    ]);
+    await pool.query(`
+      create table public.community_groups (id uuid primary key default gen_random_uuid(),
+        school_id uuid not null, name text not null, description text, created_by uuid,
+        created_at timestamptz not null default now(), classroom_id uuid,
+        join_policy text default 'open' check (join_policy in ('open', 'approval_required', 'invite_only')),
+        group_type text default 'general', image_url text, member_count integer default 0,
+        handle text unique check (handle is null or handle ~* '^[a-z0-9_-]{3,30}$'),
+        is_public boolean default true);
+      create table public.community_group_members (id uuid primary key default gen_random_uuid(),
+        group_id uuid not null references public.community_groups(id) on delete cascade,
+        user_id uuid not null, role text not null default 'member', joined_at timestamptz default now(),
+        status text not null default 'pending',
+        constraint community_group_members_status_check check (status in ('pending', 'active', 'rejected')));
+    `);
+    made = (
+      await pool.query<{ name: string }>(
+        `select n.name from unnest($1::text[]) as n(name)
+          where not exists (select 1 from pg_proc p join pg_namespace s on s.oid = p.pronamespace
+                             where s.nspname = 'public' and p.proname = n.name)`,
+        [wanted],
+      )
+    ).rows.map((r) => r.name);
+    for (const name of wanted) if (made.includes(name)) await pool.query(live[name] ?? '');
+    await pool.query(`
+      create trigger trg_group_member_count after insert or delete or update on public.community_group_members
+        for each row execute function update_group_member_count();
+      alter table public.community_groups enable row level security;
+      alter table public.community_group_members enable row level security;
+      grant select, insert, update, delete on public.community_groups, public.community_group_members to authenticated;
+      create policy "Anyone can view groups" on public.community_groups for select to authenticated using (true);
+      create policy "Creators and admins can manage groups" on public.community_groups for all
+        using (((get_my_id() = created_by) or is_group_admin(id)));
+      create policy "Members can view group membership" on public.community_group_members for select
+        using (is_group_member(group_id));
+      create policy "Users can join groups" on public.community_group_members for insert
+        with check ((get_my_id() = user_id));
+      create policy "group_members_join" on public.community_group_members for insert to authenticated
+        with check (((user_id = get_my_id()) and (role = 'member'::text) and (exists (select 1
+          from community_groups g where ((g.id = community_group_members.group_id)
+            and (((g.join_policy = 'open'::text) and (community_group_members.status = 'active'::text))
+              or ((g.join_policy = any (array['approval_required'::text, 'invite_only'::text]))
+                and (community_group_members.status = 'pending'::text))))))));
+      create policy "group_members_management_v3" on public.community_group_members for all
+        using ((is_group_admin(group_id) or (user_id = get_my_id())))
+        with check ((is_group_admin(group_id) or (user_id = get_my_id())));
+      create policy "group_members_self_read" on public.community_group_members for select to authenticated
+        using ((user_id = get_my_id()));
+    `);
+    await pool.query(
+      `insert into public.community_groups(id, school_id, name, created_by, is_public) values ($1, $2, 'Elsewhere', $3, true)`,
+      [elsewhere, otherSchool, principal],
+    );
+    const sql = await readFile(new URL('20270101290000_community_groups.sql', migrations), 'utf8');
+    await pool.query(sql);
+    // Safe to apply repeatedly.
+    await pool.query(sql);
+  });
+  afterAll(async () => {
+    await pool.query(`
+      drop table if exists public.community_group_members, public.community_groups;
+      drop function if exists public.group_member_names(uuid), public.holds_school_bond(uuid);
+    `);
+    for (const name of wanted)
+      if (made.includes(name)) await pool.query(`drop function public.${name}`);
+  });
+
+  const g = (who: Who) => client(who).community.groups;
+  const bond = (who: Who) => ({ bondId: as(who).bondId });
+  let chess = '';
+  let staffRoom = '';
+  let secret = '';
+
+  /** Runs SQL as one account under RLS, as the app's own session would. */
+  async function asAccount(subject: string, sql: string, values: unknown[]) {
+    const db = await pool.connect();
+    try {
+      await db.query('begin');
+      await db.query(`select set_config('request.jwt.claims',$1,true)`, [
+        JSON.stringify({ sub: subject, role: 'authenticated' }),
+      ]);
+      await db.query('set local role authenticated');
+      return await db.query(sql, values);
+    } finally {
+      await db.query('rollback');
+      db.release();
+    }
+  }
+
+  it('starts groups in the school, with their maker as the first admin', async () => {
+    const made = await g('student').create({ ...as('student'), name: 'Chess', joinPolicy: 'open', isPublic: true, handle: 'chess-club' });
+    expect(made).toMatchObject({
+      name: 'Chess',
+      institutionId: school,
+      joinPolicy: 'open',
+      isPublic: true,
+      handle: 'chess-club',
+      memberCount: 1,
+      myRole: 'admin',
+      myState: 'active',
+    });
+    chess = made.id;
+    await expect(
+      g('teacher').create({ ...as('teacher'), name: 'Chess again', joinPolicy: 'open', isPublic: true, handle: 'chess-club' }),
+    ).rejects.toMatchObject({ code: 'HANDLE_TAKEN' });
+    await expect(
+      g('teacher').create({ ...as('teacher'), name: 'Bad', joinPolicy: 'open', isPublic: true, handle: 'No Spaces' }),
+    ).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+    staffRoom = (
+      await g('teacher').create({ ...as('teacher'), name: 'Staff room', description: 'For staff', joinPolicy: 'approval_required', isPublic: true })
+    ).id;
+    secret = (await g('teacher').create({ ...as('teacher'), name: 'Secret', joinPolicy: 'invite_only', isPublic: false })).id;
+    await expect(g('principal').get({ ...bond('principal'), groupId: secret })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(g('principal').join({ ...as('principal'), groupId: secret })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    // A group of another school is not reached through this school's bond.
+    await expect(g('principal').get({ ...bond('principal'), groupId: elsewhere })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(g('principal').get({ ...bond('principal'), groupId: randomUUID() })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    const seen = await g('principal').get({ ...bond('principal'), groupId: staffRoom });
+    expect(seen).toMatchObject({ name: 'Staff room', myRole: null, myState: null, memberCount: 1 });
+  });
+
+  it('lets people into an open group at once and asks the admins of the others', async () => {
+    const joined = await g('teacher').join({ ...as('teacher'), groupId: chess });
+    expect(joined).toMatchObject({ myState: 'active', myRole: 'member', memberCount: 2 });
+    await expect(g('teacher').join({ ...as('teacher'), groupId: chess })).rejects.toMatchObject({ code: 'ALREADY_MEMBER' });
+
+    const asked = await g('principal').join({ ...as('principal'), groupId: staffRoom });
+    expect(asked).toMatchObject({ myState: 'pending', myRole: null, memberCount: 1 });
+    await expect(g('principal').join({ ...as('principal'), groupId: staffRoom })).rejects.toMatchObject({ code: 'REQUEST_PENDING' });
+    await expect(g('principal').members({ ...bond('principal'), groupId: staffRoom })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await g('stranger').join({ ...as('stranger'), groupId: staffRoom });
+    const waiting = await g('teacher').members({ ...bond('teacher'), groupId: staffRoom, membership: 'pending' });
+    expect(waiting.items.map((m) => m.personId).sort()).toEqual([principal, stranger].sort());
+
+    const accepted = await g('teacher').decide({ ...as('teacher'), groupId: staffRoom, personId: principal, accept: true });
+    expect(accepted).toMatchObject({ membership: 'active', role: 'member', personId: principal });
+    const declined = await g('teacher').decide({ ...as('teacher'), groupId: staffRoom, personId: stranger, accept: false });
+    expect(declined.membership).toBe('declined');
+    expect(declined.endedAt).not.toBeNull();
+    await expect(
+      g('teacher').decide({ ...as('teacher'), groupId: staffRoom, personId: stranger, accept: true }),
+    ).rejects.toMatchObject({ code: 'NO_REQUEST' });
+    // A member who is not an admin sees the members, not the requests, and runs nothing.
+    expect((await g('principal').members({ ...bond('principal'), groupId: staffRoom })).items.map((m) => m.role).sort()).toEqual([
+      'admin',
+      'member',
+    ]);
+    await expect(
+      g('principal').members({ ...bond('principal'), groupId: staffRoom, membership: 'pending' }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(
+      g('principal').decide({ ...as('principal'), groupId: staffRoom, personId: stranger, accept: true }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+
+    // Declined, they may ask again; the admins accept every request at once.
+    expect((await g('stranger').join({ ...as('stranger'), groupId: staffRoom })).myState).toBe('pending');
+    const all = await g('teacher').acceptAll({ ...as('teacher'), groupId: staffRoom });
+    expect(all.items.map((m) => m.personId)).toEqual([stranger]);
+    expect((await g('teacher').get({ ...bond('teacher'), groupId: staffRoom })).memberCount).toBe(3);
+  });
+
+  it('keeps an admin in every group, and keeps the rows of those who leave', async () => {
+    await expect(
+      g('teacher').setRole({ ...as('teacher'), groupId: chess, personId: student, role: 'member' }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(g('student').leave({ ...as('student'), groupId: chess })).rejects.toMatchObject({ code: 'LAST_ADMIN' });
+    await expect(
+      g('student').setRole({ ...as('student'), groupId: chess, personId: student, role: 'member' }),
+    ).rejects.toMatchObject({ code: 'LAST_ADMIN' });
+    const promoted = await g('student').setRole({ ...as('student'), groupId: chess, personId: teacher, role: 'admin' });
+    expect(promoted.role).toBe('admin');
+    const left = await g('student').leave({ ...as('student'), groupId: chess });
+    expect(left).toMatchObject({ myState: 'left', myRole: null, memberCount: 1 });
+    await expect(g('student').leave({ ...as('student'), groupId: chess })).rejects.toMatchObject({ code: 'NOT_MEMBER' });
+    await expect(
+      g('teacher').remove({ ...as('teacher'), groupId: chess, personId: student }),
+    ).rejects.toMatchObject({ code: 'NOT_MEMBER' });
+    const rejoined = await g('student').join({ ...as('student'), groupId: chess });
+    expect(rejoined).toMatchObject({ myState: 'active', myRole: 'member' });
+    const removed = await g('teacher').remove({ ...as('teacher'), groupId: chess, personId: student });
+    expect(removed.membership).toBe('left');
+    const rows = await pool.query('select count(*)::int as n from public.community_group_members where group_id = $1', [chess]);
+    expect(rows.rows[0]).toEqual({ n: 2 });
+
+    const changed = await g('teacher').update({ ...as('teacher'), groupId: chess, joinPolicy: 'approval_required', description: 'Fridays' });
+    expect(changed).toMatchObject({ joinPolicy: 'approval_required', description: 'Fridays', name: 'Chess' });
+    expect((await g('teacher').update({ ...as('teacher'), groupId: chess, description: null })).description).toBeNull();
+    await expect(g('student').update({ ...as('student'), groupId: chess, name: 'Mine' })).rejects.toMatchObject({
+      code: 'FORBIDDEN',
+    });
+  });
+
+  it('closes the live ways to make yourself an admin or see hidden groups', async () => {
+    // The stranger is a plain member of the staff room now.
+    await expect(
+      asAccount(strangerSubject, `update public.community_group_members set role = 'admin' where group_id = $1 and user_id = $2`, [
+        staffRoom,
+        stranger,
+      ]),
+    ).rejects.toThrow(/row-level security/);
+    await expect(
+      asAccount(
+        strangerSubject,
+        `insert into public.community_group_members (group_id, user_id, role, status) values ($1, $2, 'admin', 'active')`,
+        [secret, stranger],
+      ),
+    ).rejects.toThrow(/row-level security/);
+    expect((await asAccount(strangerSubject, 'select id from public.community_groups where id = $1', [secret])).rows).toEqual([]);
+    await expect(
+      asAccount(strangerSubject, `insert into public.community_groups (school_id, name, created_by) values ($1, 'Mine', $2)`, [
+        otherSchool,
+        stranger,
+      ]),
+    ).rejects.toThrow(/row-level security/);
+    // Groups are kept: nobody may delete one.
+    expect((await asAccount(teacherSubject, 'delete from public.community_groups where id = $1', [chess])).rowCount).toBe(0);
+  });
+});

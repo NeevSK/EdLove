@@ -70,6 +70,10 @@ const AREAS = [
     spec: 'ontology/api/ops/enrolment.tsp',
     out: 'packages/core/src/api/v1/generated/ops.enrolment.ts',
   },
+  {
+    spec: 'ontology/api/community/groups.tsp',
+    out: 'packages/core/src/api/v1/generated/community.groups.ts',
+  },
 ];
 const FOUNDATION_ERRORS = ['UNAUTHORIZED', 'FORBIDDEN', 'SERVICE_UNAVAILABLE', 'TOO_MANY_REQUESTS'];
 
@@ -139,6 +143,8 @@ for (const area of AREAS) {
       if (input) z = 'z.string().trim()';
       if (minL !== undefined) z += `.min(${minL})`;
       if (maxL !== undefined) z += `.max(${maxL})`;
+      const pattern = tsp.getPattern(program, prop);
+      if (pattern !== undefined) z += `.regex(new RegExp(${JSON.stringify(pattern)}))`;
     }
     if (minV !== undefined) z += `.min(${minV})`;
     if (maxV !== undefined) z += `.max(${maxV})`;

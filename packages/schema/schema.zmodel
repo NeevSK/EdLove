@@ -585,7 +585,8 @@ model Group {
   // Permissions
   @@allow('read', is_public == true)
   @@allow('read', members?[user_id == auth().id])
-  @@allow('all', created_by == auth().id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
+  // Started and run by its creator; groups are kept, not deleted (migration 20270101290000).
+  @@allow('create,update', created_by == auth().id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
 
   @@map("community_groups")
   @@index([school_id, created_at])
@@ -595,9 +596,10 @@ model GroupMember {
   id       String @id @default(uuid())
   user_id  String
   group_id String
-  role     String @default("member") // owner, moderator, member
-  status   String @default("active") // active, pending, rejected
+  role     String @default("member") // admin, member; school provisioning writes owner (an admin)
+  status   String @default("active") // active, pending, rejected, left
   joined_at DateTime?
+  ended_at DateTime? // when they left or were declined (migration 20270101290000)
   
   user     User   @relation(fields: [user_id], references: [id])
   group    Group  @relation(fields: [group_id], references: [id])
@@ -606,7 +608,8 @@ model GroupMember {
   @@index([group_id, status])
 
   @@allow('read', group.is_public == true || group.members?[user_id == auth().id])
-  @@allow('all', auth() != null && user_id == auth().id)
+  // A person joins, leaves or asks again as a plain member; they never set their own role.
+  @@allow('create,update', auth() != null && user_id == auth().id && role == 'member')
   @@allow('all', group.created_by == auth().id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
 
   @@map("community_group_members")

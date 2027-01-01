@@ -1,3 +1,23 @@
-// The community domain's Cedar namespace. It permits nothing until a subdomain card
-// is admitted; see docs/architecture/module-structure.md#cedar-as-modules-too.
-namespace Community {}
+// The community domain's Cedar namespace. An action is declared here only when its subdomain
+// card admits the capability; see docs/architecture/module-structure.md#cedar-as-modules-too.
+namespace Community {
+  // A group as a request sees it, read by the command as the service: its school, whether the
+  // actor is an active member or admin, and whether the actor may see it at all (a public
+  // group, or one they are in or started).
+  entity Group {
+    schoolId: String,
+    memberActor: Bool,
+    adminActor: Bool,
+    visibleToActor: Bool,
+  };
+
+  // community.groups (docs/architecture/domains/community/groups.md). Decided through the
+  // actor's own school bond; requests waiting and the last admin are checked by the command.
+  action "groups.get", "groups.create", "groups.update", "groups.join", "groups.leave",
+    "groups.members", "groups.decide", "groups.acceptAll", "groups.setRole",
+    "groups.remove" appliesTo {
+    principal: [Platform::Account],
+    resource: [Group],
+    context: { bond: Platform::Bond },
+  };
+}

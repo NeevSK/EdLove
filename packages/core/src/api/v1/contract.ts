@@ -5,6 +5,7 @@ import { SchoolLevelSchema } from '../../logic/schemas/school.schema';
 import { devicesContract } from './generated/devices';
 import { opsAttendanceContract } from './generated/ops.attendance';
 import { opsEnrolmentContract } from './generated/ops.enrolment';
+import { communityGroupsContract } from './generated/community.groups';
 import { opsInstitutionsContract } from './generated/ops.institutions';
 import { opsStaffContract } from './generated/ops.staff';
 import { learningAssignmentsContract } from './generated/learning.assignments';
@@ -551,6 +552,8 @@ export const appContract = {
   community: {
     groups: {
       list: foundation.input(CommunityGroupListInput).output(CommunityGroupListResult),
+      // A group and its members, generated from ontology/api/community/groups.tsp.
+      ...communityGroupsContract,
     },
   },
   journey: {

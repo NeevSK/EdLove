@@ -881,6 +881,41 @@ capabilities:
     reads: [GradeMark, Classroom, Assignment]
   community.groups.list:
     reads: [Group, Bond]
+  community.groups.get:
+    reads: [Group, Bond]
+  community.groups.create:
+    transition: [group.create, enrollment.start, enrollment.complete, bond.form]
+    match: close
+    why: The maker's own membership (role admin, active) is made in the same step.
+  community.groups.update:
+    edits: [Group, EnrollmentPolicy]
+    match: close
+    why: The join policy is the group's enrollment policy, stored as a column on the group.
+  community.groups.join:
+    transition: [enrollment.start, enrollment.complete, bond.form]
+    match: close
+    why: >-
+      An open group completes the enrollment at once; any other group keeps it started (status
+      pending) until an admin decides. The membership row stands for both.
+  community.groups.leave:
+    transition: bond.end
+    match: close
+    why: Status left with an end time; a request taken back ends the same way. The row is kept.
+  community.groups.members:
+    reads: [Group, Bond]
+  community.groups.decide:
+    transition: [enrollment.complete, enrollment.decline, bond.form]
+    match: close
+    why: Accepting sets status active (the bond); declining sets rejected with an end time.
+  community.groups.acceptAll:
+    transition: [enrollment.complete, bond.form]
+    match: close
+  community.groups.setRole:
+    edits: [Bond]
+  community.groups.remove:
+    transition: bond.end
+    match: close
+    why: An admin ends another member's bond; status left with an end time, the row kept.
   family.access.list:
     reads: [GuardianLink, Authority]
   ops.events.list:

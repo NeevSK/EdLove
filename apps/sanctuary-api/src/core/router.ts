@@ -44,6 +44,7 @@ import {
 } from '../ops/presence';
 import * as attendance from '../ops/attendance';
 import * as enrolment from '../ops/enrolment';
+import * as groups from '../community/groups';
 import * as structure from '../institutions/structure';
 import {
   closeAssignment,
@@ -575,6 +576,36 @@ export const router = api.router({
         asAccount(context, signal, (db) =>
           listCommunityGroups(db, context.identity.accountId, input),
         ),
+      ),
+      get: api.community.groups.get.handler(({ input, context, signal }) =>
+        groups.get(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      create: api.community.groups.create.handler(({ input, context, signal }) =>
+        groups.create(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      update: api.community.groups.update.handler(({ input, context, signal }) =>
+        groups.update(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      join: api.community.groups.join.handler(({ input, context, signal }) =>
+        groups.join(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      leave: api.community.groups.leave.handler(({ input, context, signal }) =>
+        groups.leave(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      members: api.community.groups.members.handler(({ input, context, signal }) =>
+        groups.members(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      decide: api.community.groups.decide.handler(({ input, context, signal }) =>
+        groups.decide(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      acceptAll: api.community.groups.acceptAll.handler(({ input, context, signal }) =>
+        groups.acceptAll(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      setRole: api.community.groups.setRole.handler(({ input, context, signal }) =>
+        groups.setRole(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      remove: api.community.groups.remove.handler(({ input, context, signal }) =>
+        groups.remove(context, input, signal ?? AbortSignal.timeout(5000)),
       ),
     },
   },

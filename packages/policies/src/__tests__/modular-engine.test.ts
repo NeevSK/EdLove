@@ -102,8 +102,9 @@ describe('domain-namespaced Cedar engine', () => {
     ]);
   });
 
-  // Ops has a policy since ops.staff (2027-01-01); its tests are below.
-  it.each(['Wellbeing', 'Family', 'Community', 'Library', 'Journey', 'Rewards', 'Agents'])(
+  // Ops has a policy since ops.staff and Community since community.groups (2027-01-01); their
+  // tests are below.
+  it.each(['Wellbeing', 'Family', 'Library', 'Journey', 'Rewards', 'Agents'])(
     'denies %s capabilities while no policy permits them',
     (namespace) => {
       expect(decideCapability(set, { ...request, capability: `${namespace}::anything` })).toEqual({
@@ -255,6 +256,48 @@ describe('domain-namespaced Cedar engine', () => {
         expect(ask(verb, { capacity: 'student' }).permitted, verb).toBe(false);
         expect(ask(verb, { entityType: 'CLASSROOM' }).permitted, verb).toBe(false);
         expect(ask(verb, { citizenship: 'SECOND_CLASS' }).permitted, verb).toBe(false);
+      }
+    });
+  });
+
+  describe('community.groups', () => {
+    const ask = (
+      verb: string,
+      bond: Partial<ModularRequest['bond']>,
+      group: Partial<Record<'memberActor' | 'adminActor' | 'visibleToActor', boolean>> = {},
+      schoolId = 'school-1',
+    ) =>
+      decideCapability(set, {
+        ...request,
+        capability: `Community::groups.${verb}`,
+        bond: { ...request.bond, capacity: 'student', ...bond },
+        resource: {
+          type: 'Group',
+          id: 'g-1',
+          attributes: { schoolId, memberActor: false, adminActor: false, visibleToActor: true, ...group },
+        },
+      });
+
+    it('lets anyone in the school see, start, join and leave a group they may see', () => {
+      for (const verb of ['get', 'create', 'join', 'leave'])
+        for (const capacity of ['student', 'teacher', 'principal']) {
+          expect(ask(verb, { capacity }).policies, verb).toEqual(['community/groups.cedar#0']);
+          expect(ask(verb, { capacity }, {}, 'school-2').permitted, verb).toBe(false);
+          expect(ask(verb, { capacity }, { visibleToActor: false }).permitted, verb).toBe(false);
+        }
+      expect(ask('join', { capacity: 'guardian' }).permitted).toBe(false);
+      expect(ask('join', { citizenship: 'SECOND_CLASS' }).permitted).toBe(false);
+    });
+
+    it('shows the members to members only, and lets only admins run the group', () => {
+      expect(ask('members', {}).permitted).toBe(false);
+      expect(ask('members', {}, { memberActor: true }).policies).toEqual(['community/groups.cedar#1']);
+      for (const verb of ['update', 'decide', 'acceptAll', 'setRole', 'remove']) {
+        expect(ask(verb, {}, { memberActor: true }).permitted, verb).toBe(false);
+        expect(ask(verb, {}, { memberActor: true, adminActor: true }).policies, verb).toEqual([
+          'community/groups.cedar#2',
+        ]);
+        expect(ask(verb, {}, { adminActor: true }, 'school-2').permitted, verb).toBe(false);
       }
     });
   });
