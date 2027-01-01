@@ -44,7 +44,7 @@ namespace that isn't admitted, or if a domain lacks its Cedar namespace in
 | | | Enrolment | `ops.enrolment` | skeleton |
 | | | Timetables | `ops.timetables` | skeleton |
 | | | Attendance | `ops.attendance` | card ([draft](ops/attendance.md); owner to confirm: Learning or Ops) |
-| | | Staff and workforce | `ops.staff` | skeleton |
+| | | Staff and workforce | `ops.staff` | admitted (the principal's logbook: `writeNote`, `pinNote`, `checkNote`, `withdrawNote`, `notes`; [card](ops/staff.md)) |
 | | | Welfare | `ops.welfare` | skeleton |
 | | | Inventory | `ops.inventory` | skeleton |
 | | | Events and forms | `ops.events` | admitted ([card](ops/events.md)) |

@@ -14,14 +14,13 @@ import {
   Observations,
 } from '@repo/core/api/v1/generated/learning.relations';
 import type { DbClient } from '../core/dbPort';
+import { decodeCursor, encodeCursor } from '../core/cursor';
 import {
   type ClassroomFacts,
   type ClassroomRef,
   type Context,
   classroomCommand,
   classroomQuery,
-  decodeCursor,
-  encodeCursor,
   type LearningCapability,
 } from './classroom';
 

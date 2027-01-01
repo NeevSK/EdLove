@@ -95,7 +95,8 @@ export const domainModules: readonly DomainManifest[] = (
     name: `${domain}.${subdomain}` as DomainModule,
     domain,
     status:
-      (domain === 'ops' && (subdomain === 'institutions' || subdomain === 'events')) ||
+      (domain === 'ops' &&
+        (subdomain === 'institutions' || subdomain === 'events' || subdomain === 'staff')) ||
       (domain === 'library' && (subdomain === 'resources' || subdomain === 'collections')) ||
       (domain === 'wellbeing' && subdomain === 'mood') ||
       (domain === 'learning' &&
@@ -620,6 +621,51 @@ export const capabilities: readonly CapabilityManifest[] = [
   {
     name: 'learning.assignments.submissions',
     module: 'learning.assignments',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'ops.staff.writeNote',
+    module: 'ops.staff',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'ops.staff.pinNote',
+    module: 'ops.staff',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'ops.staff.checkNote',
+    module: 'ops.staff',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'ops.staff.withdrawNote',
+    module: 'ops.staff',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'ops.staff.notes',
+    module: 'ops.staff',
     kind: 'query',
     channels: ['app'],
     assurance: 'session',

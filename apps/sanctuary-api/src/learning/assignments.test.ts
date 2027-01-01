@@ -15,7 +15,8 @@ import {
   updateAssignment,
   wholePoints,
 } from './assignments';
-import { decimal, decodeCursor, encodeCursor } from './classroom';
+import { decodeCursor, encodeCursor } from '../core/cursor';
+import { decimal } from './classroom';
 
 const classroomId = '123e4567-e89b-4123-8123-426614174010';
 const lessonId = '123e4567-e89b-4123-8123-426614174011';

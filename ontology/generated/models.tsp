@@ -324,6 +324,15 @@ model Person {
   validFrom: offsetDateTime;
 }
 
+/** An entry a principal writes in their school logbook: a to-do, something they observed, a decision, a reminder or a plain note, perhaps about one teacher or classroom. It is personal: only its writer reads it (Neev, 31 Dec 2026), and there is no share. A to-do is checked off and kept; a correction is a new entry that says which one it corrects. */
+model PrincipalNote {
+  id: Id;
+  institutionId: Id;
+  authorId: Id;
+  content: string | null;
+  validFrom: offsetDateTime;
+}
+
 /** What the person an official record is about says back. It stays beside the record, and the school cannot remove or edit it. */
 model RecordResponse {
   id: Id;

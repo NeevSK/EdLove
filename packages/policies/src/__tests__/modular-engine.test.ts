@@ -102,7 +102,8 @@ describe('domain-namespaced Cedar engine', () => {
     ]);
   });
 
-  it.each(['Wellbeing', 'Ops', 'Family', 'Community', 'Library', 'Journey', 'Rewards', 'Agents'])(
+  // Ops has a policy since ops.staff (2027-01-01); its tests are below.
+  it.each(['Wellbeing', 'Family', 'Community', 'Library', 'Journey', 'Rewards', 'Agents'])(
     'denies %s capabilities while no policy permits them',
     (namespace) => {
       expect(decideCapability(set, { ...request, capability: `${namespace}::anything` })).toEqual({
@@ -111,6 +112,35 @@ describe('domain-namespaced Cedar engine', () => {
       });
     },
   );
+
+  describe('ops.staff', () => {
+    const ask = (verb: string, bond: Partial<ModularRequest['bond']>, schoolId = 'school-1') =>
+      decideCapability(set, {
+        ...request,
+        capability: `Ops::staff.${verb}`,
+        bond: { ...request.bond, capacity: 'principal', ...bond },
+        resource: { type: 'School', id: schoolId, attributes: { schoolId } },
+      });
+    const verbs = ['writeNote', 'pinNote', 'checkNote', 'withdrawNote', 'notes'];
+
+    it("lets a school's principal keep their logbook for that school only", () => {
+      for (const verb of verbs) {
+        expect(ask(verb, {}).policies, verb).toEqual(['ops/staff.cedar#0']);
+        expect(ask(verb, {}, 'school-2').permitted, verb).toBe(false);
+        expect(ask(verb, { capacity: 'teacher' }).permitted, verb).toBe(false);
+        expect(ask(verb, { capacity: 'student' }).permitted, verb).toBe(false);
+        expect(ask(verb, { citizenship: 'SECOND_CLASS' }).permitted, verb).toBe(false);
+        expect(
+          ask(verb, { entityType: 'PERSONAL', citizenship: 'SECOND_CLASS' }, '').permitted,
+          verb,
+        ).toBe(false);
+      }
+    });
+
+    it('fails closed on an Ops action no card declares', () => {
+      expect(() => ask('anything', {})).toThrow();
+    });
+  });
 
   describe('learning.assignments', () => {
     const classroom = (

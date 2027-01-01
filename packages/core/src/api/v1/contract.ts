@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { isEdloveAccountId } from '../../logic/schemas/edloveUuidV8';
 import { SchoolLevelSchema } from '../../logic/schemas/school.schema';
 import { devicesContract } from './generated/devices';
+import { opsStaffContract } from './generated/ops.staff';
 import { learningAssignmentsContract } from './generated/learning.assignments';
 import { learningClassroomsContract } from './generated/learning.classrooms';
 import { learningGradingContract } from './generated/learning.grading';
@@ -505,6 +506,8 @@ export const appContract = {
     events: {
       list: foundation.input(SchoolEventListInput).output(SchoolEventListResult),
     },
+    // Generated from ontology/api/ops/staff.tsp; change the spec, not this.
+    staff: opsStaffContract,
   },
   wellbeing: {
     mood: {

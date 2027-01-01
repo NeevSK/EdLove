@@ -25,6 +25,7 @@ import {
 import { canMove } from '@repo/core/ontology/generated/lifecycles';
 import type { DbClient } from '../core/dbPort';
 import type { Capability } from '../security/security';
+import { decodeCursor, encodeCursor } from '../core/cursor';
 import {
   type ClassroomFacts,
   type Context,
@@ -33,8 +34,6 @@ import {
   classroomCommand,
   classroomQuery,
   decimal,
-  decodeCursor,
-  encodeCursor,
 } from './classroom';
 
 type Verb =

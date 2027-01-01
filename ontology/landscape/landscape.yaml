@@ -60,7 +60,7 @@ domains:
       learning.notes:
         title: Classroom notes
         concepts: [ClassroomNote, OfficialRecord]
-        models: [ClassroomNote, ClassroomNoteShare, PrincipalNote, OfficialRecord, OfficialRecordResponse]
+        models: [ClassroomNote, ClassroomNoteShare, OfficialRecord, OfficialRecordResponse]
   ops:
     title: Institution operations
     kind: business
@@ -86,8 +86,8 @@ domains:
         note: Owner still open (Learning or Ops). Two student shapes and two teacher shapes exist.
       ops.staff:
         title: Staff and workforce
-        concepts: [StaffLeave]
-        models: [StaffLeave]
+        concepts: [StaffLeave, PrincipalNote]
+        models: [StaffLeave, PrincipalNote]
       ops.welfare:
         title: Welfare
         concepts: [HouseholdWelfare]

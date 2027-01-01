@@ -17,14 +17,8 @@ import {
 } from '@repo/core/api/v1/generated/learning.grading';
 import { canMove } from '@repo/core/ontology/generated/lifecycles';
 import type { DbClient } from '../core/dbPort';
-import {
-  type Context,
-  classroomCommand,
-  classroomQuery,
-  decimal,
-  decodeNumberCursor,
-  encodeCursor,
-} from './classroom';
+import { decodeNumberCursor, encodeCursor } from '../core/cursor';
+import { type Context, classroomCommand, classroomQuery, decimal } from './classroom';
 
 type Verb = 'give' | 'publish' | 'withdraw' | 'gradebook' | 'mine';
 

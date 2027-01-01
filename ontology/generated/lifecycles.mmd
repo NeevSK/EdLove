@@ -131,6 +131,10 @@ stateDiagram-v2
   [*] --> active: person.register (person)
   active --> ended: person.close (person)
 
+%% PrincipalNote
+stateDiagram-v2
+  [*] --> PrincipalNote: logbook.write (principal)
+
 %% RecordResponse
 stateDiagram-v2
   [*] --> RecordResponse: record.respond (person)

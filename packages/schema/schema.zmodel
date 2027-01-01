@@ -796,6 +796,10 @@ model PrincipalNote {
   context_teacher_id   String?
   context_classroom_id String?
   target_date          DateTime?
+  /// Migration 20270101240000: a correction names the entry it corrects; a withdrawn entry is kept.
+  corrects_note_id     String?
+  withdrawn_at         DateTime?
+  withdrawn_by         String?
   created_at           DateTime  @default(now())
   updated_at           DateTime  @default(now()) @updatedAt
 

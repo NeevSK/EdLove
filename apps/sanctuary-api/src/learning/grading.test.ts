@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { DbClient } from '../core/dbPort';
 import type { ActiveScope, AuthenticatedIdentity } from '../security/security';
-import { classroomCapability, decodeNumberCursor, encodeCursor } from './classroom';
+import { decodeNumberCursor, encodeCursor } from '../core/cursor';
+import { classroomCapability } from './classroom';
 import {
   giveGrade,
   giveMark,

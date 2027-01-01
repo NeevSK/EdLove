@@ -18,14 +18,13 @@ import {
 } from '@repo/core/api/v1/generated/learning.notes';
 import type { DbClient } from '../core/dbPort';
 import type { EffectInput } from '../operations/store';
+import { decodeCursor, encodeCursor } from '../core/cursor';
 import {
   type ClassroomFacts,
   type ClassroomRef,
   type Context,
   classroomCommand,
   classroomQuery,
-  decodeCursor,
-  encodeCursor,
 } from './classroom';
 import { notesCapability } from './notes';
 

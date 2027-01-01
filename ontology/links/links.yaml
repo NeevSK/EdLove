@@ -418,6 +418,21 @@ classes:
           valid_to: {match: missing, why: "Fixed once noted; withdrawn_at only hides it."}
           recorded_at: {match: missing}
 
+  PrincipalNote:
+    stored_in:
+      - model: PrincipalNote
+        match: close
+        why: >-
+          principal_notes, with corrects_note_id and withdrawn_at from migration 20270101240000
+          (not applied yet). The writer is author_id; the school is school_id.
+        slots:
+          id: {field: id, match: exact}
+          institution: {field: school_id, match: exact}
+          author: {field: author_id, match: exact}
+          content: {field: content, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
+          valid_to: {field: withdrawn_at, match: close, why: "Withdrawn, not ended in the world."}
+          recorded_at: {field: created_at, match: exact}
   Device:
     stored_in:
       - model: DeviceRegistry
@@ -813,6 +828,17 @@ capabilities:
     match: exact
   agents.memory.list:
     reads: [AiMessage]
+  ops.staff.writeNote:
+    transition: logbook.write
+    match: exact
+  ops.staff.pinNote:
+    edits: [PrincipalNote]
+  ops.staff.checkNote:
+    edits: [PrincipalNote]
+  ops.staff.withdrawNote:
+    edits: [PrincipalNote]
+  ops.staff.notes:
+    reads: [PrincipalNote]
   devices.list:
     reads: [DeviceLink, Device]
   devices.register:

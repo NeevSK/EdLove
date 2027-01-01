@@ -3019,6 +3019,21 @@ export class SchemaType implements SchemaDef {
                     type: "DateTime",
                     optional: true
                 },
+                corrects_note_id: {
+                    name: "corrects_note_id",
+                    type: "String",
+                    optional: true
+                },
+                withdrawn_at: {
+                    name: "withdrawn_at",
+                    type: "DateTime",
+                    optional: true
+                },
+                withdrawn_by: {
+                    name: "withdrawn_by",
+                    type: "String",
+                    optional: true
+                },
                 created_at: {
                     name: "created_at",
                     type: "DateTime",

@@ -1,3 +1,18 @@
-// The ops domain's Cedar namespace. It permits nothing until a subdomain card
-// is admitted; see docs/architecture/module-structure.md#cedar-as-modules-too.
-namespace Ops {}
+// The ops domain's Cedar namespace. An action is declared here only when its subdomain card
+// admits the capability; see docs/architecture/module-structure.md#cedar-as-modules-too.
+namespace Ops {
+  // A school as a request sees it. schoolId is the school's id, read by the command.
+  entity School {
+    schoolId: String,
+  };
+
+  // ops.staff, the principal's school logbook (docs/architecture/domains/ops/staff.md).
+  // Decided on the bond's school; that only the writer reads or changes an entry is kept by
+  // the data.
+  action "staff.writeNote", "staff.pinNote", "staff.checkNote", "staff.withdrawNote",
+    "staff.notes" appliesTo {
+    principal: [Platform::Account],
+    resource: [School],
+    context: { bond: Platform::Bond },
+  };
+}

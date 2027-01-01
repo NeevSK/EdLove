@@ -54,6 +54,10 @@ const AREAS = [
     spec: 'ontology/api/platform/devices.tsp',
     out: 'packages/core/src/api/v1/generated/devices.ts',
   },
+  {
+    spec: 'ontology/api/ops/staff.tsp',
+    out: 'packages/core/src/api/v1/generated/ops.staff.ts',
+  },
 ];
 const FOUNDATION_ERRORS = ['UNAUTHORIZED', 'FORBIDDEN', 'SERVICE_UNAVAILABLE', 'TOO_MANY_REQUESTS'];
 

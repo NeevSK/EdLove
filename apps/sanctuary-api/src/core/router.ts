@@ -24,6 +24,13 @@ import { listSchoolEvents } from '../events/events';
 import { listFamilyLinks } from '../family/family';
 import { readJourneyRecord } from '../journey/journey';
 import {
+  checkLogbookNote,
+  listLogbook,
+  pinLogbookNote,
+  withdrawLogbookNote,
+  writeLogbookNote,
+} from '../ops/staff';
+import {
   closeAssignment,
   createAssignment,
   getAssignment,
@@ -217,6 +224,23 @@ export const router = api.router({
         asAccount(context, signal, (db) =>
           listSchoolEvents(db, context.identity.accountId, input),
         ),
+      ),
+    },
+    staff: {
+      writeNote: api.ops.staff.writeNote.handler(({ input, context, signal }) =>
+        writeLogbookNote(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      pinNote: api.ops.staff.pinNote.handler(({ input, context, signal }) =>
+        pinLogbookNote(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      checkNote: api.ops.staff.checkNote.handler(({ input, context, signal }) =>
+        checkLogbookNote(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      withdrawNote: api.ops.staff.withdrawNote.handler(({ input, context, signal }) =>
+        withdrawLogbookNote(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      notes: api.ops.staff.notes.handler(({ input, context, signal }) =>
+        listLogbook(context, input, signal ?? AbortSignal.timeout(5000)),
       ),
     },
   },

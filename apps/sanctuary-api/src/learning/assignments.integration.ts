@@ -1655,3 +1655,144 @@ describe(`a student's work across classrooms on PostgreSQL ${['upcoming', 'hande
     ).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
 });
+
+// ops.staff shares this school's fixture: its principal, teachers and classroom.
+describe(`ops.staff logbook on PostgreSQL ${['writeNote', 'pinNote', 'checkNote', 'withdrawNote', 'notes'].map((verb) => capabilityTag(`ops.staff.${verb}`)).join(' ')}`, () => {
+  beforeAll(async () => {
+    await pool.query('delete from public.api_request_budgets where account_id = any($1::uuid[])', [
+      [teacher, stranger, student, principal],
+    ]);
+    // The live table and its live policies (14 Dec schema dump), then the migration.
+    await pool.query(`
+      create table public.principal_notes (id uuid primary key default gen_random_uuid(),
+        school_id uuid not null, author_id uuid not null references public.users(id) on delete cascade,
+        content text not null, note_type text not null default 'note'
+          check (note_type = any (array['todo', 'observation', 'decision', 'reminder', 'note'])),
+        is_pinned boolean not null default false, is_done boolean not null default false,
+        context_teacher_id uuid references public.users(id) on delete set null,
+        context_classroom_id uuid references public.classrooms(id) on delete set null,
+        created_at timestamptz not null default now(), updated_at timestamptz not null default now());
+      alter table public.principal_notes enable row level security;
+      grant select, insert, update, delete on public.principal_notes to authenticated;
+      create policy "principal_notes_delete" on public.principal_notes for delete to authenticated
+        using ((author_id = get_my_id()));
+      create policy "principal_notes_insert" on public.principal_notes for insert to authenticated
+        with check ((author_id = get_my_id()));
+      create policy "principal_notes_own_read" on public.principal_notes for select to authenticated
+        using ((author_id = get_my_id()));
+      create policy "principal_notes_update" on public.principal_notes for update to authenticated
+        using ((author_id = get_my_id()));
+    `);
+    await pool.query(
+      await readFile(new URL('20270101240000_principal_logbook.sql', migrations), 'utf8'),
+    );
+  });
+  afterAll(async () => {
+    await pool.query('drop table if exists public.principal_notes');
+  });
+
+  const write = (fields: Record<string, unknown>, who: Who = 'principal') =>
+    client(who).ops.staff.writeNote({ ...as(who), content: 'Entry', ...fields } as never);
+  const logbook = async (extra: Record<string, unknown> = {}) =>
+    (await client('principal').ops.staff.notes({ bondId: principalBond, limit: 100, ...extra }))
+      .items;
+
+  it('keeps an entry to its writer, about a teacher and classroom of the school', async () => {
+    const entry = await write({
+      content: 'Walk through Grade 7 maths',
+      kind: 'observation',
+      aboutTeacherId: teacher,
+      aboutClassroomId: classroom,
+      targetAt: '2099-02-01T09:00:00+05:30',
+    });
+    expect(entry).toMatchObject({
+      institutionId: school,
+      authorId: principal,
+      kind: 'observation',
+      aboutTeacherId: teacher,
+      aboutClassroomId: classroom,
+      state: 'active',
+      done: false,
+    });
+    expect((await logbook()).map((e) => e.id)).toContain(entry.id);
+
+    // Nobody else reads it, not even through the table: not the teacher it is about.
+    for (const who of ['teacher', 'student', 'stranger'] as const)
+      await expect(
+        client(who).ops.staff.notes({ bondId: as(who).bondId }),
+      ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    const db = await pool.connect();
+    try {
+      await db.query('begin');
+      await db.query(`select set_config('request.jwt.claims',$1,true)`, [
+        JSON.stringify({ sub: teacherSubject, role: 'authenticated' }),
+      ]);
+      await db.query('set local role authenticated');
+      expect((await db.query('select public.get_my_id()::text as me')).rows[0].me).toBe(teacher);
+      expect((await db.query('select id from public.principal_notes')).rows).toEqual([]);
+    } finally {
+      await db.query('rollback');
+      db.release();
+    }
+  });
+
+  it('refuses a teacher or classroom outside the school, and anyone but the principal', async () => {
+    await expect(write({ aboutTeacherId: student })).rejects.toMatchObject({
+      code: 'NOT_IN_SCHOOL',
+    });
+    await expect(write({ aboutClassroomId: randomUUID() })).rejects.toMatchObject({
+      code: 'NOT_IN_SCHOOL',
+    });
+    await expect(write({}, 'teacher')).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  });
+
+  it('checks a to-do off and keeps it, pins, corrects and withdraws without losing a row', async () => {
+    const todo = await write({ content: 'Call the zonal office', kind: 'todo' });
+    expect((await logbook({ openOnly: true })).map((e) => e.id)).toContain(todo.id);
+    const checked = await client('principal').ops.staff.checkNote({
+      ...as('principal'),
+      noteId: todo.id,
+      done: true,
+    });
+    expect(checked).toMatchObject({ done: true, content: 'Call the zonal office' });
+    expect((await logbook({ openOnly: true })).map((e) => e.id)).not.toContain(todo.id);
+    expect((await logbook({ kind: 'todo' })).map((e) => e.id)).toContain(todo.id);
+
+    const pinned = await client('principal').ops.staff.pinNote({
+      ...as('principal'),
+      noteId: todo.id,
+      pinned: true,
+    });
+    expect(pinned.pinned).toBe(true);
+
+    const fixed = await write({ content: 'Call the zonal office on Monday', kind: 'todo', corrects: todo.id });
+    expect(fixed.corrects).toBe(todo.id);
+    await expect(write({ corrects: randomUUID() })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+
+    const gone = await client('principal').ops.staff.withdrawNote({
+      ...as('principal'),
+      noteId: todo.id,
+    });
+    expect(gone.state).toBe('ended');
+    expect((await logbook()).map((e) => e.id)).not.toContain(todo.id);
+    await expect(
+      client('principal').ops.staff.pinNote({ ...as('principal'), noteId: todo.id, pinned: false }),
+    ).rejects.toMatchObject({ code: 'ENTRY_WITHDRAWN' });
+    const kept = await pool.query('select withdrawn_by::text from public.principal_notes where id = $1', [
+      todo.id,
+    ]);
+    expect(kept.rows[0].withdrawn_by).toBe(principal);
+  });
+
+  it('pages newest first', async () => {
+    for (const n of [1, 2, 3]) await write({ content: `Page ${n}` });
+    const first = await client('principal').ops.staff.notes({ bondId: principalBond, limit: 2 });
+    expect(first.items.map((e) => e.content)).toEqual(['Page 3', 'Page 2']);
+    const next = await client('principal').ops.staff.notes({
+      bondId: principalBond,
+      limit: 2,
+      cursor: first.nextCursor ?? undefined,
+    });
+    expect(next.items[0]?.content).toBe('Page 1');
+  });
+});

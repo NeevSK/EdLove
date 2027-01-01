@@ -117,8 +117,12 @@ describe('domain capability authority boundary', () => {
     try {
       // A namespace no card has admitted yet denies everything.
       await expect(
-        security.authorizeCapability(scope, { ...submit('school-1'), name: 'Ops::submit' }, signal),
+        security.authorizeCapability(scope, { ...submit('school-1'), name: 'Family::submit' }, signal),
       ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+      // Ops has admitted actions since ops.staff; one it never declared fails closed too.
+      await expect(
+        security.authorizeCapability(scope, { ...submit('school-1'), name: 'Ops::submit' }, signal),
+      ).rejects.toMatchObject({ code: 'SERVICE_UNAVAILABLE' });
       // Learning has admitted actions now; one it never declared fails closed.
       await expect(
         security.authorizeCapability(scope, submit('school-1'), signal),

@@ -18,14 +18,13 @@ import {
 } from '@repo/core/api/v1/generated/learning.notes';
 import { canMove } from '@repo/core/ontology/generated/lifecycles';
 import type { DbClient } from '../core/dbPort';
+import { decodeCursor, encodeCursor } from '../core/cursor';
 import {
   type ClassroomFacts,
   type ClassroomRef,
   type Context,
   classroomCommand,
   classroomQuery,
-  decodeCursor,
-  encodeCursor,
   type LearningCapability,
 } from './classroom';
 

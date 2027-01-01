@@ -1129,6 +1129,29 @@ classes:
             who: [teacher]
             why: A teacher writes down what they noticed, for themselves.
 
+  PrincipalNote:
+    description: >-
+      An entry a principal writes in their school logbook: a to-do, something they observed, a
+      decision, a reminder or a plain note, perhaps about one teacher or classroom. It is
+      personal: only its writer reads it (Neev, 31 Dec 2026), and there is no share. A to-do is
+      checked off and kept; a correction is a new entry that says which one it corrects.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - institution
+      - author
+      - content
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: logbook.write
+            who: [principal]
+            why: A principal writes down what they need to remember about their school.
+
   NoteShare:
     description: >-
       The writer's own choice to let others read one of their notes: the classroom's other

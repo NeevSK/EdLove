@@ -23,13 +23,12 @@ import {
 import { canMove } from '@repo/core/ontology/generated/lifecycles';
 import type { DbClient } from '../core/dbPort';
 import type { ActiveScope, Capability } from '../security/security';
+import { decodeNumberCursor, encodeCursor } from '../core/cursor';
 import {
   type ClassroomFacts,
   type Context,
   classroomCommand,
   classroomQuery,
-  decodeNumberCursor,
-  encodeCursor,
   type LearningCapability,
 } from './classroom';
 

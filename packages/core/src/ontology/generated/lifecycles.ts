@@ -250,6 +250,14 @@ export const lifecycles = {
     create: [{ id: 'person.register', who: ['person'] }],
     transitions: [{ id: 'person.close', from: 'active', to: 'ended', who: ['person'] }],
   },
+  PrincipalNote: {
+    field: null,
+    start: null,
+    within: null,
+    states: [],
+    create: [{ id: 'logbook.write', who: ['principal'] }],
+    transitions: [],
+  },
   RecordResponse: {
     field: null,
     start: null,
