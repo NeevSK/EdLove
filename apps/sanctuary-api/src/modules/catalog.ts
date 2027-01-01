@@ -99,7 +99,8 @@ export const domainModules: readonly DomainManifest[] = (
         (subdomain === 'institutions' ||
           subdomain === 'events' ||
           subdomain === 'staff' ||
-          subdomain === 'attendance')) ||
+          subdomain === 'attendance' ||
+          subdomain === 'enrolment')) ||
       (domain === 'library' && (subdomain === 'resources' || subdomain === 'collections')) ||
       (domain === 'wellbeing' && subdomain === 'mood') ||
       (domain === 'learning' &&
@@ -903,6 +904,69 @@ export const capabilities: readonly CapabilityManifest[] = [
   {
     name: 'ops.institutions.closeClass',
     module: 'ops.institutions',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'ops.enrolment.classMembers',
+    module: 'ops.enrolment',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'ops.enrolment.unplaced',
+    module: 'ops.enrolment',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'ops.enrolment.place',
+    module: 'ops.enrolment',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'ops.enrolment.move',
+    module: 'ops.enrolment',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'ops.enrolment.endPlacement',
+    module: 'ops.enrolment',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'ops.enrolment.assignTeacher',
+    module: 'ops.enrolment',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'ops.enrolment.endAssignment',
+    module: 'ops.enrolment',
     kind: 'command',
     channels: ['app'],
     assurance: 'session',

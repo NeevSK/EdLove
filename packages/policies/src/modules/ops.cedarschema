@@ -37,6 +37,16 @@ namespace Ops {
     context: { bond: Platform::Bond },
   };
 
+  // ops.enrolment, who is in which grade class (docs/architecture/domains/ops/enrolment.md).
+  // Decided on the bond's school; that the student or teacher holds a bond there is checked by
+  // the command (NOT_A_STUDENT, NOT_A_TEACHER).
+  action "enrolment.classMembers", "enrolment.unplaced", "enrolment.place", "enrolment.move",
+    "enrolment.endPlacement", "enrolment.assignTeacher", "enrolment.endAssignment" appliesTo {
+    principal: [Platform::Account],
+    resource: [School],
+    context: { bond: Platform::Bond },
+  };
+
   // ops.institutions, the school's structure (docs/architecture/domains/ops/institutions.md).
   // Any member of the school reads it; its principal changes it.
   action "institutions.structure", "institutions.addSection", "institutions.closeSection",

@@ -39,7 +39,7 @@ domains:
       learning.relations:
         title: Teaching relations
         concepts: [ClassroomMembership, TeachingAssignment, Observation]
-        models: [ClassroomStudent, ClassroomDeskPass, GradeClassTeacherAssignment, StudentObservation]
+        models: [ClassroomStudent, ClassroomDeskPass, StudentObservation]
         note: Both are bonds in the ontology's sense (person joins a classroom or grade class in a capacity).
       learning.lessons:
         title: Lessons and materials
@@ -73,8 +73,9 @@ domains:
                  AcademicCycleLeadershipAssignment, SchoolModePolicy, SchoolModeUsageDaily]
       ops.enrolment:
         title: Enrolment
-        concepts: [Enrollment]
-        models: [StudentGradeClassEnrollment]
+        concepts: [Enrollment, Bond]
+        models: [StudentGradeClassEnrollment, GradeClassTeacherAssignment]
+        note: Students' places in grade classes and teachers' assignments to them, both bonds whose circle is the grade class.
       ops.timetables:
         title: Timetables
         concepts: [Timetable, TimetablePeriod]

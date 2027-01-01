@@ -4,6 +4,7 @@ import { isEdloveAccountId } from '../../logic/schemas/edloveUuidV8';
 import { SchoolLevelSchema } from '../../logic/schemas/school.schema';
 import { devicesContract } from './generated/devices';
 import { opsAttendanceContract } from './generated/ops.attendance';
+import { opsEnrolmentContract } from './generated/ops.enrolment';
 import { opsInstitutionsContract } from './generated/ops.institutions';
 import { opsStaffContract } from './generated/ops.staff';
 import { learningAssignmentsContract } from './generated/learning.assignments';
@@ -514,6 +515,8 @@ export const appContract = {
     staff: opsStaffContract,
     // Generated from ontology/api/ops/attendance.tsp; change the spec, not this.
     attendance: opsAttendanceContract,
+    // Generated from ontology/api/ops/enrolment.tsp; change the spec, not this.
+    enrolment: opsEnrolmentContract,
   },
   wellbeing: {
     mood: {

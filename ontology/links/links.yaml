@@ -989,6 +989,34 @@ capabilities:
     transition: grade_class.close
     match: close
     why: Stored as status archived; no end time is kept.
+  ops.enrolment.classMembers:
+    reads: [GradeClass, Bond]
+  ops.enrolment.unplaced:
+    reads: [AcademicCycle, Bond]
+  ops.enrolment.place:
+    transition: [enrollment.start, enrollment.complete, bond.form]
+    match: close
+    why: >-
+      The school places the student (enrollment way placed), which completes at once; the place
+      in student_grade_class_enrollments stands for both the enrollment and the bond it forms.
+  ops.enrolment.move:
+    transition: [bond.end, enrollment.start, enrollment.complete, bond.form]
+    match: close
+    why: The old place ends (status withdrawn) as a new one starts in another class of the same cycle.
+  ops.enrolment.endPlacement:
+    transition: bond.end
+    match: close
+    why: The place's status becomes withdrawn with an end time; the row is kept.
+  ops.enrolment.assignTeacher:
+    transition: [enrollment.start, enrollment.complete, bond.form]
+    match: close
+    why: >-
+      The school assigns the teacher; the row in grade_class_teacher_assignments is the bond, with
+      the teacher's role in the class and, for a subject teacher, the subject.
+  ops.enrolment.endAssignment:
+    transition: bond.end
+    match: close
+    why: The assignment's status becomes ended with an end time; the row is kept.
   devices.list:
     reads: [DeviceLink, Device]
   devices.register:

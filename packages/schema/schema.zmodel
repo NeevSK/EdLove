@@ -2013,7 +2013,8 @@ model GradeClassTeacherAssignment {
   // Had no rules (deny-all under the policy client). Teachers read their own
   // assignments; school leaders read and manage their school's.
   @@allow('read', auth() != null && auth().id == teacher_id)
-  @@allow('all', auth() != null && (auth().bonds?[entity_id == this.grade_class.school_id && (capacity == 'principal' || capacity == 'section_head' || capacity == 'grade_head')] || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
+  // Written by the school's leaders with an active bond (migration 20270101280000, ops.enrolment).
+  @@allow('all', auth() != null && (auth().bonds?[entity_id == this.grade_class.school_id && status == 'active' && (capacity == 'principal' || capacity == 'section_head' || capacity == 'grade_head')] || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
   @@map("grade_class_teacher_assignments")
 }
 
@@ -2039,7 +2040,8 @@ model StudentGradeClassEnrollment {
   @@index([student_id, effective_from])
   @@index([grade_class_id, status])
   @@allow('read', auth() != null && (auth().bonds?[entity_id == this.school_id] || auth().id == student_id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
-  @@allow('all', auth() != null && (auth().bonds?[entity_id == this.school_id && (capacity == 'principal' || capacity == 'section_head' || capacity == 'grade_head' || capacity == 'teacher')] || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
+  // Placed by the school's leaders with an active bond, not by teachers (migration 20270101280000, ops.enrolment).
+  @@allow('all', auth() != null && (auth().bonds?[entity_id == this.school_id && status == 'active' && (capacity == 'principal' || capacity == 'section_head' || capacity == 'grade_head')] || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
   @@map("student_grade_class_enrollments")
 }
 

@@ -1,7 +1,8 @@
 // What every school-bond operation of the ops domain shares: the bond's school as the policy sees
 // it, and a command run through that bond with receipts, audit and the RLS role switch. The
-// logbook (staff.ts), presence and leave (presence.ts) and the roll (attendance.ts) act through it,
-// each bound to its subdomain with opsArea.
+// logbook (staff.ts), presence and leave (presence.ts), the roll (attendance.ts), the structure
+// (institutions/structure.ts) and who is in which class (enrolment.ts) act through it, each bound
+// to its subdomain with opsArea.
 import { ORPCError } from '@orpc/server';
 import type { DbClient } from '../core/dbPort';
 import type { OperationJSON } from '../operations/store';
@@ -14,7 +15,7 @@ export type Context = {
 };
 
 /** An ops subdomain whose operations act on the bond's school. */
-export type OpsArea = 'staff' | 'attendance' | 'institutions';
+export type OpsArea = 'staff' | 'attendance' | 'institutions' | 'enrolment';
 
 const capabilityName = (area: OpsArea, verb: string) => `Ops::${area}.${verb}` as const;
 

@@ -238,6 +238,27 @@ describe('domain-namespaced Cedar engine', () => {
     });
   });
 
+  describe('ops.enrolment', () => {
+    const ask = (verb: string, bond: Partial<ModularRequest['bond']>, schoolId = 'school-1') =>
+      decideCapability(set, {
+        ...request,
+        capability: `Ops::enrolment.${verb}`,
+        bond: { ...request.bond, capacity: 'principal', ...bond },
+        resource: { type: 'School', id: schoolId, attributes: { schoolId } },
+      });
+
+    it("lets only the school's principal place students and assign teachers", () => {
+      for (const verb of ['classMembers', 'unplaced', 'place', 'move', 'endPlacement', 'assignTeacher', 'endAssignment']) {
+        expect(ask(verb, {}).policies, verb).toEqual(['ops/enrolment.cedar#0']);
+        expect(ask(verb, {}, 'school-2').permitted, verb).toBe(false);
+        expect(ask(verb, { capacity: 'teacher' }).permitted, verb).toBe(false);
+        expect(ask(verb, { capacity: 'student' }).permitted, verb).toBe(false);
+        expect(ask(verb, { entityType: 'CLASSROOM' }).permitted, verb).toBe(false);
+        expect(ask(verb, { citizenship: 'SECOND_CLASS' }).permitted, verb).toBe(false);
+      }
+    });
+  });
+
   describe('learning.assignments', () => {
     const classroom = (
       attributes: Partial<Record<'schoolId' | 'taughtByActor' | 'enrolledActor', string | boolean>>,

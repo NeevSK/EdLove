@@ -66,6 +66,10 @@ const AREAS = [
     spec: 'ontology/api/ops/institutions.tsp',
     out: 'packages/core/src/api/v1/generated/ops.institutions.ts',
   },
+  {
+    spec: 'ontology/api/ops/enrolment.tsp',
+    out: 'packages/core/src/api/v1/generated/ops.enrolment.ts',
+  },
 ];
 const FOUNDATION_ERRORS = ['UNAUTHORIZED', 'FORBIDDEN', 'SERVICE_UNAVAILABLE', 'TOO_MANY_REQUESTS'];
 

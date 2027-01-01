@@ -43,6 +43,7 @@ import {
   withdrawLeave,
 } from '../ops/presence';
 import * as attendance from '../ops/attendance';
+import * as enrolment from '../ops/enrolment';
 import * as structure from '../institutions/structure';
 import {
   closeAssignment,
@@ -335,6 +336,29 @@ export const router = api.router({
       ),
       report: api.ops.attendance.report.handler(({ input, context, signal }) =>
         attendance.report(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+    },
+    enrolment: {
+      classMembers: api.ops.enrolment.classMembers.handler(({ input, context, signal }) =>
+        enrolment.classMembers(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      unplaced: api.ops.enrolment.unplaced.handler(({ input, context, signal }) =>
+        enrolment.unplaced(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      place: api.ops.enrolment.place.handler(({ input, context, signal }) =>
+        enrolment.place(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      move: api.ops.enrolment.move.handler(({ input, context, signal }) =>
+        enrolment.move(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      endPlacement: api.ops.enrolment.endPlacement.handler(({ input, context, signal }) =>
+        enrolment.endPlacement(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      assignTeacher: api.ops.enrolment.assignTeacher.handler(({ input, context, signal }) =>
+        enrolment.assignTeacher(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      endAssignment: api.ops.enrolment.endAssignment.handler(({ input, context, signal }) =>
+        enrolment.endAssignment(context, input, signal ?? AbortSignal.timeout(5000)),
       ),
     },
   },
