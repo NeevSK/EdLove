@@ -122,6 +122,16 @@ export type Invoice = $ModelResult<$Schema, "Invoice">;
 export type Receipt = $ModelResult<$Schema, "Receipt">;
 export type ClassroomNote = $ModelResult<$Schema, "ClassroomNote">;
 /**
+ * What the school officially records about a student, openly and for a reason it needs: the
+ * student reads it, is told, and can answer. Never edited; a correction is a newer record
+ * naming it (corrects_record_id, at most once). Migration 20270101220000.
+ */
+export type OfficialRecord = $ModelResult<$Schema, "OfficialRecord">;
+/**
+ * What the student a record is about says back; it stays beside the record.
+ */
+export type OfficialRecordResponse = $ModelResult<$Schema, "OfficialRecordResponse">;
+/**
  * What a teacher noticed about one student on a classroom place: a moment in their teaching
  * relation, private to its writer until shown to the student (student_visible) or handed over
  * to the student's teachers (handover_visible). Migrations 20260306120000 and 20270101210000.

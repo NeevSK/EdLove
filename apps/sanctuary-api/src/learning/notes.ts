@@ -29,7 +29,18 @@ import {
   type LearningCapability,
 } from './classroom';
 
-type Verb = 'write' | 'pin' | 'withdraw' | 'share' | 'unshare' | 'list';
+type Verb =
+  | 'write'
+  | 'pin'
+  | 'withdraw'
+  | 'share'
+  | 'unshare'
+  | 'list'
+  | 'writeRecord'
+  | 'makeOfficial'
+  | 'correctRecord'
+  | 'respond'
+  | 'records';
 
 export const notesCapability = (verb: Verb): LearningCapability => `Learning::notes.${verb}`;
 

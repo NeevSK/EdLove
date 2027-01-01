@@ -59,8 +59,8 @@ domains:
         models: [Grade, GradeMark, SchoolGrade, ClassroomGradingSettings]
       learning.notes:
         title: Classroom notes
-        concepts: [ClassroomNote]
-        models: [ClassroomNote, ClassroomNoteShare, PrincipalNote]
+        concepts: [ClassroomNote, OfficialRecord]
+        models: [ClassroomNote, ClassroomNoteShare, PrincipalNote, OfficialRecord, OfficialRecordResponse]
   ops:
     title: Institution operations
     kind: business

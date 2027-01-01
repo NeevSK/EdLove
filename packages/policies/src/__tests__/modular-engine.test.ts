@@ -400,6 +400,22 @@ describe('domain-namespaced Cedar engine', () => {
       expect(ask(verb, { capacity: 'principal' }, {}).permitted).toBe(false);
     });
 
+    it('lets the teacher and the principal write and correct records, and the student answer', () => {
+      for (const verb of ['writeRecord', 'makeOfficial', 'correctRecord'])
+        expect(ask(verb, {}, { taughtByActor: true }).policies, verb).toEqual(['learning/notes.cedar#3']);
+      expect(ask('makeOfficial', {}, {}).permitted).toBe(false);
+      expect(ask('writeRecord', { capacity: 'principal' }, {}).policies).toEqual(['learning/notes.cedar#4']);
+      expect(ask('makeOfficial', { capacity: 'principal' }, {}).permitted).toBe(false);
+      expect(ask('respond', { capacity: 'student' }, { enrolledActor: true }).policies).toEqual([
+        'learning/notes.cedar#5',
+      ]);
+      expect(ask('respond', {}, { taughtByActor: true }).permitted).toBe(false);
+      expect(ask('writeRecord', { capacity: 'student' }, { enrolledActor: true }).permitted).toBe(false);
+      // Another teacher of the school reads shared notes, not records.
+      expect(ask('records', {}, {}).permitted).toBe(false);
+      expect(ask('records', { capacity: 'guardian' }, {}).permitted).toBe(false);
+    });
+
     it('lets the roll and the school ask for the notes shared with them', () => {
       expect(ask('list', { capacity: 'student' }, { enrolledActor: true }).policies).toEqual([
         'learning/notes.cedar#1',

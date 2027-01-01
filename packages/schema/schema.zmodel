@@ -2775,6 +2775,34 @@ model ClassroomNote {
   @@map("classroom_notes")
 }
 
+/// What the school officially records about a student, openly and for a reason it needs: the
+/// student reads it, is told, and can answer. Never edited; a correction is a newer record
+/// naming it (corrects_record_id, at most once). Migration 20270101220000.
+model OfficialRecord {
+  id                 String   @id @default(uuid())
+  classroom_id       String
+  about_person_id    String
+  recorded_by        String
+  content            String
+  reason             String
+  made_from_note_id  String?
+  corrects_record_id String?  @unique
+  created_at         DateTime @default(now())
+
+  @@map("official_records")
+}
+
+/// What the student a record is about says back; it stays beside the record.
+model OfficialRecordResponse {
+  id         String   @id @default(uuid())
+  record_id  String
+  person_id  String
+  content    String
+  created_at DateTime @default(now())
+
+  @@map("official_record_responses")
+}
+
 /// What a teacher noticed about one student on a classroom place: a moment in their teaching
 /// relation, private to its writer until shown to the student (student_visible) or handed over
 /// to the student's teachers (handover_visible). Migrations 20260306120000 and 20270101210000.

@@ -274,6 +274,7 @@ beforeAll(async () => {
   await pool.query(
     await readFile(new URL('20270101210000_observations_stay_with_their_writer.sql', migrations), 'utf8'),
   );
+  await pool.query(await readFile(new URL('20270101220000_official_records.sql', migrations), 'utf8'));
 
   await pool.query('insert into public.users(id) values ($1),($2),($3),($4)', [
     teacher,
@@ -397,9 +398,9 @@ afterAll(async () => {
     await platform?.close();
     if (provisioned) {
       await pool.query(
-        'drop table public.student_observations, public.classroom_note_shares, public.classroom_notes, public.student_grades, public.submissions, public.assignments, public.lesson_materials, public.lessons, public.classroom_desk_passes, public.classroom_grading_settings, public.classroom_students, public.classrooms cascade',
+        'drop table public.official_record_responses, public.official_records, public.student_observations, public.classroom_note_shares, public.classroom_notes, public.student_grades, public.submissions, public.assignments, public.lesson_materials, public.lessons, public.classroom_desk_passes, public.classroom_grading_settings, public.classroom_students, public.classrooms cascade',
       );
-      for (const table of ['operation_receipts', 'api_request_budgets'])
+      for (const table of ['external_effect_intents', 'operation_receipts', 'api_request_budgets'])
         await pool.query(`delete from public.${table} where account_id = any($1::uuid[])`, [
           [teacher, stranger, student, principal],
         ]);
@@ -1424,5 +1425,118 @@ describe(`learning.relations moments on PostgreSQL ${['noteMoment', 'reveal', 'w
     await expect(
       client('teacher').learning.relations.moments({ bondId: teacherBond, classroomId: classroom, cursor: 'x' }),
     ).rejects.toMatchObject({ code: 'BAD_CURSOR' });
+  });
+});
+
+describe(`learning.notes records on PostgreSQL ${['writeRecord', 'makeOfficial', 'correctRecord', 'respond', 'records'].map((verb) => capabilityTag(`learning.notes.${verb}`)).join(' ')}`, () => {
+  let asha = '';
+  let ravi = '';
+  const records = async (who: 'teacher' | 'student' | 'principal') =>
+    (await client(who).learning.notes.records({ bondId: as(who).bondId, classroomId: classroom, limit: 100 })).items;
+  const told = async (recordId: string) =>
+    (
+      await pool.query<{ effect_name: string; tell: string }>(
+        "select effect_name, payload->>'tell' as tell from public.external_effect_intents where payload->>'recordId' = $1 order by created_at",
+        [recordId],
+      )
+    ).rows;
+
+  beforeAll(async () => {
+    await pool.query('delete from public.api_request_budgets where account_id = any($1::uuid[])', [
+      [teacher, stranger, student, principal],
+    ]);
+    const places = await pool.query<{ id: string; full_name: string }>(
+      'select id::text, full_name from public.classroom_students where classroom_id = $1',
+      [classroom],
+    );
+    asha = places.rows.find((p) => p.full_name === 'Asha')?.id ?? '';
+    ravi = places.rows.find((p) => p.full_name === 'Ravi')?.id ?? '';
+  });
+
+  it('writes a record openly, tells the student in the same transaction, and shows it to them', async () => {
+    const input = {
+      ...as('teacher'),
+      classroomId: classroom,
+      placeId: asha,
+      content: 'Asha missed three lab sessions this term',
+      reason: 'Attendance follow-up the school asked for',
+    };
+    const record = await client('teacher').learning.notes.writeRecord(input);
+    expect(record).toMatchObject({ personId: student, recordedById: teacher, state: 'written', responses: [] });
+    expect(await client('teacher').learning.notes.writeRecord(input)).toEqual(record);
+    expect(await told(record.id)).toEqual([{ effect_name: 'record.written', tell: student }]);
+    expect((await records('student')).map((r) => r.id)).toContain(record.id);
+    expect((await records('principal')).map((r) => r.id)).toContain(record.id);
+    await expect(
+      client('teacher').learning.notes.writeRecord({ ...input, ...as('teacher'), placeId: ravi }),
+    ).rejects.toMatchObject({ code: 'NOT_IN_CLASSROOM' });
+    await expect(
+      client('stranger').learning.notes.records({ bondId: strangerBond, classroomId: classroom }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  });
+
+  it('corrects only once, by its writer, keeping the old one readable and marked', async () => {
+    const first = await client('principal').learning.notes.writeRecord({
+      ...as('principal'),
+      classroomId: classroom,
+      placeId: asha,
+      content: 'Praised at assembly for the science fair',
+      reason: 'Recognition for the school record',
+    });
+    await expect(
+      client('teacher').learning.notes.correctRecord({ ...as('teacher'), recordId: first.id, content: 'x', reason: 'y' }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    const fix = await client('principal').learning.notes.correctRecord({
+      ...as('principal'),
+      recordId: first.id,
+      content: 'Praised at assembly for the maths fair',
+      reason: 'It was the maths fair',
+    });
+    expect(fix.correctsId).toBe(first.id);
+    const old = (await records('student')).find((r) => r.id === first.id);
+    expect(old).toMatchObject({ state: 'corrected', correctedBy: fix.id, content: first.content });
+    expect((await told(fix.id)).map((t) => t.effect_name)).toEqual(['record.corrected']);
+    await expect(
+      client('principal').learning.notes.correctRecord({ ...as('principal'), recordId: first.id, content: 'z', reason: 'z' }),
+    ).rejects.toMatchObject({ code: 'RECORD_CORRECTED' });
+  });
+
+  it("lets the student answer, beside the record, and tells its writer; no one else answers", async () => {
+    const record = (await records('student')).find((r) => r.recordedById === teacher);
+    if (!record) throw new Error('no record');
+    const answered = await client('student').learning.notes.respond({
+      ...as('student'),
+      recordId: record.id,
+      content: 'I was in hospital for two of them',
+    });
+    expect(answered.responses.map((a) => a.content)).toEqual(['I was in hospital for two of them']);
+    expect((await records('teacher')).find((r) => r.id === record.id)?.responses).toHaveLength(1);
+    expect((await told(record.id)).map((t) => [t.effect_name, t.tell])).toContainEqual(['record.answered', teacher]);
+    await expect(
+      client('teacher').learning.notes.respond({ ...as('teacher'), recordId: record.id, content: 'No' }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  });
+
+  it('makes a note official as a copy, by its writer only; the note stays private', async () => {
+    const note = await client('teacher').learning.notes.write({
+      ...as('teacher'),
+      classroomId: classroom,
+      content: 'Asha seems tired in the mornings',
+    });
+    const record = await client('teacher').learning.notes.makeOfficial({
+      ...as('teacher'),
+      noteId: note.id,
+      placeId: asha,
+      reason: 'Welfare check the school asked for',
+    });
+    expect(record).toMatchObject({ content: note.content, madeFromId: note.id });
+    const seen = (await records('student')).find((r) => r.id === record.id);
+    // The student reads the record, not which private note it came from, nor the note.
+    expect(seen).toMatchObject({ content: note.content, madeFromId: null });
+    const notes = await client('student').learning.notes.list({ bondId: studentBond, classroomId: classroom, limit: 100 });
+    expect(notes.items.map((n) => n.id)).not.toContain(note.id);
+    await expect(
+      client('principal').learning.notes.makeOfficial({ ...as('principal'), noteId: note.id, placeId: asha, reason: 'x' }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
 });

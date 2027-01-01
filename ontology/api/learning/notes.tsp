@@ -2,7 +2,7 @@
 // Neev's rule (31 Dec 2026): a personal note is readable only by its writer unless they
 // explicitly share it; anything the school officially needs is asked for, never read from notes.
 // Models come from the ontology through ontology/generated/models.tsp; only the operations, and
-// the views they answer with, are here. Official records are a separate area, built next.
+// the views they answer with, are here. Official records are at the end.
 import "../lib/gurudevi.tsp";
 import "../../generated/models.tsp";
 
@@ -158,3 +158,116 @@ op list(
   cursor?: string,
   @minValue(1) @maxValue(100) limit?: int32,
 ): Notes | BadCursor;
+
+// ---------------------------------------------------------------------------------------------
+// Official records: what the school officially records about a student, openly and for a
+// reason it needs. The student can always read it, is told when one is written (an effect
+// staged in the same transaction), and can answer it. A record is never edited, only corrected.
+// Working default from docs/decisions/2026-12-31-personal-notes-stay-personal.md, not Neev's.
+
+/** The student has no claimed, active place in this classroom. */
+alias NotInClassroom = Problem<"NOT_IN_CLASSROOM">;
+/** The record was already corrected; correct the newer one. */
+alias RecordCorrected = Problem<"RECORD_CORRECTED">;
+/** Only the person a record is about answers it. */
+alias NotAboutYou = Problem<"NOT_ABOUT_YOU">;
+
+/** What the person a record is about said back. */
+model ResponseView {
+  ...RecordResponse;
+}
+
+/** An official record, with the answers beside it. */
+model RecordView {
+  ...OfficialRecord;
+  classroomId: Id;
+
+  /** The record that corrects this one, or null while it stands as written. */
+  correctedBy: Id | null;
+
+  responses: ResponseView[];
+}
+
+/** A page of records, newest first. */
+model Records {
+  items: RecordView[];
+  nextCursor: string | null;
+}
+
+/**
+ * A teacher of the classroom, or its school's principal, writes a record about a student on
+ * the roll. Event: record written; the student is told.
+ */
+@capability("learning.notes.writeRecord")
+@step("record.write")
+@command
+@idempotent
+@requiresBond("CLASSROOM", #["teacher", "principal"])
+@delegable("propose")
+@rate("write")
+op writeRecord(
+  classroomId: Id,
+  placeId: Id,
+  @minLength(1) @maxLength(20000) content: string,
+  @minLength(1) @maxLength(1000) reason: string,
+): RecordView | NotFound | ClassroomClosed | NotInClassroom;
+
+/**
+ * A note's writer makes it official about a student: the record copies it, and the note stays
+ * theirs and unshared. Event: record written; the student is told.
+ */
+@capability("learning.notes.makeOfficial")
+@step("record.make_official")
+@command
+@idempotent
+@requiresBond("CLASSROOM", #["teacher"])
+@delegable("propose")
+@rate("write")
+op makeOfficial(
+  noteId: Id,
+  placeId: Id,
+  @minLength(1) @maxLength(1000) reason: string,
+): RecordView | NotFound | NotTheWriter | NoteWithdrawn | NotInClassroom;
+
+/**
+ * A record's writer corrects it with a new record naming it; the old one stays readable,
+ * marked corrected. Event: record corrected; the student is told.
+ */
+@capability("learning.notes.correctRecord")
+@step("record.correct")
+@command
+@idempotent
+@requiresBond("CLASSROOM", #["teacher", "principal"])
+@delegable("propose")
+@rate("write")
+op correctRecord(
+  recordId: Id,
+  @minLength(1) @maxLength(20000) content: string,
+  @minLength(1) @maxLength(1000) reason: string,
+): RecordView | NotFound | NotTheWriter | RecordCorrected;
+
+/** The student a record is about answers it. Event: record answered; the writer is told. */
+@capability("learning.notes.respond")
+@step("record.respond")
+@command
+@idempotent
+@offline
+@requiresBond("CLASSROOM", #["student"])
+@delegable("propose")
+@rate("write")
+op respond(recordId: Id, @minLength(1) @maxLength(5000) content: string): RecordView | NotFound | NotAboutYou;
+
+/**
+ * The classroom's records the caller may read: a teacher those they wrote, the principal all,
+ * a student every record about them. Newest first, with their answers.
+ */
+@capability("learning.notes.records")
+@query
+@requiresBond("CLASSROOM", #["teacher", "student", "principal"])
+@delegable("run")
+@rate("read")
+op records(
+  classroomId: Id,
+  cursor?: string,
+  @minValue(1) @maxValue(100) limit?: int32,
+): Records | BadCursor;

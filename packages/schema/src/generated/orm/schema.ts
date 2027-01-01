@@ -10633,6 +10633,101 @@ export class SchemaType implements SchemaDef {
                 id: { type: "String" }
             }
         },
+        OfficialRecord: {
+            name: "OfficialRecord",
+            fields: {
+                id: {
+                    name: "id",
+                    type: "String",
+                    id: true,
+                    attributes: [{ name: "@id" }, { name: "@default", args: [{ name: "value", value: ExpressionUtils.call("uuid") }] }] as readonly AttributeApplication[],
+                    default: ExpressionUtils.call("uuid") as FieldDefault
+                },
+                classroom_id: {
+                    name: "classroom_id",
+                    type: "String"
+                },
+                about_person_id: {
+                    name: "about_person_id",
+                    type: "String"
+                },
+                recorded_by: {
+                    name: "recorded_by",
+                    type: "String"
+                },
+                content: {
+                    name: "content",
+                    type: "String"
+                },
+                reason: {
+                    name: "reason",
+                    type: "String"
+                },
+                made_from_note_id: {
+                    name: "made_from_note_id",
+                    type: "String",
+                    optional: true
+                },
+                corrects_record_id: {
+                    name: "corrects_record_id",
+                    type: "String",
+                    unique: true,
+                    optional: true,
+                    attributes: [{ name: "@unique" }] as readonly AttributeApplication[]
+                },
+                created_at: {
+                    name: "created_at",
+                    type: "DateTime",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
+                    default: ExpressionUtils.call("now") as FieldDefault
+                }
+            },
+            attributes: [
+                { name: "@@map", args: [{ name: "name", value: ExpressionUtils.literal("official_records") }] }
+            ] as readonly AttributeApplication[],
+            idFields: ["id"],
+            uniqueFields: {
+                id: { type: "String" },
+                corrects_record_id: { type: "String" }
+            }
+        },
+        OfficialRecordResponse: {
+            name: "OfficialRecordResponse",
+            fields: {
+                id: {
+                    name: "id",
+                    type: "String",
+                    id: true,
+                    attributes: [{ name: "@id" }, { name: "@default", args: [{ name: "value", value: ExpressionUtils.call("uuid") }] }] as readonly AttributeApplication[],
+                    default: ExpressionUtils.call("uuid") as FieldDefault
+                },
+                record_id: {
+                    name: "record_id",
+                    type: "String"
+                },
+                person_id: {
+                    name: "person_id",
+                    type: "String"
+                },
+                content: {
+                    name: "content",
+                    type: "String"
+                },
+                created_at: {
+                    name: "created_at",
+                    type: "DateTime",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
+                    default: ExpressionUtils.call("now") as FieldDefault
+                }
+            },
+            attributes: [
+                { name: "@@map", args: [{ name: "name", value: ExpressionUtils.literal("official_record_responses") }] }
+            ] as readonly AttributeApplication[],
+            idFields: ["id"],
+            uniqueFields: {
+                id: { type: "String" }
+            }
+        },
         StudentObservation: {
             name: "StudentObservation",
             fields: {

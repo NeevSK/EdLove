@@ -45,7 +45,8 @@ namespace Learning {
   // learning.notes (docs/architecture/domains/learning/notes.md). Decided on the note's
   // classroom; that only the writer reads, shares or withdraws a note is kept by the data.
   action "notes.write", "notes.pin", "notes.withdraw", "notes.share", "notes.unshare",
-    "notes.list" appliesTo {
+    "notes.list", "notes.writeRecord", "notes.makeOfficial", "notes.correctRecord",
+    "notes.respond", "notes.records" appliesTo {
     principal: [Platform::Account],
     resource: [Classroom],
     context: { bond: Platform::Bond },

@@ -105,7 +105,7 @@ are designed steps that are not built yet. The build closes them, and the ceilin
 | Capabilities not anchored (`CAPABILITY_UNANCHORED`) | 17 | 0 |
 | Tables with no class (`TABLE_NO_CLASS`) | 92 | 71 |
 | Values that differ (`VALUES_DIFFER`) | 30 | 27 |
-| Steps no capability carries out (`TRANSITION_NOT_BUILT`) | 20 | 43 (51 before `learning.assignments` was built: 50 after create, 46 after the rest, 43 after `learning.grading`, 40 after `learning.classrooms`, 37 after `learning.lessons`, 34 after `learning.notes`) |
+| Steps no capability carries out (`TRANSITION_NOT_BUILT`) | 20 | 43 (51 before `learning.assignments` was built: 50 after create, 46 after the rest, 43 after `learning.grading`, 40 after `learning.classrooms`, 37 after `learning.lessons`, 34 after `learning.notes`, 30 after official records) |
 | Classes with no table (`CLASS_NOT_STORED`) | 0 | 2 (OfficialRecord, RecordResponse) |
 | Slots with no column (`SLOT_NOT_STORED`) | 34 | 69 (71 before the assignment state and hand-in time columns) |
 | Slots stored differently (`SLOT_DIFFERS`) | 3 | 10 |
@@ -178,6 +178,13 @@ the first two steps are built on the working defaults:
    yet, removes the live rules that let the principal, and any teacher who ever had the
    student, read every observation. The new `Observation` class adds two honest gaps (no
    end time, no recorded time), so the `SLOT_NOT_STORED` ceiling goes from 65 to 67.
+
+9. Official records, the other half of `learning.notes`: `writeRecord`, `makeOfficial`,
+   `correctRecord`, `respond` and `records`. Migration `20270101220000_official_records.sql`,
+   not applied anywhere yet, creates the two append-only tables. Each record stages its notice
+   (`record.written` and the rest) in the outbox in the same transaction. Both classes are now
+   stored, so `CLASS_NOT_STORED` falls from 2 to 0 and `SLOT_NOT_STORED` rises by their two
+   honest gaps (no end time), from 67 to 69.
 
 The events (*assignment published*, *marks published* and the rest) are not sent until a notice
 subscriber exists. Marks on a grade class, term and subject (`grade_marks`) are designed and not

@@ -3,7 +3,7 @@
 // a query under the account's RLS). Used by every Learning handler file.
 import { ORPCError } from '@orpc/server';
 import type { DbClient } from '../core/dbPort';
-import type { OperationJSON } from '../operations/store';
+import type { EffectInput, OperationJSON } from '../operations/store';
 import type { Platform } from '../platform';
 import type { ActiveScope, AuthenticatedIdentity, Capability } from '../security/security';
 
@@ -12,7 +12,7 @@ export type Context = {
   platform: Pick<Platform, 'security' | 'executeAccountCommand' | 'withAccountData'>;
 };
 
-/** The classroom is named, or found from one of its assignments, marks, places, lessons, materials, notes, note shares or observations. */
+/** The classroom is named, or found from one of its assignments, marks, places, lessons, materials, notes, note shares, observations or records. */
 export type ClassroomRef =
   | { classroomId: string }
   | { assignmentId: string }
@@ -22,7 +22,8 @@ export type ClassroomRef =
   | { materialId: string }
   | { noteId: string }
   | { shareId: string }
-  | { observationId: string };
+  | { observationId: string }
+  | { recordId: string };
 
 /**
  * Facts read with the policy's, for the work that follows (a student can't read classrooms).
@@ -56,6 +57,8 @@ const FROM: Record<RefKey, string> = {
     join public.classroom_note_shares s on s.note_id = n.id where s.id = $1::uuid`,
   observationId:
     'public.classrooms c join public.student_observations o on o.classroom_id = c.id where o.id = $1::uuid',
+  recordId:
+    'public.classrooms c join public.official_records r on r.classroom_id = c.id where r.id = $1::uuid',
 };
 
 /** A stored number as a Decimal string, at most four places. */
@@ -135,7 +138,12 @@ export async function classroomCommand(
     /** In place of the classroom found from ref: a classroom about to be made, or found by a code. */
     domainCapability?: Capability;
     payload: OperationJSON;
-    mutate: (client: DbClient, scope: ActiveScope) => Promise<OperationJSON>;
+    /** `stage` adds an effect to the outbox in the same transaction, sent once it commits. */
+    mutate: (
+      client: DbClient,
+      scope: ActiveScope,
+      stage: (intent: EffectInput) => Promise<string>,
+    ) => Promise<OperationJSON>;
   },
 ): Promise<OperationJSON> {
   const scope = await resolve(context, options.bondId, signal);
@@ -150,7 +158,7 @@ export async function classroomCommand(
     // One receipt space per bond: the same key through another bond is another request.
     deriveScope: (active) => `bond:${active.bondId}`,
     signal,
-    mutate: (client) => options.mutate(client, scope),
+    mutate: (client, _payload, stage) => options.mutate(client, scope, stage),
   });
   return done.result;
 }

@@ -418,11 +418,41 @@ classes:
           valid_to: {match: missing, why: "Fixed once noted; withdrawn_at only hides it."}
           recorded_at: {match: missing}
 
-  # OfficialRecord and RecordResponse (31 Dec 2026, the personal-notes split) have no table
-  # in schema.zmodel yet, so both count as CLASS_NOT_STORED. Today's nearest tables are
-  # principal_observations (records about teachers) and student_observations (about
-  # students); both are created by migrations but are not in the model. Nothing stores a
-  # response. PR #163 gives principal_observations its read rule.
+  OfficialRecord:
+    stored_in:
+      - model: OfficialRecord
+        match: close
+        why: >-
+          From migration 20270101220000 (not applied yet). Kept in the classroom it was written
+          in; its state is worked out from whether a newer record corrects it.
+        slots:
+          id: {field: id, match: exact}
+          person: {field: about_person_id, match: exact}
+          recorded_by: {field: recorded_by, match: exact}
+          content: {field: content, match: exact}
+          reason: {field: reason, match: exact}
+          made_from: {field: made_from_note_id, match: exact}
+          corrects: {field: corrects_record_id, match: exact}
+          state: {match: close, field: corrects_record_id, why: "Corrected when a newer record names it."}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
+          valid_to: {match: missing, why: "A record stands; a correction only marks it."}
+          recorded_at: {field: created_at, match: exact}
+
+  RecordResponse:
+    stored_in:
+      - model: OfficialRecordResponse
+        match: exact
+        slots:
+          id: {field: id, match: exact}
+          record: {field: record_id, match: exact}
+          person: {field: person_id, match: exact}
+          content: {field: content, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
+          valid_to: {match: missing, why: "An answer is never removed."}
+          recorded_at: {field: created_at, match: exact}
+
+  # Records a principal writes about a teacher (principal_observations) stay with Institution
+  # operations; that table is created by migrations but is not in the model.
 
   # Things the capabilities added after PR #159 read or write (31 Dec 2026).
   MoodLog:
@@ -636,6 +666,20 @@ capabilities:
     edits: [Observation]
   learning.relations.moments:
     reads: [Observation, Classroom]
+  learning.notes.writeRecord:
+    transition: record.write
+    match: exact
+  learning.notes.makeOfficial:
+    transition: record.make_official
+    match: exact
+  learning.notes.correctRecord:
+    transition: record.correct
+    match: exact
+  learning.notes.respond:
+    transition: record.respond
+    match: exact
+  learning.notes.records:
+    reads: [OfficialRecord, RecordResponse, Classroom]
   learning.lessons.write:
     transition: lesson.write
     match: exact

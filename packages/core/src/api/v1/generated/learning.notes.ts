@@ -2,6 +2,43 @@
 import { oc } from '@orpc/contract';
 import { z } from 'zod';
 
+export const NotesCorrectRecordInput = z.strictObject({
+  recordId: z.uuid(),
+  content: z.string().trim().min(1).max(20000),
+  reason: z.string().trim().min(1).max(1000),
+  bondId: z.uuid(),
+  idempotencyKey: z.uuid(),
+});
+export type NotesCorrectRecordInput = z.infer<typeof NotesCorrectRecordInput>;
+
+export const RecordState = z.enum(['written', 'corrected']);
+export type RecordState = z.infer<typeof RecordState>;
+
+export const ResponseView = z.strictObject({
+  id: z.uuid(),
+  recordId: z.uuid(),
+  personId: z.uuid(),
+  content: z.string().nullable(),
+  validFrom: z.iso.datetime({ offset: true }),
+});
+export type ResponseView = z.infer<typeof ResponseView>;
+
+export const RecordView = z.strictObject({
+  id: z.uuid(),
+  personId: z.uuid(),
+  recordedById: z.uuid(),
+  content: z.string().nullable(),
+  reason: z.string(),
+  madeFromId: z.uuid().nullable(),
+  correctsId: z.uuid().nullable(),
+  state: RecordState,
+  validFrom: z.iso.datetime({ offset: true }),
+  classroomId: z.uuid(),
+  correctedBy: z.uuid().nullable(),
+  responses: z.array(ResponseView),
+});
+export type RecordView = z.infer<typeof RecordView>;
+
 export const NotesListInput = z.strictObject({
   classroomId: z.uuid(),
   withWithdrawn: z.boolean().optional(),
@@ -55,6 +92,15 @@ export const Notes = z.strictObject({
 });
 export type Notes = z.infer<typeof Notes>;
 
+export const NotesMakeOfficialInput = z.strictObject({
+  noteId: z.uuid(),
+  placeId: z.uuid(),
+  reason: z.string().trim().min(1).max(1000),
+  bondId: z.uuid(),
+  idempotencyKey: z.uuid(),
+});
+export type NotesMakeOfficialInput = z.infer<typeof NotesMakeOfficialInput>;
+
 export const NotesPinInput = z.strictObject({
   noteId: z.uuid(),
   pinned: z.boolean(),
@@ -62,6 +108,28 @@ export const NotesPinInput = z.strictObject({
   idempotencyKey: z.uuid(),
 });
 export type NotesPinInput = z.infer<typeof NotesPinInput>;
+
+export const NotesRecordsInput = z.strictObject({
+  classroomId: z.uuid(),
+  cursor: z.string().trim().optional(),
+  limit: z.number().int().min(1).max(100).optional(),
+  bondId: z.uuid(),
+});
+export type NotesRecordsInput = z.infer<typeof NotesRecordsInput>;
+
+export const Records = z.strictObject({
+  items: z.array(RecordView),
+  nextCursor: z.string().nullable(),
+});
+export type Records = z.infer<typeof Records>;
+
+export const NotesRespondInput = z.strictObject({
+  recordId: z.uuid(),
+  content: z.string().trim().min(1).max(5000),
+  bondId: z.uuid(),
+  idempotencyKey: z.uuid(),
+});
+export type NotesRespondInput = z.infer<typeof NotesRespondInput>;
 
 export const NotesShareInput = z.strictObject({
   noteId: z.uuid(),
@@ -96,8 +164,31 @@ export const NotesWriteInput = z.strictObject({
 });
 export type NotesWriteInput = z.infer<typeof NotesWriteInput>;
 
+export const NotesWriteRecordInput = z.strictObject({
+  classroomId: z.uuid(),
+  placeId: z.uuid(),
+  content: z.string().trim().min(1).max(20000),
+  reason: z.string().trim().min(1).max(1000),
+  bondId: z.uuid(),
+  idempotencyKey: z.uuid(),
+});
+export type NotesWriteRecordInput = z.infer<typeof NotesWriteRecordInput>;
+
 /** learning.notes: the procedures, for the v1 contract. */
 export const learningNotesContract = {
+  correctRecord: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      CONFLICT: {},
+      NOT_FOUND: {},
+      NOT_THE_WRITER: {},
+      RECORD_CORRECTED: {},
+    })
+    .input(NotesCorrectRecordInput)
+    .output(RecordView),
   list: oc
     .errors({
       UNAUTHORIZED: {},
@@ -108,6 +199,20 @@ export const learningNotesContract = {
     })
     .input(NotesListInput)
     .output(Notes),
+  makeOfficial: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      CONFLICT: {},
+      NOTE_WITHDRAWN: {},
+      NOT_FOUND: {},
+      NOT_IN_CLASSROOM: {},
+      NOT_THE_WRITER: {},
+    })
+    .input(NotesMakeOfficialInput)
+    .output(RecordView),
   pin: oc
     .errors({
       UNAUTHORIZED: {},
@@ -121,6 +226,28 @@ export const learningNotesContract = {
     })
     .input(NotesPinInput)
     .output(NoteView),
+  records: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      BAD_CURSOR: {},
+    })
+    .input(NotesRecordsInput)
+    .output(Records),
+  respond: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      CONFLICT: {},
+      NOT_ABOUT_YOU: {},
+      NOT_FOUND: {},
+    })
+    .input(NotesRespondInput)
+    .output(RecordView),
   share: oc
     .errors({
       UNAUTHORIZED: {},
@@ -170,10 +297,38 @@ export const learningNotesContract = {
     })
     .input(NotesWriteInput)
     .output(NoteView),
+  writeRecord: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      CONFLICT: {},
+      CLASSROOM_CLOSED: {},
+      NOT_FOUND: {},
+      NOT_IN_CLASSROOM: {},
+    })
+    .input(NotesWriteRecordInput)
+    .output(RecordView),
 };
 
 /** learning.notes: what each capability declares, for the catalog and the conformance audit. */
 export const learningNotesManifest = [
+  {
+    name: 'learning.notes.correctRecord',
+    kind: 'command',
+    step: 'record.correct',
+    edits: null,
+    requiresBond: {
+      entity: 'CLASSROOM',
+      capacities: ['teacher', 'principal'],
+    },
+    delegable: 'propose',
+    offline: false,
+    idempotent: true,
+    rate: 'write',
+    errors: ['NOT_FOUND', 'NOT_THE_WRITER', 'RECORD_CORRECTED'],
+  },
   {
     name: 'learning.notes.list',
     kind: 'query',
@@ -190,6 +345,21 @@ export const learningNotesManifest = [
     errors: ['BAD_CURSOR'],
   },
   {
+    name: 'learning.notes.makeOfficial',
+    kind: 'command',
+    step: 'record.make_official',
+    edits: null,
+    requiresBond: {
+      entity: 'CLASSROOM',
+      capacities: ['teacher'],
+    },
+    delegable: 'propose',
+    offline: false,
+    idempotent: true,
+    rate: 'write',
+    errors: ['NOTE_WITHDRAWN', 'NOT_FOUND', 'NOT_IN_CLASSROOM', 'NOT_THE_WRITER'],
+  },
+  {
     name: 'learning.notes.pin',
     kind: 'command',
     step: null,
@@ -203,6 +373,36 @@ export const learningNotesManifest = [
     idempotent: true,
     rate: 'write',
     errors: ['NOTE_WITHDRAWN', 'NOT_FOUND', 'NOT_THE_WRITER'],
+  },
+  {
+    name: 'learning.notes.records',
+    kind: 'query',
+    step: null,
+    edits: null,
+    requiresBond: {
+      entity: 'CLASSROOM',
+      capacities: ['teacher', 'student', 'principal'],
+    },
+    delegable: 'run',
+    offline: false,
+    idempotent: false,
+    rate: 'read',
+    errors: ['BAD_CURSOR'],
+  },
+  {
+    name: 'learning.notes.respond',
+    kind: 'command',
+    step: 'record.respond',
+    edits: null,
+    requiresBond: {
+      entity: 'CLASSROOM',
+      capacities: ['student'],
+    },
+    delegable: 'propose',
+    offline: true,
+    idempotent: true,
+    rate: 'write',
+    errors: ['NOT_ABOUT_YOU', 'NOT_FOUND'],
   },
   {
     name: 'learning.notes.share',
@@ -263,5 +463,20 @@ export const learningNotesManifest = [
     idempotent: true,
     rate: 'write',
     errors: ['CLASSROOM_CLOSED', 'NOT_FOUND'],
+  },
+  {
+    name: 'learning.notes.writeRecord',
+    kind: 'command',
+    step: 'record.write',
+    edits: null,
+    requiresBond: {
+      entity: 'CLASSROOM',
+      capacities: ['teacher', 'principal'],
+    },
+    delegable: 'propose',
+    offline: false,
+    idempotent: true,
+    rate: 'write',
+    errors: ['CLASSROOM_CLOSED', 'NOT_FOUND', 'NOT_IN_CLASSROOM'],
   },
 ] as const;

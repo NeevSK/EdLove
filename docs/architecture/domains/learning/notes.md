@@ -74,6 +74,10 @@ Official records: Institution, visible to the institution and always to the pers
 - `learning.notes.withdraw`
 - `learning.notes.share`
 - `learning.notes.unshare`
+- `learning.notes.writeRecord`
+- `learning.notes.makeOfficial`
+- `learning.notes.correctRecord`
+- `learning.notes.respond`
 
 | Command | Takes → gives | Errors beyond the shared ones | Offline | Ontology step |
 | --- | --- | --- | --- | --- |
@@ -82,6 +86,17 @@ Official records: Institution, visible to the institution and always to the pers
 | `learning.notes.withdraw` | noteId → the note, now ended; its shares end | `NOT_FOUND`, `NOT_THE_WRITER` | yes | edits `ClassroomNote` |
 | `learning.notes.share` | noteId, audience (`public` the classroom, `internal` the school's staff) → the note with its shares | `NOT_FOUND`, `NOT_THE_WRITER`, `NOTE_WITHDRAWN` | yes | `note.share` |
 | `learning.notes.unshare` | shareId → the note with its shares | `NOT_FOUND`, `NOT_THE_WRITER` | yes | `note.unshare` |
+| `learning.notes.writeRecord` | classroomId, placeId, content, reason → the record; the student is told | `NOT_FOUND`, `CLASSROOM_CLOSED`, `NOT_IN_CLASSROOM` | no | `record.write` |
+| `learning.notes.makeOfficial` | noteId, placeId, reason → the record, a copy of the note; the note stays the writer's; the student is told | `NOT_FOUND`, `NOT_THE_WRITER`, `NOTE_WITHDRAWN`, `NOT_IN_CLASSROOM` | no | `record.make_official` |
+| `learning.notes.correctRecord` | recordId, content, reason → the new record; the old one reads as corrected; the student is told | `NOT_FOUND`, `NOT_THE_WRITER`, `RECORD_CORRECTED` | no | `record.correct` |
+| `learning.notes.respond` | recordId, content → the record with its answers; the writer is told | `NOT_FOUND`, `NOT_ABOUT_YOU` | yes | `record.respond` |
+
+**The notice.** Writing, correcting or answering a record stages an effect
+(`record.written`, `record.corrected`, `record.answered`) in the outbox the API already has
+(`external_effect_intents`), in the same transaction as the record. It carries identifiers,
+never the words, so a record can't be written without its notice. No notice handler is
+admitted yet, so the effects wait in the outbox until one is; the student already sees the
+record through `learning.notes.records`.
 
 Every command also takes the `bondId` it acts through and an `idempotencyKey`, and leaves an
 audit row. The spec is [`ontology/api/learning/notes.tsp`](../../../../ontology/api/learning/notes.tsp);
@@ -100,6 +115,13 @@ decided by the note's standing shares in the database.
 - **The school's staff** means its principal and its teachers.
 - **The kinds** are the stored ones: note, announcement, lesson_recap, reminder, personal.
 - **A share's existence** is shown to the writer only. Readers see the note and who wrote it.
+- **Records are about a student with a claimed place** on the classroom's roll: someone
+  without an account can't be told, so can't be written about yet.
+- **The school's principal** writes, corrects and reads the classroom's records; other
+  teachers of the school read only the records they wrote.
+- **Which note a record came from** is shown to its writer only.
+- **Who may see whether a record was opened** is not built yet, nor `aboutMe` across
+  classrooms; a student reads their records classroom by classroom.
 
 ### Before this is deployed
 
@@ -109,34 +131,24 @@ decided by the note's standing shares in the database.
   that let the classroom read those notes with one that follows standing shares. The API keeps
   the old `visibility` column in step for clients from before it; a client that sets that
   column itself no longer shares the note.
+- Migration `20270101220000_official_records.sql`, not applied anywhere yet, must be applied
+  after `20270101210000`. It creates `official_records` and `official_record_responses`,
+  append-only through the account.
 - The live trigger `trg_capture_student_longitudinal_study_note` copies notes into
   `student_longitudinal_events`. PR #163 stops it; apply that first.
 
 ## Queries
 
 - `learning.notes.list`
+- `learning.notes.records`
 
 | Query | Takes → gives | Errors beyond the shared ones |
 | --- | --- | --- |
 | `learning.notes.list` | classroomId, withWithdrawn? (the caller's own), cursor?, limit (1 to 100, default 50) → the caller's own notes and the notes shared with them, newest first | `BAD_CURSOR` |
+| `learning.notes.records` | classroomId, cursor?, limit (1 to 100, default 50) → the records the caller may read (a teacher those they wrote, the principal all, a student every one about them), newest first, with their answers | `BAD_CURSOR` |
 
 The classroom's teacher and its students, the school's principal and the school's other
 teachers may ask; each sees only their own notes and what is shared with them.
-
-## Designed next: official records
-
-Official records are a separate area, with a notice that must go out with each record:
-
-| Command or query | Takes → gives | Errors beyond the shared ones |
-| --- | --- | --- |
-| `learning.notes.makeOfficial` | noteId, aboutPersonId, reason → record. Event `record.written`; the person it is about is told | `NOT_THE_WRITER`, `NOT_IN_CLASSROOM` |
-| `learning.records.write` | classroomId, aboutPersonId, content, reason → record. Event `record.written` | `NOT_IN_CLASSROOM` |
-| `learning.records.correct` | recordId, content, reason → new record; the old one is marked corrected. Event `record.corrected` | `NOT_THE_WRITER` |
-| `learning.records.respond` | recordId, content → response. Event `record.answered`; the writer is told | `NOT_ABOUT_YOU` |
-| `learning.records.aboutMe` | cursor, limit → every official record about the caller, with its responses | none |
-| `learning.records.list` | classroomId, cursor, limit → records the caller wrote there, with responses | none |
-
-**The notice.** `record.written`, `record.corrected` and `record.answered` are written in the same transaction as the record, through the outbox the API already has (`operation_receipts` and `external_effect_intents`). The notice to the person is an effect of that event, so it cannot be skipped. Making a record does not work offline, because the notice must go out with it.
 
 ## What this means for the current schema
 
@@ -148,7 +160,9 @@ These gaps are counted in [`ontology/links/links.yaml`](../../../../ontology/lin
 - The live policies still let the writer rewrite or delete a note as their account; the API
   does neither.
 - Students' personal notes were copied into `student_longitudinal_events` by a database trigger. PR #163 stops that, deletes the copies, and gives `principal_observations` a rule that lets the teacher read records about them.
-- Official records have no table in `schema.zmodel`. The nearest are `student_observations` and `principal_observations`, which migrations create but the model lacks. Nothing stores a response or whether the person has opened a record.
+- Official records and their answers are stored from migration `20270101220000`. Nothing yet
+  stores whether the person has opened a record. Records a principal writes about a teacher
+  (`principal_observations`) stay with Institution operations.
 
 ## Open questions
 
