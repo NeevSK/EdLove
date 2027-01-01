@@ -107,6 +107,7 @@ function parseArgs(argv) {
     else if (arg === '--history') opts.history = true;
     else if (arg === '--fail-on-findings') opts.failOnFindings = true;
     else if (arg === '--no-functions') opts.functions = false;
+    else if (arg === '--ratchet') opts.ratchet = true;
     else if (arg === '--help' || arg === '-h') opts.help = true;
     else if (arg === '--out-dir') opts.outDir = argv[++i] ?? null;
     else if (arg.startsWith('--out-dir=')) opts.outDir = arg.slice('--out-dir='.length);
@@ -337,6 +338,8 @@ async function main() {
         '  --min-score <0..1>      Minimum Jaccard score for CAPABILITY_OVERLAP (default 0.6)',
         '  --fail-on-findings      Exit with code 1 when high/warn clusters exist',
         '  --no-functions          Skip FUNCTION_OVERLAP (function-level repeats, needs oxc-parser)',
+        '  --ratchet               Fail when a kind has more clusters than its ceiling in',
+        '                          tooling/ratchet.json (halfBrainClusters); lower ceilings by hand',
       ].join('\n'),
     );
     return;
@@ -506,6 +509,26 @@ async function main() {
   const actionable = clusters.some((c) => c.severity === 'high' || c.severity === 'warn');
   if (opts.failOnFindings && actionable) {
     process.exitCode = 1;
+  }
+
+  // Today's repeats are the starting count; a new one (same job under another name, or a new
+  // copy of a file name) fails until it is merged into its survivor or the ceiling is argued up.
+  if (opts.ratchet) {
+    if (opts.functions && functionUnits === 0) {
+      console.error('audit-half-brains --ratchet: FUNCTION_OVERLAP was not measured (oxc-parser missing)');
+      process.exitCode = 1;
+      return;
+    }
+    const ceilings = JSON.parse(fs.readFileSync(path.join(ROOT, 'tooling/ratchet.json'), 'utf8')).halfBrainClusters ?? {};
+    for (const [kind, count] of Object.entries(byKind)) {
+      const ceiling = ceilings[kind] ?? 0;
+      if (count > ceiling) {
+        console.error(`FAIL ${kind}: ${count} above ceiling ${ceiling}`);
+        process.exitCode = 1;
+      } else if (count < ceiling) {
+        console.error(`LOWER ${kind}: ${count} below ceiling ${ceiling}; lower it in tooling/ratchet.json`);
+      }
+    }
   }
 }
 

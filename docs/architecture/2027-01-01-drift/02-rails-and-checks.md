@@ -100,12 +100,38 @@ What nothing catches today:
 |---|---|---|
 | 1. Same job, another name | a function-level fingerprint in `scripts/lib/half-brain-engine.mjs` (new kind `FUNCTION_OVERLAP`) | Neev's own repeat finder already owns this question |
 | 2. Route with no feature | `links.py`: join `routeCatalog.generated.ts` to `DomainEntry.routes`, gap `ROUTE_NO_FEATURE` | links.py already reads the registries and owns screen joins |
-| 3. Feature calls what it does not name | `links.py`: gap `FEATURE_CALLS_UNLINKED`, reading the screens' data calls | same place; reuses the coupling audit's `liveAppFiles()` (PR #161) |
+| 3. Feature calls what it does not name | `links.py`: gaps `FEATURE_CALLS_UNLISTED`, `FEATURE_CAPABILITY_UNCALLED`, `FEATURE_OFF_API`, reading `ontology/links/screen-calls.json` (`scripts/screen-calls.mjs`) | same place; the import walk follows barrels by name, which `liveAppFiles()` (PR #161, whole-app reach) does not need to |
 | 4. Lost pre-pivot function | `links.yaml` section `before_pivot:` (function to capability, or `retired: reason`); gap `BASELINE_NO_HOME` | links.yaml is the one file for hand-written joins |
 | 5. Nothing runs on the line | `pr-guard.yml` and `ontology.yml` trigger for `feat/expo-59-rn-89-test` (PR #161 started this); ratchet re-baselined once so it starts green | a red gate catches nothing |
 | 6. Dead checks | a list of the 246 scripts nothing runs, grouped, with a keep / fold / archive proposal for Neev | deletions need Neev's yes |
 
 Each new gap kind enters `tooling/ratchet.json` (`ontologyLinkGaps`) at today's count, so it can only go down.
+
+## What runs on the line now (PR #164)
+
+| Check | Where | Starts at |
+|---|---|---|
+| Route catalogue current (`route-catalog.mjs --check`) | pr-guard job `drift` | green after regenerating it (it was stale on the line) |
+| What each screen calls current (`screen-calls.mjs --check`) | pr-guard `drift` and `ontology/check.sh` | green |
+| Repeats (`audit-half-brains.mjs --ratchet`) | pr-guard `drift` | today's counts in `tooling/ratchet.json` `halfBrainClusters`: FUNCTION_OVERLAP 14, DUPLICATE_NAME_ACROSS_ROOTS 135, WORKBENCH_SHADOW 8 |
+| Architectural ratchet (`ratchet.mjs`) | pr-guard `drift` | green after accepting five counts the line already had (below) |
+| Links graph (`links.py check`) | Ontology workflow | red on two counts that PR #162 fixes (below) |
+
+pr-guard now also triggers for `feat/expo-59-rn-89-test`, the same one-line change as PR #161, so the two merge
+cleanly. The existing `guard` job (lint, type check, many audits) will run too and is red on the line for
+reasons listed above; `drift` is its own job so its result reads on its own.
+
+Accepted as starting counts (the line already had them; raised once, same values as PR #161):
+`anyInSrc` 1251 to 1259, `lintSuppressions` 30 to 31, `sourceFilesOver800Loc` 38 to 39, `rootScripts` 166 to
+175, `effectDependencyGaps` 90 to 91. Lowered to today's count at the same time: `tierImportViolations` 145 to 21,
+`passThroughFiles` 15 to 2, `reactCompilerRuleHits` 186 to 157, `catchAndLogOnly` 158 to 157.
+
+Not accepted: the links graph's `CAPABILITY_UNANCHORED` 17 (ceiling 0) and `CAPABILITY_TOUCHES_UNMODELLED` 12
+(ceiling 5) stay red here, because PR #162 anchors those capabilities; raising the ceilings would hide that work.
+
+Each was tried by adding a repeat: a second pair of functions calling the same two Library capabilities made
+`--ratchet` fail (FUNCTION_OVERLAP 17 above 14), and a new Library screen call made `screen-calls --check` and
+`FEATURE_CALLS_UNLISTED` fail.
 
 ## Index of the check and audit scripts
 
