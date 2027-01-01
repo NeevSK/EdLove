@@ -21,6 +21,14 @@ on:
       - 'packages/*/src/constants/*Registry.ts'
       - 'docs/architecture/domains/**'
       - 'tooling/ratchet.json'
+      - 'apps/gurudevi-mobile/app/**'
+      - 'apps/gurudevi-mobile/src/**'
+      - 'apps/gurudevi-web/spa/**'
+      - 'apps/gurudevi-web/app/**'
+      - 'apps/gurudevi-web/lib/**'
+      - 'packages/*/src/**'
+      - 'scripts/screen-calls.mjs'
+      - 'scripts/lib/half-brain-engine.mjs'
   push:
     branches: [main]
     paths:
@@ -35,6 +43,14 @@ on:
       - 'packages/*/src/constants/*Registry.ts'
       - 'docs/architecture/domains/**'
       - 'tooling/ratchet.json'
+      - 'apps/gurudevi-mobile/app/**'
+      - 'apps/gurudevi-mobile/src/**'
+      - 'apps/gurudevi-web/spa/**'
+      - 'apps/gurudevi-web/app/**'
+      - 'apps/gurudevi-web/lib/**'
+      - 'packages/*/src/**'
+      - 'scripts/screen-calls.mjs'
+      - 'scripts/lib/half-brain-engine.mjs'
   workflow_dispatch:
 
 permissions:
@@ -69,6 +85,12 @@ jobs:
             echo "$RUNNER_TEMP/ontology-tools/bin"
             echo "$RUNNER_TEMP/ontology-tools/node/node_modules/.bin"
           } >> "$GITHUB_PATH"
+      - name: Parser for the screen-calls check
+        # scripts/screen-calls.mjs reads the route trees with oxc-parser (root devDependency);
+        # the whole workspace install is not needed for one parser.
+        run: |
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/oxc" "oxc-parser@$(node -p "require('./package.json').devDependencies['oxc-parser']")"
+          mkdir -p node_modules && ln -s "$RUNNER_TEMP/oxc/node_modules/oxc-parser" node_modules/oxc-parser
       - name: Ontology checks
         run: bash ontology/check.sh
       - name: Ripple of this change through the links graph

@@ -54,8 +54,41 @@ the web `/admin/*` pages. PR #160 gives catalog entries a `routes` list; filling
 step that brings this count down. Full list: run `python -I ontology/scripts/links.py build` and read
 `ontology/links/out/links.md` (section `ROUTE_NO_FEATURE`).
 
-## Still to join
+## What each feature's screens really call
 
-A feature that names a capability but whose screens call something else (legacy code or Supabase directly). That needs
-the screens' import walk; the coupling audit's `liveAppFiles()` (`scripts/lib/reachability.mjs`, PR #161) already has
-it, so it joins here next rather than being rebuilt.
+`scripts/screen-calls.mjs` follows the imports of every route file (phone `apps/gurudevi-mobile/app`, web
+`apps/gurudevi-web/spa/routes`) and writes what the code behind each route reaches to
+`ontology/links/screen-calls.json`: v1 capabilities, pre-v1 calls (`orpc.*`, `xxxAPI.*`), tables read or written
+directly and database functions. It reads calls with the repeat finder's `dataSignatureOf`, so the two tools
+see calls the same way. A barrel (a file that only re-exports) is followed only through the names taken from
+it; without that, importing one hook from `@repo/core` reached the whole package and every route looked alike.
+A layout's calls wrap every route below it, so links.py takes them off those routes: on the phone the root
+layout alone already reaches 28 tables (the growth, profile and experience adapters in `@repo/core`), and
+charging those to every feature would hide what each screen adds.
+
+links.py joins feature, route opened, calls reached, and names three new gaps:
+
+| Gap | Meaning | Line today |
+| --- | --- | --- |
+| `FEATURE_CALLS_UNLISTED` | a feature's screens call a capability the feature does not name | 3 |
+| `FEATURE_CAPABILITY_UNCALLED` | a feature names a capability none of its screens call | 0 |
+| `FEATURE_OFF_API` | a feature's screens call the pre-v1 API or the database directly | 3 |
+
+Only 7 of the 27 catalog features name a route on the line, and 4 of those open routes that are gone
+(`FEATURE_ROUTE_GONE`), so the join covers three features today:
+
+- `library/archive`: its screens call `library.collections.list`, `library.resources.bookmarked` and
+  `library.resources.list`, and the feature names none of them. PR #160 names them (its `features:` block in
+  links.yaml); this count drops to 0 when it lands.
+- `self/pulse` (the phone Self screen): 23 direct table reads beyond the shared layout, among them
+  `classrooms`, `journal_entries`, `mood_logs`, `student_goals`, `submissions`, `snapshot_moments`. These are the
+  side doors the coupling audit's door ledger counts, now named per feature.
+- `community/hearth` and `library/archive`: `user_workspace_layouts` read and written directly (the saved floor
+  arrangement).
+
+When PR #160 gives every catalog entry its routes, the join covers the rest without further work.
+
+Catching it: adding one `v1.community.groups.list` call to the web Library screen made
+`screen-calls --check` fail (file out of date) and, once regenerated, `FEATURE_CALLS_UNLISTED` go 3 to 4, above
+its ceiling. The Ontology workflow now runs on changes to the screens and packages too, and installs only
+oxc-parser for this step.

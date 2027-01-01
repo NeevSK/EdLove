@@ -15,6 +15,8 @@ Reads, never writes, the sources of each layer:
   routes       packages/core/src/routing/routeCatalog.generated.ts   every phone and web route
   baseline     docs/architecture/2027-01-01-drift/before-pivot-functions.json   the data
                functions screens used before the 6 Nov 2026 pivot (frozen)
+  screen calls ontology/links/screen-calls.json           what each route's code really calls
+                                                         (scripts/screen-calls.mjs)
   conformance  reports/capability-conformance.json     with --conformance: the API's own report
                                                         (contract, handler, evidence, clients)
 
@@ -57,6 +59,9 @@ GAP_CODES = [
     "POLICY_RESOURCE_UNKNOWN",  # a Cedar resource with no table
     "FEATURE_NO_CAPABILITY",  # a screen feature that names no capability
     "ROUTE_NO_FEATURE",  # a phone or web route no catalog feature owns (and not a shell route)
+    "FEATURE_CALLS_UNLISTED",  # a feature's screens call a capability the feature does not name
+    "FEATURE_CAPABILITY_UNCALLED",  # a feature names a capability none of its screens call
+    "FEATURE_OFF_API",  # a feature's screens call the pre-v1 API or the database directly
     "BASELINE_NO_HOME",  # a data function screens used before the 6 Nov pivot with no v1 home
     "FEATURE_ROUTE_GONE",  # a catalog feature opens a route that neither app has any more
 ]
@@ -633,6 +638,7 @@ def build(root: Path, with_conformance: bool = False) -> Graph:
 
     # Screens: registry features -> authorization subject -> (capability, once linked)
     flinks = links.get("features") or {}
+    feature_caps: dict[str, list[str]] = {}
     for f in sorted((root / "packages").glob("*/src/constants/*Registry.ts")):
         for feat in read_registry(f.read_text()):
             fid = g.node(f"feature:{f.parts[-4]}/{feat['id']}", tab=feat["tab"], file=str(f.relative_to(root)))
@@ -644,6 +650,7 @@ def build(root: Path, with_conformance: bool = False) -> Graph:
                     g.edge(f"capability:{c}", "serves", fid)
                 else:
                     g.gap("LINK_BROKEN", fid, f"names capability {c}, not in catalog.ts")
+            feature_caps[fid] = capsf
             if not capsf:
                 g.gap("FEATURE_NO_CAPABILITY", fid, f"subject {feat['subject']}")
             for r in feat["routes"]:
@@ -676,6 +683,46 @@ def build(root: Path, with_conformance: bool = False) -> Graph:
             if not g.nodes[rid].get("platforms"):
                 by = sorted(e[0].split(":", 1)[1] for e in g.edges if e[1] == "opens" and e[2] == rid)
                 g.gap("FEATURE_ROUTE_GONE", rid, f"opened by {', '.join(by)}; neither app has it")
+
+    # Screen calls: what the code behind each route really reaches (scripts/screen-calls.mjs),
+    # joined to what the feature says it uses. A layout's calls wrap every route below it, so
+    # they are taken off the routes under it and never charged to a feature.
+    sc = root / "ontology/links/screen-calls.json"
+    if sc.exists():
+        screens = json.loads(sc.read_text())["routes"]
+        layouts = [(v["app"], route_key(v["route"]), v) for v in screens.values() if v.get("layout")]
+
+        def under(app: str, key: str, lay: str) -> bool:
+            return lay == "/" or key == lay or key.startswith(lay + "/")
+
+        calls: dict[str, dict[str, set]] = {}
+        for file, v in screens.items():
+            if v.get("layout"):
+                continue
+            key = route_key(v["route"])
+            wrap = [l for a, lk, l in layouts if a == v["app"] and under(v["app"], key, lk)]
+            row = calls.setdefault(key, {"capabilities": set(), "legacy": set(), "tables": set(), "rpcs": set()})
+            for kind in row:
+                ambient = set().union(*[set(l.get(kind, [])) for l in wrap]) if wrap else set()
+                row[kind] |= set(v.get(kind, [])) - ambient
+            rid = f"route:{key}"
+            if rid in g.nodes:
+                for c in sorted(row["capabilities"]):
+                    if f"capability:{c}" in g.nodes:
+                        g.edge(rid, "calls", f"capability:{c}")
+        for fid, listed in sorted(feature_caps.items()):
+            opened = sorted({e[2].split(":", 1)[1] for e in g.edges if e[0] == fid and e[1] == "opens"})
+            rows = [calls[k] for k in opened if k in calls]
+            if not rows:
+                continue
+            called = set().union(*[r["capabilities"] for r in rows])
+            for c in sorted(called - set(listed)):
+                g.gap("FEATURE_CALLS_UNLISTED", fid, f"its screens call {c}, the feature does not name it")
+            for c in sorted(set(listed) - called):
+                g.gap("FEATURE_CAPABILITY_UNCALLED", fid, f"names {c}, none of its screens call it")
+            off = sorted(set().union(*[r["legacy"] for r in rows]) | {f"table {t}" for r in rows for t in r["tables"]} | {f"rpc {x}" for r in rows for x in r["rpcs"]})
+            if off:
+                g.gap("FEATURE_OFF_API", fid, f"{len(off)} calls outside v1: {', '.join(off[:6])}{' ...' if len(off) > 6 else ''}")
 
     # Baseline: each data function screens used before the 6 Nov 2026 pivot has a v1 home or a
     # written decision. Homes and decisions live in links.yaml `before_pivot`; the list is frozen.
@@ -840,7 +887,7 @@ def report(data: dict) -> str:
         "## Every gap except the long lists",
         "",
     ]
-    long_lists = {"TABLE_NO_CLASS", "TABLE_NOT_PLACED", "FEATURE_NO_CAPABILITY", "POLICY_RESOURCE_UNKNOWN", "ROUTE_NO_FEATURE", "BASELINE_NO_HOME"}
+    long_lists = {"TABLE_NO_CLASS", "TABLE_NOT_PLACED", "FEATURE_NO_CAPABILITY", "POLICY_RESOURCE_UNKNOWN", "ROUTE_NO_FEATURE", "BASELINE_NO_HOME", "FEATURE_OFF_API"}
     cur = None
     for gp in gaps:
         if gp["code"] in long_lists:
