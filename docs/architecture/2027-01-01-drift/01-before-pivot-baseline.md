@@ -13,8 +13,8 @@ Data: [`before-pivot-functions.json`](./before-pivot-functions.json), one row pe
   (`xxxAPI.method(`, `api.xxx.method(` and `orpcClient.xxx.method(` calls, outside `packages/core/src/api` itself).
   They call **114** today.
 - Of the 449: **49** have a v1 capability on Neev's line, **7** more arrive with PR #162, **22** are Supabase Auth calls
-  that stay as they are, and **371** have no v1 home yet. Many of those 371 are the same function under two or three
-  names (see "Repeats already visible"), so the real gap is smaller.
+  that stay as they are, and **371** have no v1 home yet. Many of those 371 are the same path under two or three
+  names, one per wrapper layer (see "Repeats already visible"), so the real gap is smaller.
 
 "Worked" here means "a screen could reach it". It does not prove the function returned live data: some screens fell back
 to demo data (`getDemo*`, `MOCK_*`, `isDemo`). The route column over-counts a little, because the walk follows shared
@@ -38,25 +38,30 @@ files inside a feature package.
 
 ## Repeats already visible in the list
 
-These pairs did the same job under two names before the pivot. Each needs one survivor, not two v1 capabilities.
+These did the same job under two or more names before the pivot. Each needs one v1 capability, not two.
+Two kinds are mixed here, and the half-brain auditor now tells them apart (see 03):
+**layers**, where one name only calls the next (`@repo/community`'s `communityAPI` calls `@repo/core`'s
+`communityAPI`, imported as `coreCommunityAPI`; `@repo/library`'s `rawLibraryAPI` calls `@repo/core`'s `libraryAPI`,
+imported as `sanctuaryLibraryAPI`): one path, renamed at each layer; and **parallel** versions that reach the data on
+their own. Only the parallel ones are true half-brains; the layers are names to drop.
 
-| Job | Names | Proposed single home |
-|---|---|---|
-| Posts, comments, reactions, polls, DMs, group chat, official answer (18 functions) | `communityAPI.*` and `coreCommunityAPI.*` | community.posts / community.conversations |
-| Notifications read, unread count, mark read, report content | `coreCommunityAPI.*` and `socialAPI.*` | notify (platform) + community.moderation |
-| Is this person blocked | `communityAPI`, `coreCommunityAPI`, `socialAPI` `.isBlockingActive` | community.moderation |
-| Library resources and collections (14 functions) | `libraryAPI.*` and `sanctuaryLibraryAPI.*` (plus `orpcClient.library`) | library.resources / library.collections (v1 already covers the reads) |
-| Invite codes | `invitesAPI`, `principalWorkspaceAPI`, `schoolAPI` `.generateInviteCode/.getInviteCodes` | `ops.institutions.*InviteCode` (built) |
-| Staff presence, teacher carousel | `staffManagementAPI` and `staffOperationsAPI` | ops.staff |
-| Attendance report | `attendanceAPI` and `reportingAPI` | ops.attendance |
-| My grade classes | `attendanceAPI`, `orpcClient.attendance`, `planBridgeAPI` | ops.attendance (or learning.classrooms) |
-| Mood, burn journal | `selfAPI.*` and `orpcClient.self.*` | `wellbeing.mood.*` (built), wellbeing.journal |
-| Journal entries | `journalEntriesAPI`, `decisionJournalAPI`, `selfAPI.burnJournal` | wellbeing.journal |
-| Upcoming calendar events | `adminCalendarAPI.listUpcomingEvents`, `staffManagementAPI.getUpcomingCalendarEvents` | `ops.events.list` (built) |
-| School resource needs | `inventoryAPI.getSchoolResourceNeeds`, `adminInventoryAPI.getResourceNeeds` | ops.inventory |
-| Profile update | `profileAPI.updateProfile`, `orpcClient.profile`, `guardianAPI.updateProfile`, `identityAPI.modifyUserProfile` | journey.profile |
-| Classroom place claim (from the API thread) | `classroom_students.invite_code` via `enrollmentRepository.claimStudent`; `claim_student_profile` + `classroom_desk_passes`; `claim_invite_code` (school invites, similar name) | one `learning.classrooms` claim on `claim_student_profile`, caller claims only for self |
-| Classroom lists (from the API thread) | `classrooms.getByTeacher/getByStudent/getBySchool` before; v1 `learning.classrooms.list` (teacher only) now; `personal_classrooms` beside `classrooms` | `learning.classrooms.list` with a perspective |
+| Job | Names | Kind | Proposed single home |
+|---|---|---|---|
+| Posts, comments, reactions, polls, DMs, group chat, official answer (18 functions) | `communityAPI.*` (community package) over `coreCommunityAPI.*` (core) | layers | community.posts / community.conversations |
+| Notifications read, unread count, mark read, report content | `coreCommunityAPI.*` and `socialAPI.*` | to confirm | notify (platform) + community.moderation |
+| Is this person blocked | `communityAPI`, `coreCommunityAPI`, `socialAPI` `.isBlockingActive` | to confirm | community.moderation |
+| Library resources and collections (14 functions) | `rawLibraryAPI.*` / `libraryAPI` proxy (library package) over `libraryAPI.*` (core, imported as `sanctuaryLibraryAPI`) | layers | library.resources / library.collections (v1 already covers the reads) |
+| Invite codes | `invitesAPI`, `principalWorkspaceAPI`, `schoolAPI` `.generateInviteCode/.getInviteCodes` | to confirm | `ops.institutions.*InviteCode` (built) |
+| Staff presence, teacher carousel | `staffManagementAPI` and `staffOperationsAPI` | parallel (auditor: `classroomAnalyticsAPI`/`staffOperationsAPI` pulse) | ops.staff |
+| Attendance report | `attendanceAPI` and `reportingAPI` | to confirm | ops.attendance |
+| My grade classes | `attendanceAPI`, `orpcClient.attendance`, `planBridgeAPI` | to confirm | ops.attendance (or learning.classrooms) |
+| Mood, burn journal | `selfAPI.*` and `orpcClient.self.*` | layers | `wellbeing.mood.*` (built), wellbeing.journal |
+| Journal entries | `journalEntriesAPI`, `decisionJournalAPI`, `selfAPI.burnJournal` | to confirm | wellbeing.journal |
+| Upcoming calendar events | `adminCalendarAPI.listUpcomingEvents`, `staffManagementAPI.getUpcomingCalendarEvents` | to confirm | `ops.events.list` (built) |
+| School resource needs | `inventoryAPI.getSchoolResourceNeeds`, `adminInventoryAPI.getResourceNeeds` | to confirm | ops.inventory |
+| Profile update | `profileAPI.updateProfile`, `orpcClient.profile`, `guardianAPI.updateProfile`, `identityAPI.modifyUserProfile` | to confirm | journey.profile |
+| Classroom place claim (from the API thread) | `classroom_students.invite_code` via `enrollmentRepository.claimStudent`; `claim_student_profile` + `classroom_desk_passes`; `claim_invite_code` (school invites, similar name) | parallel (three paths) | one `learning.classrooms` claim on `claim_student_profile`, caller claims only for self |
+| Classroom lists (from the API thread) | `classrooms.getByTeacher/getByStudent/getBySchool` before; v1 `learning.classrooms.list` (teacher only) now; `personal_classrooms` beside `classrooms` | parallel | `learning.classrooms.list` with a perspective |
 
 ## Every function, by area
 

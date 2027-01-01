@@ -233,6 +233,7 @@
     "likec4": "1.61.1",
     "lint-staged": "^17.7.0",
     "madge": "^8.0.0",
+    "oxc-parser": "0.165.1",
     "oxfmt": "^0.80.0",
     "oxlint": "^1.97.0",
     "oxlint-config-universe": "0.2.0",

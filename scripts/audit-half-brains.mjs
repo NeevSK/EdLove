@@ -7,6 +7,8 @@
  *   2. STUB_VS_BRANCH_IMPL        — HEAD stubs matched to newer code on --compare-ref
  *   3. DUPLICATE_NAME_ACROSS_ROOTS — identical non-generic module names across roots
  *   4. CAPABILITY_OVERLAP         — differently named files sharing tables/RPCs/oRPC/ports
+ *   5. FUNCTION_OVERLAP           — differently named functions doing the same data job
+ *                                   (table operations, RPCs, oRPC procedures, v1 capabilities)
  *
  * Usage:
  *   node scripts/audit-half-brains.mjs
@@ -22,6 +24,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   extractFingerprint,
+  extractFunctionUnits,
+  findFunctionOverlaps,
+  propagateDataCalls,
   findHalfBrainClusters,
   findHistoryRegressions,
   formatMarkdownReport,
@@ -92,6 +97,7 @@ function parseArgs(argv) {
     compareRef: null,
     minScore: 0.6,
     history: false,
+    functions: true,
     failOnFindings: false,
     help: false,
   };
@@ -100,6 +106,7 @@ function parseArgs(argv) {
     if (arg === '--json') opts.json = true;
     else if (arg === '--history') opts.history = true;
     else if (arg === '--fail-on-findings') opts.failOnFindings = true;
+    else if (arg === '--no-functions') opts.functions = false;
     else if (arg === '--help' || arg === '-h') opts.help = true;
     else if (arg === '--out-dir') opts.outDir = argv[++i] ?? null;
     else if (arg.startsWith('--out-dir=')) opts.outDir = arg.slice('--out-dir='.length);
@@ -315,7 +322,7 @@ function loadDeletedHistory(headAllPathsSet) {
   };
 }
 
-function main() {
+async function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.help) {
     console.log(
@@ -329,6 +336,7 @@ function main() {
         '  --history               Scan full reachable git history for deleted/missing files',
         '  --min-score <0..1>      Minimum Jaccard score for CAPABILITY_OVERLAP (default 0.6)',
         '  --fail-on-findings      Exit with code 1 when high/warn clusters exist',
+        '  --no-functions          Skip FUNCTION_OVERLAP (function-level repeats, needs oxc-parser)',
       ].join('\n'),
     );
     return;
@@ -373,6 +381,29 @@ function main() {
     minOverlapScore: opts.minScore,
   });
 
+  let functionUnits = 0;
+  if (opts.functions) {
+    let parseSync = null;
+    try {
+      ({ parseSync } = await import('oxc-parser'));
+    } catch {
+      console.error('audit-half-brains: oxc-parser is not installed, skipping FUNCTION_OVERLAP');
+    }
+    if (parseSync) {
+      const parse = (file, source) => parseSync(file, source).program;
+      const units = [];
+      for (const rel of headPaths) {
+        if (!/\.(?:ts|tsx|js|jsx|mjs|cjs)$/.test(rel)) continue;
+        const content = headContents.get(rel);
+        if (content === undefined) continue;
+        units.push(...extractFunctionUnits(rel, content, parse));
+      }
+      const withData = propagateDataCalls(units);
+      functionUnits = withData.length;
+      clusters.push(...findFunctionOverlaps(withData, { minScore: opts.minScore }));
+    }
+  }
+
   let history = null;
   if (opts.history) {
     const allHeadRaw = execFileSync(
@@ -411,6 +442,7 @@ function main() {
       stubs: headFingerprints.filter((f) => f.status === 'stub').length,
       workbenchFiles: headFingerprints.filter((f) => f.status === 'workbench').length,
       compareOnlyFiles: compareFingerprints.length,
+      functionsWithDataCalls: functionUnits,
       totalClusters: clusters.length,
       byKind,
     },
@@ -454,6 +486,9 @@ function main() {
         for (const f of h.files) {
           console.log(`      ${f.lastDate || 'unknown'}  ${f.status.padEnd(11)} ${f.path}`);
         }
+        for (const fn of h.functions || []) {
+          console.log(`      ${fn.id.padEnd(40)} ${fn.path}`);
+        }
       }
     }
     if (history && history.missing.length > 0) {
@@ -474,4 +509,4 @@ function main() {
   }
 }
 
-main();
+await main();
