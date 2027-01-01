@@ -2,6 +2,7 @@ import { oc, type RouterContract, type RouterContractClient } from '@orpc/contra
 import { z } from 'zod';
 import { isEdloveAccountId } from '../../logic/schemas/edloveUuidV8';
 import { SchoolLevelSchema } from '../../logic/schemas/school.schema';
+import { devicesContract } from './generated/devices';
 import { learningAssignmentsContract } from './generated/learning.assignments';
 import { learningClassroomsContract } from './generated/learning.classrooms';
 import { learningGradingContract } from './generated/learning.grading';
@@ -528,6 +529,8 @@ export const appContract = {
     // Generated from ontology/api/learning/relations.tsp; change the spec, not this.
     relations: learningRelationsContract,
   },
+  // Generated from ontology/api/platform/devices.tsp; change the spec, not this.
+  devices: devicesContract,
   family: {
     access: {
       list: foundation.input(z.undefined()).output(FamilyAccessListResult),

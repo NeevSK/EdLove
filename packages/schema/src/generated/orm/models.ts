@@ -128,6 +128,20 @@ export type ClassroomNote = $ModelResult<$Schema, "ClassroomNote">;
  */
 export type OfficialRecord = $ModelResult<$Schema, "OfficialRecord">;
 /**
+ * A phone, tablet or computer Gurudevi runs on (live table; policies in the 14 Dec schema dump).
+ */
+export type DeviceRegistry = $ModelResult<$Schema, "DeviceRegistry">;
+/**
+ * Sign-in and device security events (live table, partitioned by month). event_source says who
+ * saw it: the app (client_report) or the server (server_observed, which no client may write).
+ */
+export type SecurityAuditLog = $ModelResult<$Schema, "SecurityAuditLog">;
+/**
+ * That a person uses a device. Unlinking sets unlinked_at (migration 20270101230000) and keeps
+ * the row.
+ */
+export type DeviceAccount = $ModelResult<$Schema, "DeviceAccount">;
+/**
  * What the student a record is about says back; it stays beside the record.
  */
 export type OfficialRecordResponse = $ModelResult<$Schema, "OfficialRecordResponse">;

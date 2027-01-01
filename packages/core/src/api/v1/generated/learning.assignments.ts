@@ -266,6 +266,7 @@ export const learningAssignmentsManifest = [
     kind: 'command',
     step: 'assignment.close',
     edits: null,
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher'],
@@ -281,6 +282,7 @@ export const learningAssignmentsManifest = [
     kind: 'command',
     step: 'assignment.create',
     edits: null,
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher'],
@@ -296,6 +298,7 @@ export const learningAssignmentsManifest = [
     kind: 'query',
     step: null,
     edits: null,
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher', 'student', 'principal'],
@@ -311,6 +314,7 @@ export const learningAssignmentsManifest = [
     kind: 'query',
     step: null,
     edits: null,
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher', 'student', 'principal'],
@@ -326,6 +330,7 @@ export const learningAssignmentsManifest = [
     kind: 'command',
     step: 'assignment.reopen',
     edits: null,
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher'],
@@ -341,6 +346,7 @@ export const learningAssignmentsManifest = [
     kind: 'query',
     step: null,
     edits: null,
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher'],
@@ -356,6 +362,7 @@ export const learningAssignmentsManifest = [
     kind: 'command',
     step: 'submission.hand_in',
     edits: null,
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['student'],
@@ -371,6 +378,7 @@ export const learningAssignmentsManifest = [
     kind: 'command',
     step: null,
     edits: 'Assignment',
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher'],
@@ -392,6 +400,7 @@ export const learningAssignmentsManifest = [
     kind: 'command',
     step: 'assignment.withdraw',
     edits: null,
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher'],

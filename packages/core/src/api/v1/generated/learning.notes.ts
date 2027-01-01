@@ -319,6 +319,7 @@ export const learningNotesManifest = [
     kind: 'command',
     step: 'record.correct',
     edits: null,
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher', 'principal'],
@@ -334,6 +335,7 @@ export const learningNotesManifest = [
     kind: 'query',
     step: null,
     edits: null,
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher', 'student', 'principal'],
@@ -349,6 +351,7 @@ export const learningNotesManifest = [
     kind: 'command',
     step: 'record.make_official',
     edits: null,
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher'],
@@ -364,6 +367,7 @@ export const learningNotesManifest = [
     kind: 'command',
     step: null,
     edits: 'ClassroomNote',
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher'],
@@ -379,6 +383,7 @@ export const learningNotesManifest = [
     kind: 'query',
     step: null,
     edits: null,
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher', 'student', 'principal'],
@@ -394,6 +399,7 @@ export const learningNotesManifest = [
     kind: 'command',
     step: 'record.respond',
     edits: null,
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['student'],
@@ -409,6 +415,7 @@ export const learningNotesManifest = [
     kind: 'command',
     step: 'note.share',
     edits: null,
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher'],
@@ -424,6 +431,7 @@ export const learningNotesManifest = [
     kind: 'command',
     step: 'note.unshare',
     edits: null,
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher'],
@@ -439,6 +447,7 @@ export const learningNotesManifest = [
     kind: 'command',
     step: null,
     edits: 'ClassroomNote',
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher'],
@@ -454,6 +463,7 @@ export const learningNotesManifest = [
     kind: 'command',
     step: 'note.write',
     edits: null,
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher'],
@@ -469,6 +479,7 @@ export const learningNotesManifest = [
     kind: 'command',
     step: 'record.write',
     edits: null,
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher', 'principal'],

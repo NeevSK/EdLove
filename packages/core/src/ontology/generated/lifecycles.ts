@@ -64,6 +64,14 @@ export const lifecycles = {
     create: [{ id: 'note.write', who: ['teacher'] }],
     transitions: [],
   },
+  DeviceLink: {
+    field: 'state',
+    start: 'active',
+    within: null,
+    states: ['active', 'ended'],
+    create: [{ id: 'device.link', who: ['person'] }],
+    transitions: [{ id: 'device.unlink', from: 'active', to: 'ended', who: ['person'] }],
+  },
   Enrollment: {
     field: 'state',
     start: 'started',

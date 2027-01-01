@@ -81,7 +81,7 @@ namespace that isn't admitted, or if a domain lacks its Cedar namespace in
 | Bonds and authority | `authority` | admitted (`refreshSnapshot`; boundary in `security.ts`; domain namespaces permit nothing yet; [card](platform/authority.md)) |
 | Durable operations | `operations` | skeleton (store and dispatcher implemented internally) |
 | Request budgets | `budgets` | skeleton |
-| Devices and trust | `devices` | skeleton |
+| Devices and trust | `devices` | admitted (`list`, `register`, `unlink`, `sessions`, `signOut`, `signOutOthers`, `events`; [card](platform/devices.md)) |
 | Consent, privacy and minors | `consent` | skeleton |
 | Audit | `audit` | skeleton |
 | Records lifecycle | `records` | skeleton |

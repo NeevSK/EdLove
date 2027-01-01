@@ -278,8 +278,8 @@ domains:
         models: []
       devices:
         title: Devices and trust
-        concepts: [Device]
-        models: []
+        concepts: [Device, DeviceLink]
+        models: [DeviceRegistry, DeviceAccount, SecurityAuditLog]
 unplaced:
   MappingTopology: A saved visualisation layout; client state, not a domain fact.
   FeatureFlag: Runtime switch; belongs to runtime, not the ontology.

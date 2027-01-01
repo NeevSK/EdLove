@@ -2792,6 +2792,48 @@ model OfficialRecord {
   @@map("official_records")
 }
 
+/// A phone, tablet or computer Gurudevi runs on (live table; policies in the 14 Dec schema dump).
+model DeviceRegistry {
+  device_id    String    @id @default(uuid())
+  install_id   String
+  platform     String?
+  model_name   String?
+  os_version   String?
+  is_trusted   Boolean?  @default(true)
+  last_seen_at DateTime? @default(now())
+  created_at   DateTime? @default(now())
+  created_by   String?
+
+  @@map("device_registry")
+}
+
+/// Sign-in and device security events (live table, partitioned by month). event_source says who
+/// saw it: the app (client_report) or the server (server_observed, which no client may write).
+model SecurityAuditLog {
+  id              String   @id @default(uuid())
+  account_id      String?
+  device_id       String?
+  action          String
+  metadata        Json?    @default("{}")
+  created_at      DateTime @default(now())
+  idempotency_key String?
+  event_source    String   @default("client_report")
+
+  @@map("security_audit_logs")
+}
+
+/// That a person uses a device. Unlinking sets unlinked_at (migration 20270101230000) and keeps
+/// the row.
+model DeviceAccount {
+  id               String    @id @default(uuid())
+  device_id        String?
+  account_id       String?
+  last_accessed_at DateTime? @default(now())
+  unlinked_at      DateTime?
+
+  @@map("device_accounts")
+}
+
 /// What the student a record is about says back; it stays beside the record.
 model OfficialRecordResponse {
   id         String   @id @default(uuid())

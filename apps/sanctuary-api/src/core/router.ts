@@ -10,6 +10,15 @@ import {
   updateInstitution,
 } from '../institutions/institutions';
 import { listAgentMemory } from '../agents/agents';
+import {
+  listAuthEvents,
+  listDevices,
+  listSessions,
+  registerDevice,
+  signOut,
+  signOutOthers,
+  unlinkDevice,
+} from '../devices/devices';
 import { listCommunityGroups } from '../community/community';
 import { listSchoolEvents } from '../events/events';
 import { listFamilyLinks } from '../family/family';
@@ -381,6 +390,27 @@ export const router = api.router({
         listMoments(context, input, signal ?? AbortSignal.timeout(5000)),
       ),
     },
+  },
+  devices: {
+    list: api.devices.list.handler(({ context, signal }) => asAccount(context, signal, listDevices)),
+    register: api.devices.register.handler(({ input, context, signal }) =>
+      asAccount(context, signal, (db) => registerDevice(db, input)),
+    ),
+    unlink: api.devices.unlink.handler(({ input, context, signal }) =>
+      asAccount(context, signal, (db) => unlinkDevice(db, input)),
+    ),
+    sessions: api.devices.sessions.handler(({ context, signal }) =>
+      asAccount(context, signal, (db) => listSessions(db, context.identity)),
+    ),
+    signOut: api.devices.signOut.handler(({ input, context, signal }) =>
+      asAccount(context, signal, (db) => signOut(db, context.identity, input)),
+    ),
+    signOutOthers: api.devices.signOutOthers.handler(({ context, signal }) =>
+      asAccount(context, signal, (db) => signOutOthers(db, context.identity)),
+    ),
+    events: api.devices.events.handler(({ input, context, signal }) =>
+      asAccount(context, signal, (db) => listAuthEvents(db, input)),
+    ),
   },
   family: {
     access: {

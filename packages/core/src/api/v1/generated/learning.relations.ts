@@ -123,6 +123,7 @@ export const learningRelationsManifest = [
     kind: 'query',
     step: null,
     edits: null,
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher', 'student'],
@@ -138,6 +139,7 @@ export const learningRelationsManifest = [
     kind: 'command',
     step: 'observation.note',
     edits: null,
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher'],
@@ -153,6 +155,7 @@ export const learningRelationsManifest = [
     kind: 'command',
     step: null,
     edits: 'Observation',
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher'],
@@ -168,6 +171,7 @@ export const learningRelationsManifest = [
     kind: 'command',
     step: null,
     edits: 'Observation',
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher'],

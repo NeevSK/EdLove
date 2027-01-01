@@ -50,6 +50,10 @@ const AREAS = [
     spec: 'ontology/api/learning/grading.tsp',
     out: 'packages/core/src/api/v1/generated/learning.grading.ts',
   },
+  {
+    spec: 'ontology/api/platform/devices.tsp',
+    out: 'packages/core/src/api/v1/generated/devices.ts',
+  },
 ];
 const FOUNDATION_ERRORS = ['UNAUTHORIZED', 'FORBIDDEN', 'SERVICE_UNAVAILABLE', 'TOO_MANY_REQUESTS'];
 
@@ -67,7 +71,7 @@ const stale = [];
 // A literal the way Biome prints it: objects one property a line, short arrays on one line.
 function lit(v, ind) {
   if (v === null) return 'null';
-  if (typeof v === 'string') return `'${v}'`;
+  if (typeof v === 'string') return `'${v.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`;
   if (typeof v !== 'object') return String(v);
   const inner = `${ind}  `;
   if (Array.isArray(v)) {
@@ -200,10 +204,13 @@ for (const area of AREAS) {
     }
     const step = state('step', op);
     const edits = state('edits', op);
-    if (kind === 'command' && !step && !edits)
+    const outside = state('outside', op);
+    if (kind === 'command' && !step && !edits && !outside)
       errors.push(
-        `${id}: a command names the ontology step it carries out (@step) or the class it edits (@edits)`,
+        `${id}: a command names the ontology step it carries out (@step), the class it edits (@edits), or where its change is kept (@outside)`,
       );
+    if (outside && (step || edits))
+      errors.push(`${id}: a command kept @outside the model names no step or class`);
     if (edits && !classes.has(edits))
       errors.push(`${id}: @edits names ${edits}, which has no lifecycle in the ontology`);
     if (step && !steps.has(step))
@@ -217,7 +224,7 @@ for (const area of AREAS) {
       ...(idempotent ? ['  idempotencyKey: z.uuid(),'] : []),
     ];
     const input = declare(
-      `${pascal(id.split('.')[1])}${pascal(verb)}Input`,
+      `${pascal(id.split('.').at(-2) ?? '')}${pascal(verb)}Input`,
       objectOf(op.parameters, extra, true),
     );
     const returns =
@@ -246,6 +253,7 @@ for (const area of AREAS) {
       kind,
       step: step ?? null,
       edits: edits ?? null,
+      outside: outside ?? null,
       requiresBond: bond ? { entity: bond.entity, capacities: [...bond.capacities] } : null,
       delegable: state('delegable', op) ?? null,
       offline: !!state('offline', op),
@@ -255,9 +263,11 @@ for (const area of AREAS) {
     });
   }
 
-  const key = manifest[0]?.name.split('.').slice(0, 2).join('.');
+  // The area is the id without its verb: `learning.lessons`, or `devices` for a platform module.
+  const areaOf = (name) => name.split('.').slice(0, -1).join('.');
+  const key = manifest[0] ? areaOf(manifest[0].name) : undefined;
   for (const m of manifest)
-    if (m.name.split('.').slice(0, 2).join('.') !== key)
+    if (areaOf(m.name) !== key)
       errors.push(`${m.name}: every operation in ${area.spec} must be in ${key}`);
   const ident = key
     .split('.')

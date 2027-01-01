@@ -157,6 +157,7 @@ export const learningGradingManifest = [
     kind: 'command',
     step: 'mark.give',
     edits: null,
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher'],
@@ -179,6 +180,7 @@ export const learningGradingManifest = [
     kind: 'query',
     step: null,
     edits: null,
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher', 'principal'],
@@ -194,6 +196,7 @@ export const learningGradingManifest = [
     kind: 'query',
     step: null,
     edits: null,
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['student'],
@@ -209,6 +212,7 @@ export const learningGradingManifest = [
     kind: 'command',
     step: 'mark.publish',
     edits: null,
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher'],
@@ -224,6 +228,7 @@ export const learningGradingManifest = [
     kind: 'command',
     step: 'mark.withdraw',
     edits: null,
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher', 'principal'],

@@ -1285,6 +1285,62 @@ classes:
   # messages. Names are the existing code's models. Summaries worked out from other facts
   # (growth state, energy balance) are not classes; links.yaml says why.
   # -------------------------------------------------------------------------------------
+  Device:
+    description: >-
+      A phone, tablet or computer Gurudevi runs on: one installation, with what it said it
+      was (platform, model, system version). It belongs to no one; people link to it.
+    mixins:
+      - Thing
+      - Bitemporal
+    slots:
+      - id
+    annotations:
+      ufo: object
+
+  DeviceLink:
+    description: >-
+      That a person uses a device: it forms when they sign in on it and ends when they unlink
+      it, keeping its history. Only the person sees their links. A sign-in session itself is the
+      identity provider's, not a thing in this model (docs/architecture/domains/platform/devices.md).
+    mixins:
+      - Coupling
+      - Bitemporal
+    slots:
+      - id
+      - person
+      - device
+      - state
+    slot_usage:
+      state:
+        range: HolonState
+    rules:
+      - description: An ended link must say when it ended.
+        preconditions:
+          slot_conditions:
+            state:
+              equals_string: ended
+        postconditions:
+          slot_conditions:
+            valid_to:
+              required: true
+    annotations:
+      ufo: relator
+      lifecycle:
+        value:
+          state: state
+          start: active
+          create:
+            id: device.link
+            who: [person]
+            internal: true
+            why: The app links the device when the person signs in on it.
+          transitions:
+            - id: device.unlink
+              from: active
+              to: ended
+              who: [person]
+              why: The person stops the device being linked to their account; its history stays.
+
   MoodLog:
     description: >-
       How a person said they felt at one moment, with an optional note. Readable only by the
@@ -1688,6 +1744,12 @@ slots:
     range: OfficialRecord
     required: true
     description: The official record this answers.
+  device:
+    range: Device
+    required: true
+    description: The device this is about.
+    annotations:
+      ufo: mediation
   observation_kind:
     range: ObservationKind
     required: true

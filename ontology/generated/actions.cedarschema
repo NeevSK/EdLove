@@ -9,6 +9,8 @@ namespace Gurudevi {
   entity Circle;
   entity Classroom;
   entity ClassroomNote;
+  entity Device;
+  entity DeviceLink;
   entity Enrollment;
   entity EnrollmentPolicy;
   entity GradeClass;
@@ -52,6 +54,8 @@ namespace Gurudevi {
   action "collection.fork" appliesTo { principal: [Person], resource: [LibraryCollection] };
   action "collection.make" appliesTo { principal: [Person], resource: [LibraryCollection] };
   action "collection.withdraw" appliesTo { principal: [Person], resource: [LibraryCollection] };
+  action "device.link" appliesTo { principal: [Person], resource: [DeviceLink] };
+  action "device.unlink" appliesTo { principal: [Person], resource: [DeviceLink] };
   action "enrollment.complete" appliesTo { principal: [Person], resource: [Enrollment] };
   action "enrollment.decline" appliesTo { principal: [Person], resource: [Enrollment] };
   action "enrollment.lapse" appliesTo { principal: [Person], resource: [Enrollment] };

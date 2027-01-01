@@ -129,6 +129,21 @@ model ClassroomNote {
   validFrom: offsetDateTime;
 }
 
+/** A phone, tablet or computer Gurudevi runs on: one installation, with what it said it was (platform, model, system version). It belongs to no one; people link to it. */
+model Device {
+  id: Id;
+  validFrom: offsetDateTime;
+}
+
+/** That a person uses a device: it forms when they sign in on it and ends when they unlink it, keeping its history. Only the person sees their links. A sign-in session itself is the identity provider's, not a thing in this model (docs/architecture/domains/platform/devices.md). */
+model DeviceLink {
+  id: Id;
+  personId: Id;
+  deviceId: Id;
+  state: HolonState;
+  validFrom: offsetDateTime;
+}
+
 /** The official act of joining a circle in a capacity: joining a school, a class, a paid course, or moving to a new school. It starts one of several ways, meets the conditions the circle's policy sets (approval, payment before or after, in any order the policy allows) and, once the circle recognises it, completes and a bond forms. */
 model Enrollment {
   id: Id;

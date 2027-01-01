@@ -258,6 +258,7 @@ export const learningLessonsManifest = [
     kind: 'command',
     step: null,
     edits: 'Lesson',
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher'],
@@ -278,6 +279,7 @@ export const learningLessonsManifest = [
     kind: 'query',
     step: null,
     edits: null,
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher', 'student', 'principal'],
@@ -293,6 +295,7 @@ export const learningLessonsManifest = [
     kind: 'query',
     step: null,
     edits: null,
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher', 'student', 'principal'],
@@ -308,6 +311,7 @@ export const learningLessonsManifest = [
     kind: 'query',
     step: null,
     edits: null,
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher', 'student', 'principal'],
@@ -323,6 +327,7 @@ export const learningLessonsManifest = [
     kind: 'command',
     step: 'lesson.publish',
     edits: null,
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher'],
@@ -338,6 +343,7 @@ export const learningLessonsManifest = [
     kind: 'command',
     step: null,
     edits: 'Lesson',
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher'],
@@ -353,6 +359,7 @@ export const learningLessonsManifest = [
     kind: 'command',
     step: null,
     edits: 'Lesson',
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher'],
@@ -368,6 +375,7 @@ export const learningLessonsManifest = [
     kind: 'command',
     step: null,
     edits: 'Lesson',
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher'],
@@ -383,6 +391,7 @@ export const learningLessonsManifest = [
     kind: 'command',
     step: 'lesson.withdraw',
     edits: null,
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher'],
@@ -398,6 +407,7 @@ export const learningLessonsManifest = [
     kind: 'command',
     step: 'lesson.write',
     edits: null,
+    outside: null,
     requiresBond: {
       entity: 'CLASSROOM',
       capacities: ['teacher'],

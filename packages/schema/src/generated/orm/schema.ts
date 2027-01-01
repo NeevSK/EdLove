@@ -10691,6 +10691,168 @@ export class SchemaType implements SchemaDef {
                 corrects_record_id: { type: "String" }
             }
         },
+        DeviceRegistry: {
+            name: "DeviceRegistry",
+            fields: {
+                device_id: {
+                    name: "device_id",
+                    type: "String",
+                    id: true,
+                    attributes: [{ name: "@id" }, { name: "@default", args: [{ name: "value", value: ExpressionUtils.call("uuid") }] }] as readonly AttributeApplication[],
+                    default: ExpressionUtils.call("uuid") as FieldDefault
+                },
+                install_id: {
+                    name: "install_id",
+                    type: "String"
+                },
+                platform: {
+                    name: "platform",
+                    type: "String",
+                    optional: true
+                },
+                model_name: {
+                    name: "model_name",
+                    type: "String",
+                    optional: true
+                },
+                os_version: {
+                    name: "os_version",
+                    type: "String",
+                    optional: true
+                },
+                is_trusted: {
+                    name: "is_trusted",
+                    type: "Boolean",
+                    optional: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal(true) }] }] as readonly AttributeApplication[],
+                    default: true as FieldDefault
+                },
+                last_seen_at: {
+                    name: "last_seen_at",
+                    type: "DateTime",
+                    optional: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
+                    default: ExpressionUtils.call("now") as FieldDefault
+                },
+                created_at: {
+                    name: "created_at",
+                    type: "DateTime",
+                    optional: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
+                    default: ExpressionUtils.call("now") as FieldDefault
+                },
+                created_by: {
+                    name: "created_by",
+                    type: "String",
+                    optional: true
+                }
+            },
+            attributes: [
+                { name: "@@map", args: [{ name: "name", value: ExpressionUtils.literal("device_registry") }] }
+            ] as readonly AttributeApplication[],
+            idFields: ["device_id"],
+            uniqueFields: {
+                device_id: { type: "String" }
+            }
+        },
+        SecurityAuditLog: {
+            name: "SecurityAuditLog",
+            fields: {
+                id: {
+                    name: "id",
+                    type: "String",
+                    id: true,
+                    attributes: [{ name: "@id" }, { name: "@default", args: [{ name: "value", value: ExpressionUtils.call("uuid") }] }] as readonly AttributeApplication[],
+                    default: ExpressionUtils.call("uuid") as FieldDefault
+                },
+                account_id: {
+                    name: "account_id",
+                    type: "String",
+                    optional: true
+                },
+                device_id: {
+                    name: "device_id",
+                    type: "String",
+                    optional: true
+                },
+                action: {
+                    name: "action",
+                    type: "String"
+                },
+                metadata: {
+                    name: "metadata",
+                    type: "Json",
+                    optional: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("{}") }] }] as readonly AttributeApplication[],
+                    default: "{}" as FieldDefault
+                },
+                created_at: {
+                    name: "created_at",
+                    type: "DateTime",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
+                    default: ExpressionUtils.call("now") as FieldDefault
+                },
+                idempotency_key: {
+                    name: "idempotency_key",
+                    type: "String",
+                    optional: true
+                },
+                event_source: {
+                    name: "event_source",
+                    type: "String",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("client_report") }] }] as readonly AttributeApplication[],
+                    default: "client_report" as FieldDefault
+                }
+            },
+            attributes: [
+                { name: "@@map", args: [{ name: "name", value: ExpressionUtils.literal("security_audit_logs") }] }
+            ] as readonly AttributeApplication[],
+            idFields: ["id"],
+            uniqueFields: {
+                id: { type: "String" }
+            }
+        },
+        DeviceAccount: {
+            name: "DeviceAccount",
+            fields: {
+                id: {
+                    name: "id",
+                    type: "String",
+                    id: true,
+                    attributes: [{ name: "@id" }, { name: "@default", args: [{ name: "value", value: ExpressionUtils.call("uuid") }] }] as readonly AttributeApplication[],
+                    default: ExpressionUtils.call("uuid") as FieldDefault
+                },
+                device_id: {
+                    name: "device_id",
+                    type: "String",
+                    optional: true
+                },
+                account_id: {
+                    name: "account_id",
+                    type: "String",
+                    optional: true
+                },
+                last_accessed_at: {
+                    name: "last_accessed_at",
+                    type: "DateTime",
+                    optional: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
+                    default: ExpressionUtils.call("now") as FieldDefault
+                },
+                unlinked_at: {
+                    name: "unlinked_at",
+                    type: "DateTime",
+                    optional: true
+                }
+            },
+            attributes: [
+                { name: "@@map", args: [{ name: "name", value: ExpressionUtils.literal("device_accounts") }] }
+            ] as readonly AttributeApplication[],
+            idFields: ["id"],
+            uniqueFields: {
+                id: { type: "String" }
+            }
+        },
         OfficialRecordResponse: {
             name: "OfficialRecordResponse",
             fields: {

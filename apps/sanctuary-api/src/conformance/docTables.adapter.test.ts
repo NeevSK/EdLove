@@ -9,13 +9,15 @@ const catalog = { modules: [...platformModules, ...domainModules], capabilities 
 // The catalog as it stood when that drift existed, so later capabilities don't rewrite history.
 const catalogOn20261108 = {
   // learning.assignments (2026-12-31), learning.grading, learning.lessons, learning.notes and
-  // learning.relations (2027-01-01) were admitted later; on 2026-11-08 they were skeletons.
+  // learning.relations and devices (2027-01-01) were admitted later; on 2026-11-08 they were
+  // skeletons.
   modules: catalog.modules.map((m) =>
     m.name === 'learning.assignments' ||
     m.name === 'learning.grading' ||
     m.name === 'learning.lessons' ||
     m.name === 'learning.notes' ||
-    m.name === 'learning.relations'
+    m.name === 'learning.relations' ||
+    m.name === 'devices'
       ? { ...m, status: 'skeleton' as const }
       : m,
   ),

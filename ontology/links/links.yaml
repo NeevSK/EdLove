@@ -418,6 +418,33 @@ classes:
           valid_to: {match: missing, why: "Fixed once noted; withdrawn_at only hides it."}
           recorded_at: {match: missing}
 
+  Device:
+    stored_in:
+      - model: DeviceRegistry
+        match: close
+        why: >-
+          The live device_registry. It keeps what the device said it was; it has no valid time
+          of its own, only when it was first and last seen.
+        slots:
+          id: {field: device_id, match: exact}
+          valid_from: {field: created_at, match: close, why: "First seen, not valid time."}
+          valid_to: {match: missing, why: "A device is never ended; only links to it end."}
+          recorded_at: {field: created_at, match: exact}
+  DeviceLink:
+    stored_in:
+      - model: DeviceAccount
+        match: close
+        why: >-
+          The live device_accounts, with unlinked_at from migration 20270101230000 (not applied
+          yet); its state is worked out from whether unlinked_at is set.
+        slots:
+          id: {field: id, match: exact}
+          person: {field: account_id, match: exact}
+          device: {field: device_id, match: exact}
+          state: {match: close, field: unlinked_at, why: "Ended once unlinked_at is set."}
+          valid_from: {match: missing, why: "The link keeps no start; last_accessed_at moves."}
+          valid_to: {field: unlinked_at, match: exact}
+          recorded_at: {match: missing, why: "No creation time is kept."}
   OfficialRecord:
     stored_in:
       - model: OfficialRecord
@@ -782,6 +809,24 @@ capabilities:
     match: exact
   agents.memory.list:
     reads: [AiMessage]
+  devices.list:
+    reads: [DeviceLink, Device]
+  devices.register:
+    transition: device.link
+    match: exact
+  devices.unlink:
+    transition: device.unlink
+    match: exact
+  devices.sessions:
+    outside: Reads the caller's sign-in sessions, which are the identity provider's (auth.sessions).
+  devices.signOut:
+    outside: Ends a sign-in session, which is the identity provider's row, not a thing in the model.
+  devices.signOutOthers:
+    outside: Ends the caller's other sign-in sessions, which are the identity provider's rows.
+  devices.events:
+    outside: >-
+      Reads the caller's sign-in events in security_audit_logs, a security log the server and
+      the app write, not a record of the world.
   journey.record.read:
     outside: >-
       Reads user_growth_state, per-person counts worked out from a person's activity. It
@@ -802,6 +847,10 @@ platform_tables:
     repeated command safe; outside effects go to external_effect_intents. It describes the API's own handling of a request, not a
     fact about people, circles or learning. Note: it is created by a migration but is
     still missing from schema.zmodel, so TABLE_NOT_IN_SCHEMA still reports it.
+  security_audit_logs: >-
+    The sign-in and device security log: what the app reported and what the server saw about a
+    person's sessions. It is security plumbing read back only by the person it is about
+    (devices.events), not a fact about people, circles or learning.
 
 # Ontology values and where the code spells the same set. links.py compares every source
 # with the ontology enum, and names words spelt more than one way.
