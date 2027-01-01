@@ -1,8 +1,8 @@
 {
   "summary": {
-    "totalScreensScanned": 310,
-    "totalComponentsScanned": 611,
-    "wiredComponentsCount": 294,
+    "totalScreensScanned": 315,
+    "totalComponentsScanned": 614,
+    "wiredComponentsCount": 297,
     "unwiredComponentsCount": 317,
     "visibilityViolationsCount": 0
   },
@@ -299,203 +299,8 @@
       "category": "ui"
     },
     {
-      "name": "MapProvider",
-      "path": "packages/ui/src/components/maps/MapProvider.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "UnifiedMapView",
-      "path": "packages/ui/src/components/maps/UnifiedMapView.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "UnifiedMapView.web",
-      "path": "packages/ui/src/components/maps/UnifiedMapView.web.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "UnifiedMarker",
-      "path": "packages/ui/src/components/maps/UnifiedMarker.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "UnifiedMarker.web",
-      "path": "packages/ui/src/components/maps/UnifiedMarker.web.tsx",
-      "category": "ui"
-    },
-    {
       "name": "MascotPod",
       "path": "packages/ui/src/components/MascotPod.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "AssetCollectionPicker",
-      "path": "packages/ui/src/components/media/AssetCollectionPicker.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "AssetCreationPortal",
-      "path": "packages/ui/src/components/media/AssetCreationPortal.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "AssetShareModal",
-      "path": "packages/ui/src/components/media/AssetShareModal.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "PdfViewer",
-      "path": "packages/ui/src/components/media/PdfViewer.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "ResourceActionSheet",
-      "path": "packages/ui/src/components/media/ResourceActionSheet.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "ResourceCard",
-      "path": "packages/ui/src/components/media/ResourceCard.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "UniversalDocumentPortal",
-      "path": "packages/ui/src/components/media/UniversalDocumentPortal.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "VideoPlayer.web",
-      "path": "packages/ui/src/components/media/VideoPlayer.web.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "AgentCards",
-      "path": "packages/ui/src/components/native/Agent/AgentCards.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "ButtonPulse",
-      "path": "packages/ui/src/components/native/Button/ButtonPulse.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "Scrim",
-      "path": "packages/ui/src/components/native/Dialog/Scrim.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "Keypad",
-      "path": "packages/ui/src/components/native/Keyboard/Keypad.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "TypingBar",
-      "path": "packages/ui/src/components/native/Keyboard/TypingBar.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "Launcher",
-      "path": "packages/ui/src/components/native/Launcher/Launcher.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "TwoPane",
-      "path": "packages/ui/src/components/native/Layout/TwoPane.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "EnrichedMarkdownAdapter",
-      "path": "packages/ui/src/components/native/Media/EnrichedMarkdownAdapter.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "EnrichedRichTextAdapter",
-      "path": "packages/ui/src/components/native/Media/EnrichedRichTextAdapter.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "ExpoVideoAdapter",
-      "path": "packages/ui/src/components/native/Media/ExpoVideoAdapter.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "FileCard",
-      "path": "packages/ui/src/components/native/Media/FileCard.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "WorldMoment",
-      "path": "packages/ui/src/components/native/Moment/WorldMoment.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "Perch",
-      "path": "packages/ui/src/components/native/Perch/Perch.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "Radar",
-      "path": "packages/ui/src/components/native/Radar/Radar.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "SceneWeather",
-      "path": "packages/ui/src/components/native/Scene/SceneWeather.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "SettingsRows",
-      "path": "packages/ui/src/components/native/Settings/SettingsRows.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "WorldTabBar",
-      "path": "packages/ui/src/components/native/Shell/WorldTabBar.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "ArtLife",
-      "path": "packages/ui/src/components/native/Stage/ArtLife.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "ArtStill",
-      "path": "packages/ui/src/components/native/Stage/ArtStill.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "CompanionOnFloor",
-      "path": "packages/ui/src/components/native/Stage/CompanionOnFloor.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "FloorOverlays",
-      "path": "packages/ui/src/components/native/Stage/FloorOverlays.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "StageContext",
-      "path": "packages/ui/src/components/native/Stage/StageContext.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "WorldFloor",
-      "path": "packages/ui/src/components/native/Stage/WorldFloor.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "SwipeRow",
-      "path": "packages/ui/src/components/native/SwipeRow/SwipeRow.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "DateTravel",
-      "path": "packages/ui/src/components/native/Time/DateTravel.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "TimeDial",
-      "path": "packages/ui/src/components/native/Time/TimeDial.tsx",
       "category": "ui"
     },
     {
@@ -541,21 +346,6 @@
     {
       "name": "ProgressIndicator",
       "path": "packages/ui/src/components/ProgressIndicator.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "SchoolJoinPrompt",
-      "path": "packages/ui/src/components/prompts/SchoolJoinPrompt.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "SignupPrompt",
-      "path": "packages/ui/src/components/prompts/SignupPrompt.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "UpgradePrompt",
-      "path": "packages/ui/src/components/prompts/UpgradePrompt.tsx",
       "category": "ui"
     },
     {
@@ -749,21 +539,6 @@
       "category": "ui"
     },
     {
-      "name": "CommunityPresence",
-      "path": "packages/ui/src/components/social/CommunityPresence.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "CommunityPresence.web",
-      "path": "packages/ui/src/components/social/CommunityPresence.web.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "SocialShieldModal",
-      "path": "packages/ui/src/components/social/SocialShieldModal.tsx",
-      "category": "ui"
-    },
-    {
       "name": "SovereignVirtualList",
       "path": "packages/ui/src/components/SovereignVirtualList.tsx",
       "category": "ui"
@@ -854,6 +629,231 @@
       "category": "ui"
     },
     {
+      "name": "WebScreenHeader.web",
+      "path": "packages/ui/src/components/WebScreenHeader.web.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "MapProvider",
+      "path": "packages/ui/src/components/maps/MapProvider.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "UnifiedMapView",
+      "path": "packages/ui/src/components/maps/UnifiedMapView.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "UnifiedMapView.web",
+      "path": "packages/ui/src/components/maps/UnifiedMapView.web.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "UnifiedMarker",
+      "path": "packages/ui/src/components/maps/UnifiedMarker.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "UnifiedMarker.web",
+      "path": "packages/ui/src/components/maps/UnifiedMarker.web.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "AssetCollectionPicker",
+      "path": "packages/ui/src/components/media/AssetCollectionPicker.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "AssetCreationPortal",
+      "path": "packages/ui/src/components/media/AssetCreationPortal.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "AssetShareModal",
+      "path": "packages/ui/src/components/media/AssetShareModal.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "PdfViewer",
+      "path": "packages/ui/src/components/media/PdfViewer.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "ResourceActionSheet",
+      "path": "packages/ui/src/components/media/ResourceActionSheet.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "ResourceCard",
+      "path": "packages/ui/src/components/media/ResourceCard.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "UniversalDocumentPortal",
+      "path": "packages/ui/src/components/media/UniversalDocumentPortal.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "VideoPlayer.web",
+      "path": "packages/ui/src/components/media/VideoPlayer.web.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "AgentCards",
+      "path": "packages/ui/src/components/native/Agent/AgentCards.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "ButtonPulse",
+      "path": "packages/ui/src/components/native/Button/ButtonPulse.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "Scrim",
+      "path": "packages/ui/src/components/native/Dialog/Scrim.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "Keypad",
+      "path": "packages/ui/src/components/native/Keyboard/Keypad.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "TypingBar",
+      "path": "packages/ui/src/components/native/Keyboard/TypingBar.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "Launcher",
+      "path": "packages/ui/src/components/native/Launcher/Launcher.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "TwoPane",
+      "path": "packages/ui/src/components/native/Layout/TwoPane.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "EnrichedMarkdownAdapter",
+      "path": "packages/ui/src/components/native/Media/EnrichedMarkdownAdapter.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "EnrichedRichTextAdapter",
+      "path": "packages/ui/src/components/native/Media/EnrichedRichTextAdapter.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "ExpoVideoAdapter",
+      "path": "packages/ui/src/components/native/Media/ExpoVideoAdapter.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "WorldMoment",
+      "path": "packages/ui/src/components/native/Moment/WorldMoment.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "Perch",
+      "path": "packages/ui/src/components/native/Perch/Perch.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "Radar",
+      "path": "packages/ui/src/components/native/Radar/Radar.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "SceneWeather",
+      "path": "packages/ui/src/components/native/Scene/SceneWeather.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "SettingsRows",
+      "path": "packages/ui/src/components/native/Settings/SettingsRows.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "WorldTabBar",
+      "path": "packages/ui/src/components/native/Shell/WorldTabBar.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "ArtLife",
+      "path": "packages/ui/src/components/native/Stage/ArtLife.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "ArtStill",
+      "path": "packages/ui/src/components/native/Stage/ArtStill.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "CompanionOnFloor",
+      "path": "packages/ui/src/components/native/Stage/CompanionOnFloor.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "FloorOverlays",
+      "path": "packages/ui/src/components/native/Stage/FloorOverlays.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "StageContext",
+      "path": "packages/ui/src/components/native/Stage/StageContext.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "WorldFloor",
+      "path": "packages/ui/src/components/native/Stage/WorldFloor.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "SwipeRow",
+      "path": "packages/ui/src/components/native/SwipeRow/SwipeRow.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "DateTravel",
+      "path": "packages/ui/src/components/native/Time/DateTravel.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "TimeDial",
+      "path": "packages/ui/src/components/native/Time/TimeDial.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "SchoolJoinPrompt",
+      "path": "packages/ui/src/components/prompts/SchoolJoinPrompt.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "SignupPrompt",
+      "path": "packages/ui/src/components/prompts/SignupPrompt.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "UpgradePrompt",
+      "path": "packages/ui/src/components/prompts/UpgradePrompt.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "CommunityPresence",
+      "path": "packages/ui/src/components/social/CommunityPresence.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "CommunityPresence.web",
+      "path": "packages/ui/src/components/social/CommunityPresence.web.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "SocialShieldModal",
+      "path": "packages/ui/src/components/social/SocialShieldModal.tsx",
+      "category": "ui"
+    },
+    {
       "name": "AstroView",
       "path": "packages/ui/src/components/visualization/AstroView.tsx",
       "category": "ui"
@@ -909,13 +909,18 @@
       "category": "ui"
     },
     {
+      "name": "KeyboardHelp",
+      "path": "packages/ui/src/components/web/Keyboard/KeyboardHelp.tsx",
+      "category": "ui"
+    },
+    {
       "name": "Launcher",
       "path": "packages/ui/src/components/web/Launcher/Launcher.tsx",
       "category": "ui"
     },
     {
-      "name": "FileCard",
-      "path": "packages/ui/src/components/web/Media/FileCard.tsx",
+      "name": "BrowserPdfAdapter",
+      "path": "packages/ui/src/components/web/Media/BrowserPdfAdapter.tsx",
       "category": "ui"
     },
     {
@@ -939,11 +944,6 @@
       "category": "ui"
     },
     {
-      "name": "WebScreenHeader.web",
-      "path": "packages/ui/src/components/WebScreenHeader.web.tsx",
-      "category": "ui"
-    },
-    {
       "name": "CanvasSurfaceCard",
       "path": "packages/ui/src/components/workspace/CanvasSurfaceCard.tsx",
       "category": "ui"
@@ -956,21 +956,6 @@
     {
       "name": "DraggableCanvasSurface",
       "path": "packages/ui/src/components/workspace/DraggableCanvasSurface.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "MobileWorkspaceCanvas",
-      "path": "packages/ui/src/components/workspace/renderers/MobileWorkspaceCanvas.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "TabletWorkspaceCanvas",
-      "path": "packages/ui/src/components/workspace/renderers/TabletWorkspaceCanvas.tsx",
-      "category": "ui"
-    },
-    {
-      "name": "WebWorkspaceCanvas",
-      "path": "packages/ui/src/components/workspace/renderers/WebWorkspaceCanvas.tsx",
       "category": "ui"
     },
     {
@@ -999,6 +984,21 @@
       "category": "ui"
     },
     {
+      "name": "MobileWorkspaceCanvas",
+      "path": "packages/ui/src/components/workspace/renderers/MobileWorkspaceCanvas.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "TabletWorkspaceCanvas",
+      "path": "packages/ui/src/components/workspace/renderers/TabletWorkspaceCanvas.tsx",
+      "category": "ui"
+    },
+    {
+      "name": "WebWorkspaceCanvas",
+      "path": "packages/ui/src/components/workspace/renderers/WebWorkspaceCanvas.tsx",
+      "category": "ui"
+    },
+    {
       "name": "BulkStudentCreation",
       "path": "packages/classroom/src/components/BulkStudentCreation.tsx",
       "category": "classroom"
@@ -1009,13 +1009,38 @@
       "category": "classroom"
     },
     {
-      "name": "GradebookTable",
-      "path": "packages/classroom/src/components/grading/GradebookTable.tsx",
+      "name": "IdentityInitialState",
+      "path": "packages/classroom/src/components/IdentityInitialState.tsx",
+      "category": "classroom"
+    },
+    {
+      "name": "OCRScanner",
+      "path": "packages/classroom/src/components/OCRScanner.tsx",
+      "category": "classroom"
+    },
+    {
+      "name": "QuickAnalytics",
+      "path": "packages/classroom/src/components/QuickAnalytics.tsx",
+      "category": "classroom"
+    },
+    {
+      "name": "SubmissionModal",
+      "path": "packages/classroom/src/components/SubmissionModal.tsx",
+      "category": "classroom"
+    },
+    {
+      "name": "SubmissionModal.web",
+      "path": "packages/classroom/src/components/SubmissionModal.web.tsx",
       "category": "classroom"
     },
     {
       "name": "GradeEntryForm",
       "path": "packages/classroom/src/components/grading/GradeEntryForm.tsx",
+      "category": "classroom"
+    },
+    {
+      "name": "GradebookTable",
+      "path": "packages/classroom/src/components/grading/GradebookTable.tsx",
       "category": "classroom"
     },
     {
@@ -1026,16 +1051,6 @@
     {
       "name": "ReportCard",
       "path": "packages/classroom/src/components/grading/ReportCard.tsx",
-      "category": "classroom"
-    },
-    {
-      "name": "IdentityInitialState",
-      "path": "packages/classroom/src/components/IdentityInitialState.tsx",
-      "category": "classroom"
-    },
-    {
-      "name": "OCRScanner",
-      "path": "packages/classroom/src/components/OCRScanner.tsx",
       "category": "classroom"
     },
     {
@@ -1099,11 +1114,6 @@
       "category": "classroom"
     },
     {
-      "name": "QuickAnalytics",
-      "path": "packages/classroom/src/components/QuickAnalytics.tsx",
-      "category": "classroom"
-    },
-    {
       "name": "StudentGrowthPoints",
       "path": "packages/classroom/src/components/student/StudentGrowthPoints.tsx",
       "category": "classroom"
@@ -1131,16 +1141,6 @@
     {
       "name": "StudentUpcomingAssignments",
       "path": "packages/classroom/src/components/student/StudentUpcomingAssignments.tsx",
-      "category": "classroom"
-    },
-    {
-      "name": "SubmissionModal",
-      "path": "packages/classroom/src/components/SubmissionModal.tsx",
-      "category": "classroom"
-    },
-    {
-      "name": "SubmissionModal.web",
-      "path": "packages/classroom/src/components/SubmissionModal.web.tsx",
       "category": "classroom"
     },
     {
@@ -1334,6 +1334,21 @@
       "category": "admin"
     },
     {
+      "name": "PrincipalWorkspaceContainer",
+      "path": "packages/admin/src/screens/PrincipalWorkspaceContainer.tsx",
+      "category": "admin"
+    },
+    {
+      "name": "SchoolProfileScreen.web",
+      "path": "packages/admin/src/screens/SchoolProfileScreen.web.tsx",
+      "category": "admin"
+    },
+    {
+      "name": "SectionHeadDashboard",
+      "path": "packages/admin/src/screens/SectionHeadDashboard.tsx",
+      "category": "admin"
+    },
+    {
       "name": "GuardianCommunicationBridgeScreen",
       "path": "packages/admin/src/screens/guardian/GuardianCommunicationBridgeScreen.tsx",
       "category": "admin"
@@ -1374,28 +1389,8 @@
       "category": "admin"
     },
     {
-      "name": "PrincipalWorkspaceContainer",
-      "path": "packages/admin/src/screens/PrincipalWorkspaceContainer.tsx",
-      "category": "admin"
-    },
-    {
-      "name": "SchoolProfileScreen.web",
-      "path": "packages/admin/src/screens/SchoolProfileScreen.web.tsx",
-      "category": "admin"
-    },
-    {
-      "name": "SectionHeadDashboard",
-      "path": "packages/admin/src/screens/SectionHeadDashboard.tsx",
-      "category": "admin"
-    },
-    {
       "name": "AcademicHistoryTimeline",
       "path": "packages/self/src/components/AcademicHistoryTimeline.tsx",
-      "category": "self"
-    },
-    {
-      "name": "ShadowAgentDrawer.web",
-      "path": "packages/self/src/components/archive/ShadowAgentDrawer.web.tsx",
       "category": "self"
     },
     {
@@ -1592,6 +1587,11 @@
       "name": "WisdomSeeds.web",
       "path": "packages/self/src/components/WisdomSeeds.web.tsx",
       "category": "self"
+    },
+    {
+      "name": "ShadowAgentDrawer.web",
+      "path": "packages/self/src/components/archive/ShadowAgentDrawer.web.tsx",
+      "category": "self"
     }
   ],
   "wiredComponents": [
@@ -1634,11 +1634,11 @@
     {
       "name": "ErrorBoundary",
       "path": "packages/ui/src/components/ErrorBoundary.tsx",
-      "consumerCount": 30,
+      "consumerCount": 33,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/components/FloorErrorBoundary.tsx",
         "apps/gurudevi-web/app/(sanctuary)/components/SanctuaryFloorCanvas.tsx",
-        "apps/gurudevi-mobile/app/(modal)/create-form.tsx"
+        "apps/gurudevi-mobile/app/(modal)/_layout.tsx"
       ]
     },
     {
@@ -1680,8 +1680,8 @@
       "path": "packages/ui/src/components/HistoryTimeline.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/TeachingHistoryTimeline.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/TeachingHistoryTimeline.tsx"
       ]
     },
     {
@@ -1690,15 +1690,6 @@
       "consumerCount": 1,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/welcome/WelcomeStage.tsx"
-      ]
-    },
-    {
-      "name": "VideoPlayer",
-      "path": "packages/ui/src/components/media/VideoPlayer.tsx",
-      "consumerCount": 2,
-      "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/library/video/[videoId]/VideoPlayerDesk.tsx",
-        "apps/gurudevi-web/spa/routes/_app/library/video/$videoId.tsx"
       ]
     },
     {
@@ -1712,9 +1703,60 @@
       ]
     },
     {
+      "name": "PerspectiveSwitcherSheet",
+      "path": "packages/ui/src/components/PerspectiveSwitcherSheet.tsx",
+      "consumerCount": 1,
+      "consumers": [
+        "apps/gurudevi-mobile/app/(tabs)/_layout.tsx"
+      ]
+    },
+    {
+      "name": "SanctuaryButton",
+      "path": "packages/ui/src/components/SanctuaryButton.tsx",
+      "consumerCount": 1,
+      "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/architecture/ArchitectureClient.tsx"
+      ]
+    },
+    {
+      "name": "SanctuaryToast",
+      "path": "packages/ui/src/components/SanctuaryToast.tsx",
+      "consumerCount": 1,
+      "consumers": [
+        "apps/gurudevi-mobile/app/account-recovery.tsx"
+      ]
+    },
+    {
+      "name": "SchoolInviteCodeModal",
+      "path": "packages/ui/src/components/SchoolInviteCodeModal.tsx",
+      "consumerCount": 1,
+      "consumers": [
+        "apps/gurudevi-mobile/app/(tabs)/_layout.tsx"
+      ]
+    },
+    {
+      "name": "Success",
+      "path": "packages/ui/src/components/Success.tsx",
+      "consumerCount": 12,
+      "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/kit/KitGalleryClient.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/library/contribute/ContributeDesk.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/profile/AccountDeletionControl.tsx"
+      ]
+    },
+    {
+      "name": "VideoPlayer",
+      "path": "packages/ui/src/components/media/VideoPlayer.tsx",
+      "consumerCount": 2,
+      "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/library/video/[videoId]/VideoPlayerDesk.tsx",
+        "apps/gurudevi-web/spa/routes/_app/library/video/$videoId.tsx"
+      ]
+    },
+    {
       "name": "Composer",
       "path": "packages/ui/src/components/native/Agent/Composer.tsx",
-      "consumerCount": 9,
+      "consumerCount": 10,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/community/components/CirclePostStream.tsx",
         "apps/gurudevi-web/app/(sanctuary)/community/components/CommentDrawer.tsx",
@@ -1753,7 +1795,7 @@
     {
       "name": "Notice",
       "path": "packages/ui/src/components/native/Basics/Notice.tsx",
-      "consumerCount": 42,
+      "consumerCount": 43,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/(support)/SupportHub.tsx",
         "apps/gurudevi-web/app/(sanctuary)/admin/forms/builder/FormBuilderFloor.tsx",
@@ -1801,7 +1843,7 @@
     {
       "name": "Card",
       "path": "packages/ui/src/components/native/Card/Card.tsx",
-      "consumerCount": 86,
+      "consumerCount": 87,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/(support)/SupportHub.tsx",
         "apps/gurudevi-web/app/(sanctuary)/admin/analytics/EnhancedAnalyticsFloor.tsx",
@@ -1840,7 +1882,7 @@
     {
       "name": "Dialog",
       "path": "packages/ui/src/components/native/Dialog/Dialog.tsx",
-      "consumerCount": 9,
+      "consumerCount": 11,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/auth/DeviceLinkQRModal.tsx",
         "apps/gurudevi-web/app/(sanctuary)/components/QuickAccessRail.tsx",
@@ -1898,7 +1940,7 @@
     {
       "name": "Layout",
       "path": "packages/ui/src/components/native/Layout/Layout.tsx",
-      "consumerCount": 24,
+      "consumerCount": 27,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/architecture/ArchitectureClient.tsx",
         "apps/gurudevi-web/app/(sanctuary)/community/CommunityFeedFloor.tsx",
@@ -1918,7 +1960,7 @@
     {
       "name": "List",
       "path": "packages/ui/src/components/native/List/List.tsx",
-      "consumerCount": 71,
+      "consumerCount": 72,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/(support)/SupportHub.tsx",
         "apps/gurudevi-web/app/(sanctuary)/admin/analytics/EnhancedAnalyticsFloor.tsx",
@@ -1936,28 +1978,27 @@
       ]
     },
     {
-      "name": "adapters",
-      "path": "packages/ui/src/components/native/Media/adapters.tsx",
-      "consumerCount": 12,
-      "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/admin/founder/FounderFloor.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/architecture/ArchitectureClient.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/library/reader/[bookId]/DocumentReaderDesk.tsx"
-      ]
-    },
-    {
       "name": "Capture",
       "path": "packages/ui/src/components/native/Media/Capture.tsx",
-      "consumerCount": 6,
+      "consumerCount": 7,
       "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/components/CommandPalette.tsx",
         "apps/gurudevi-web/app/(sanctuary)/kit/KitGalleryClient.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/kit/self/SelfKitClient.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/library/video/[videoId]/VideoPlayerDesk.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/kit/self/SelfKitClient.tsx"
       ]
     },
     {
       "name": "DocumentView",
       "path": "packages/ui/src/components/native/Media/DocumentView.tsx",
+      "consumerCount": 2,
+      "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/library/reader/[bookId]/DocumentReaderDesk.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/workspace/classroom/[id]/ClassroomDetailFloor.tsx"
+      ]
+    },
+    {
+      "name": "FileCard",
+      "path": "packages/ui/src/components/native/Media/FileCard.tsx",
       "consumerCount": 1,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/library/reader/[bookId]/DocumentReaderDesk.tsx"
@@ -1966,17 +2007,17 @@
     {
       "name": "Markdown",
       "path": "packages/ui/src/components/native/Media/Markdown.tsx",
-      "consumerCount": 3,
+      "consumerCount": 7,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/kit/KitGalleryClient.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/library/tools/ToolsWorkbenchDesk.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/workspace/editorial/EditorialFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/library/LibraryFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/library/contribute/ContributeDesk.tsx"
       ]
     },
     {
       "name": "Media",
       "path": "packages/ui/src/components/native/Media/Media.tsx",
-      "consumerCount": 14,
+      "consumerCount": 16,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/components/FloorAtmosphere.tsx",
         "apps/gurudevi-web/app/(sanctuary)/components/SanctuaryShell.tsx",
@@ -1986,9 +2027,21 @@
     {
       "name": "RichTextEditor",
       "path": "packages/ui/src/components/native/Media/RichTextEditor.tsx",
-      "consumerCount": 1,
+      "consumerCount": 3,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/kit/KitGalleryClient.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/kit/KitGalleryClient.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/library/contribute/ContributeDesk.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/workspace/classroom/[id]/ClassroomDetailFloor.tsx"
+      ]
+    },
+    {
+      "name": "adapters",
+      "path": "packages/ui/src/components/native/Media/adapters.tsx",
+      "consumerCount": 13,
+      "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/admin/founder/FounderFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/architecture/ArchitectureClient.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/school/[id]/SchoolPublicFloor.tsx"
       ]
     },
     {
@@ -2002,23 +2055,13 @@
       ]
     },
     {
-      "name": "GoTo",
-      "path": "packages/ui/src/components/native/navigation/GoTo.tsx",
-      "consumerCount": 5,
-      "consumers": [
-        "apps/gurudevi-web/spa/routes/welcome.tsx",
-        "apps/gurudevi-web/spa/routes/_account/account-recovery.tsx",
-        "apps/gurudevi-web/spa/routes/_app.tsx"
-      ]
-    },
-    {
       "name": "Pebble",
       "path": "packages/ui/src/components/native/Pebble/Pebble.tsx",
-      "consumerCount": 6,
+      "consumerCount": 7,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/kit/components/PracticeCardCandidates.tsx",
         "apps/gurudevi-web/app/(sanctuary)/kit/self/SelfKitClient.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/components/ContourCohortDeck.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/library/LibraryFloor.tsx"
       ]
     },
     {
@@ -2174,8 +2217,8 @@
       "path": "packages/ui/src/components/native/Shell/TaskTabs.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/kit/floor-redesign/FloorRedesignClient.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/kit/KitGalleryClient.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/kit/KitGalleryClient.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/kit/floor-redesign/FloorRedesignClient.tsx"
       ]
     },
     {
@@ -2225,7 +2268,7 @@
     {
       "name": "Status",
       "path": "packages/ui/src/components/native/Status/Status.tsx",
-      "consumerCount": 36,
+      "consumerCount": 37,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/(support)/SupportHub.tsx",
         "apps/gurudevi-web/app/(sanctuary)/admin/principal/PrincipalFloor.tsx",
@@ -2235,7 +2278,7 @@
     {
       "name": "Surface",
       "path": "packages/ui/src/components/native/Surface/Surface.tsx",
-      "consumerCount": 39,
+      "consumerCount": 40,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/(support)/SupportHub.tsx",
         "apps/gurudevi-web/app/(sanctuary)/admin/analytics/EnhancedAnalyticsFloor.tsx",
@@ -2259,7 +2302,7 @@
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/architecture/ArchitectureClient.tsx",
         "apps/gurudevi-web/app/(sanctuary)/architecture-lab/ArchitectureLabClient.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/kit/components/KitComponentsDirectory.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/kit/KitGalleryClient.tsx"
       ]
     },
     {
@@ -2275,7 +2318,7 @@
     {
       "name": "Text",
       "path": "packages/ui/src/components/native/Text/Text.tsx",
-      "consumerCount": 71,
+      "consumerCount": 72,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/(support)/SupportHub.tsx",
         "apps/gurudevi-web/app/(sanctuary)/admin/analytics/EnhancedAnalyticsFloor.tsx",
@@ -2302,7 +2345,7 @@
     {
       "name": "Date",
       "path": "packages/ui/src/components/native/Time/Date.tsx",
-      "consumerCount": 70,
+      "consumerCount": 72,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/(support)/SupportForm.tsx",
         "apps/gurudevi-web/app/(sanctuary)/(support)/SupportHub.tsx",
@@ -2315,8 +2358,8 @@
       "consumerCount": 9,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/components/FloorReception.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/workbench/DateTimeCombo.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/workbench/WorkspaceRouteTabs.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/components/WorkspaceRouteTabs.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/components/workbench/DateTimeCombo.tsx"
       ]
     },
     {
@@ -2360,7 +2403,7 @@
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/agent-lab/AgentLabClient.tsx",
         "apps/gurudevi-web/app/(sanctuary)/kit/floor-redesign/FloorRedesignClient.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/components/TeachingHistoryTimeline.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
       ]
     },
     {
@@ -2389,6 +2432,14 @@
         "apps/gurudevi-web/app/(sanctuary)/architecture/ArchitectureClient.tsx",
         "apps/gurudevi-web/app/(sanctuary)/components/workbench/TemporalHorizonRefined.tsx",
         "apps/gurudevi-web/app/(sanctuary)/kit/components/PracticeCardCandidates.tsx"
+      ]
+    },
+    {
+      "name": "SharedTransitionBoundary",
+      "path": "packages/ui/src/components/native/Transition/SharedTransitionBoundary.tsx",
+      "consumerCount": 1,
+      "consumers": [
+        "apps/gurudevi-mobile/app/(tabs)/_layout.tsx"
       ]
     },
     {
@@ -2421,51 +2472,19 @@
       ]
     },
     {
-      "name": "PerspectiveSwitcherSheet",
-      "path": "packages/ui/src/components/PerspectiveSwitcherSheet.tsx",
-      "consumerCount": 1,
+      "name": "GoTo",
+      "path": "packages/ui/src/components/native/navigation/GoTo.tsx",
+      "consumerCount": 5,
       "consumers": [
-        "apps/gurudevi-mobile/app/(tabs)/_layout.tsx"
-      ]
-    },
-    {
-      "name": "SanctuaryButton",
-      "path": "packages/ui/src/components/SanctuaryButton.tsx",
-      "consumerCount": 1,
-      "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/architecture/ArchitectureClient.tsx"
-      ]
-    },
-    {
-      "name": "SanctuaryToast",
-      "path": "packages/ui/src/components/SanctuaryToast.tsx",
-      "consumerCount": 1,
-      "consumers": [
-        "apps/gurudevi-mobile/app/account-recovery.tsx"
-      ]
-    },
-    {
-      "name": "SchoolInviteCodeModal",
-      "path": "packages/ui/src/components/SchoolInviteCodeModal.tsx",
-      "consumerCount": 1,
-      "consumers": [
-        "apps/gurudevi-mobile/app/(tabs)/_layout.tsx"
-      ]
-    },
-    {
-      "name": "Success",
-      "path": "packages/ui/src/components/Success.tsx",
-      "consumerCount": 11,
-      "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/kit/KitGalleryClient.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/library/contribute/ContributeDesk.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/profile/AccountDeletionControl.tsx"
+        "apps/gurudevi-web/spa/routes/_account/account-recovery.tsx",
+        "apps/gurudevi-web/spa/routes/_app.tsx",
+        "apps/gurudevi-web/spa/routes/welcome.tsx"
       ]
     },
     {
       "name": "Composer",
       "path": "packages/ui/src/components/web/Agent/Composer.tsx",
-      "consumerCount": 9,
+      "consumerCount": 10,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/community/components/CirclePostStream.tsx",
         "apps/gurudevi-web/app/(sanctuary)/community/components/CommentDrawer.tsx",
@@ -2498,8 +2517,8 @@
       "consumerCount": 4,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/components/FloorReception.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/kit/floor-redesign/FloorRedesignClient.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/kit/KitGalleryClient.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/kit/KitGalleryClient.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/kit/floor-redesign/FloorRedesignClient.tsx"
       ]
     },
     {
@@ -2515,7 +2534,7 @@
     {
       "name": "Card",
       "path": "packages/ui/src/components/web/Card/Card.tsx",
-      "consumerCount": 86,
+      "consumerCount": 87,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/(support)/SupportHub.tsx",
         "apps/gurudevi-web/app/(sanctuary)/admin/analytics/EnhancedAnalyticsFloor.tsx",
@@ -2554,7 +2573,7 @@
     {
       "name": "Dialog",
       "path": "packages/ui/src/components/web/Dialog/Dialog.tsx",
-      "consumerCount": 9,
+      "consumerCount": 11,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/auth/DeviceLinkQRModal.tsx",
         "apps/gurudevi-web/app/(sanctuary)/components/QuickAccessRail.tsx",
@@ -2612,7 +2631,7 @@
     {
       "name": "Layout",
       "path": "packages/ui/src/components/web/Layout/Layout.tsx",
-      "consumerCount": 24,
+      "consumerCount": 27,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/architecture/ArchitectureClient.tsx",
         "apps/gurudevi-web/app/(sanctuary)/community/CommunityFeedFloor.tsx",
@@ -2632,7 +2651,7 @@
     {
       "name": "List",
       "path": "packages/ui/src/components/web/List/List.tsx",
-      "consumerCount": 71,
+      "consumerCount": 72,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/(support)/SupportHub.tsx",
         "apps/gurudevi-web/app/(sanctuary)/admin/analytics/EnhancedAnalyticsFloor.tsx",
@@ -2650,55 +2669,55 @@
       ]
     },
     {
-      "name": "adapters",
-      "path": "packages/ui/src/components/web/Media/adapters.tsx",
-      "consumerCount": 12,
-      "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/admin/founder/FounderFloor.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/architecture/ArchitectureClient.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/library/reader/[bookId]/DocumentReaderDesk.tsx"
-      ]
-    },
-    {
-      "name": "BrowserPdfAdapter",
-      "path": "packages/ui/src/components/web/Media/BrowserPdfAdapter.tsx",
-      "consumerCount": 1,
-      "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/library/reader/[bookId]/DocumentReaderDesk.tsx"
-      ]
-    },
-    {
       "name": "Capture",
       "path": "packages/ui/src/components/web/Media/Capture.tsx",
-      "consumerCount": 6,
+      "consumerCount": 7,
       "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/components/CommandPalette.tsx",
         "apps/gurudevi-web/app/(sanctuary)/kit/KitGalleryClient.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/kit/self/SelfKitClient.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/library/video/[videoId]/VideoPlayerDesk.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/kit/self/SelfKitClient.tsx"
       ]
     },
     {
       "name": "DocumentView",
       "path": "packages/ui/src/components/web/Media/DocumentView.tsx",
+      "consumerCount": 2,
+      "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/library/reader/[bookId]/DocumentReaderDesk.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/workspace/classroom/[id]/ClassroomDetailFloor.tsx"
+      ]
+    },
+    {
+      "name": "FileCard",
+      "path": "packages/ui/src/components/web/Media/FileCard.tsx",
       "consumerCount": 1,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/library/reader/[bookId]/DocumentReaderDesk.tsx"
       ]
     },
     {
+      "name": "H5pView",
+      "path": "packages/ui/src/components/web/Media/H5pView.tsx",
+      "consumerCount": 2,
+      "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/library/reader/[bookId]/DocumentReaderDesk.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/workspace/classroom/[id]/ClassroomDetailFloor.tsx"
+      ]
+    },
+    {
       "name": "Markdown",
       "path": "packages/ui/src/components/web/Media/Markdown.tsx",
-      "consumerCount": 3,
+      "consumerCount": 7,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/kit/KitGalleryClient.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/library/tools/ToolsWorkbenchDesk.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/workspace/editorial/EditorialFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/library/LibraryFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/library/contribute/ContributeDesk.tsx"
       ]
     },
     {
       "name": "Media",
       "path": "packages/ui/src/components/web/Media/Media.tsx",
-      "consumerCount": 14,
+      "consumerCount": 16,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/components/FloorAtmosphere.tsx",
         "apps/gurudevi-web/app/(sanctuary)/components/SanctuaryShell.tsx",
@@ -2708,9 +2727,21 @@
     {
       "name": "RichTextEditor",
       "path": "packages/ui/src/components/web/Media/RichTextEditor.tsx",
-      "consumerCount": 1,
+      "consumerCount": 3,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/kit/KitGalleryClient.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/kit/KitGalleryClient.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/library/contribute/ContributeDesk.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/workspace/classroom/[id]/ClassroomDetailFloor.tsx"
+      ]
+    },
+    {
+      "name": "adapters",
+      "path": "packages/ui/src/components/web/Media/adapters.tsx",
+      "consumerCount": 13,
+      "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/admin/founder/FounderFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/architecture/ArchitectureClient.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/school/[id]/SchoolPublicFloor.tsx"
       ]
     },
     {
@@ -2726,11 +2757,11 @@
     {
       "name": "Pebble",
       "path": "packages/ui/src/components/web/Pebble/Pebble.tsx",
-      "consumerCount": 6,
+      "consumerCount": 7,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/kit/components/PracticeCardCandidates.tsx",
         "apps/gurudevi-web/app/(sanctuary)/kit/self/SelfKitClient.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/components/ContourCohortDeck.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/library/LibraryFloor.tsx"
       ]
     },
     {
@@ -2870,8 +2901,8 @@
       "path": "packages/ui/src/components/web/Shell/TaskTabs.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/kit/floor-redesign/FloorRedesignClient.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/kit/KitGalleryClient.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/kit/KitGalleryClient.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/kit/floor-redesign/FloorRedesignClient.tsx"
       ]
     },
     {
@@ -2905,7 +2936,7 @@
     {
       "name": "Status",
       "path": "packages/ui/src/components/web/Status/Status.tsx",
-      "consumerCount": 36,
+      "consumerCount": 37,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/(support)/SupportHub.tsx",
         "apps/gurudevi-web/app/(sanctuary)/admin/principal/PrincipalFloor.tsx",
@@ -2915,7 +2946,7 @@
     {
       "name": "Surface",
       "path": "packages/ui/src/components/web/Surface/Surface.tsx",
-      "consumerCount": 39,
+      "consumerCount": 40,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/(support)/SupportHub.tsx",
         "apps/gurudevi-web/app/(sanctuary)/admin/analytics/EnhancedAnalyticsFloor.tsx",
@@ -2939,7 +2970,7 @@
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/architecture/ArchitectureClient.tsx",
         "apps/gurudevi-web/app/(sanctuary)/architecture-lab/ArchitectureLabClient.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/kit/components/KitComponentsDirectory.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/kit/KitGalleryClient.tsx"
       ]
     },
     {
@@ -2955,7 +2986,7 @@
     {
       "name": "Text",
       "path": "packages/ui/src/components/web/Text/Text.tsx",
-      "consumerCount": 71,
+      "consumerCount": 72,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/(support)/SupportHub.tsx",
         "apps/gurudevi-web/app/(sanctuary)/admin/analytics/EnhancedAnalyticsFloor.tsx",
@@ -2994,14 +3025,14 @@
       "consumerCount": 18,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/admin/principal/PrincipalFloor.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/workbench/CircadianClockDial.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/workbench/TemporalCombo.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/components/WorldGroundSurface.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/components/workbench/CircadianClockDial.tsx"
       ]
     },
     {
       "name": "Date",
       "path": "packages/ui/src/components/web/Time/Date.tsx",
-      "consumerCount": 70,
+      "consumerCount": 72,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/(support)/SupportForm.tsx",
         "apps/gurudevi-web/app/(sanctuary)/(support)/SupportHub.tsx",
@@ -3014,8 +3045,8 @@
       "consumerCount": 9,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/components/FloorReception.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/workbench/DateTimeCombo.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/workbench/WorkspaceRouteTabs.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/components/WorkspaceRouteTabs.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/components/workbench/DateTimeCombo.tsx"
       ]
     },
     {
@@ -3094,16 +3125,6 @@
       ]
     },
     {
-      "name": "shared",
-      "path": "packages/ui/src/components/workspace/shared.tsx",
-      "consumerCount": 11,
-      "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/c/[code]/ClassroomInvitation.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/community/CommunityFeedFloor.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/community/components/CirclePostStream.tsx"
-      ]
-    },
-    {
       "name": "WorkspaceCanvas",
       "path": "packages/ui/src/components/workspace/WorkspaceCanvas.tsx",
       "consumerCount": 1,
@@ -3122,12 +3143,22 @@
       ]
     },
     {
+      "name": "shared",
+      "path": "packages/ui/src/components/workspace/shared.tsx",
+      "consumerCount": 11,
+      "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/c/[code]/ClassroomInvitation.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/community/CommunityFeedFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/community/components/CirclePostStream.tsx"
+      ]
+    },
+    {
       "name": "StudentGoals",
       "path": "packages/classroom/src/components/student/StudentGoals.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/StudentGoals.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/StudentGoals.tsx"
       ]
     },
     {
@@ -3136,15 +3167,6 @@
       "consumerCount": 1,
       "consumers": [
         "apps/gurudevi-mobile/app/(tabs)/workspace/index.tsx"
-      ]
-    },
-    {
-      "name": "ShadowAgentDrawer",
-      "path": "packages/self/src/components/archive/ShadowAgentDrawer.tsx",
-      "consumerCount": 2,
-      "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/ShadowAgentDrawer.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
       ]
     },
     {
@@ -3162,8 +3184,8 @@
       "path": "packages/self/src/components/DailyRhythm.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/DailyRhythm.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/DailyRhythm.tsx"
       ]
     },
     {
@@ -3171,8 +3193,8 @@
       "path": "packages/self/src/components/DecisionJournalSection.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/DecisionJournalSection.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/DecisionJournalSection.tsx"
       ]
     },
     {
@@ -3180,8 +3202,8 @@
       "path": "packages/self/src/components/EnergyForecast.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/EnergyForecast.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/EnergyForecast.tsx"
       ]
     },
     {
@@ -3189,9 +3211,9 @@
       "path": "packages/self/src/components/FireJournal.tsx",
       "consumerCount": 3,
       "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
         "apps/gurudevi-web/app/(sanctuary)/self/components/FireJournal.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/components/SelfOverview.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/components/SelfOverview.tsx"
       ]
     },
     {
@@ -3199,8 +3221,8 @@
       "path": "packages/self/src/components/GratitudeGlimmers.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/GratitudeGlimmers.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/GratitudeGlimmers.tsx"
       ]
     },
     {
@@ -3208,8 +3230,8 @@
       "path": "packages/self/src/components/JoyJar.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/JoyJar.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/JoyJar.tsx"
       ]
     },
     {
@@ -3217,8 +3239,8 @@
       "path": "packages/self/src/components/MoodLotus.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/MoodLotusModal.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/MoodLotusModal.tsx"
       ]
     },
     {
@@ -3226,8 +3248,8 @@
       "path": "packages/self/src/components/MyGradesView.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/MyGradesView.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/MyGradesView.tsx"
       ]
     },
     {
@@ -3235,8 +3257,8 @@
       "path": "packages/self/src/components/ProgressTree.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/ProgressTree.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/ProgressTree.tsx"
       ]
     },
     {
@@ -3244,8 +3266,8 @@
       "path": "packages/self/src/components/PulseDashboard.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/PulseDashboard.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/PulseDashboard.tsx"
       ]
     },
     {
@@ -3261,8 +3283,8 @@
       "path": "packages/self/src/components/ResonancePatternCard.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/ResonancePatternCard.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/ResonancePatternCard.tsx"
       ]
     },
     {
@@ -3270,9 +3292,9 @@
       "path": "packages/self/src/components/SelfCanvas.tsx",
       "consumerCount": 3,
       "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
         "apps/gurudevi-web/app/(sanctuary)/self/components/SelfCatalogRail.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/components/SelfOverview.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/components/SelfOverview.tsx"
       ]
     },
     {
@@ -3288,8 +3310,8 @@
       "path": "packages/self/src/components/SleepTracker.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/SleepTracker.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/SleepTracker.tsx"
       ]
     },
     {
@@ -3297,8 +3319,8 @@
       "path": "packages/self/src/components/StudentGoals.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/StudentGoals.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/StudentGoals.tsx"
       ]
     },
     {
@@ -3306,8 +3328,8 @@
       "path": "packages/self/src/components/TeachingHistoryTimeline.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/TeachingHistoryTimeline.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/TeachingHistoryTimeline.tsx"
       ]
     },
     {
@@ -3325,8 +3347,8 @@
       "path": "packages/self/src/components/TomorrowPrep.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/TomorrowPrep.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/TomorrowPrep.tsx"
       ]
     },
     {
@@ -3334,8 +3356,8 @@
       "path": "packages/self/src/components/VoiceJournaling.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/VoiceJournaling.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/VoiceJournaling.tsx"
       ]
     },
     {
@@ -3343,8 +3365,8 @@
       "path": "packages/self/src/components/WindDownRitual.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/WindDownRitual.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/WindDownRitual.tsx"
       ]
     },
     {
@@ -3352,8 +3374,17 @@
       "path": "packages/self/src/components/WisdomSeeds.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/WisdomSeeds.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/WisdomSeeds.tsx"
+      ]
+    },
+    {
+      "name": "ShadowAgentDrawer",
+      "path": "packages/self/src/components/archive/ShadowAgentDrawer.tsx",
+      "consumerCount": 2,
+      "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/ShadowAgentDrawer.tsx"
       ]
     },
     {
@@ -3522,7 +3553,7 @@
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/components/QuickAccessRail.tsx",
         "apps/gurudevi-web/app/(sanctuary)/components/TaskStrip.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/workbench/QuickAccessRail.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/components/WorkspaceRouteTabs.tsx"
       ]
     },
     {
@@ -3601,105 +3632,6 @@
       ]
     },
     {
-      "name": "AngamporaWorldScene",
-      "path": "apps/gurudevi-web/app/(sanctuary)/components/scenes/AngamporaWorldScene.tsx",
-      "consumerCount": 2,
-      "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/components/scenes/AngamporaWorldScene.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/WorldSceneSvg.tsx"
-      ]
-    },
-    {
-      "name": "ColomboWorldScene",
-      "path": "apps/gurudevi-web/app/(sanctuary)/components/scenes/ColomboWorldScene.tsx",
-      "consumerCount": 2,
-      "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/components/scenes/ColomboWorldScene.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/WorldSceneSvg.tsx"
-      ]
-    },
-    {
-      "name": "KandyanWorldScene",
-      "path": "apps/gurudevi-web/app/(sanctuary)/components/scenes/KandyanWorldScene.tsx",
-      "consumerCount": 2,
-      "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/components/scenes/KandyanWorldScene.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/WorldSceneSvg.tsx"
-      ]
-    },
-    {
-      "name": "KeleWorldScene",
-      "path": "apps/gurudevi-web/app/(sanctuary)/components/scenes/KeleWorldScene.tsx",
-      "consumerCount": 2,
-      "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/components/scenes/KeleWorldScene.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/WorldSceneSvg.tsx"
-      ]
-    },
-    {
-      "name": "PeraheraWorldScene",
-      "path": "apps/gurudevi-web/app/(sanctuary)/components/scenes/PeraheraWorldScene.tsx",
-      "consumerCount": 2,
-      "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/components/scenes/PeraheraWorldScene.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/WorldSceneSvg.tsx"
-      ]
-    },
-    {
-      "name": "RatnaWorldScene",
-      "path": "apps/gurudevi-web/app/(sanctuary)/components/scenes/RatnaWorldScene.tsx",
-      "consumerCount": 2,
-      "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/components/scenes/RatnaWorldScene.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/WorldSceneSvg.tsx"
-      ]
-    },
-    {
-      "name": "RosaWorldScene",
-      "path": "apps/gurudevi-web/app/(sanctuary)/components/scenes/RosaWorldScene.tsx",
-      "consumerCount": 2,
-      "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/components/scenes/RosaWorldScene.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/WorldSceneSvg.tsx"
-      ]
-    },
-    {
-      "name": "SanctuaryWorldScene",
-      "path": "apps/gurudevi-web/app/(sanctuary)/components/scenes/SanctuaryWorldScene.tsx",
-      "consumerCount": 2,
-      "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/components/scenes/SanctuaryWorldScene.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/WorldSceneSvg.tsx"
-      ]
-    },
-    {
-      "name": "SparkWorldScene",
-      "path": "apps/gurudevi-web/app/(sanctuary)/components/scenes/SparkWorldScene.tsx",
-      "consumerCount": 2,
-      "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/components/scenes/SparkWorldScene.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/WorldSceneSvg.tsx"
-      ]
-    },
-    {
-      "name": "TeaWorldScene",
-      "path": "apps/gurudevi-web/app/(sanctuary)/components/scenes/TeaWorldScene.tsx",
-      "consumerCount": 2,
-      "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/components/scenes/TeaWorldScene.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/WorldSceneSvg.tsx"
-      ]
-    },
-    {
-      "name": "WewaWorldScene",
-      "path": "apps/gurudevi-web/app/(sanctuary)/components/scenes/WewaWorldScene.tsx",
-      "consumerCount": 2,
-      "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/components/scenes/WewaWorldScene.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/WorldSceneSvg.tsx"
-      ]
-    },
-    {
       "name": "SceneStillLayer",
       "path": "apps/gurudevi-web/app/(sanctuary)/components/SceneStillLayer.tsx",
       "consumerCount": 1,
@@ -3773,6 +3705,170 @@
       ]
     },
     {
+      "name": "WorkspaceLayoutRecoveryControl",
+      "path": "apps/gurudevi-web/app/(sanctuary)/components/WorkspaceLayoutRecoveryControl.tsx",
+      "consumerCount": 2,
+      "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/components/SanctuaryFloorCanvas.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/components/WorkspaceLayoutRecoveryControl.tsx"
+      ]
+    },
+    {
+      "name": "WorkspaceLayoutRecoveryNotice",
+      "path": "apps/gurudevi-web/app/(sanctuary)/components/WorkspaceLayoutRecoveryNotice.tsx",
+      "consumerCount": 2,
+      "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/components/WorkspaceLayoutRecoveryControl.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/components/WorkspaceLayoutRecoveryNotice.tsx"
+      ]
+    },
+    {
+      "name": "WorkspaceRouteTabs",
+      "path": "apps/gurudevi-web/app/(sanctuary)/components/WorkspaceRouteTabs.tsx",
+      "consumerCount": 3,
+      "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/components/SanctuaryShell.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/components/WorkspaceRouteTabs.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/components/workbench/WorkspaceRouteTabs.tsx"
+      ]
+    },
+    {
+      "name": "WorkspaceScopeSwitcher",
+      "path": "apps/gurudevi-web/app/(sanctuary)/components/WorkspaceScopeSwitcher.tsx",
+      "consumerCount": 2,
+      "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/components/SanctuaryShell.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/components/WorkspaceScopeSwitcher.tsx"
+      ]
+    },
+    {
+      "name": "WorkspaceWallpaperLayer",
+      "path": "apps/gurudevi-web/app/(sanctuary)/components/WorkspaceWallpaperLayer.tsx",
+      "consumerCount": 2,
+      "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/components/SanctuaryFloorCanvas.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/components/WorkspaceWallpaperLayer.tsx"
+      ]
+    },
+    {
+      "name": "WorldGroundSurface",
+      "path": "apps/gurudevi-web/app/(sanctuary)/components/WorldGroundSurface.tsx",
+      "consumerCount": 4,
+      "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/components/SanctuaryFloorCanvas.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/components/SceneLiveLayer.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/components/SceneStillLayer.tsx"
+      ]
+    },
+    {
+      "name": "WorldSceneSvg",
+      "path": "apps/gurudevi-web/app/(sanctuary)/components/WorldSceneSvg.tsx",
+      "consumerCount": 2,
+      "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/components/WorldGroundSurface.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/components/WorldSceneSvg.tsx"
+      ]
+    },
+    {
+      "name": "AngamporaWorldScene",
+      "path": "apps/gurudevi-web/app/(sanctuary)/components/scenes/AngamporaWorldScene.tsx",
+      "consumerCount": 2,
+      "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/components/WorldSceneSvg.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/components/scenes/AngamporaWorldScene.tsx"
+      ]
+    },
+    {
+      "name": "ColomboWorldScene",
+      "path": "apps/gurudevi-web/app/(sanctuary)/components/scenes/ColomboWorldScene.tsx",
+      "consumerCount": 2,
+      "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/components/WorldSceneSvg.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/components/scenes/ColomboWorldScene.tsx"
+      ]
+    },
+    {
+      "name": "KandyanWorldScene",
+      "path": "apps/gurudevi-web/app/(sanctuary)/components/scenes/KandyanWorldScene.tsx",
+      "consumerCount": 2,
+      "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/components/WorldSceneSvg.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/components/scenes/KandyanWorldScene.tsx"
+      ]
+    },
+    {
+      "name": "KeleWorldScene",
+      "path": "apps/gurudevi-web/app/(sanctuary)/components/scenes/KeleWorldScene.tsx",
+      "consumerCount": 2,
+      "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/components/WorldSceneSvg.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/components/scenes/KeleWorldScene.tsx"
+      ]
+    },
+    {
+      "name": "PeraheraWorldScene",
+      "path": "apps/gurudevi-web/app/(sanctuary)/components/scenes/PeraheraWorldScene.tsx",
+      "consumerCount": 2,
+      "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/components/WorldSceneSvg.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/components/scenes/PeraheraWorldScene.tsx"
+      ]
+    },
+    {
+      "name": "RatnaWorldScene",
+      "path": "apps/gurudevi-web/app/(sanctuary)/components/scenes/RatnaWorldScene.tsx",
+      "consumerCount": 2,
+      "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/components/WorldSceneSvg.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/components/scenes/RatnaWorldScene.tsx"
+      ]
+    },
+    {
+      "name": "RosaWorldScene",
+      "path": "apps/gurudevi-web/app/(sanctuary)/components/scenes/RosaWorldScene.tsx",
+      "consumerCount": 2,
+      "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/components/WorldSceneSvg.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/components/scenes/RosaWorldScene.tsx"
+      ]
+    },
+    {
+      "name": "SanctuaryWorldScene",
+      "path": "apps/gurudevi-web/app/(sanctuary)/components/scenes/SanctuaryWorldScene.tsx",
+      "consumerCount": 2,
+      "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/components/WorldSceneSvg.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/components/scenes/SanctuaryWorldScene.tsx"
+      ]
+    },
+    {
+      "name": "SparkWorldScene",
+      "path": "apps/gurudevi-web/app/(sanctuary)/components/scenes/SparkWorldScene.tsx",
+      "consumerCount": 2,
+      "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/components/WorldSceneSvg.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/components/scenes/SparkWorldScene.tsx"
+      ]
+    },
+    {
+      "name": "TeaWorldScene",
+      "path": "apps/gurudevi-web/app/(sanctuary)/components/scenes/TeaWorldScene.tsx",
+      "consumerCount": 2,
+      "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/components/WorldSceneSvg.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/components/scenes/TeaWorldScene.tsx"
+      ]
+    },
+    {
+      "name": "WewaWorldScene",
+      "path": "apps/gurudevi-web/app/(sanctuary)/components/scenes/WewaWorldScene.tsx",
+      "consumerCount": 2,
+      "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/components/WorldSceneSvg.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/components/scenes/WewaWorldScene.tsx"
+      ]
+    },
+    {
       "name": "CircadianClockDial",
       "path": "apps/gurudevi-web/app/(sanctuary)/components/workbench/CircadianClockDial.tsx",
       "consumerCount": 2,
@@ -3784,7 +3880,7 @@
     {
       "name": "Date",
       "path": "apps/gurudevi-web/app/(sanctuary)/components/workbench/Date.tsx",
-      "consumerCount": 70,
+      "consumerCount": 72,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/(support)/SupportForm.tsx",
         "apps/gurudevi-web/app/(sanctuary)/(support)/SupportHub.tsx",
@@ -3797,8 +3893,8 @@
       "consumerCount": 9,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/components/FloorReception.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/workbench/DateTimeCombo.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/workbench/WorkspaceRouteTabs.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/components/WorkspaceRouteTabs.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/components/workbench/DateTimeCombo.tsx"
       ]
     },
     {
@@ -3808,7 +3904,7 @@
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/components/QuickAccessRail.tsx",
         "apps/gurudevi-web/app/(sanctuary)/components/TaskStrip.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/workbench/QuickAccessRail.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/components/WorkspaceRouteTabs.tsx"
       ]
     },
     {
@@ -3872,73 +3968,8 @@
       "consumerCount": 3,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/components/SanctuaryShell.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/workbench/WorkspaceRouteTabs.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/WorkspaceRouteTabs.tsx"
-      ]
-    },
-    {
-      "name": "WorkspaceLayoutRecoveryControl",
-      "path": "apps/gurudevi-web/app/(sanctuary)/components/WorkspaceLayoutRecoveryControl.tsx",
-      "consumerCount": 2,
-      "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/components/SanctuaryFloorCanvas.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/WorkspaceLayoutRecoveryControl.tsx"
-      ]
-    },
-    {
-      "name": "WorkspaceLayoutRecoveryNotice",
-      "path": "apps/gurudevi-web/app/(sanctuary)/components/WorkspaceLayoutRecoveryNotice.tsx",
-      "consumerCount": 2,
-      "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/components/WorkspaceLayoutRecoveryControl.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/WorkspaceLayoutRecoveryNotice.tsx"
-      ]
-    },
-    {
-      "name": "WorkspaceRouteTabs",
-      "path": "apps/gurudevi-web/app/(sanctuary)/components/WorkspaceRouteTabs.tsx",
-      "consumerCount": 3,
-      "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/components/SanctuaryShell.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/workbench/WorkspaceRouteTabs.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/WorkspaceRouteTabs.tsx"
-      ]
-    },
-    {
-      "name": "WorkspaceScopeSwitcher",
-      "path": "apps/gurudevi-web/app/(sanctuary)/components/WorkspaceScopeSwitcher.tsx",
-      "consumerCount": 2,
-      "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/components/SanctuaryShell.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/WorkspaceScopeSwitcher.tsx"
-      ]
-    },
-    {
-      "name": "WorkspaceWallpaperLayer",
-      "path": "apps/gurudevi-web/app/(sanctuary)/components/WorkspaceWallpaperLayer.tsx",
-      "consumerCount": 2,
-      "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/components/SanctuaryFloorCanvas.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/WorkspaceWallpaperLayer.tsx"
-      ]
-    },
-    {
-      "name": "WorldGroundSurface",
-      "path": "apps/gurudevi-web/app/(sanctuary)/components/WorldGroundSurface.tsx",
-      "consumerCount": 4,
-      "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/components/SanctuaryFloorCanvas.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/SceneLiveLayer.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/SceneStillLayer.tsx"
-      ]
-    },
-    {
-      "name": "WorldSceneSvg",
-      "path": "apps/gurudevi-web/app/(sanctuary)/components/WorldSceneSvg.tsx",
-      "consumerCount": 2,
-      "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/components/WorldGroundSurface.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/components/WorldSceneSvg.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/components/WorkspaceRouteTabs.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/components/workbench/WorkspaceRouteTabs.tsx"
       ]
     },
     {
@@ -3965,8 +3996,8 @@
       "path": "apps/gurudevi-web/app/(sanctuary)/self/components/DailyContentCard.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/DailyContentCard.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/DailyContentCard.tsx"
       ]
     },
     {
@@ -3974,8 +4005,8 @@
       "path": "apps/gurudevi-web/app/(sanctuary)/self/components/DailyRhythm.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/DailyRhythm.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/DailyRhythm.tsx"
       ]
     },
     {
@@ -3983,8 +4014,8 @@
       "path": "apps/gurudevi-web/app/(sanctuary)/self/components/DailySadhanaModal.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/DailySadhanaModal.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/DailySadhanaModal.tsx"
       ]
     },
     {
@@ -3992,8 +4023,8 @@
       "path": "apps/gurudevi-web/app/(sanctuary)/self/components/DecisionJournalSection.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/DecisionJournalSection.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/DecisionJournalSection.tsx"
       ]
     },
     {
@@ -4001,8 +4032,8 @@
       "path": "apps/gurudevi-web/app/(sanctuary)/self/components/DynamicCareIsland.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/DynamicCareIsland.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/DynamicCareIsland.tsx"
       ]
     },
     {
@@ -4019,8 +4050,8 @@
       "path": "apps/gurudevi-web/app/(sanctuary)/self/components/EnergyForecast.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/EnergyForecast.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/EnergyForecast.tsx"
       ]
     },
     {
@@ -4028,9 +4059,9 @@
       "path": "apps/gurudevi-web/app/(sanctuary)/self/components/FireJournal.tsx",
       "consumerCount": 3,
       "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
         "apps/gurudevi-web/app/(sanctuary)/self/components/FireJournal.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/components/SelfOverview.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/components/SelfOverview.tsx"
       ]
     },
     {
@@ -4038,8 +4069,8 @@
       "path": "apps/gurudevi-web/app/(sanctuary)/self/components/GratitudeGlimmers.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/GratitudeGlimmers.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/GratitudeGlimmers.tsx"
       ]
     },
     {
@@ -4055,8 +4086,8 @@
       "path": "apps/gurudevi-web/app/(sanctuary)/self/components/JoyJar.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/JoyJar.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/JoyJar.tsx"
       ]
     },
     {
@@ -4064,8 +4095,8 @@
       "path": "apps/gurudevi-web/app/(sanctuary)/self/components/MoodLotusModal.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/MoodLotusModal.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/MoodLotusModal.tsx"
       ]
     },
     {
@@ -4073,8 +4104,8 @@
       "path": "apps/gurudevi-web/app/(sanctuary)/self/components/MyGradesView.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/MyGradesView.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/MyGradesView.tsx"
       ]
     },
     {
@@ -4082,8 +4113,8 @@
       "path": "apps/gurudevi-web/app/(sanctuary)/self/components/ProgressTree.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/ProgressTree.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/ProgressTree.tsx"
       ]
     },
     {
@@ -4091,8 +4122,8 @@
       "path": "apps/gurudevi-web/app/(sanctuary)/self/components/PulseDashboard.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/PulseDashboard.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/PulseDashboard.tsx"
       ]
     },
     {
@@ -4100,8 +4131,8 @@
       "path": "apps/gurudevi-web/app/(sanctuary)/self/components/ReframeWizard.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/ReframeWizard.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/ReframeWizard.tsx"
       ]
     },
     {
@@ -4109,8 +4140,8 @@
       "path": "apps/gurudevi-web/app/(sanctuary)/self/components/RemindersManager.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/RemindersManager.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/RemindersManager.tsx"
       ]
     },
     {
@@ -4126,8 +4157,8 @@
       "path": "apps/gurudevi-web/app/(sanctuary)/self/components/ResonancePatternCard.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/ResonancePatternCard.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/ResonancePatternCard.tsx"
       ]
     },
     {
@@ -4153,8 +4184,8 @@
       "path": "apps/gurudevi-web/app/(sanctuary)/self/components/SelfOverview.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/SelfOverview.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/SelfOverview.tsx"
       ]
     },
     {
@@ -4162,8 +4193,8 @@
       "path": "apps/gurudevi-web/app/(sanctuary)/self/components/ShadowAgentDrawer.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/ShadowAgentDrawer.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/ShadowAgentDrawer.tsx"
       ]
     },
     {
@@ -4171,8 +4202,8 @@
       "path": "apps/gurudevi-web/app/(sanctuary)/self/components/SleepTracker.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/SleepTracker.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/SleepTracker.tsx"
       ]
     },
     {
@@ -4188,8 +4219,8 @@
       "path": "apps/gurudevi-web/app/(sanctuary)/self/components/StudentGoals.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/StudentGoals.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/StudentGoals.tsx"
       ]
     },
     {
@@ -4197,8 +4228,8 @@
       "path": "apps/gurudevi-web/app/(sanctuary)/self/components/TeachingHistoryTimeline.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/TeachingHistoryTimeline.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/TeachingHistoryTimeline.tsx"
       ]
     },
     {
@@ -4206,8 +4237,8 @@
       "path": "apps/gurudevi-web/app/(sanctuary)/self/components/TomorrowPrep.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/TomorrowPrep.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/TomorrowPrep.tsx"
       ]
     },
     {
@@ -4223,8 +4254,8 @@
       "path": "apps/gurudevi-web/app/(sanctuary)/self/components/UnavailableTask.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/UnavailableTask.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/UnavailableTask.tsx"
       ]
     },
     {
@@ -4232,8 +4263,8 @@
       "path": "apps/gurudevi-web/app/(sanctuary)/self/components/VoiceJournaling.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/VoiceJournaling.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/VoiceJournaling.tsx"
       ]
     },
     {
@@ -4241,8 +4272,8 @@
       "path": "apps/gurudevi-web/app/(sanctuary)/self/components/WarmMirrorCard.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/WarmMirrorCard.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/WarmMirrorCard.tsx"
       ]
     },
     {
@@ -4250,8 +4281,8 @@
       "path": "apps/gurudevi-web/app/(sanctuary)/self/components/WindDownRitual.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/WindDownRitual.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/WindDownRitual.tsx"
       ]
     },
     {
@@ -4259,8 +4290,8 @@
       "path": "apps/gurudevi-web/app/(sanctuary)/self/components/WisdomSeeds.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/self/components/WisdomSeeds.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/self/SelfFloor.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/self/components/WisdomSeeds.tsx"
       ]
     },
     {
@@ -4277,9 +4308,9 @@
       "path": "apps/gurudevi-web/app/(sanctuary)/kit/components/KitTableOfContents.tsx",
       "consumerCount": 4,
       "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/kit/KitGalleryClient.tsx",
         "apps/gurudevi-web/app/(sanctuary)/kit/components/KitComponentsDirectory.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/kit/components/KitTableOfContents.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/kit/components/temporal-horizon/TemporalHorizonComparison.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/kit/components/KitTableOfContents.tsx"
       ]
     },
     {
@@ -4287,8 +4318,8 @@
       "path": "apps/gurudevi-web/app/(sanctuary)/kit/components/LanguageExhibition.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/kit/components/LanguageExhibition.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/kit/KitGalleryClient.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/kit/KitGalleryClient.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/kit/components/LanguageExhibition.tsx"
       ]
     },
     {
@@ -4296,8 +4327,8 @@
       "path": "apps/gurudevi-web/app/(sanctuary)/kit/components/PracticeCardCandidates.tsx",
       "consumerCount": 2,
       "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/kit/components/PracticeCardCandidates.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/kit/KitGalleryClient.tsx"
+        "apps/gurudevi-web/app/(sanctuary)/kit/KitGalleryClient.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/kit/components/PracticeCardCandidates.tsx"
       ]
     },
     {
@@ -4311,22 +4342,22 @@
       ]
     },
     {
+      "name": "TemporalOrbit",
+      "path": "apps/gurudevi-web/app/(sanctuary)/kit/components/TemporalOrbit.tsx",
+      "consumerCount": 3,
+      "consumers": [
+        "apps/gurudevi-web/app/(sanctuary)/kit/components/KitComponentsDirectory.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/kit/components/TemporalOrbit.tsx",
+        "apps/gurudevi-web/app/(sanctuary)/kit/components/temporal-horizon/TemporalHorizonComparison.tsx"
+      ]
+    },
+    {
       "name": "TemporalHorizonComparison",
       "path": "apps/gurudevi-web/app/(sanctuary)/kit/components/temporal-horizon/TemporalHorizonComparison.tsx",
       "consumerCount": 2,
       "consumers": [
         "apps/gurudevi-web/app/(sanctuary)/kit/components/temporal-horizon/TemporalHorizonComparison.tsx",
         "apps/gurudevi-web/spa/routes/kit/components/temporal-horizon.tsx"
-      ]
-    },
-    {
-      "name": "TemporalOrbit",
-      "path": "apps/gurudevi-web/app/(sanctuary)/kit/components/TemporalOrbit.tsx",
-      "consumerCount": 3,
-      "consumers": [
-        "apps/gurudevi-web/app/(sanctuary)/kit/components/KitComponentsDirectory.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/kit/components/temporal-horizon/TemporalHorizonComparison.tsx",
-        "apps/gurudevi-web/app/(sanctuary)/kit/components/TemporalOrbit.tsx"
       ]
     }
   ]

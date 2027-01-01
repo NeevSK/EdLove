@@ -1,6 +1,6 @@
 # The rails and the checks that exist, and which of them really catch drift
 
-Measured on Neev's line `feat/expo-59-rn-89-test` at `49fb0167`, 1 Jan 2027, with `pnpm install --ignore-scripts` on Node 22 (the repo asks for Node 24; no check below failed on the Node version).
+Measured on Neev's line `feat/expo-59-rn-89-test` at `49fb0167`, 1 Jan 2027, with `pnpm install --ignore-scripts` on Node 22 (the repo asks for Node 24; none of the failures below names the Node version).
 Full index of every script: [`checks-index.json`](./checks-index.json).
 
 ## Short answer

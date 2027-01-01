@@ -6806,6 +6806,45 @@
    "outside": []
   },
   {
+   "file": "packages/classroom/src/api/teacherRoomsLookup.ts",
+   "package": "packages/classroom",
+   "folderTier": null,
+   "shape": "runtime",
+   "lines": 7,
+   "counts": {
+    "types": 0,
+    "consts": 0,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 1,
+    "functionLines": 6,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "lookupTeacherRooms"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 0,
+    "tests": 0
+   },
+   "imports": [
+    {
+     "to": "packages/core/src/adapters/supabaseClient.ts",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": "T3"
+    }
+   ],
+   "outside": []
+  },
+  {
    "file": "packages/classroom/src/components/BulkStudentCreation.tsx",
    "package": "packages/classroom",
    "folderTier": null,
@@ -14673,7 +14712,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 47,
+    "prod": 48,
     "tests": 8
    },
    "imports": [
@@ -23515,7 +23554,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 63,
+    "prod": 59,
     "tests": 10
    },
    "imports": [
@@ -26044,7 +26083,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 18,
+    "prod": 19,
     "tests": 2
    },
    "imports": [],
@@ -26128,7 +26167,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 7,
+    "prod": 8,
     "tests": 8
    },
    "imports": [
@@ -26161,13 +26200,13 @@
    "package": "packages/core",
    "folderTier": "T2",
    "shape": "runtime",
-   "lines": 218,
+   "lines": 560,
    "counts": {
-    "types": 18,
+    "types": 54,
     "consts": 3,
-    "constructs": 1,
+    "constructs": 2,
     "ambient": 0,
-    "schemas": 17,
+    "schemas": 53,
     "functions": 0,
     "functionLines": 0,
     "classes": 0,
@@ -26211,13 +26250,85 @@
     "RevokeInviteCodeInput",
     "RevokeInviteCodeResult",
     "RevokeInviteCodeResult",
+    "LibraryEngagementTypeSchema",
+    "LibraryEngagementType",
+    "LibraryResourceSummarySchema",
+    "LibraryResourceSummary",
+    "LibraryResourcesListInput",
+    "LibraryResourcesListInput",
+    "LibraryResourcesListResult",
+    "LibraryResourcesListResult",
+    "LibraryResourceGetInput",
+    "LibraryResourceGetInput",
+    "LibraryEngageInput",
+    "LibraryEngageInput",
+    "LibraryEngageResult",
+    "LibraryEngageResult",
+    "LibraryCollectionSummarySchema",
+    "LibraryCollectionSummary",
+    "LibraryCollectionsListInput",
+    "LibraryCollectionsListInput",
+    "LibraryCollectionsListResult",
+    "LibraryCollectionsListResult",
+    "LibraryCollectionGetInput",
+    "LibraryCollectionGetInput",
+    "LibraryCollectionDetailSchema",
+    "LibraryCollectionDetail",
+    "LibraryBookmarkedListInput",
+    "LibraryBookmarkedListInput",
+    "LibraryCountsResult",
+    "LibraryCountsResult",
+    "LibraryCollectionForkInput",
+    "LibraryCollectionForkInput",
+    "LibraryCollectionForkResult",
+    "LibraryCollectionForkResult",
+    "MoodLogItemSchema",
+    "MoodLogItem",
+    "MoodListInput",
+    "MoodListInput",
+    "MoodListResult",
+    "MoodListResult",
+    "MoodLogInput",
+    "MoodLogInput",
+    "ClassroomSummarySchema",
+    "ClassroomSummary",
+    "ClassroomListInput",
+    "ClassroomListInput",
+    "ClassroomListResult",
+    "ClassroomListResult",
+    "SchoolEventSummarySchema",
+    "SchoolEventSummary",
+    "SchoolEventListInput",
+    "SchoolEventListInput",
+    "SchoolEventListResult",
+    "SchoolEventListResult",
+    "FamilyLinkSummarySchema",
+    "FamilyLinkSummary",
+    "FamilyAccessListResult",
+    "FamilyAccessListResult",
+    "CommunityGroupSummarySchema",
+    "CommunityGroupSummary",
+    "CommunityGroupListInput",
+    "CommunityGroupListInput",
+    "CommunityGroupListResult",
+    "CommunityGroupListResult",
+    "JourneyGrowthStateSchema",
+    "JourneyGrowthState",
+    "RewardsBalanceSchema",
+    "RewardsBalance",
+    "AgentMessageSummarySchema",
+    "AgentMessageSummary",
+    "AgentMemoryListInput",
+    "AgentMemoryListInput",
+    "AgentMemoryListResult",
+    "AgentMemoryListResult",
     "appContract",
     "AppContract",
     "AppContractClient"
    ],
    "unions": [],
    "importers": {
-    "prod": 18,
+    "prod": 28,
     "tests": 5
    },
    "imports": [
@@ -142915,7 +143026,7 @@
    "package": "apps/gurudevi-web",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 1588,
+   "lines": 1583,
    "counts": {
     "types": 2,
     "consts": 6,
@@ -142923,7 +143034,7 @@
     "ambient": 19,
     "schemas": 0,
     "functions": 4,
-    "functionLines": 1349,
+    "functionLines": 1344,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -142960,10 +143071,10 @@
      "toTier": "RETIRED"
     },
     {
-     "to": "packages/core/src/api/orpcClient.ts",
+     "to": "apps/gurudevi-web/lib/sanctuary/v1Client.ts",
      "typeOnly": false,
      "toShape": "runtime",
-     "toTier": "RETIRED"
+     "toTier": null
     },
     {
      "to": "packages/core/src/api/sandboxDataset.ts",
@@ -143062,7 +143173,7 @@
    "package": "apps/gurudevi-web",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 222,
+   "lines": 207,
    "counts": {
     "types": 3,
     "consts": 1,
@@ -143070,7 +143181,7 @@
     "ambient": 0,
     "schemas": 0,
     "functions": 1,
-    "functionLines": 198,
+    "functionLines": 183,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -143097,10 +143208,10 @@
      "toTier": "RETIRED"
     },
     {
-     "to": "packages/core/src/api/orpcClient.ts",
+     "to": "apps/gurudevi-web/lib/sanctuary/v1Client.ts",
      "typeOnly": false,
      "toShape": "runtime",
-     "toTier": "RETIRED"
+     "toTier": null
     }
    ],
    "outside": [
@@ -143359,7 +143470,7 @@
    "package": "apps/gurudevi-web",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 756,
+   "lines": 750,
    "counts": {
     "types": 4,
     "consts": 1,
@@ -143367,7 +143478,7 @@
     "ambient": 7,
     "schemas": 0,
     "functions": 1,
-    "functionLines": 700,
+    "functionLines": 694,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -143447,10 +143558,10 @@
      "toTier": "RETIRED"
     },
     {
-     "to": "packages/core/src/api/orpcClient.ts",
+     "to": "apps/gurudevi-web/lib/sanctuary/v1Client.ts",
      "typeOnly": false,
      "toShape": "runtime",
-     "toTier": "RETIRED"
+     "toTier": null
     },
     {
      "to": "packages/ui/src/components/web/index.ts",
@@ -143533,7 +143644,7 @@
    "package": "apps/gurudevi-web",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 496,
+   "lines": 497,
    "counts": {
     "types": 3,
     "consts": 1,
@@ -143541,7 +143652,7 @@
     "ambient": 6,
     "schemas": 0,
     "functions": 1,
-    "functionLines": 470,
+    "functionLines": 471,
     "classes": 0,
     "errorClasses": 0,
     "mutable": 0,
@@ -143574,10 +143685,10 @@
      "toTier": "RETIRED"
     },
     {
-     "to": "packages/core/src/api/orpcClient.ts",
+     "to": "apps/gurudevi-web/lib/sanctuary/v1Client.ts",
      "typeOnly": false,
      "toShape": "runtime",
-     "toTier": "RETIRED"
+     "toTier": null
     }
    ],
    "outside": [
@@ -153507,6 +153618,63 @@
    ]
   },
   {
+   "file": "apps/gurudevi-web/lib/sanctuary/v1Client.ts",
+   "package": "apps/gurudevi-web",
+   "folderTier": null,
+   "shape": "runtime",
+   "lines": 36,
+   "counts": {
+    "types": 0,
+    "consts": 0,
+    "constructs": 0,
+    "ambient": 1,
+    "schemas": 0,
+    "functions": 2,
+    "functionLines": 31,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 1,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "getWebV1Client"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 4,
+    "tests": 0
+   },
+   "imports": [
+    {
+     "to": "packages/core/src/api/transportSecurity.ts",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": "RETIRED"
+    },
+    {
+     "to": "packages/core/src/api/v1/client.ts",
+     "typeOnly": false,
+     "toShape": "runtime",
+     "toTier": "T2"
+    },
+    {
+     "to": "packages/core/src/api/v1/contract.ts",
+     "typeOnly": true,
+     "toShape": "runtime",
+     "toTier": "T2"
+    },
+    {
+     "to": "apps/gurudevi-web/lib/supabase/browser.ts",
+     "typeOnly": false,
+     "toShape": "contract",
+     "toTier": null
+    }
+   ],
+   "outside": []
+  },
+  {
    "file": "apps/gurudevi-web/lib/sanctuary/v1Entry.ts",
    "package": "apps/gurudevi-web",
    "folderTier": null,
@@ -153740,7 +153908,7 @@
    ],
    "unions": [],
    "importers": {
-    "prod": 21,
+    "prod": 22,
     "tests": 16
    },
    "imports": [
@@ -159845,6 +160013,51 @@
    ]
   },
   {
+   "file": "apps/sanctuary-api/src/agents/agents.ts",
+   "package": "apps/sanctuary-api",
+   "folderTier": null,
+   "shape": "contract+logic",
+   "lines": 47,
+   "counts": {
+    "types": 1,
+    "consts": 0,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 1,
+    "functionLines": 36,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "listAgentMemory"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 1,
+    "tests": 1
+   },
+   "imports": [
+    {
+     "to": "packages/core/src/api/v1/contract.ts",
+     "typeOnly": true,
+     "toShape": "runtime",
+     "toTier": "T2"
+    },
+    {
+     "to": "apps/sanctuary-api/src/core/dbPort.ts",
+     "typeOnly": true,
+     "toShape": "contract",
+     "toTier": null
+    }
+   ],
+   "outside": []
+  },
+  {
    "file": "apps/sanctuary-api/src/bun-server.ts",
    "package": "apps/sanctuary-api",
    "folderTier": null,
@@ -159909,6 +160122,51 @@
      "to": "apps/sanctuary-api/src/server-app.ts",
      "typeOnly": false,
      "toShape": "runtime",
+     "toTier": null
+    }
+   ],
+   "outside": []
+  },
+  {
+   "file": "apps/sanctuary-api/src/community/community.ts",
+   "package": "apps/sanctuary-api",
+   "folderTier": null,
+   "shape": "contract+logic",
+   "lines": 49,
+   "counts": {
+    "types": 1,
+    "consts": 0,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 1,
+    "functionLines": 37,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "listCommunityGroups"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 1,
+    "tests": 1
+   },
+   "imports": [
+    {
+     "to": "packages/core/src/api/v1/contract.ts",
+     "typeOnly": true,
+     "toShape": "runtime",
+     "toTier": "T2"
+    },
+    {
+     "to": "apps/sanctuary-api/src/core/dbPort.ts",
+     "typeOnly": true,
+     "toShape": "contract",
      "toTier": null
     }
    ],
@@ -160107,7 +160365,7 @@
    "unions": [],
    "importers": {
     "prod": 3,
-    "tests": 6
+    "tests": 8
    },
    "imports": [
     {
@@ -160228,6 +160486,12 @@
     "tests": 0
    },
    "imports": [
+    {
+     "to": "apps/sanctuary-api/src/core/dbPort.ts",
+     "typeOnly": true,
+     "toShape": "contract",
+     "toTier": null
+    },
     {
      "to": "apps/sanctuary-api/src/records/records.ts",
      "typeOnly": true,
@@ -160362,11 +160626,44 @@
    "outside": []
   },
   {
+   "file": "apps/sanctuary-api/src/core/dbPort.ts",
+   "package": "apps/sanctuary-api",
+   "folderTier": null,
+   "shape": "contract",
+   "lines": 12,
+   "counts": {
+    "types": 2,
+    "consts": 0,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 0,
+    "functionLines": 0,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "DbPool",
+    "DbClient"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 15,
+    "tests": 2
+   },
+   "imports": [],
+   "outside": []
+  },
+  {
    "file": "apps/sanctuary-api/src/core/router.ts",
    "package": "apps/sanctuary-api",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 131,
+   "lines": 258,
    "counts": {
     "types": 0,
     "consts": 0,
@@ -160399,9 +160696,69 @@
      "toTier": "T2"
     },
     {
+     "to": "apps/sanctuary-api/src/core/dbPort.ts",
+     "typeOnly": true,
+     "toShape": "contract",
+     "toTier": null
+    },
+    {
      "to": "apps/sanctuary-api/src/institutions/institutions.ts",
      "typeOnly": false,
      "toShape": "runtime",
+     "toTier": null
+    },
+    {
+     "to": "apps/sanctuary-api/src/agents/agents.ts",
+     "typeOnly": false,
+     "toShape": "contract+logic",
+     "toTier": null
+    },
+    {
+     "to": "apps/sanctuary-api/src/community/community.ts",
+     "typeOnly": false,
+     "toShape": "contract+logic",
+     "toTier": null
+    },
+    {
+     "to": "apps/sanctuary-api/src/events/events.ts",
+     "typeOnly": false,
+     "toShape": "contract+logic",
+     "toTier": null
+    },
+    {
+     "to": "apps/sanctuary-api/src/family/family.ts",
+     "typeOnly": false,
+     "toShape": "contract",
+     "toTier": null
+    },
+    {
+     "to": "apps/sanctuary-api/src/journey/journey.ts",
+     "typeOnly": false,
+     "toShape": "contract",
+     "toTier": null
+    },
+    {
+     "to": "apps/sanctuary-api/src/learning/learning.ts",
+     "typeOnly": false,
+     "toShape": "contract+logic",
+     "toTier": null
+    },
+    {
+     "to": "apps/sanctuary-api/src/library/library.ts",
+     "typeOnly": false,
+     "toShape": "contract+logic",
+     "toTier": null
+    },
+    {
+     "to": "apps/sanctuary-api/src/rewards/rewards.ts",
+     "typeOnly": false,
+     "toShape": "contract",
+     "toTier": null
+    },
+    {
+     "to": "apps/sanctuary-api/src/wellbeing/wellbeing.ts",
+     "typeOnly": false,
+     "toShape": "contract+logic",
      "toTier": null
     },
     {
@@ -160477,6 +160834,96 @@
      "to": "apps/sanctuary-api/src/platform.ts",
      "typeOnly": false,
      "toShape": "contract+logic",
+     "toTier": null
+    }
+   ],
+   "outside": []
+  },
+  {
+   "file": "apps/sanctuary-api/src/events/events.ts",
+   "package": "apps/sanctuary-api",
+   "folderTier": null,
+   "shape": "contract+logic",
+   "lines": 55,
+   "counts": {
+    "types": 1,
+    "consts": 0,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 1,
+    "functionLines": 41,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "listSchoolEvents"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 1,
+    "tests": 1
+   },
+   "imports": [
+    {
+     "to": "packages/core/src/api/v1/contract.ts",
+     "typeOnly": true,
+     "toShape": "runtime",
+     "toTier": "T2"
+    },
+    {
+     "to": "apps/sanctuary-api/src/core/dbPort.ts",
+     "typeOnly": true,
+     "toShape": "contract",
+     "toTier": null
+    }
+   ],
+   "outside": []
+  },
+  {
+   "file": "apps/sanctuary-api/src/family/family.ts",
+   "package": "apps/sanctuary-api",
+   "folderTier": null,
+   "shape": "contract",
+   "lines": 36,
+   "counts": {
+    "types": 1,
+    "consts": 0,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 1,
+    "functionLines": 25,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "listFamilyLinks"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 1,
+    "tests": 1
+   },
+   "imports": [
+    {
+     "to": "packages/core/src/api/v1/contract.ts",
+     "typeOnly": true,
+     "toShape": "runtime",
+     "toTier": "T2"
+    },
+    {
+     "to": "apps/sanctuary-api/src/core/dbPort.ts",
+     "typeOnly": true,
+     "toShape": "contract",
      "toTier": null
     }
    ],
@@ -160777,6 +161224,157 @@
      "typeOnly": true,
      "toShape": "runtime",
      "toTier": "T2"
+    },
+    {
+     "to": "apps/sanctuary-api/src/core/dbPort.ts",
+     "typeOnly": true,
+     "toShape": "contract",
+     "toTier": null
+    }
+   ],
+   "outside": [
+    "@orpc/server",
+    "node:crypto"
+   ]
+  },
+  {
+   "file": "apps/sanctuary-api/src/journey/journey.ts",
+   "package": "apps/sanctuary-api",
+   "folderTier": null,
+   "shape": "contract",
+   "lines": 40,
+   "counts": {
+    "types": 1,
+    "consts": 0,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 1,
+    "functionLines": 27,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "readJourneyRecord"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 1,
+    "tests": 1
+   },
+   "imports": [
+    {
+     "to": "packages/core/src/api/v1/contract.ts",
+     "typeOnly": true,
+     "toShape": "runtime",
+     "toTier": "T2"
+    },
+    {
+     "to": "apps/sanctuary-api/src/core/dbPort.ts",
+     "typeOnly": true,
+     "toShape": "contract",
+     "toTier": null
+    }
+   ],
+   "outside": []
+  },
+  {
+   "file": "apps/sanctuary-api/src/learning/learning.ts",
+   "package": "apps/sanctuary-api",
+   "folderTier": null,
+   "shape": "contract+logic",
+   "lines": 49,
+   "counts": {
+    "types": 1,
+    "consts": 0,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 1,
+    "functionLines": 37,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "listClassrooms"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 1,
+    "tests": 1
+   },
+   "imports": [
+    {
+     "to": "packages/core/src/api/v1/contract.ts",
+     "typeOnly": true,
+     "toShape": "runtime",
+     "toTier": "T2"
+    },
+    {
+     "to": "apps/sanctuary-api/src/core/dbPort.ts",
+     "typeOnly": true,
+     "toShape": "contract",
+     "toTier": null
+    }
+   ],
+   "outside": []
+  },
+  {
+   "file": "apps/sanctuary-api/src/library/library.ts",
+   "package": "apps/sanctuary-api",
+   "folderTier": null,
+   "shape": "contract+logic",
+   "lines": 460,
+   "counts": {
+    "types": 2,
+    "consts": 3,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 10,
+    "functionLines": 395,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "listLibraryResources",
+    "getLibraryResource",
+    "engageLibraryResource",
+    "listLibraryCollections",
+    "getLibraryCollection",
+    "listBookmarkedResources",
+    "getLibraryCounts",
+    "forkLibraryCollection"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 1,
+    "tests": 1
+   },
+   "imports": [
+    {
+     "to": "packages/core/src/api/v1/contract.ts",
+     "typeOnly": true,
+     "toShape": "runtime",
+     "toTier": "T2"
+    },
+    {
+     "to": "apps/sanctuary-api/src/core/dbPort.ts",
+     "typeOnly": true,
+     "toShape": "contract",
+     "toTier": null
     }
    ],
    "outside": [
@@ -160789,7 +161387,7 @@
    "package": "apps/sanctuary-api",
    "folderTier": null,
    "shape": "runtime",
-   "lines": 294,
+   "lines": 455,
    "counts": {
     "types": 8,
     "consts": 7,
@@ -161067,6 +161665,12 @@
    },
    "imports": [
     {
+     "to": "apps/sanctuary-api/src/core/dbPort.ts",
+     "typeOnly": true,
+     "toShape": "contract",
+     "toTier": null
+    },
+    {
      "to": "packages/core/src/lib/sync/idempotency.ts",
      "typeOnly": false,
      "toShape": "contract+logic",
@@ -161277,10 +161881,62 @@
     "prod": 2,
     "tests": 0
    },
-   "imports": [],
+   "imports": [
+    {
+     "to": "apps/sanctuary-api/src/core/dbPort.ts",
+     "typeOnly": true,
+     "toShape": "contract",
+     "toTier": null
+    }
+   ],
    "outside": [
     "@orpc/server"
    ]
+  },
+  {
+   "file": "apps/sanctuary-api/src/rewards/rewards.ts",
+   "package": "apps/sanctuary-api",
+   "folderTier": null,
+   "shape": "contract",
+   "lines": 31,
+   "counts": {
+    "types": 1,
+    "consts": 0,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 1,
+    "functionLines": 22,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "readRewardsBalance"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 1,
+    "tests": 1
+   },
+   "imports": [
+    {
+     "to": "packages/core/src/api/v1/contract.ts",
+     "typeOnly": true,
+     "toShape": "runtime",
+     "toTier": "T2"
+    },
+    {
+     "to": "apps/sanctuary-api/src/core/dbPort.ts",
+     "typeOnly": true,
+     "toShape": "contract",
+     "toTier": null
+    }
+   ],
+   "outside": []
   },
   {
    "file": "apps/sanctuary-api/src/security/accountDeletion.ts",
@@ -161397,6 +162053,12 @@
      "to": "packages/policies/src/index.ts",
      "typeOnly": false,
      "toShape": "barrel",
+     "toTier": null
+    },
+    {
+     "to": "apps/sanctuary-api/src/core/dbPort.ts",
+     "typeOnly": true,
+     "toShape": "contract",
      "toTier": null
     },
     {
@@ -161566,6 +162228,54 @@
     }
    ],
    "outside": []
+  },
+  {
+   "file": "apps/sanctuary-api/src/wellbeing/wellbeing.ts",
+   "package": "apps/sanctuary-api",
+   "folderTier": null,
+   "shape": "contract+logic",
+   "lines": 73,
+   "counts": {
+    "types": 1,
+    "consts": 0,
+    "constructs": 0,
+    "ambient": 0,
+    "schemas": 0,
+    "functions": 3,
+    "functionLines": 64,
+    "classes": 0,
+    "errorClasses": 0,
+    "mutable": 0,
+    "sideEffects": 0,
+    "reexports": 0,
+    "jsx": false
+   },
+   "exports": [
+    "listMoodLogs",
+    "logMood"
+   ],
+   "unions": [],
+   "importers": {
+    "prod": 1,
+    "tests": 1
+   },
+   "imports": [
+    {
+     "to": "packages/core/src/api/v1/contract.ts",
+     "typeOnly": true,
+     "toShape": "runtime",
+     "toTier": "T2"
+    },
+    {
+     "to": "apps/sanctuary-api/src/core/dbPort.ts",
+     "typeOnly": true,
+     "toShape": "contract",
+     "toTier": null
+    }
+   ],
+   "outside": [
+    "node:crypto"
+   ]
   },
   {
    "file": "apps/sanctuary-api/tsup.config.ts",
@@ -162447,6 +163157,13 @@
     "where": [
      "apps/gurudevi-public/src/pages/badge/[theme]/[lang].svg.ts",
      "apps/gurudevi-public/src/pages/share/[theme]/[lang].svg.ts"
+    ]
+   },
+   {
+    "name": "logMood",
+    "where": [
+     "apps/gurudevi-web/lib/sanctuary/selfWellbeing.ts",
+     "apps/sanctuary-api/src/wellbeing/wellbeing.ts"
     ]
    }
   ],

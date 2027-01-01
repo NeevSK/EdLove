@@ -1,24 +1,24 @@
 {
   "version": "1.0.0",
-  "timestamp": "2026-10-27T06:38:21.699Z",
-  "elapsedMs": 12,
+  "timestamp": "2027-01-01T16:42:37.789Z",
+  "elapsedMs": 4,
   "summary": {
     "totalDomains": 8,
     "totalAppCatalogEntries": 34,
-    "totalSelfPracticeFeatures": 25,
-    "totalCombinedFeatures": 59,
+    "totalSelfPracticeFeatures": 23,
+    "totalCombinedFeatures": 57,
     "mappedModularFlows": 5,
     "totalMappedFeatureInstances": 6,
-    "totalPartialJourneys": 26,
+    "totalPartialJourneys": 24,
     "totalUnmappedGaps": 27,
-    "overallCoveragePercent": 10
+    "overallCoveragePercent": 11
   },
   "roleParity": {
     "founder": {
       "role": "founder",
-      "totalAccessible": 53,
+      "totalAccessible": 51,
       "mappedFlows": 2,
-      "partialJourneys": 26,
+      "partialJourneys": 24,
       "unmappedGaps": 25,
       "coveragePercent": 4,
       "featureIds": [
@@ -55,7 +55,6 @@
         "daily_pulse",
         "mood_lotus",
         "wisdom_seeds",
-        "daily_content",
         "study_rhythm",
         "personal_goals",
         "academic_grades",
@@ -66,7 +65,6 @@
         "wind_down_ritual",
         "fire_journal",
         "voice_journal",
-        "reframe",
         "tomorrow_prep",
         "daily_rhythm",
         "reminders",
@@ -106,9 +104,9 @@
     },
     "principal": {
       "role": "principal",
-      "totalAccessible": 54,
+      "totalAccessible": 52,
       "mappedFlows": 3,
-      "partialJourneys": 26,
+      "partialJourneys": 24,
       "unmappedGaps": 25,
       "coveragePercent": 6,
       "featureIds": [
@@ -146,7 +144,6 @@
         "daily_pulse",
         "mood_lotus",
         "wisdom_seeds",
-        "daily_content",
         "study_rhythm",
         "personal_goals",
         "academic_grades",
@@ -157,7 +154,6 @@
         "wind_down_ritual",
         "fire_journal",
         "voice_journal",
-        "reframe",
         "tomorrow_prep",
         "daily_rhythm",
         "reminders",
@@ -237,9 +233,9 @@
     },
     "teacher": {
       "role": "teacher",
-      "totalAccessible": 40,
+      "totalAccessible": 38,
       "mappedFlows": 3,
-      "partialJourneys": 26,
+      "partialJourneys": 24,
       "unmappedGaps": 11,
       "coveragePercent": 8,
       "featureIds": [
@@ -263,7 +259,6 @@
         "daily_pulse",
         "mood_lotus",
         "wisdom_seeds",
-        "daily_content",
         "study_rhythm",
         "personal_goals",
         "academic_grades",
@@ -274,7 +269,6 @@
         "wind_down_ritual",
         "fire_journal",
         "voice_journal",
-        "reframe",
         "tomorrow_prep",
         "daily_rhythm",
         "reminders",
@@ -300,9 +294,9 @@
     },
     "student": {
       "role": "student",
-      "totalAccessible": 40,
+      "totalAccessible": 38,
       "mappedFlows": 3,
-      "partialJourneys": 26,
+      "partialJourneys": 24,
       "unmappedGaps": 11,
       "coveragePercent": 8,
       "featureIds": [
@@ -326,7 +320,6 @@
         "daily_pulse",
         "mood_lotus",
         "wisdom_seeds",
-        "daily_content",
         "study_rhythm",
         "personal_goals",
         "academic_grades",
@@ -337,7 +330,6 @@
         "wind_down_ritual",
         "fire_journal",
         "voice_journal",
-        "reframe",
         "tomorrow_prep",
         "daily_rhythm",
         "reminders",
@@ -363,9 +355,9 @@
     },
     "guardian": {
       "role": "guardian",
-      "totalAccessible": 40,
+      "totalAccessible": 38,
       "mappedFlows": 3,
-      "partialJourneys": 26,
+      "partialJourneys": 24,
       "unmappedGaps": 11,
       "coveragePercent": 8,
       "featureIds": [
@@ -389,7 +381,6 @@
         "daily_pulse",
         "mood_lotus",
         "wisdom_seeds",
-        "daily_content",
         "study_rhythm",
         "personal_goals",
         "academic_grades",
@@ -400,7 +391,6 @@
         "wind_down_ritual",
         "fire_journal",
         "voice_journal",
-        "reframe",
         "tomorrow_prep",
         "daily_rhythm",
         "reminders",
@@ -458,11 +448,11 @@
     },
     "self": {
       "domain": "self",
-      "totalFeatures": 32,
+      "totalFeatures": 30,
       "mappedFlows": 2,
-      "partialJourneys": 24,
+      "partialJourneys": 22,
       "unmappedGaps": 6,
-      "coveragePercent": 6
+      "coveragePercent": 7
     },
     "community": {
       "domain": "community",
@@ -953,7 +943,7 @@
       "targetPersonas": [
         "student"
       ],
-      "stepCount": 3,
+      "stepCount": 2,
       "entryRoute": "/workspace/classroom/student",
       "flowId": null,
       "source": "AppCatalog",
@@ -1482,11 +1472,11 @@
       "webSupport": true,
       "capability": "read:SelfJourney",
       "targetPersonas": [
-        "founder",
-        "principal",
-        "teacher",
         "student",
-        "guardian"
+        "teacher",
+        "guardian",
+        "principal",
+        "founder"
       ],
       "stepCount": 1,
       "entryRoute": "/self",
@@ -1512,11 +1502,11 @@
       "webSupport": true,
       "capability": "read:InnerPulse",
       "targetPersonas": [
-        "founder",
-        "principal",
-        "teacher",
         "student",
-        "guardian"
+        "teacher",
+        "guardian",
+        "principal",
+        "founder"
       ],
       "stepCount": 1,
       "entryRoute": "/self",
@@ -1542,11 +1532,11 @@
       "webSupport": true,
       "capability": "read:InnerPulse",
       "targetPersonas": [
-        "founder",
-        "principal",
-        "teacher",
         "student",
-        "guardian"
+        "teacher",
+        "guardian",
+        "principal",
+        "founder"
       ],
       "stepCount": 1,
       "entryRoute": "/self",
@@ -1572,11 +1562,11 @@
       "webSupport": true,
       "capability": "read:InnerPulse",
       "targetPersonas": [
-        "founder",
-        "principal",
-        "teacher",
         "student",
-        "guardian"
+        "teacher",
+        "guardian",
+        "principal",
+        "founder"
       ],
       "stepCount": 1,
       "entryRoute": "/self",
@@ -1602,47 +1592,17 @@
       "webSupport": true,
       "capability": "read:InnerPulse",
       "targetPersonas": [
-        "founder",
-        "principal",
-        "teacher",
         "student",
-        "guardian"
+        "teacher",
+        "guardian",
+        "principal",
+        "founder"
       ],
       "stepCount": 1,
       "entryRoute": "/self",
       "flowId": null,
       "source": "FeatureCatalog (Self)",
       "registryKey": "wisdom_seeds",
-      "matchedFlowId": null,
-      "matchedFlowTitle": null,
-      "flowTriggersCount": 0,
-      "flowStepsCount": 1,
-      "flowFallbacksCount": 0,
-      "mappingStatus": "partial"
-    },
-    {
-      "id": "daily_content",
-      "label": "✨ Daily Insight",
-      "description": "Self wellbeing micro-practice in pulse",
-      "ownerPackage": "self",
-      "tabDomain": "self",
-      "state": "live",
-      "citizenshipRequired": 3,
-      "mobileSupport": true,
-      "webSupport": true,
-      "capability": "read:InnerPulse",
-      "targetPersonas": [
-        "founder",
-        "principal",
-        "teacher",
-        "student",
-        "guardian"
-      ],
-      "stepCount": 1,
-      "entryRoute": "/self",
-      "flowId": null,
-      "source": "FeatureCatalog (Self)",
-      "registryKey": "daily_content",
       "matchedFlowId": null,
       "matchedFlowTitle": null,
       "flowTriggersCount": 0,
@@ -1662,11 +1622,11 @@
       "webSupport": true,
       "capability": "read:StudentDashboard",
       "targetPersonas": [
-        "founder",
-        "principal",
-        "teacher",
         "student",
-        "guardian"
+        "teacher",
+        "guardian",
+        "principal",
+        "founder"
       ],
       "stepCount": 1,
       "entryRoute": "/self",
@@ -1692,11 +1652,11 @@
       "webSupport": true,
       "capability": "read:StudentDashboard",
       "targetPersonas": [
-        "founder",
-        "principal",
-        "teacher",
         "student",
-        "guardian"
+        "teacher",
+        "guardian",
+        "principal",
+        "founder"
       ],
       "stepCount": 1,
       "entryRoute": "/self",
@@ -1722,11 +1682,11 @@
       "webSupport": true,
       "capability": "read:StudentDashboard",
       "targetPersonas": [
-        "founder",
-        "principal",
-        "teacher",
         "student",
-        "guardian"
+        "teacher",
+        "guardian",
+        "principal",
+        "founder"
       ],
       "stepCount": 1,
       "entryRoute": "/self",
@@ -1752,11 +1712,11 @@
       "webSupport": true,
       "capability": "read:SelfCare",
       "targetPersonas": [
-        "founder",
-        "principal",
-        "teacher",
         "student",
-        "guardian"
+        "teacher",
+        "guardian",
+        "principal",
+        "founder"
       ],
       "stepCount": 1,
       "entryRoute": "/self",
@@ -1782,11 +1742,11 @@
       "webSupport": true,
       "capability": "read:SelfCare",
       "targetPersonas": [
-        "founder",
-        "principal",
-        "teacher",
         "student",
-        "guardian"
+        "teacher",
+        "guardian",
+        "principal",
+        "founder"
       ],
       "stepCount": 1,
       "entryRoute": "/self",
@@ -1812,11 +1772,11 @@
       "webSupport": true,
       "capability": "read:SelfCare",
       "targetPersonas": [
-        "founder",
-        "principal",
-        "teacher",
         "student",
-        "guardian"
+        "teacher",
+        "guardian",
+        "principal",
+        "founder"
       ],
       "stepCount": 1,
       "entryRoute": "/self",
@@ -1842,11 +1802,11 @@
       "webSupport": true,
       "capability": "read:SelfCare",
       "targetPersonas": [
-        "founder",
-        "principal",
-        "teacher",
         "student",
-        "guardian"
+        "teacher",
+        "guardian",
+        "principal",
+        "founder"
       ],
       "stepCount": 1,
       "entryRoute": "/self",
@@ -1872,11 +1832,11 @@
       "webSupport": true,
       "capability": "read:SelfCare",
       "targetPersonas": [
-        "founder",
-        "principal",
-        "teacher",
         "student",
-        "guardian"
+        "teacher",
+        "guardian",
+        "principal",
+        "founder"
       ],
       "stepCount": 1,
       "entryRoute": "/self",
@@ -1902,11 +1862,11 @@
       "webSupport": true,
       "capability": "read:SelfReflection",
       "targetPersonas": [
-        "founder",
-        "principal",
-        "teacher",
         "student",
-        "guardian"
+        "teacher",
+        "guardian",
+        "principal",
+        "founder"
       ],
       "stepCount": 1,
       "entryRoute": "/self",
@@ -1932,47 +1892,17 @@
       "webSupport": true,
       "capability": "read:SelfReflection",
       "targetPersonas": [
-        "founder",
-        "principal",
-        "teacher",
         "student",
-        "guardian"
+        "teacher",
+        "guardian",
+        "principal",
+        "founder"
       ],
       "stepCount": 1,
       "entryRoute": "/self",
       "flowId": null,
       "source": "FeatureCatalog (Self)",
       "registryKey": "voice_journal",
-      "matchedFlowId": null,
-      "matchedFlowTitle": null,
-      "flowTriggersCount": 0,
-      "flowStepsCount": 1,
-      "flowFallbacksCount": 0,
-      "mappingStatus": "partial"
-    },
-    {
-      "id": "reframe",
-      "label": "💡 Thought Reframe",
-      "description": "Self practice micro-practice in reflection",
-      "ownerPackage": "self",
-      "tabDomain": "self",
-      "state": "live",
-      "citizenshipRequired": 3,
-      "mobileSupport": true,
-      "webSupport": true,
-      "capability": "read:SelfReflection",
-      "targetPersonas": [
-        "founder",
-        "principal",
-        "teacher",
-        "student",
-        "guardian"
-      ],
-      "stepCount": 1,
-      "entryRoute": "/self",
-      "flowId": null,
-      "source": "FeatureCatalog (Self)",
-      "registryKey": "reframe",
       "matchedFlowId": null,
       "matchedFlowTitle": null,
       "flowTriggersCount": 0,
@@ -1992,11 +1922,11 @@
       "webSupport": true,
       "capability": "read:SelfReflection",
       "targetPersonas": [
-        "founder",
-        "principal",
-        "teacher",
         "student",
-        "guardian"
+        "teacher",
+        "guardian",
+        "principal",
+        "founder"
       ],
       "stepCount": 1,
       "entryRoute": "/self",
@@ -2022,11 +1952,11 @@
       "webSupport": true,
       "capability": "read:TeacherDashboard",
       "targetPersonas": [
-        "founder",
-        "principal",
-        "teacher",
         "student",
-        "guardian"
+        "teacher",
+        "guardian",
+        "principal",
+        "founder"
       ],
       "stepCount": 1,
       "entryRoute": "/self",
@@ -2052,11 +1982,11 @@
       "webSupport": true,
       "capability": "read:TeacherDashboard",
       "targetPersonas": [
-        "founder",
-        "principal",
-        "teacher",
         "student",
-        "guardian"
+        "teacher",
+        "guardian",
+        "principal",
+        "founder"
       ],
       "stepCount": 1,
       "entryRoute": "/self",
@@ -2082,11 +2012,11 @@
       "webSupport": true,
       "capability": "read:TeacherDashboard",
       "targetPersonas": [
-        "founder",
-        "principal",
-        "teacher",
         "student",
-        "guardian"
+        "teacher",
+        "guardian",
+        "principal",
+        "founder"
       ],
       "stepCount": 1,
       "entryRoute": "/self",
@@ -2112,11 +2042,11 @@
       "webSupport": true,
       "capability": "read:TeacherDashboard",
       "targetPersonas": [
-        "founder",
-        "principal",
-        "teacher",
         "student",
-        "guardian"
+        "teacher",
+        "guardian",
+        "principal",
+        "founder"
       ],
       "stepCount": 1,
       "entryRoute": "/self",
@@ -2142,11 +2072,11 @@
       "webSupport": true,
       "capability": "read:PrincipalDashboard",
       "targetPersonas": [
-        "founder",
-        "principal",
-        "teacher",
         "student",
-        "guardian"
+        "teacher",
+        "guardian",
+        "principal",
+        "founder"
       ],
       "stepCount": 1,
       "entryRoute": "/self",
@@ -2172,11 +2102,11 @@
       "webSupport": true,
       "capability": "read:PrincipalDashboard",
       "targetPersonas": [
-        "founder",
-        "principal",
-        "teacher",
         "student",
-        "guardian"
+        "teacher",
+        "guardian",
+        "principal",
+        "founder"
       ],
       "stepCount": 1,
       "entryRoute": "/self",
@@ -2202,11 +2132,11 @@
       "webSupport": true,
       "capability": "read:PrincipalDashboard",
       "targetPersonas": [
-        "founder",
-        "principal",
-        "teacher",
         "student",
-        "guardian"
+        "teacher",
+        "guardian",
+        "principal",
+        "founder"
       ],
       "stepCount": 1,
       "entryRoute": "/self",
