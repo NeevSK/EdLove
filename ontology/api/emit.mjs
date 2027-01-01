@@ -30,6 +30,10 @@ const AREAS = [
     spec: 'ontology/api/learning/assignments.tsp',
     out: 'packages/core/src/api/v1/generated/learning.assignments.ts',
   },
+  {
+    spec: 'ontology/api/learning/grading.tsp',
+    out: 'packages/core/src/api/v1/generated/learning.grading.ts',
+  },
 ];
 const FOUNDATION_ERRORS = ['UNAUTHORIZED', 'FORBIDDEN', 'SERVICE_UNAVAILABLE', 'TOO_MANY_REQUESTS'];
 
@@ -128,7 +132,14 @@ for (const area of AREAS) {
         return nonNull.length < vs.length ? `${inner}.nullable()` : inner;
       }
       case 'Model': {
-        if (t.indexer && t.name === 'Array') return `z.array(${zodOf(t.indexer.value)})`;
+        if (t.indexer && t.name === 'Array') {
+          let z = `z.array(${zodOf(t.indexer.value)})`;
+          const minI = prop && tsp.getMinItems(program, prop);
+          const maxI = prop && tsp.getMaxItems(program, prop);
+          if (minI !== undefined && minI !== false) z += `.min(${minI})`;
+          if (maxI !== undefined && maxI !== false) z += `.max(${maxI})`;
+          return z;
+        }
         const body = objectOf(t);
         if (!t.name) return body;
         // A template instance gets a name of its own: Page<AssignmentView> is AssignmentViewPage.

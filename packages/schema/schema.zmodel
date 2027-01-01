@@ -375,8 +375,8 @@ model Grade {
   student_id    String
   graded_by     String
   marks         Float
-  grade         String
-  gpa           Float
+  grade         String? // worked out from the school's scale when read; new marks leave it empty
+  gpa           Float?
   feedback      String?
   publication_state String @default("draft") // draft, published
   published_at      DateTime?
@@ -384,6 +384,8 @@ model Grade {
   publication_action String?
   graded_at         DateTime @default(now())
   deleted_at        DateTime?
+  withdrawn_by      String?
+  withdrawal_reason String?
   idempotency_key   String? @unique
   created_at    DateTime @default(now())
   updated_at    DateTime @updatedAt

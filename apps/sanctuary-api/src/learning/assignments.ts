@@ -20,9 +20,17 @@ import {
 } from '@repo/core/api/v1/generated/learning.assignments';
 import { canMove } from '@repo/core/ontology/generated/lifecycles';
 import type { DbClient } from '../core/dbPort';
-import type { OperationJSON } from '../operations/store';
-import type { Platform } from '../platform';
-import type { ActiveScope, AuthenticatedIdentity, Capability } from '../security/security';
+import type { Capability } from '../security/security';
+import {
+  type ClassroomFacts,
+  type Context,
+  classroomCapability,
+  classroomCommand,
+  classroomQuery,
+  decimal,
+  decodeCursor,
+  encodeCursor,
+} from './classroom';
 
 type Verb =
   | 'create'
@@ -39,10 +47,6 @@ type Verb =
 export const capabilityName = (verb: Verb) => `Learning::assignments.${verb}` as const;
 export const CREATE_ASSIGNMENT = capabilityName('create');
 
-type Context = {
-  identity: AuthenticatedIdentity;
-  platform: Pick<Platform, 'security' | 'executeAccountCommand' | 'withAccountData'>;
-};
 type Ref = { classroomId: string } | { assignmentId: string };
 
 /** Until assignments.max_points holds decimals, a maximum score is a whole number. */
@@ -57,56 +61,9 @@ export function wholePoints(maxScore: string): number | null {
   return Number.isSafeInteger(points) && points >= 1 && points <= MAX_POINTS ? points : null;
 }
 
-/** A stored mark as a Decimal string, at most four places. */
-export function decimal(value: number): string {
-  return String(Math.round(value * 10_000) / 10_000);
-}
-
-/**
- * The classroom as the policies see it: its school, whether the actor teaches it, and whether
- * the actor is an active student on its roll. Found from the classroom or from one of its
- * assignments, under a share lock so a change of teacher or roll can't race the decision.
- */
-export function onClassroom(verb: Verb, ref: Ref, facts: { archived?: boolean } = {}): Capability {
-  const byAssignment = 'assignmentId' in ref;
-  return {
-    name: capabilityName(verb),
-    resourceType: 'Classroom',
-    resolveResource: async (db, scope) => {
-      const result = await db.query<{
-        id: string;
-        school_id: string;
-        taught: boolean;
-        enrolled: boolean;
-        is_archived: boolean;
-      }>(
-        `select c.id::text, coalesce(c.school_id::text, '') as school_id, c.is_archived,
-                coalesce(c.teacher_id = $2::uuid, false) as taught,
-                exists (select 1 from public.classroom_students cs
-                         where cs.classroom_id = c.id and cs.student_id = $2::uuid
-                           and cs.status = 'active') as enrolled
-           from public.classrooms c
-           ${byAssignment ? 'join public.assignments a on a.classroom_id = c.id' : ''}
-          where ${byAssignment ? 'a.id' : 'c.id'} = $1::uuid and c.deleted_at is null
-          for share of c`,
-        [byAssignment ? ref.assignmentId : ref.classroomId, scope.identity.accountId],
-      );
-      const row = result.rows[0];
-      // A student can't read the classroom row under RLS, so the work reads this fact from here.
-      facts.archived = row?.is_archived;
-      // Something that doesn't exist reads as not allowed, so its existence doesn't leak.
-      return row
-        ? {
-            id: row.id,
-            attributes: {
-              schoolId: row.school_id,
-              taughtByActor: row.taught,
-              enrolledActor: row.enrolled,
-            },
-          }
-        : null;
-    },
-  };
+/** The classroom, as the Learning policies see it, for one assignments verb. */
+export function onClassroom(verb: Verb, ref: Ref, facts: ClassroomFacts = {}): Capability {
+  return classroomCapability(capabilityName(verb), ref, facts);
 }
 
 interface AssignmentRow {
@@ -136,64 +93,24 @@ export function toAssignment(row: AssignmentRow): Assignment {
   };
 }
 
-async function resolve(context: Context, bondId: string, signal: AbortSignal) {
-  try {
-    return await context.platform.security.resolveScope(context.identity, bondId, signal);
-  } catch (error) {
-    if (error instanceof ORPCError) throw error;
-    throw new ORPCError('SERVICE_UNAVAILABLE');
-  }
-}
-
-/** One command through the platform's command path: authority, receipt, audit, RLS. */
-async function command(
+/** One command on the classroom, named by its verb. */
+function command(
   context: Context,
   signal: AbortSignal,
-  options: {
-    verb: Verb;
-    bondId: string;
-    key: string;
-    ref: Ref;
-    facts?: { archived?: boolean };
-    payload: OperationJSON;
-    mutate: (client: DbClient) => Promise<OperationJSON>;
-  },
-): Promise<OperationJSON> {
-  const scope = await resolve(context, options.bondId, signal);
-  const done = await context.platform.executeAccountCommand({
-    scope,
-    capability: capabilityName(options.verb),
-    key: options.key,
-    payload: options.payload,
-    domainCapability: onClassroom(options.verb, options.ref, options.facts),
-    // One receipt space per bond: the same key through another bond is another request.
-    deriveScope: (active) => `bond:${active.bondId}`,
-    signal,
-    mutate: (client) => options.mutate(client),
-  });
-  return done.result;
+  options: Omit<Parameters<typeof classroomCommand>[2], 'capability'> & { verb: Verb },
+) {
+  const { verb, ...rest } = options;
+  return classroomCommand(context, signal, { ...rest, capability: capabilityName(verb) });
 }
 
-/** A query: the policy decides on the classroom, then the read runs as the account under RLS. */
-async function query<T>(
+/** One query on the classroom, named by its verb. */
+function query<T>(
   context: Context,
   signal: AbortSignal,
-  options: { verb: Verb; bondId: string; ref: Ref; read: (db: DbClient, scope: ActiveScope) => Promise<T> },
-): Promise<T> {
-  const scope = await resolve(context, options.bondId, signal);
-  await context.platform.security.authorizeCapability(
-    scope,
-    onClassroom(options.verb, options.ref),
-    signal,
-  );
-  try {
-    return await context.platform.withAccountData(context.identity, signal, (db) =>
-      options.read(db, scope),
-    );
-  } catch (error) {
-    if (error instanceof ORPCError) throw error;
-    throw new ORPCError('SERVICE_UNAVAILABLE');
-  }
+  options: Omit<Parameters<typeof classroomQuery<T>>[2], 'capability'> & { verb: Verb },
+) {
+  const { verb, ...rest } = options;
+  return classroomQuery(context, signal, { ...rest, capability: capabilityName(verb) });
 }
 
 async function assertDueAhead(db: DbClient, dueAt: string | null | undefined) {
@@ -464,7 +381,7 @@ export async function submitWork(
   signal: AbortSignal,
 ): Promise<HandedIn> {
   const { bondId, idempotencyKey, ...fields } = input;
-  const facts: { archived?: boolean } = {};
+  const facts: ClassroomFacts = {};
   const result = await command(context, signal, {
     verb: 'submit',
     bondId,
@@ -475,31 +392,6 @@ export async function submitWork(
     mutate: (client) => handIn(client, context.identity.accountId, fields, facts.archived),
   });
   return HandedIn.parse(result);
-}
-
-/** A cursor is the last row's (time, id), opaque to the client. */
-export function encodeCursor(at: Date, id: string): string {
-  return Buffer.from(JSON.stringify([at.toISOString(), id])).toString('base64url');
-}
-
-export function decodeCursor(cursor: string | undefined): [string, string] | null {
-  if (cursor === undefined) return null;
-  let value: unknown;
-  try {
-    value = JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8'));
-  } catch {
-    throw new ORPCError('BAD_CURSOR');
-  }
-  if (
-    Array.isArray(value) &&
-    value.length === 2 &&
-    typeof value[0] === 'string' &&
-    !Number.isNaN(Date.parse(value[0])) &&
-    typeof value[1] === 'string' &&
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value[1])
-  )
-    return [value[0], value[1]];
-  throw new ORPCError('BAD_CURSOR');
 }
 
 interface ViewRow extends AssignmentRow {

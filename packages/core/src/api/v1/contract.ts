@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { isEdloveAccountId } from '../../logic/schemas/edloveUuidV8';
 import { SchoolLevelSchema } from '../../logic/schemas/school.schema';
 import { learningAssignmentsContract } from './generated/learning.assignments';
+import { learningGradingContract } from './generated/learning.grading';
 
 const foundation = oc.errors({
   UNAUTHORIZED: {},
@@ -512,6 +513,8 @@ export const appContract = {
     },
     // Generated from ontology/api/learning/assignments.tsp; change the spec, not this.
     assignments: learningAssignmentsContract,
+    // Generated from ontology/api/learning/grading.tsp; change the spec, not this.
+    grading: learningGradingContract,
   },
   family: {
     access: {

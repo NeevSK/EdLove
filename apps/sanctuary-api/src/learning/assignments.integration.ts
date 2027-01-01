@@ -1,6 +1,6 @@
-// learning.assignments.create end to end: the v1 client over a real socket, the generated
-// contract, the handler, the Learning Cedar policy, operation receipts, the command audit and
-// the classroom's real RLS policies, on the isolated foundation database.
+// learning.assignments and learning.grading end to end: the v1 client over a real socket, the
+// generated contracts, the handlers, the Learning Cedar policies, operation receipts, the command
+// audit and the classroom's real RLS policies, on the isolated foundation database.
 import { generateKeyPairSync, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { createV1Client } from '@repo/core/api/v1/client';
@@ -16,6 +16,10 @@ import { CREATE_ASSIGNMENT, onClassroom } from './assignments';
 const teacher = '01234567-89ab-8101-8000-a1a2a3a4a501';
 const stranger = '01234567-89ab-8101-8000-a1a2a3a4a502';
 const student = '01234567-89ab-8101-8000-a1a2a3a4a503';
+const principal = '01234567-89ab-8101-8000-a1a2a3a4a504';
+const principalSubject = randomUUID();
+const principalSession = randomUUID();
+const principalBond = randomUUID();
 const studentSubject = randomUUID();
 const studentSession = randomUUID();
 const studentBond = randomUUID();
@@ -35,7 +39,8 @@ const pool = new Pool({ connectionString: process.env.API_TEST_DATABASE_URL, max
 let platform: Platform;
 let runtime: Awaited<ReturnType<typeof startNodeServer>>;
 let origin: string;
-let tokens: { teacher: string; stranger: string; student: string };
+let tokens: Record<Who, string>;
+type Who = 'teacher' | 'stranger' | 'student' | 'principal';
 let provisioned = false;
 
 beforeAll(async () => {
@@ -50,7 +55,8 @@ beforeAll(async () => {
   await pool.query(`
     create table public.classrooms (id uuid primary key, school_id uuid, teacher_id uuid,
       name text not null, is_archived boolean not null default false, deleted_at timestamptz);
-    create table public.classroom_students (classroom_id uuid not null, student_id uuid,
+    create table public.classroom_students (id uuid primary key default gen_random_uuid(),
+      classroom_id uuid not null, student_id uuid,
       full_name text, roll_number integer, status text not null default 'active');
     create table public.lessons (id uuid primary key, classroom_id uuid not null references public.classrooms(id));
     create table public.assignments (
@@ -69,10 +75,15 @@ beforeAll(async () => {
     create table public.student_grades (
       id uuid primary key default gen_random_uuid(), student_id uuid not null,
       classroom_id uuid not null, assignment_id text, marks numeric not null,
-      publication_state text not null default 'draft',
-      graded_at timestamptz not null default now(), deleted_at timestamptz);
-    grant select on public.classrooms, public.classroom_students, public.lessons,
-      public.student_grades to authenticated;
+      grade text not null, gpa numeric not null, feedback text,
+      graded_at timestamptz not null default now(), graded_by uuid not null,
+      deleted_at timestamptz, updated_at timestamptz not null default now(),
+      publication_state text not null default 'draft', published_at timestamptz,
+      published_by uuid, publication_action text,
+      created_at timestamptz not null default now());
+    grant select on public.classrooms, public.classroom_students, public.lessons
+      to authenticated;
+    grant select, insert, update on public.student_grades to authenticated;
     grant select, insert, update on public.assignments to authenticated;
     grant select, insert on public.submissions to authenticated;
   `);
@@ -94,37 +105,74 @@ beforeAll(async () => {
   await pool.query(
     'create policy teacher_reads on public.classrooms for select to authenticated using (teacher_id = public.get_my_id())',
   );
-  // As the live database has them: a student reads only their own marks, a teacher their classes'.
+  // As the live database has them: a student reads only their own marks, a teacher manages
+  // their classes'.
   await pool.query(`
     alter table public.student_grades enable row level security;
     create policy own_marks on public.student_grades for select to authenticated
       using (student_id = public.get_my_id());
-    create policy class_marks on public.student_grades for select to authenticated
+    create policy class_marks on public.student_grades for all to authenticated
       using (exists (select 1 from public.classrooms c
                       where c.id = student_grades.classroom_id and c.teacher_id = public.get_my_id()));
   `);
+  // The live school-capacity check, then the grading migration on top, as it will be applied.
+  const capacity = (
+    await readFile(
+      new URL('20261215010000_fix_bond_security_lifecycle_and_org_fk.sql', migrations),
+      'utf8',
+    )
+  ).match(/CREATE OR REPLACE FUNCTION public\.has_capacity_in_school[\s\S]*?\n\$\$;/)?.[0];
+  if (!capacity) throw new Error('has_capacity_in_school is missing');
+  await pool.query(capacity);
+  await pool.query(
+    await readFile(
+      new URL('20270101090000_grading_marks_and_principal_reads.sql', migrations),
+      'utf8',
+    ),
+  );
 
-  await pool.query('insert into public.users(id) values ($1),($2),($3)', [
+  await pool.query('insert into public.users(id) values ($1),($2),($3),($4)', [
     teacher,
     stranger,
     student,
+    principal,
   ]);
-  await pool.query('insert into auth.users(id) values ($1),($2),($3)', [
+  await pool.query('insert into auth.users(id) values ($1),($2),($3),($4)', [
     teacherSubject,
     strangerSubject,
     studentSubject,
-  ]);
-  await pool.query('insert into auth.sessions(id,user_id) values ($1,$2),($3,$4),($5,$6)', [
-    teacherSession,
-    teacherSubject,
-    strangerSession,
-    strangerSubject,
-    studentSession,
-    studentSubject,
+    principalSubject,
   ]);
   await pool.query(
-    "insert into public.auth_identities(user_id,provider,provider_user_id) values ($1,'supabase',$2),($3,'supabase',$4),($5,'supabase',$6)",
-    [teacher, teacherSubject, stranger, strangerSubject, student, studentSubject],
+    'insert into auth.sessions(id,user_id) values ($1,$2),($3,$4),($5,$6),($7,$8)',
+    [
+      teacherSession,
+      teacherSubject,
+      strangerSession,
+      strangerSubject,
+      studentSession,
+      studentSubject,
+      principalSession,
+      principalSubject,
+    ],
+  );
+  await pool.query(
+    "insert into public.auth_identities(user_id,provider,provider_user_id) values ($1,'supabase',$2),($3,'supabase',$4),($5,'supabase',$6),($7,'supabase',$8)",
+    [
+      teacher,
+      teacherSubject,
+      stranger,
+      strangerSubject,
+      student,
+      studentSubject,
+      principal,
+      principalSubject,
+    ],
+  );
+  await pool.query(
+    `insert into public.bonds(id,user_id,entity_id,entity_type,capacity,status,valid_from)
+     values ($1,$2,$3,'SCHOOL','principal','active',now())`,
+    [principalBond, principal, school],
   );
   await pool.query(
     `insert into public.bonds(id,user_id,entity_id,entity_type,capacity,status,valid_from)
@@ -167,6 +215,7 @@ beforeAll(async () => {
     teacher: await sign(teacher, teacherSubject, teacherSession),
     stranger: await sign(stranger, strangerSubject, strangerSession),
     student: await sign(student, studentSubject, studentSession),
+    principal: await sign(principal, principalSubject, principalSession),
   };
   const created = createPlatform(
     readServerConfig({
@@ -208,19 +257,19 @@ afterAll(async () => {
       );
       for (const table of ['operation_receipts', 'api_request_budgets'])
         await pool.query(`delete from public.${table} where account_id = any($1::uuid[])`, [
-          [teacher, stranger, student],
+          [teacher, stranger, student, principal],
         ]);
       await pool.query('delete from public.bonds where id = any($1::uuid[])', [
-        [teacherBond, strangerBond, studentBond],
+        [teacherBond, strangerBond, studentBond, principalBond],
       ]);
       await pool.query('delete from public.auth_identities where user_id = any($1::uuid[])', [
-        [teacher, stranger, student],
+        [teacher, stranger, student, principal],
       ]);
       await pool.query('delete from auth.sessions where id = any($1::uuid[])', [
-        [teacherSession, strangerSession, studentSession],
+        [teacherSession, strangerSession, studentSession, principalSession],
       ]);
       await pool.query('delete from auth.users where id = any($1::uuid[])', [
-        [teacherSubject, strangerSubject, studentSubject],
+        [teacherSubject, strangerSubject, studentSubject, principalSubject],
       ]);
     }
   } finally {
@@ -228,7 +277,7 @@ afterAll(async () => {
   }
 });
 
-const client = (who: 'teacher' | 'stranger' | 'student') =>
+const client = (who: Who) =>
   createV1Client({ origin, headers: { Authorization: `Bearer ${tokens[who]}` } });
 const rows = async (title: string) =>
   (await pool.query('select id::text from public.assignments where title = $1', [title])).rows;
@@ -342,8 +391,13 @@ const set = (title: string, extra: Record<string, unknown> = {}) =>
     idempotencyKey: randomUUID(),
     ...extra,
   });
-const as = (who: 'teacher' | 'stranger' | 'student') => ({
-  bondId: { teacher: teacherBond, stranger: strangerBond, student: studentBond }[who],
+const as = (who: Who) => ({
+  bondId: {
+    teacher: teacherBond,
+    stranger: strangerBond,
+    student: studentBond,
+    principal: principalBond,
+  }[who],
   idempotencyKey: randomUUID(),
 });
 
@@ -415,9 +469,9 @@ describe(`learning.assignments on PostgreSQL ${['update', 'close', 'reopen', 'wi
 
     // A published mark shows on the student's own view; a draft does not.
     await pool.query(
-      `insert into public.student_grades(student_id,classroom_id,assignment_id,marks,publication_state)
-       values ($1,$2,$3,17.5,'draft')`,
-      [student, classroom, work.id],
+      `insert into public.student_grades(student_id,classroom_id,assignment_id,marks,graded_by,publication_state)
+       values ($1,$2,$3,17.5,$4,'draft')`,
+      [student, classroom, work.id, teacher],
     );
     const own = () =>
       client('student').learning.assignments.get({ bondId: studentBond, assignmentId: work.id });
@@ -521,5 +575,143 @@ describe(`learning.assignments on PostgreSQL ${['update', 'close', 'reopen', 'wi
     await expect(
       client('stranger').learning.assignments.list({ bondId: strangerBond, classroomId: classroom }),
     ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  });
+});
+
+describe(`learning.grading on PostgreSQL ${['give', 'publish', 'withdraw', 'gradebook', 'mine'].map((verb) => capabilityTag(`learning.grading.${verb}`)).join(' ')}`, () => {
+  const give = (assignmentId: string, marksEarned: string, extra: Record<string, unknown> = {}) =>
+    client('teacher').learning.grading.give({
+      ...as('teacher'),
+      assignmentId,
+      studentId: student,
+      marksEarned,
+      ...extra,
+    });
+
+  it('gives one standing draft mark per student, checked against the work and the roll', async () => {
+    const work = await set('Decimals');
+    const input = { ...as('teacher'), assignmentId: work.id, studentId: student, marksEarned: '17.25', feedback: 'Careful working.' };
+    const mark = await client('teacher').learning.grading.give(input);
+    expect(mark).toMatchObject({
+      personId: student,
+      classroomId: classroom,
+      assignmentId: work.id,
+      marksEarned: '17.25',
+      maxScore: '20',
+      gradedById: teacher,
+      state: 'draft',
+      feedback: 'Careful working.',
+      validTo: null,
+    });
+    // A retry with the same key gives the first answer; a new key finds the standing mark.
+    expect(await client('teacher').learning.grading.give(input)).toEqual(mark);
+    await expect(give(work.id, '3')).rejects.toMatchObject({ code: 'ALREADY_MARKED' });
+    await expect(give(work.id, '21')).rejects.toMatchObject({ code: 'MARKS_ABOVE_MAX' });
+    await expect(give(work.id, '-1')).rejects.toMatchObject({ code: 'MARKS_INVALID' });
+    await expect(give(work.id, '4', { studentId: stranger })).rejects.toMatchObject({
+      code: 'STUDENT_NOT_IN_CLASSROOM',
+    });
+    await expect(
+      client('stranger').learning.grading.give({
+        ...as('stranger'),
+        assignmentId: work.id,
+        studentId: student,
+        marksEarned: '1',
+      }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    const stored = await pool.query(
+      'select marks::text, grade, gpa, graded_by::text from public.student_grades where assignment_id = $1',
+      [work.id],
+    );
+    expect(stored.rows).toEqual([{ marks: '17.25', grade: null, gpa: null, graded_by: teacher }]);
+  });
+
+  it('shows a mark to its student only once published, and to the principal likewise', async () => {
+    const work = await set('Ratios');
+    const mark = await give(work.id, '12');
+    const mine = () => client('student').learning.grading.mine({ bondId: studentBond, classroomId: classroom });
+    const book = (who: 'teacher' | 'principal') =>
+      client(who).learning.grading.gradebook({ bondId: as(who).bondId, classroomId: classroom });
+    const marksOf = async (who: 'teacher' | 'principal') =>
+      (await book(who)).rows.flatMap((row) => row.marks.map((m) => m.id));
+    expect((await mine()).items.map((m) => m.id)).not.toContain(mark.id);
+    expect(await marksOf('teacher')).toContain(mark.id);
+    expect(await marksOf('principal')).not.toContain(mark.id);
+    // A principal reads the classroom's work as columns, through the new read policy.
+    expect((await book('principal')).columns.map((c) => c.assignmentId)).toContain(work.id);
+
+    const publish = () =>
+      client('teacher').learning.grading.publish({ ...as('teacher'), classroomId: classroom, markIds: [mark.id] });
+    expect((await publish()).items).toMatchObject([{ id: mark.id, state: 'published' }]);
+    expect((await publish()).items).toMatchObject([{ id: mark.id, state: 'published' }]);
+    expect((await mine()).items.find((m) => m.id === mark.id)).toMatchObject({ marksEarned: '12' });
+    expect(await marksOf('principal')).toContain(mark.id);
+    await expect(
+      client('teacher').learning.grading.publish({
+        ...as('teacher'),
+        classroomId: closedClassroom,
+        markIds: [mark.id],
+      }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(
+      client('principal').learning.grading.publish({ ...as('principal'), classroomId: classroom, markIds: [mark.id] }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  });
+
+  it('withdraws a mark with a reason, keeps the row, and lets a correction follow', async () => {
+    const work = await set('Percentages');
+    const draft = await give(work.id, '9');
+    // A principal can't reach a draft.
+    await expect(
+      client('principal').learning.grading.withdraw({ ...as('principal'), markId: draft.id, reason: 'No' }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await client('teacher').learning.grading.publish({ ...as('teacher'), classroomId: classroom, markIds: [draft.id] });
+    const ended = await client('principal').learning.grading.withdraw({
+      ...as('principal'),
+      markId: draft.id,
+      reason: 'Marked against the wrong paper',
+    });
+    expect(ended).toMatchObject({ id: draft.id, state: 'ended' });
+    expect(ended.validTo).not.toBeNull();
+    const kept = await pool.query(
+      'select withdrawn_by::text, withdrawal_reason from public.student_grades where id = $1',
+      [draft.id],
+    );
+    expect(kept.rows).toEqual([{ withdrawn_by: principal, withdrawal_reason: 'Marked against the wrong paper' }]);
+    // Withdrawing again changes nothing; publishing it again is refused.
+    expect(
+      await client('teacher').learning.grading.withdraw({ ...as('teacher'), markId: draft.id, reason: 'Again' }),
+    ).toMatchObject({ state: 'ended', validTo: ended.validTo });
+    await expect(
+      client('teacher').learning.grading.publish({ ...as('teacher'), classroomId: classroom, markIds: [draft.id] }),
+    ).rejects.toMatchObject({ code: 'MARK_WITHDRAWN' });
+    const mine = await client('student').learning.grading.mine({ bondId: studentBond, classroomId: classroom });
+    expect(mine.items.map((m) => m.id)).not.toContain(draft.id);
+    // The correction is a new mark.
+    expect(await give(work.id, '15')).toMatchObject({ state: 'draft', marksEarned: '15' });
+  });
+
+  it('pages the roll in roll order, and keeps the gradebook from students and strangers', async () => {
+    const first = await client('teacher').learning.grading.gradebook({
+      bondId: teacherBond,
+      classroomId: classroom,
+      limit: 1,
+    });
+    expect(first.rows).toMatchObject([{ personId: student, fullName: 'Asha' }]);
+    const second = await client('teacher').learning.grading.gradebook({
+      bondId: teacherBond,
+      classroomId: classroom,
+      limit: 1,
+      cursor: first.nextCursor ?? undefined,
+    });
+    expect(second.rows).toMatchObject([{ personId: null, fullName: 'Ravi', marks: [] }]);
+    expect(second.nextCursor).toBeNull();
+    await expect(
+      client('teacher').learning.grading.gradebook({ bondId: teacherBond, classroomId: classroom, cursor: 'x' }),
+    ).rejects.toMatchObject({ code: 'BAD_CURSOR' });
+    for (const who of ['student', 'stranger'] as const)
+      await expect(
+        client(who).learning.grading.gradebook({ bondId: as(who).bondId, classroomId: classroom }),
+      ).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
 });

@@ -105,7 +105,7 @@ are designed steps that are not built yet. The build closes them, and the ceilin
 | Capabilities not anchored (`CAPABILITY_UNANCHORED`) | 17 | 0 |
 | Tables with no class (`TABLE_NO_CLASS`) | 92 | 71 |
 | Values that differ (`VALUES_DIFFER`) | 30 | 27 |
-| Steps no capability carries out (`TRANSITION_NOT_BUILT`) | 20 | 46 (51 before `learning.assignments` was built: 50 after create, 46 after the rest) |
+| Steps no capability carries out (`TRANSITION_NOT_BUILT`) | 20 | 43 (51 before `learning.assignments` was built: 50 after create, 46 after the rest, 43 after `learning.grading`) |
 | Classes with no table (`CLASS_NOT_STORED`) | 0 | 2 (OfficialRecord, RecordResponse) |
 | Slots with no column (`SLOT_NOT_STORED`) | 34 | 69 (71 before the assignment state and hand-in time columns) |
 | Slots stored differently (`SLOT_DIFFERS`) | 3 | 10 |
@@ -140,9 +140,18 @@ the first two steps are built on the working defaults:
    migration `20261231100000_assignment_state_and_hand_in_time.sql`, not applied anywhere yet.
    G2 tests cover all nine on PostgreSQL 16 with the real assignments and submissions RLS.
 
-Two gaps are still open there, both written on the card: a principal's reads come back empty
-until the database grants school leaders a read policy, and the events are not sent until a
-notice subscriber exists.
+4. `learning.grading`, the same way, on 1 January 2027: the commands `give`, `publish` and
+   `withdraw`, and the queries `gradebook` and `mine`, on marks for a classroom's assignments
+   (`student_grades`). Publish and withdraw follow the `GradeMark` lifecycle through `canMove`.
+   The classroom authority both areas share moved into `apps/sanctuary-api/src/learning/classroom.ts`.
+   Migration `20270101090000_grading_marks_and_principal_reads.sql`, not applied anywhere yet,
+   lets grade and GPA be empty, keeps who withdrew a mark and why, allows one standing mark per
+   student per assignment, and gives a school's principal read access to its classrooms, rolls,
+   assignments and published marks. That also closes the principal-read gap assignments had.
+   G2 tests cover all five on PostgreSQL 16 with the live marks RLS and the new migration.
 
-Next: the other Learning subdomains (lessons, grading, notes), admitting each card as it is
-built.
+The events (*assignment published*, *marks published* and the rest) are not sent until a notice
+subscriber exists. Marks on a grade class, term and subject (`grade_marks`) are designed and not
+built yet.
+
+Next: the other Learning subdomains (lessons, notes), admitting each card as it is built.

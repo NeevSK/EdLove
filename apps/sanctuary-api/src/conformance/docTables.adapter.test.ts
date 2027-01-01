@@ -8,9 +8,12 @@ const repo = (path: string) => fileURLToPath(new URL(`../../../../${path}`, impo
 const catalog = { modules: [...platformModules, ...domainModules], capabilities };
 // The catalog as it stood when that drift existed, so later capabilities don't rewrite history.
 const catalogOn20261108 = {
-  // learning.assignments was admitted on 2026-12-31; on 2026-11-08 it was a skeleton.
+  // learning.assignments (2026-12-31) and learning.grading (2027-01-01) were admitted later;
+  // on 2026-11-08 they were skeletons.
   modules: catalog.modules.map((m) =>
-    m.name === 'learning.assignments' ? { ...m, status: 'skeleton' as const } : m,
+    m.name === 'learning.assignments' || m.name === 'learning.grading'
+      ? { ...m, status: 'skeleton' as const }
+      : m,
   ),
   capabilities: capabilities.filter((c) =>
     [

@@ -25,6 +25,13 @@ import {
   updateAssignment,
   withdrawAssignment,
 } from '../learning/assignments';
+import {
+  giveGrade,
+  myGrades,
+  publishGrades,
+  readGradebook,
+  withdrawGrade,
+} from '../learning/grading';
 import { listClassrooms } from '../learning/learning';
 import {
   engageLibraryResource,
@@ -208,6 +215,23 @@ export const router = api.router({
       ),
       submissions: api.learning.assignments.submissions.handler(({ input, context, signal }) =>
         listSubmissions(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+    },
+    grading: {
+      give: api.learning.grading.give.handler(({ input, context, signal }) =>
+        giveGrade(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      publish: api.learning.grading.publish.handler(({ input, context, signal }) =>
+        publishGrades(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      withdraw: api.learning.grading.withdraw.handler(({ input, context, signal }) =>
+        withdrawGrade(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      gradebook: api.learning.grading.gradebook.handler(({ input, context, signal }) =>
+        readGradebook(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      mine: api.learning.grading.mine.handler(({ input, context, signal }) =>
+        myGrades(context, input, signal ?? AbortSignal.timeout(5000)),
       ),
     },
   },

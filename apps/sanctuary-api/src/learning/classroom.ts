@@ -1,0 +1,186 @@
+// What every Learning capability decided on a classroom shares: the facts the Learning Cedar
+// policies read, and the two paths a call takes (a command through the platform's command path,
+// a query under the account's RLS). Used by assignments.ts and grading.ts.
+import { ORPCError } from '@orpc/server';
+import type { DbClient } from '../core/dbPort';
+import type { OperationJSON } from '../operations/store';
+import type { Platform } from '../platform';
+import type { ActiveScope, AuthenticatedIdentity, Capability } from '../security/security';
+
+export type Context = {
+  identity: AuthenticatedIdentity;
+  platform: Pick<Platform, 'security' | 'executeAccountCommand' | 'withAccountData'>;
+};
+
+/** The classroom is named, or found from one of its assignments or marks. */
+export type ClassroomRef = { classroomId: string } | { assignmentId: string } | { markId: string };
+
+/** Facts read with the policy's, for the work that follows (a student can't read classrooms). */
+export type ClassroomFacts = { archived?: boolean; schoolId?: string };
+
+/** A Learning capability name: the receipt's and the Cedar action's. */
+export type LearningCapability = `Learning::${string}`;
+
+const FROM: Record<'classroomId' | 'assignmentId' | 'markId', string> = {
+  classroomId: 'public.classrooms c where c.id = $1::uuid',
+  assignmentId:
+    'public.classrooms c join public.assignments a on a.classroom_id = c.id where a.id = $1::uuid',
+  markId:
+    'public.classrooms c join public.student_grades g on g.classroom_id = c.id where g.id = $1::uuid',
+};
+
+/** A stored number as a Decimal string, at most four places. */
+export function decimal(value: number): string {
+  return String(Math.round(value * 10_000) / 10_000);
+}
+
+/**
+ * The classroom as the policies see it: its school, whether the actor teaches it, and whether
+ * the actor is an active student on its roll. Read as the service, under a share lock so a
+ * change of teacher or roll can't race the decision.
+ */
+export function classroomCapability(
+  name: LearningCapability,
+  ref: ClassroomRef,
+  facts: ClassroomFacts = {},
+): Capability {
+  const [key, id] = Object.entries(ref)[0] as [keyof typeof FROM, string];
+  return {
+    name,
+    resourceType: 'Classroom',
+    resolveResource: async (db, scope) => {
+      const result = await db.query<{
+        id: string;
+        school_id: string;
+        taught: boolean;
+        enrolled: boolean;
+        is_archived: boolean;
+      }>(
+        `select c.id::text, coalesce(c.school_id::text, '') as school_id, c.is_archived,
+                coalesce(c.teacher_id = $2::uuid, false) as taught,
+                exists (select 1 from public.classroom_students cs
+                         where cs.classroom_id = c.id and cs.student_id = $2::uuid
+                           and cs.status = 'active') as enrolled
+           from ${FROM[key]} and c.deleted_at is null
+          for share of c`,
+        [id, scope.identity.accountId],
+      );
+      const row = result.rows[0];
+      facts.archived = row?.is_archived;
+      facts.schoolId = row?.school_id;
+      // Something that doesn't exist reads as not allowed, so its existence doesn't leak.
+      return row
+        ? {
+            id: row.id,
+            attributes: {
+              schoolId: row.school_id,
+              taughtByActor: row.taught,
+              enrolledActor: row.enrolled,
+            },
+          }
+        : null;
+    },
+  };
+}
+
+async function resolve(context: Context, bondId: string, signal: AbortSignal) {
+  try {
+    return await context.platform.security.resolveScope(context.identity, bondId, signal);
+  } catch (error) {
+    if (error instanceof ORPCError) throw error;
+    throw new ORPCError('SERVICE_UNAVAILABLE');
+  }
+}
+
+/** One command through the platform's command path: authority, receipt, audit, RLS. */
+export async function classroomCommand(
+  context: Context,
+  signal: AbortSignal,
+  options: {
+    capability: LearningCapability;
+    bondId: string;
+    key: string;
+    ref: ClassroomRef;
+    facts?: ClassroomFacts;
+    payload: OperationJSON;
+    mutate: (client: DbClient, scope: ActiveScope) => Promise<OperationJSON>;
+  },
+): Promise<OperationJSON> {
+  const scope = await resolve(context, options.bondId, signal);
+  const done = await context.platform.executeAccountCommand({
+    scope,
+    capability: options.capability,
+    key: options.key,
+    payload: options.payload,
+    domainCapability: classroomCapability(options.capability, options.ref, options.facts),
+    // One receipt space per bond: the same key through another bond is another request.
+    deriveScope: (active) => `bond:${active.bondId}`,
+    signal,
+    mutate: (client) => options.mutate(client, scope),
+  });
+  return done.result;
+}
+
+/** A query: the policy decides on the classroom, then the read runs as the account under RLS. */
+export async function classroomQuery<T>(
+  context: Context,
+  signal: AbortSignal,
+  options: {
+    capability: LearningCapability;
+    bondId: string;
+    ref: ClassroomRef;
+    read: (db: DbClient, scope: ActiveScope) => Promise<T>;
+  },
+): Promise<T> {
+  const scope = await resolve(context, options.bondId, signal);
+  await context.platform.security.authorizeCapability(
+    scope,
+    classroomCapability(options.capability, options.ref),
+    signal,
+  );
+  try {
+    return await context.platform.withAccountData(context.identity, signal, (db) =>
+      options.read(db, scope),
+    );
+  } catch (error) {
+    if (error instanceof ORPCError) throw error;
+    throw new ORPCError('SERVICE_UNAVAILABLE');
+  }
+}
+
+/** A cursor is the last row's (key, id), opaque to the client. */
+export function encodeCursor(at: Date | string | number, id: string): string {
+  const key = at instanceof Date ? at.toISOString() : at;
+  return Buffer.from(JSON.stringify([key, id])).toString('base64url');
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** A time-keyed cursor, or null when none was given. Anything else is BAD_CURSOR. */
+export function decodeCursor(cursor: string | undefined): [string, string] | null {
+  if (cursor === undefined) return null;
+  const value = parseCursor(cursor);
+  if (typeof value[0] === 'string' && !Number.isNaN(Date.parse(value[0])))
+    return [value[0], value[1]];
+  throw new ORPCError('BAD_CURSOR');
+}
+
+/** A number-keyed cursor (a position such as a roll number), or null when none was given. */
+export function decodeNumberCursor(cursor: string | undefined): [number, string] | null {
+  if (cursor === undefined) return null;
+  const value = parseCursor(cursor);
+  if (typeof value[0] === 'number' && Number.isSafeInteger(value[0])) return [value[0], value[1]];
+  throw new ORPCError('BAD_CURSOR');
+}
+
+function parseCursor(cursor: string): [unknown, string] {
+  let value: unknown;
+  try {
+    value = JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8'));
+  } catch {
+    throw new ORPCError('BAD_CURSOR');
+  }
+  if (Array.isArray(value) && value.length === 2 && typeof value[1] === 'string' && UUID.test(value[1]))
+    return [value[0], value[1]];
+  throw new ORPCError('BAD_CURSOR');
+}

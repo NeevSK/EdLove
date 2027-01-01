@@ -98,7 +98,8 @@ export const domainModules: readonly DomainManifest[] = (
       (domain === 'ops' && (subdomain === 'institutions' || subdomain === 'events')) ||
       (domain === 'library' && (subdomain === 'resources' || subdomain === 'collections')) ||
       (domain === 'wellbeing' && subdomain === 'mood') ||
-      (domain === 'learning' && (subdomain === 'classrooms' || subdomain === 'assignments')) ||
+      (domain === 'learning' &&
+        (subdomain === 'classrooms' || subdomain === 'assignments' || subdomain === 'grading')) ||
       (domain === 'family' && subdomain === 'access') ||
       (domain === 'community' && subdomain === 'groups') ||
       (domain === 'journey' && subdomain === 'record') ||
@@ -470,6 +471,51 @@ export const capabilities: readonly CapabilityManifest[] = [
   {
     name: 'learning.assignments.submissions',
     module: 'learning.assignments',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'learning.grading.give',
+    module: 'learning.grading',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'learning.grading.publish',
+    module: 'learning.grading',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'learning.grading.withdraw',
+    module: 'learning.grading',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'learning.grading.gradebook',
+    module: 'learning.grading',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'learning.grading.mine',
+    module: 'learning.grading',
     kind: 'query',
     channels: ['app'],
     assurance: 'session',

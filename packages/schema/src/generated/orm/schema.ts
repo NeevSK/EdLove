@@ -1530,11 +1530,13 @@ export class SchemaType implements SchemaDef {
                 },
                 grade: {
                     name: "grade",
-                    type: "String"
+                    type: "String",
+                    optional: true
                 },
                 gpa: {
                     name: "gpa",
-                    type: "Float"
+                    type: "Float",
+                    optional: true
                 },
                 feedback: {
                     name: "feedback",
@@ -1571,6 +1573,16 @@ export class SchemaType implements SchemaDef {
                 deleted_at: {
                     name: "deleted_at",
                     type: "DateTime",
+                    optional: true
+                },
+                withdrawn_by: {
+                    name: "withdrawn_by",
+                    type: "String",
+                    optional: true
+                },
+                withdrawal_reason: {
+                    name: "withdrawal_reason",
+                    type: "String",
                     optional: true
                 },
                 idempotency_key: {

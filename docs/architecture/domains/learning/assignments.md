@@ -131,9 +131,10 @@ may not see reads as `FORBIDDEN`, so its existence doesn't leak.
 - Migration `20261231100000_assignment_state_and_hand_in_time.sql` adds `assignments.state`,
   `assignments.state_changed_at` and `submissions.handed_in_at`. It is not applied anywhere yet.
   It must be applied before an API that serves these commands is deployed.
-- Today's row-level security lets a principal read no classroom or assignment rows, so a
-  principal's `list` comes back empty and `get` answers `NOT_FOUND`, although the policy says
-  yes. The fix is a database policy for school leaders, still to be written.
+- A principal's `list` and `get` also need migration
+  `20270101090000_grading_marks_and_principal_reads.sql`, which lets a school's principal read
+  its classrooms and assignments. Until it is applied, a principal's `list` comes back empty and
+  `get` answers `NOT_FOUND`, although the policy says yes.
 - The *assignment published*, *assignment withdrawn* and *work submitted* events are not sent
   yet: no notice subscriber exists. They go through the outbox (`external_effect_intents`) when
   one does.

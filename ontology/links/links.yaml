@@ -585,6 +585,24 @@ capabilities:
     reads: [Assignment, Submission, Classroom]
   learning.assignments.submissions:
     reads: [Assignment, Submission, Classroom]
+  learning.grading.give:
+    transition: mark.give
+    match: close
+    why: >-
+      Marks only on a classroom's assignments for now, one standing mark per student per
+      assignment. givenAt is clamped to the server's clock, and the bond is checked as it is now.
+  learning.grading.publish:
+    transition: mark.publish
+    match: exact
+  learning.grading.withdraw:
+    transition: mark.withdraw
+    match: close
+    why: >-
+      Ended is stored as deleted_at beside publication_state, with who withdrew it and why.
+  learning.grading.gradebook:
+    reads: [GradeMark, Classroom, Assignment]
+  learning.grading.mine:
+    reads: [GradeMark, Classroom, Assignment]
   community.groups.list:
     reads: [Group, Bond]
   family.access.list:

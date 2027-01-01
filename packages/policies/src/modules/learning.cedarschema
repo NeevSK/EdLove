@@ -21,4 +21,13 @@ namespace Learning {
     resource: [Classroom],
     context: { bond: Platform::Bond },
   };
+
+  // learning.grading (docs/architecture/domains/learning/grading.md). Marks on a classroom's
+  // assignments, decided on that classroom.
+  action "grading.give", "grading.publish", "grading.withdraw", "grading.gradebook",
+    "grading.mine" appliesTo {
+    principal: [Platform::Account],
+    resource: [Classroom],
+    context: { bond: Platform::Bond },
+  };
 }

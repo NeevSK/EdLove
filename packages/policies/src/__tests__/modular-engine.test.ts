@@ -215,6 +215,66 @@ describe('domain-namespaced Cedar engine', () => {
     });
   });
 
+  describe('learning.grading', () => {
+    const ask = (
+      verb: string,
+      bond: Partial<ModularRequest['bond']>,
+      attributes: Partial<Record<'schoolId' | 'taughtByActor' | 'enrolledActor', string | boolean>>,
+    ) =>
+      decideCapability(set, {
+        ...request,
+        capability: `Learning::grading.${verb}`,
+        bond: { ...request.bond, ...bond },
+        resource: {
+          type: 'Classroom',
+          id: 'c-1',
+          attributes: { schoolId: 'school-1', taughtByActor: false, enrolledActor: false, ...attributes },
+        },
+      });
+
+    it.each(['give', 'publish', 'withdraw', 'gradebook'])(
+      'lets the classroom teacher %s marks',
+      (verb) => {
+        expect(ask(verb, {}, { taughtByActor: true })).toEqual({
+          permitted: true,
+          policies: ['learning/grading.cedar#0'],
+        });
+      },
+    );
+
+    it('refuses marking to a teacher who does not teach the classroom, or a student', () => {
+      for (const verb of ['give', 'publish', 'gradebook']) {
+        expect(ask(verb, {}, {}).permitted, verb).toBe(false);
+        expect(ask(verb, { capacity: 'student' }, { enrolledActor: true }).permitted, verb).toBe(
+          false,
+        );
+        expect(ask(verb, { entityId: 'school-2' }, { taughtByActor: true }).permitted, verb).toBe(
+          false,
+        );
+      }
+    });
+
+    it("lets a principal read the school's gradebook and withdraw, never give or publish", () => {
+      const principal = { capacity: 'principal' };
+      expect(ask('gradebook', principal, {}).policies).toEqual(['learning/grading.cedar#1']);
+      expect(ask('withdraw', principal, {}).permitted).toBe(true);
+      for (const verb of ['give', 'publish', 'mine'])
+        expect(ask(verb, principal, {}).permitted, verb).toBe(false);
+      expect(ask('gradebook', { ...principal, entityId: 'school-2' }, {}).permitted).toBe(false);
+    });
+
+    it('lets a student on the roll read only their own marks', () => {
+      const student = { capacity: 'student' };
+      expect(ask('mine', student, { enrolledActor: true }).policies).toEqual([
+        'learning/grading.cedar#2',
+      ]);
+      expect(ask('mine', student, {}).permitted).toBe(false);
+      expect(ask('mine', {}, { taughtByActor: true }).permitted).toBe(false);
+      const personal = { capacity: 'student', entityType: 'PERSONAL', citizenship: 'SECOND_CLASS' };
+      expect(ask('mine', personal, { schoolId: '', enrolledActor: true }).permitted).toBe(true);
+    });
+  });
+
   it('rejects capabilities outside a loaded namespace', () => {
     expect(() => decideCapability(set, { ...request, capability: 'Payroll::run' })).toThrow();
     expect(() => decideCapability(set, { ...request, capability: 'submit' })).toThrow();
