@@ -11,6 +11,29 @@ namespace Community {
     visibleToActor: Bool,
   };
 
+  // A post, or a comment on one, as a request sees it: its group's school, whether the actor
+  // is an active member or admin of that group, and whether the actor wrote it.
+  entity Post {
+    schoolId: String,
+    memberActor: Bool,
+    adminActor: Bool,
+    authorActor: Bool,
+  };
+
+  // community.posts (docs/architecture/domains/community/posts.md). A group's feed and new
+  // posts are decided on the group; everything about one post or comment on the post.
+  action "posts.feed", "posts.write" appliesTo {
+    principal: [Platform::Account],
+    resource: [Group],
+    context: { bond: Platform::Bond },
+  };
+  action "posts.edit", "posts.remove", "posts.comments", "posts.comment", "posts.removeComment",
+    "posts.react", "posts.unreact", "posts.vote" appliesTo {
+    principal: [Platform::Account],
+    resource: [Post],
+    context: { bond: Platform::Bond },
+  };
+
   // community.groups (docs/architecture/domains/community/groups.md). Decided through the
   // actor's own school bond; requests waiting and the last admin are checked by the command.
   action "groups.get", "groups.create", "groups.update", "groups.join", "groups.leave",

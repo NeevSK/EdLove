@@ -158,6 +158,15 @@ model ClassroomNote {
   validFrom: offsetDateTime;
 }
 
+/** A reply to a post, by someone who can see the post. Its author may take it down; it is kept, ended. */
+model Comment {
+  id: Id;
+  postId: Id;
+  authorId: Id;
+  content: string | null;
+  validFrom: offsetDateTime;
+}
+
 /** A phone, tablet or computer Gurudevi runs on: one installation, with what it said it was (platform, model, system version). It belongs to no one; people link to it. */
 model Device {
   id: Id;
@@ -362,12 +371,39 @@ model Person {
   validFrom: offsetDateTime;
 }
 
+/** A person's one choice in a post's poll, which they may change. */
+model PollVote {
+  id: Id;
+  postId: Id;
+  personId: Id;
+  choice: string;
+  validFrom: offsetDateTime;
+}
+
+/** Something a member says to a group: words, and perhaps a picture or a poll. Its author may change or take it down; a post taken down is kept, ended, and no one sees it any more. */
+model Post {
+  id: Id;
+  groupId: Id;
+  authorId: Id;
+  content: string | null;
+  validFrom: offsetDateTime;
+}
+
 /** An entry a principal writes in their school logbook: a to-do, something they observed, a decision, a reminder or a plain note, perhaps about one teacher or classroom. It is personal: only its writer reads it (Neev, 31 Dec 2026), and there is no share. A to-do is checked off and kept; a correction is a new entry that says which one it corrects. */
 model PrincipalNote {
   id: Id;
   institutionId: Id;
   authorId: Id;
   content: string | null;
+  validFrom: offsetDateTime;
+}
+
+/** A person's small sign on a post (an emoji), which they can take back. */
+model Reaction {
+  id: Id;
+  postId: Id;
+  personId: Id;
+  emoji: string;
   validFrom: offsetDateTime;
 }
 

@@ -11,6 +11,7 @@ namespace Gurudevi {
   entity Circle;
   entity Classroom;
   entity ClassroomNote;
+  entity Comment;
   entity Device;
   entity DeviceLink;
   entity Enrollment;
@@ -31,7 +32,10 @@ namespace Gurudevi {
   entity OfficialRecord;
   entity Payment;
   entity Person;
+  entity PollVote;
+  entity Post;
   entity PrincipalNote;
+  entity Reaction;
   entity RecordResponse;
   entity ResourceEngagement;
   entity SchoolEvent;
@@ -63,6 +67,7 @@ namespace Gurudevi {
   action "collection.fork" appliesTo { principal: [Person], resource: [LibraryCollection] };
   action "collection.make" appliesTo { principal: [Person], resource: [LibraryCollection] };
   action "collection.withdraw" appliesTo { principal: [Person], resource: [LibraryCollection] };
+  action "comment.write" appliesTo { principal: [Person], resource: [Comment] };
   action "device.link" appliesTo { principal: [Person], resource: [DeviceLink] };
   action "device.unlink" appliesTo { principal: [Person], resource: [DeviceLink] };
   action "enrollment.complete" appliesTo { principal: [Person], resource: [Enrollment] };
@@ -103,7 +108,10 @@ namespace Gurudevi {
   action "person.register" appliesTo { principal: [Person], resource: [Person] };
   action "policy.set" appliesTo { principal: [Person], resource: [EnrollmentPolicy] };
   action "policy.withdraw" appliesTo { principal: [Person], resource: [EnrollmentPolicy] };
+  action "poll.vote" appliesTo { principal: [Person], resource: [PollVote] };
+  action "post.write" appliesTo { principal: [Person], resource: [Post] };
   action "presence.arrive" appliesTo { principal: [Person], resource: [StaffPresence] };
+  action "reaction.give" appliesTo { principal: [Person], resource: [Reaction] };
   action "record.correct" appliesTo { principal: [Person], resource: [OfficialRecord] };
   action "record.make_official" appliesTo { principal: [Person], resource: [OfficialRecord] };
   action "record.respond" appliesTo { principal: [Person], resource: [RecordResponse] };

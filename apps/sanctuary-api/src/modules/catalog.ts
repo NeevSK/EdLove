@@ -111,7 +111,7 @@ export const domainModules: readonly DomainManifest[] = (
           subdomain === 'notes' ||
           subdomain === 'relations')) ||
       (domain === 'family' && subdomain === 'access') ||
-      (domain === 'community' && subdomain === 'groups') ||
+      (domain === 'community' && (subdomain === 'groups' || subdomain === 'posts')) ||
       (domain === 'journey' && subdomain === 'record') ||
       (domain === 'rewards' && subdomain === 'ledger') ||
       (domain === 'agents' && subdomain === 'memory')
@@ -1363,6 +1363,96 @@ export const capabilities: readonly CapabilityManifest[] = [
   {
     name: 'community.groups.remove',
     module: 'community.groups',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.posts.feed',
+    module: 'community.posts',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.posts.write',
+    module: 'community.posts',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.posts.edit',
+    module: 'community.posts',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.posts.remove',
+    module: 'community.posts',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.posts.comments',
+    module: 'community.posts',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.posts.comment',
+    module: 'community.posts',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.posts.removeComment',
+    module: 'community.posts',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.posts.react',
+    module: 'community.posts',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.posts.unreact',
+    module: 'community.posts',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.posts.vote',
+    module: 'community.posts',
     kind: 'command',
     channels: ['app'],
     assurance: 'session',

@@ -30,6 +30,7 @@ export type GroupMessage = $ModelResult<$Schema, "GroupMessage">;
 export type AiMessage = $ModelResult<$Schema, "AiMessage">;
 export type CommunityReaction = $ModelResult<$Schema, "CommunityReaction">;
 export type CommunityComment = $ModelResult<$Schema, "CommunityComment">;
+export type CommunityPollVote = $ModelResult<$Schema, "CommunityPollVote">;
 export type CommunityCommentUpvote = $ModelResult<$Schema, "CommunityCommentUpvote">;
 export type DirectConversation = $ModelResult<$Schema, "DirectConversation">;
 export type DirectMessage = $ModelResult<$Schema, "DirectMessage">;

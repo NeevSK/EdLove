@@ -25,73 +25,21 @@ import {
   type MembershipState,
 } from '@repo/core/api/v1/generated/community.groups';
 import type { DbClient } from '../core/dbPort';
-import type { OperationJSON } from '../operations/store';
-import type { Platform } from '../platform';
-import type { ActiveScope, AuthenticatedIdentity, Capability } from '../security/security';
+import {
+  ADMIN_ROLES,
+  type CommunityCapability,
+  type Context,
+  communityCommand,
+  communityQuery,
+  groupNames,
+  groupResource,
+  unique,
+} from './authority';
 
-export type Context = {
-  identity: AuthenticatedIdentity;
-  platform: Pick<Platform, 'security' | 'executeAccountCommand' | 'withAccountData'>;
-};
+const capability = (verb: string): CommunityCapability => `Community::groups.${verb}`;
 
-/** Provisioning's 'owner' is an admin; one naming policy comes later (Neev, 27 Nov 2026). */
-const ADMIN_ROLES = `('admin', 'owner')`;
-
-/**
- * The group as the policy sees it, read as the service under a share lock: RLS would hide a
- * group from someone about to join it. A group that doesn't exist reads as not allowed.
- */
-function groupCapability(verb: string, groupId: string | null): Capability {
-  return {
-    name: `Community::groups.${verb}`,
-    resourceType: 'Group',
-    resolveResource: async (db, scope) => {
-      if (scope.entityType !== 'SCHOOL') return null;
-      // A group about to be made belongs to the bond's school and is seen by its maker.
-      if (groupId === null)
-        return {
-          id: scope.entityId,
-          attributes: { schoolId: scope.entityId, memberActor: false, adminActor: false, visibleToActor: true },
-        };
-      const row = (
-        await db.query<{ school_id: string; member: boolean; admin: boolean; visible: boolean }>(
-          `select g.school_id::text,
-                  coalesce(m.status = 'active', false) as member,
-                  coalesce(m.status = 'active' and m.role in ${ADMIN_ROLES}, false) as admin,
-                  (coalesce(g.is_public, true) or g.created_by = $2::uuid
-                    or coalesce(m.status in ('pending', 'active'), false)) as visible
-             from public.community_groups g
-             left join public.community_group_members m on m.group_id = g.id and m.user_id = $2::uuid
-            where g.id = $1::uuid
-            for share of g`,
-          [groupId, scope.identity.accountId],
-        )
-      ).rows[0];
-      return row
-        ? {
-            id: groupId,
-            attributes: {
-              schoolId: row.school_id,
-              memberActor: row.member,
-              adminActor: row.admin,
-              visibleToActor: row.visible,
-            },
-          }
-        : null;
-    },
-  };
-}
-
-async function resolve(context: Context, bondId: string, signal: AbortSignal) {
-  try {
-    return await context.platform.security.resolveScope(context.identity, bondId, signal);
-  } catch (error) {
-    if (error instanceof ORPCError) throw error;
-    throw new ORPCError('SERVICE_UNAVAILABLE');
-  }
-}
-
-async function groupCommand<T>(
+/** A command on one group (null: a group about to be made in the bond's school). */
+function groupCommand<T>(
   context: Context,
   signal: AbortSignal,
   verb: string,
@@ -99,39 +47,20 @@ async function groupCommand<T>(
   groupId: string | null,
   payload: Record<string, unknown>,
   parse: (value: unknown) => T,
-  mutate: (client: DbClient, scope: ActiveScope) => Promise<T>,
+  mutate: Parameters<typeof communityCommand<T>>[6],
 ): Promise<T> {
-  const scope = await resolve(context, input.bondId, signal);
-  const done = await context.platform.executeAccountCommand({
-    scope,
-    capability: `Community::groups.${verb}`,
-    key: input.idempotencyKey,
-    payload: payload as OperationJSON,
-    domainCapability: groupCapability(verb, groupId),
-    // One receipt space per bond: the same key through another bond is another request.
-    deriveScope: (active) => `bond:${active.bondId}`,
-    signal,
-    mutate: (client) => mutate(client, scope) as Promise<never>,
-  });
-  return parse(done.result);
+  return communityCommand(context, signal, input, groupResource(capability(verb), groupId), payload, parse, mutate);
 }
 
-async function groupQuery<T>(
+function groupQuery<T>(
   context: Context,
   signal: AbortSignal,
   verb: string,
   bondId: string,
   groupId: string,
-  read: (db: DbClient, scope: ActiveScope) => Promise<T>,
+  read: Parameters<typeof communityQuery<T>>[4],
 ): Promise<T> {
-  const scope = await resolve(context, bondId, signal);
-  await context.platform.security.authorizeCapability(scope, groupCapability(verb, groupId), signal);
-  try {
-    return await context.platform.withAccountData(context.identity, signal, (db) => read(db, scope));
-  } catch (error) {
-    if (error instanceof ORPCError) throw error;
-    throw new ORPCError('SERVICE_UNAVAILABLE');
-  }
+  return communityQuery(context, signal, bondId, groupResource(capability(verb), groupId), read);
 }
 
 /** The stored status as the API says it. */
@@ -204,14 +133,6 @@ interface MemberRow {
 const MEMBER_SELECT = `select m.id::text, m.group_id::text, m.user_id::text, m.role, m.status, m.joined_at, m.ended_at
   from public.community_group_members m`;
 
-async function namesIn(db: DbClient, groupId: string) {
-  const rows = await db.query<{ person_id: string; display_name: string }>(
-    'select person_id::text, display_name from public.group_member_names($1::uuid)',
-    [groupId],
-  );
-  return new Map(rows.rows.map((r) => [r.person_id, r.display_name]));
-}
-
 function toMember(row: MemberRow, names: Map<string, string>): Member {
   return Member.parse({
     id: row.id,
@@ -235,7 +156,7 @@ async function oneMember(db: DbClient, groupId: string, personId: string) {
 async function memberView(db: DbClient, groupId: string, personId: string) {
   const row = await oneMember(db, groupId, personId);
   if (!row) throw new ORPCError('SERVICE_UNAVAILABLE');
-  return toMember(row, await namesIn(db, groupId));
+  return toMember(row, await groupNames(db, groupId));
 }
 
 /** Whether taking this admin away would leave the group with none. */
@@ -248,13 +169,6 @@ async function lastAdmin(db: DbClient, groupId: string, personId: string) {
   );
   return others.rows.length === 0;
 }
-
-/** Whether a unique constraint refused the write. */
-const isUnique = (error: unknown, constraint: string) =>
-  typeof error === 'object' &&
-  error !== null &&
-  (error as { code?: string }).code === '23505' &&
-  (error as { constraint?: string }).constraint === constraint;
 
 /** community.groups.get: a group and where the caller stands with it. */
 export function get(context: Context, input: GroupsGetInput, signal: AbortSignal) {
@@ -275,23 +189,16 @@ export function create(context: Context, input: GroupsCreateInput, signal: Abort
     { name, description: description ?? null, joinPolicy, isPublic, handle: handle ?? null },
     (value) => GroupView.parse(value),
     async (client, scope) => {
-      await client.query('savepoint group_create');
-      let id: string | undefined;
-      try {
-        id = (
+      const id = await unique(client, 'community_groups_handle_key', 'HANDLE_TAKEN', async () =>
+        (
           await client.query<{ id: string }>(
             `insert into public.community_groups
                (school_id, name, description, created_by, join_policy, is_public, handle)
              values ($1::uuid, $2, $3, $4::uuid, $5, $6, $7) returning id::text`,
             [scope.entityId, name, description ?? null, scope.identity.accountId, joinPolicy, isPublic, handle ?? null],
           )
-        ).rows[0]?.id;
-        await client.query('release savepoint group_create');
-      } catch (error) {
-        await client.query('rollback to savepoint group_create');
-        if (isUnique(error, 'community_groups_handle_key')) throw new ORPCError('HANDLE_TAKEN');
-        throw error;
-      }
+        ).rows[0]?.id,
+      );
       if (!id) throw new ORPCError('SERVICE_UNAVAILABLE');
       await client.query(
         `insert into public.community_group_members (group_id, user_id, role, status, joined_at)
@@ -370,20 +277,14 @@ export function join(context: Context, input: GroupsJoinInput, signal: AbortSign
           [groupId, me, status],
         );
       } else {
-        await client.query('savepoint group_join');
-        try {
-          await client.query(
+        // A second request racing this one in meets the one-row-per-person index.
+        await unique(client, 'community_group_members_one_per_person', 'REQUEST_PENDING', () =>
+          client.query(
             `insert into public.community_group_members (group_id, user_id, role, status, joined_at)
              values ($1::uuid, $2::uuid, 'member', $3, now())`,
             [groupId, me, status],
-          );
-          await client.query('release savepoint group_join');
-        } catch (error) {
-          await client.query('rollback to savepoint group_join');
-          // Someone else's request with the same key raced this one in.
-          if (isUnique(error, 'community_group_members_one_per_person')) throw new ORPCError('REQUEST_PENDING');
-          throw error;
-        }
+          ),
+        );
       }
       return readGroup(client, groupId, me);
     },
@@ -438,7 +339,7 @@ export function members(context: Context, input: GroupsMembersInput, signal: Abo
       `${MEMBER_SELECT} where m.group_id = $1::uuid and m.status = $2 order by m.joined_at nulls last, m.id`,
       [groupId, stored],
     );
-    const names = await namesIn(db, groupId);
+    const names = await groupNames(db, groupId);
     return Members.parse({
       groupId,
       items: rows.rows
@@ -492,7 +393,7 @@ export function acceptAll(context: Context, input: GroupsAcceptAllInput, signal:
           returning m.id::text, m.group_id::text, m.user_id::text, m.role, m.status, m.joined_at, m.ended_at`,
         [groupId],
       );
-      const names = await namesIn(client, groupId);
+      const names = await groupNames(client, groupId);
       return Members.parse({
         groupId,
         items: done.rows

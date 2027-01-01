@@ -133,8 +133,8 @@ domains:
         models: [Group, GroupMember, GroupMessage]
       community.posts:
         title: Posts and reactions
-        concepts: [Post, Comment, Reaction]
-        models: [Post, CommunityComment, CommunityReaction, CommunityCommentUpvote, SanctuaryManifesto, ManifestoEndorsement]
+        concepts: [Post, Comment, Reaction, PollVote]
+        models: [Post, CommunityComment, CommunityReaction, CommunityPollVote, CommunityCommentUpvote, SanctuaryManifesto, ManifestoEndorsement]
       community.conversations:
         title: Conversations
         concepts: [Conversation, Message]

@@ -109,8 +109,8 @@ CREATE POLICY "Group admins manage members" ON public.community_group_members
   USING (public.is_group_admin(group_id))
   WITH CHECK (public.is_group_admin(group_id));
 
--- The names a group shows: its active members to its members, and the requests waiting to its
--- admins. RLS shows no one else's users row.
+-- The names of the people a group has ever held (members, those asking, those who left: posts
+-- keep their authors), shown to its active members. RLS shows no one else's users row.
 CREATE OR REPLACE FUNCTION public.group_member_names(p_group_id uuid)
 RETURNS TABLE (person_id uuid, display_name text)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public
@@ -119,8 +119,7 @@ AS $f$
     FROM public.community_group_members m
     JOIN public.users u ON u.id = m.user_id
    WHERE m.group_id = p_group_id
-     AND ((m.status = 'active' AND public.is_group_member(p_group_id))
-       OR public.is_group_admin(p_group_id));
+     AND public.is_group_member(p_group_id);
 $f$;
 REVOKE ALL ON FUNCTION public.group_member_names(uuid) FROM public;
 GRANT EXECUTE ON FUNCTION public.group_member_names(uuid) TO authenticated;

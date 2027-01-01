@@ -219,6 +219,64 @@ classes:
           valid_to: {match: missing}
           recorded_at: {match: missing}
 
+  Post:
+    stored_in:
+      - model: Post
+        match: close
+        why: >-
+          A picture and a poll ride on the post row (media_url, poll_data); a post taken down keeps
+          its words and gets deleted_at (migration 20270101300000, not applied yet).
+        slots:
+          id: {field: id, match: exact}
+          group: {field: group_id, match: exact}
+          author: {field: author_id, match: exact}
+          content: {field: content, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time."}
+          valid_to: {field: deleted_at, match: close, why: "Set when the author or an admin takes it down."}
+          recorded_at: {match: missing}
+
+  Comment:
+    stored_in:
+      - model: CommunityComment
+        match: close
+        why: The author may be emptied when their account goes (on delete set null).
+        slots:
+          id: {field: id, match: exact}
+          post: {field: post_id, match: exact}
+          author: {field: author_id, match: close, why: "Empty once the author's account is gone."}
+          content: {field: content, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time."}
+          valid_to: {field: deleted_at, match: close, why: "Set when it is taken down."}
+          recorded_at: {match: missing}
+
+  Reaction:
+    stored_in:
+      - model: CommunityReaction
+        match: close
+        why: One row a person per post (unique index in 20270101300000); taking it back deletes the row.
+        slots:
+          id: {field: id, match: exact}
+          post: {field: post_id, match: exact}
+          person: {field: user_id, match: exact}
+          emoji: {field: emoji, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time."}
+          valid_to: {match: missing, why: "A reaction taken back is deleted, not ended."}
+          recorded_at: {match: missing}
+
+  PollVote:
+    stored_in:
+      - model: CommunityPollVote
+        match: close
+        why: One row a person per poll; a changed vote overwrites option_id.
+        slots:
+          id: {field: id, match: exact}
+          post: {field: post_id, match: exact}
+          person: {field: user_id, match: exact}
+          choice: {field: option_id, match: exact}
+          valid_from: {field: created_at, match: close, why: "First vote's time; a change keeps it."}
+          valid_to: {match: missing}
+          recorded_at: {match: missing}
+
   AcademicCycle:
     stored_in:
       - model: AcademicCycle
@@ -916,6 +974,38 @@ capabilities:
     transition: bond.end
     match: close
     why: An admin ends another member's bond; status left with an end time, the row kept.
+  community.posts.feed:
+    reads: [Post, Comment, Reaction, PollVote, Group, Bond]
+  community.posts.write:
+    transition: post.write
+    match: exact
+  community.posts.edit:
+    edits: [Post]
+  community.posts.remove:
+    edits: [Post]
+    match: close
+    why: Taking a post down sets deleted_at; the row and its words are kept, shown to no one.
+  community.posts.comments:
+    reads: [Comment, Post, Bond]
+  community.posts.comment:
+    transition: comment.write
+    match: exact
+  community.posts.removeComment:
+    edits: [Comment]
+    match: close
+    why: Sets deleted_at; the row and its words are kept.
+  community.posts.react:
+    transition: reaction.give
+    match: close
+    why: A second reaction replaces the first (one row a person per post).
+  community.posts.unreact:
+    edits: [Reaction]
+    match: close
+    why: Taking a reaction back deletes its row.
+  community.posts.vote:
+    transition: poll.vote
+    match: close
+    why: A changed vote overwrites the earlier one (one row a person per poll).
   family.access.list:
     reads: [GuardianLink, Authority]
   ops.events.list:

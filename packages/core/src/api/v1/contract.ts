@@ -6,6 +6,7 @@ import { devicesContract } from './generated/devices';
 import { opsAttendanceContract } from './generated/ops.attendance';
 import { opsEnrolmentContract } from './generated/ops.enrolment';
 import { communityGroupsContract } from './generated/community.groups';
+import { communityPostsContract } from './generated/community.posts';
 import { opsInstitutionsContract } from './generated/ops.institutions';
 import { opsStaffContract } from './generated/ops.staff';
 import { learningAssignmentsContract } from './generated/learning.assignments';
@@ -555,6 +556,8 @@ export const appContract = {
       // A group and its members, generated from ontology/api/community/groups.tsp.
       ...communityGroupsContract,
     },
+    // Generated from ontology/api/community/posts.tsp; change the spec, not this.
+    posts: communityPostsContract,
   },
   journey: {
     record: {

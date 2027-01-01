@@ -302,6 +302,51 @@ describe('domain-namespaced Cedar engine', () => {
     });
   });
 
+  describe('community.posts', () => {
+    const ask = (
+      verb: string,
+      type: 'Group' | 'Post',
+      facts: Partial<Record<'memberActor' | 'adminActor' | 'authorActor' | 'visibleToActor', boolean>>,
+      schoolId = 'school-1',
+    ) =>
+      decideCapability(set, {
+        ...request,
+        capability: `Community::posts.${verb}`,
+        bond: { ...request.bond, capacity: 'student' },
+        resource: {
+          type,
+          id: 'x-1',
+          attributes:
+            type === 'Group'
+              ? { schoolId, memberActor: false, adminActor: false, visibleToActor: true, ...facts }
+              : { schoolId, memberActor: false, adminActor: false, authorActor: false, ...facts },
+        },
+      });
+
+    it("lets only a group's members read and write in it", () => {
+      for (const verb of ['feed', 'write']) {
+        expect(ask(verb, 'Group', { memberActor: true }).policies, verb).toEqual(['community/posts.cedar#0']);
+        expect(ask(verb, 'Group', {}).permitted, verb).toBe(false);
+        expect(ask(verb, 'Group', { memberActor: true }, 'school-2').permitted, verb).toBe(false);
+      }
+      for (const verb of ['comments', 'comment', 'react', 'unreact', 'vote']) {
+        expect(ask(verb, 'Post', { memberActor: true }).policies, verb).toEqual(['community/posts.cedar#1']);
+        expect(ask(verb, 'Post', { authorActor: true }).permitted, verb).toBe(false);
+      }
+    });
+
+    it('lets the author edit, and the author or an admin take down', () => {
+      expect(ask('edit', 'Post', { memberActor: true, authorActor: true }).policies).toEqual(['community/posts.cedar#2']);
+      expect(ask('edit', 'Post', { memberActor: true, adminActor: true }).permitted).toBe(false);
+      for (const verb of ['remove', 'removeComment']) {
+        expect(ask(verb, 'Post', { memberActor: true, authorActor: true }).policies, verb).toEqual(['community/posts.cedar#3']);
+        expect(ask(verb, 'Post', { memberActor: true, adminActor: true }).policies, verb).toEqual(['community/posts.cedar#3']);
+        expect(ask(verb, 'Post', { memberActor: true }).permitted, verb).toBe(false);
+        expect(ask(verb, 'Post', { authorActor: true }).permitted, verb).toBe(false);
+      }
+    });
+  });
+
   describe('learning.assignments', () => {
     const classroom = (
       attributes: Partial<Record<'schoolId' | 'taughtByActor' | 'enrolledActor', string | boolean>>,

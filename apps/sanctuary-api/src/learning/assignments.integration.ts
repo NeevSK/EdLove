@@ -2905,7 +2905,7 @@ describe(`ops.enrolment on PostgreSQL ${['classMembers', 'unplaced', 'place', 'm
   });
 });
 
-describe(`community.groups on PostgreSQL ${['get', 'create', 'update', 'join', 'leave', 'members', 'decide', 'acceptAll', 'setRole', 'remove'].map((verb) => capabilityTag(`community.groups.${verb}`)).join(' ')}`, () => {
+describe(`community groups and posts on PostgreSQL ${[...['get', 'create', 'update', 'join', 'leave', 'members', 'decide', 'acceptAll', 'setRole', 'remove'].map((verb) => capabilityTag(`community.groups.${verb}`)), ...['feed', 'write', 'edit', 'remove', 'comments', 'comment', 'removeComment', 'react', 'unreact', 'vote'].map((verb) => capabilityTag(`community.posts.${verb}`))].join(' ')}`, () => {
   const otherSchool = randomUUID();
   const elsewhere = randomUUID();
   let made: string[] = [];
@@ -2952,6 +2952,33 @@ describe(`community.groups on PostgreSQL ${['get', 'create', 'update', 'join', '
         user_id uuid not null, role text not null default 'member', joined_at timestamptz default now(),
         status text not null default 'pending',
         constraint community_group_members_status_check check (status in ('pending', 'active', 'rejected')));
+      create table public.community_posts (id uuid primary key default gen_random_uuid(), school_id uuid,
+        group_id uuid not null references public.community_groups(id) on delete cascade, author_id uuid not null,
+        content text not null, created_at timestamptz not null default now(), media_url text, media_type text,
+        post_type text default 'text', poll_data jsonb, author_role text,
+        updated_at timestamptz not null default now(), deleted_at timestamptz);
+      create table public.community_comments (id uuid primary key default gen_random_uuid(),
+        post_id uuid not null references public.community_posts(id) on delete cascade, author_id uuid,
+        content text not null, is_edited boolean default false, created_at timestamptz not null default now(),
+        updated_at timestamptz not null default now(), deleted_at timestamptz);
+      create table public.community_reactions (id uuid primary key default gen_random_uuid(),
+        post_id uuid not null references public.community_posts(id) on delete cascade, user_id uuid not null,
+        emoji text not null, created_at timestamptz default now());
+      create table public.community_poll_votes (id uuid primary key default gen_random_uuid(),
+        post_id uuid references public.community_posts(id) on delete cascade, user_id uuid,
+        option_id text not null, created_at timestamptz default now(), unique (post_id, user_id));
+      create table public.user_blocks (id uuid primary key default gen_random_uuid(), blocker_id uuid not null,
+        blocked_id uuid not null, created_at timestamptz not null default now());
+      create table public.community_entity_versions (id uuid primary key default gen_random_uuid(),
+        entity_type text not null, entity_id uuid not null, event_type text not null,
+        changed_at timestamptz not null default now(), changed_by uuid, snapshot jsonb not null);
+      -- set_row_updated_at as live: every change stamps updated_at.
+      create function public.community_touch() returns trigger language plpgsql as $f$
+        begin new.updated_at := now(); return new; end; $f$;
+      create trigger tr_community_posts_updated_at before update on public.community_posts
+        for each row execute function public.community_touch();
+      create trigger tr_community_comments_updated_at before update on public.community_comments
+        for each row execute function public.community_touch();
     `);
     made = (
       await pool.query<{ name: string }>(
@@ -2986,20 +3013,57 @@ describe(`community.groups on PostgreSQL ${['get', 'create', 'update', 'join', '
         with check ((is_group_admin(group_id) or (user_id = get_my_id())));
       create policy "group_members_self_read" on public.community_group_members for select to authenticated
         using ((user_id = get_my_id()));
+      alter table public.community_posts enable row level security;
+      alter table public.community_comments enable row level security;
+      alter table public.community_reactions enable row level security;
+      alter table public.community_poll_votes enable row level security;
+      alter table public.community_entity_versions enable row level security;
+      grant select, insert, update, delete on public.community_posts, public.community_comments,
+        public.community_reactions, public.community_poll_votes to authenticated;
+      grant select on public.community_entity_versions, public.user_blocks to authenticated;
+      create policy "Group members can create posts" on public.community_posts for insert to authenticated
+        with check (((exists (select 1 from community_group_members
+          where ((community_group_members.group_id = community_posts.group_id)
+            and (community_group_members.user_id = get_my_id()) and (community_group_members.status = 'active'::text))))
+          and (get_my_id() = author_id)));
+      create policy "Group members can view posts" on public.community_posts for select using (is_group_member(group_id));
+      create policy "Users cannot see posts from blocked users" on public.community_posts for select
+        using ((not (exists (select 1 from user_blocks
+          where (((user_blocks.blocker_id = get_my_id()) and (user_blocks.blocked_id = community_posts.author_id))
+            or ((user_blocks.blocker_id = community_posts.author_id) and (user_blocks.blocked_id = get_my_id())))))));
+      create policy "Authors can update/delete posts" on public.community_posts for all to authenticated
+        using ((get_my_id() = author_id));
+      create policy "Anyone in school can read comments" on public.community_comments for select
+        to anon, authenticated using (true);
+      create policy "Users can manage own comments" on public.community_comments for all to authenticated
+        using ((author_id = get_my_id()));
+      create policy "Users can view poll votes" on public.community_poll_votes for select using (true);
+      create policy "Users can vote" on public.community_poll_votes for insert with check (true);
+      create policy "Group members can view reactions" on public.community_reactions for select
+        using ((exists (select 1 from community_posts p where ((p.id = community_reactions.post_id) and is_group_member(p.group_id)))));
+      create policy "Users can manage their own reactions" on public.community_reactions for all to authenticated
+        using ((get_my_id() = user_id));
+      create policy "community_entity_versions_select_own_scope" on public.community_entity_versions
+        for select to authenticated using (true);
     `);
     await pool.query(
       `insert into public.community_groups(id, school_id, name, created_by, is_public) values ($1, $2, 'Elsewhere', $3, true)`,
       [elsewhere, otherSchool, principal],
     );
-    const sql = await readFile(new URL('20270101290000_community_groups.sql', migrations), 'utf8');
-    await pool.query(sql);
-    // Safe to apply repeatedly.
-    await pool.query(sql);
+    for (const file of ['20270101290000_community_groups.sql', '20270101300000_community_posts.sql']) {
+      const sql = await readFile(new URL(file, migrations), 'utf8');
+      await pool.query(sql);
+      // Safe to apply repeatedly.
+      await pool.query(sql);
+    }
   });
   afterAll(async () => {
     await pool.query(`
-      drop table if exists public.community_group_members, public.community_groups;
-      drop function if exists public.group_member_names(uuid), public.holds_school_bond(uuid);
+      drop table if exists public.community_entity_versions, public.user_blocks, public.community_poll_votes,
+        public.community_reactions, public.community_comments, public.community_posts,
+        public.community_group_members, public.community_groups;
+      drop function if exists public.group_member_names(uuid), public.holds_school_bond(uuid),
+        public.post_group(uuid), public.community_words_guard(), public.community_touch();
     `);
     for (const name of wanted)
       if (made.includes(name)) await pool.query(`drop function public.${name}`);
@@ -3154,5 +3218,101 @@ describe(`community.groups on PostgreSQL ${['get', 'create', 'update', 'join', '
     ).rejects.toThrow(/row-level security/);
     // Groups are kept: nobody may delete one.
     expect((await asAccount(teacherSubject, 'delete from public.community_groups where id = $1', [chess])).rowCount).toBe(0);
+  });
+
+  const p = (who: Who) => client(who).community.posts;
+  let question = '';
+  let poll = '';
+
+  it("lets a group's members write, read, react and vote, and no one else", async () => {
+    // The staff room: teacher (admin), principal and stranger are active members.
+    const said = await p('principal').write({ ...as('principal'), groupId: staffRoom, content: 'Sports day on Friday?' });
+    expect(said).toMatchObject({ groupId: staffRoom, authorId: principal, content: 'Sports day on Friday?', comments: 0, reactions: 0, poll: null, editedAt: null });
+    question = said.id;
+    await expect(p('student').write({ ...as('student'), groupId: staffRoom, content: 'Me too' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(p('student').feed({ ...bond('student'), groupId: staffRoom })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+
+    const asked = await p('teacher').write({
+      ...as('teacher'),
+      groupId: staffRoom,
+      content: 'Which day?',
+      poll: { options: [{ id: 'fri', text: 'Friday' }, { id: 'sat', text: 'Saturday' }], endsAt: new Date(Date.now() + 86_400_000).toISOString() },
+    });
+    poll = asked.id;
+    expect(asked.poll).toMatchObject({ total: 0, myChoice: null, counts: [{ choice: 'fri', votes: 0 }, { choice: 'sat', votes: 0 }] });
+    await expect(
+      p('teacher').write({ ...as('teacher'), groupId: staffRoom, content: 'Twice', poll: { options: [{ id: 'a', text: 'A' }, { id: 'a', text: 'B' }] } }),
+    ).rejects.toMatchObject({ code: 'BAD_POLL' });
+
+    expect((await p('principal').vote({ ...as('principal'), postId: poll, choice: 'fri' })).poll).toMatchObject({ total: 1, myChoice: 'fri' });
+    const changed = await p('principal').vote({ ...as('principal'), postId: poll, choice: 'sat' });
+    expect(changed.poll?.counts).toEqual([{ choice: 'fri', votes: 0 }, { choice: 'sat', votes: 1 }]);
+    await expect(p('principal').vote({ ...as('principal'), postId: poll, choice: 'sun' })).rejects.toMatchObject({ code: 'BAD_CHOICE' });
+    await expect(p('principal').vote({ ...as('principal'), postId: question, choice: 'fri' })).rejects.toMatchObject({ code: 'NOT_A_POLL' });
+    await pool.query(`update public.community_posts set poll_data = jsonb_set(poll_data, '{ends_at}', to_jsonb((now() - interval '1 minute')::text)) where id = $1`, [poll]);
+    await expect(p('stranger').vote({ ...as('stranger'), postId: poll, choice: 'fri' })).rejects.toMatchObject({ code: 'POLL_CLOSED' });
+
+    expect((await p('teacher').react({ ...as('teacher'), postId: question, emoji: '👍' })).myReaction).toBe('👍');
+    const swapped = await p('teacher').react({ ...as('teacher'), postId: question, emoji: '🎉' });
+    expect(swapped).toMatchObject({ myReaction: '🎉', reactions: 1 });
+    expect((await p('teacher').unreact({ ...as('teacher'), postId: question })).reactions).toBe(0);
+    await expect(p('teacher').unreact({ ...as('teacher'), postId: question })).rejects.toMatchObject({ code: 'NO_REACTION' });
+    await expect(p('student').react({ ...as('student'), postId: question, emoji: '👍' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+
+    const page = await p('stranger').feed({ ...bond('stranger'), groupId: staffRoom, limit: 1 });
+    expect(page.items.map((x) => x.id)).toEqual([poll]);
+    expect(page.items[0]?.authorName).toBe('Ms Perera');
+    const rest = await p('stranger').feed({ ...bond('stranger'), groupId: staffRoom, limit: 1, cursor: page.nextCursor ?? undefined });
+    expect(rest.items.map((x) => x.id)).toEqual([question]);
+    await expect(p('stranger').feed({ ...bond('stranger'), groupId: staffRoom, cursor: 'nope' })).rejects.toMatchObject({ code: 'BAD_CURSOR' });
+  });
+
+  it('lets members answer, authors edit, and authors or admins take things down, keeping them', async () => {
+    const reply = await p('stranger').comment({ ...as('stranger'), postId: question, content: 'Friday works' });
+    expect(reply).toMatchObject({ postId: question, authorId: stranger, content: 'Friday works', authorName: 'Mr Stranger' });
+    await expect(p('student').comment({ ...as('student'), postId: question, content: 'Hi' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    expect((await p('principal').comments({ ...bond('principal'), postId: question })).items.map((c) => c.content)).toEqual(['Friday works']);
+
+    await expect(p('teacher').edit({ ...as('teacher'), postId: question, content: 'Changed by someone else' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    const edited = await p('principal').edit({ ...as('principal'), postId: question, content: 'Sports day on Friday 9th?' });
+    expect(edited.content).toBe('Sports day on Friday 9th?');
+
+    // The admin takes a member's comment down; its author's words are kept, shown to no one.
+    const gone = await p('teacher').removeComment({ ...as('teacher'), commentId: reply.id });
+    expect(gone.content).toBeNull();
+    await expect(p('stranger').removeComment({ ...as('stranger'), commentId: reply.id })).rejects.toMatchObject({ code: 'REMOVED' });
+    expect((await p('principal').comments({ ...bond('principal'), postId: question })).items).toEqual([]);
+    expect((await pool.query('select content from public.community_comments where id = $1', [reply.id])).rows[0]).toEqual({ content: 'Friday works' });
+
+    await expect(p('stranger').remove({ ...as('stranger'), postId: question })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    const down = await p('principal').remove({ ...as('principal'), postId: question });
+    expect(down).toMatchObject({ content: null, poll: null });
+    await expect(p('principal').edit({ ...as('principal'), postId: question, content: 'Back' })).rejects.toMatchObject({ code: 'REMOVED' });
+    await expect(p('principal').comment({ ...as('principal'), postId: question, content: 'Hello?' })).rejects.toMatchObject({ code: 'REMOVED' });
+    expect((await p('principal').feed({ ...bond('principal'), groupId: staffRoom })).items.map((x) => x.id)).toEqual([poll]);
+  });
+
+  it('closes the live ways to read, write or vote outside the group', async () => {
+    // The student is in no group with these posts.
+    expect((await asAccount(studentSubject, 'select id from public.community_posts where group_id = $1', [staffRoom])).rows).toEqual([]);
+    expect((await asAccount(studentSubject, 'select id from public.community_comments', [])).rows).toEqual([]);
+    await expect(
+      asAccount(studentSubject, `insert into public.community_poll_votes (post_id, user_id, option_id) values ($1, $2, 'fri')`, [poll, student]),
+    ).rejects.toThrow(/row-level security/);
+    await expect(
+      asAccount(strangerSubject, `insert into public.community_poll_votes (post_id, user_id, option_id) values ($1, $2, 'fri')`, [poll, principal]),
+    ).rejects.toThrow(/row-level security/);
+    await expect(
+      asAccount(studentSubject, `insert into public.community_comments (post_id, author_id, content) values ($1, $2, 'sneaky')`, [poll, student]),
+    ).rejects.toThrow(/row-level security/);
+    // An admin may take a post down but not change its words; nobody deletes one outright.
+    await expect(
+      asAccount(teacherSubject, `update public.community_posts set content = 'rewritten' where id = $1`, [question]),
+    ).rejects.toThrow(/kept as it was|only its author/);
+    expect((await asAccount(teacherSubject, 'delete from public.community_posts where id = $1', [poll])).rowCount).toBe(0);
+    // Blocking hides the blocked person's posts.
+    await pool.query('insert into public.user_blocks (blocker_id, blocked_id) values ($1, $2)', [stranger, teacher]);
+    expect((await asAccount(strangerSubject, 'select id from public.community_posts where id = $1', [poll])).rows).toEqual([]);
+    await pool.query('delete from public.user_blocks');
   });
 });

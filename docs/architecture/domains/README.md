@@ -53,7 +53,7 @@ namespace that isn't admitted, or if a domain lacks its Cedar namespace in
 | Family and guardianship | `family` | Guardian verification | `family.verification` | skeleton |
 | | | Guardian access | `family.access` | admitted ([card](family/access.md)) |
 | Community and messaging | `community` | Groups | `community.groups` | admitted (`list`, `get`, `create`, `update`, `join`, `leave`, `members`, `decide`, `acceptAll`, `setRole`, `remove`; [card](community/groups.md)) |
-| | | Posts and reactions | `community.posts` | skeleton |
+| | | Posts and reactions | `community.posts` | admitted (`feed`, `write`, `edit`, `remove`, `comments`, `comment`, `removeComment`, `react`, `unreact`, `vote`; [card](community/posts.md)) |
 | | | Conversations | `community.conversations` | skeleton |
 | | | Notices | `community.notices` | skeleton |
 | | | Moderation and safety | `community.moderation` | skeleton |

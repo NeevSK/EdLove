@@ -44,8 +44,8 @@ The read or change then runs as the account under RLS.
 - Joining an open group is at once; any other group takes a request that its admins accept or
   decline, one at a time or all at once.
 - Leaving, or an admin removing a member, marks the row `left` with its end time.
-- Names of members come through `group_member_names()`, which shows active members to members
-  and requests to admins: RLS shows no one else's users row.
+- Names come through `group_member_names()`, which shows a group's active members the names of
+  everyone it has held (posts keep their authors): RLS shows no one else's users row.
 
 Migration `20270101290000_community_groups.sql` (not applied anywhere) closes what the live
 policies left open. Before it, anyone could insert themselves as an active admin of any group,

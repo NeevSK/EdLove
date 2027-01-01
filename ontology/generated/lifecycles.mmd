@@ -46,6 +46,10 @@ stateDiagram-v2
 stateDiagram-v2
   [*] --> ClassroomNote: note.write (teacher)
 
+%% Comment
+stateDiagram-v2
+  [*] --> Comment: comment.write (person)
+
 %% DeviceLink
 stateDiagram-v2
   [*] --> active: device.link (person)
@@ -147,9 +151,21 @@ stateDiagram-v2
   [*] --> active: person.register (person)
   active --> ended: person.close (person)
 
+%% PollVote
+stateDiagram-v2
+  [*] --> PollVote: poll.vote (person)
+
+%% Post
+stateDiagram-v2
+  [*] --> Post: post.write (person)
+
 %% PrincipalNote
 stateDiagram-v2
   [*] --> PrincipalNote: logbook.write (principal)
+
+%% Reaction
+stateDiagram-v2
+  [*] --> Reaction: reaction.give (person)
 
 %% RecordResponse
 stateDiagram-v2

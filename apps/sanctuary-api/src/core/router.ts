@@ -45,6 +45,7 @@ import {
 import * as attendance from '../ops/attendance';
 import * as enrolment from '../ops/enrolment';
 import * as groups from '../community/groups';
+import * as posts from '../community/posts';
 import * as structure from '../institutions/structure';
 import {
   closeAssignment,
@@ -606,6 +607,38 @@ export const router = api.router({
       ),
       remove: api.community.groups.remove.handler(({ input, context, signal }) =>
         groups.remove(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+    },
+    posts: {
+      feed: api.community.posts.feed.handler(({ input, context, signal }) =>
+        posts.feed(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      write: api.community.posts.write.handler(({ input, context, signal }) =>
+        posts.write(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      edit: api.community.posts.edit.handler(({ input, context, signal }) =>
+        posts.edit(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      remove: api.community.posts.remove.handler(({ input, context, signal }) =>
+        posts.remove(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      comments: api.community.posts.comments.handler(({ input, context, signal }) =>
+        posts.comments(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      comment: api.community.posts.comment.handler(({ input, context, signal }) =>
+        posts.comment(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      removeComment: api.community.posts.removeComment.handler(({ input, context, signal }) =>
+        posts.removeComment(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      react: api.community.posts.react.handler(({ input, context, signal }) =>
+        posts.react(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      unreact: api.community.posts.unreact.handler(({ input, context, signal }) =>
+        posts.unreact(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      vote: api.community.posts.vote.handler(({ input, context, signal }) =>
+        posts.vote(context, input, signal ?? AbortSignal.timeout(5000)),
       ),
     },
   },

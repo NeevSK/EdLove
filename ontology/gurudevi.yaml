@@ -1157,6 +1157,86 @@ classes:
             who: [teacher]
             why: A teacher writes down what they noticed, for themselves.
 
+  Post:
+    description: >-
+      Something a member says to a group: words, and perhaps a picture or a poll. Its author may
+      change or take it down; a post taken down is kept, ended, and no one sees it any more.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - group
+      - author
+      - content
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: post.write
+            who: [person]
+            why: A member of a group says something to it.
+
+  Comment:
+    description: >-
+      A reply to a post, by someone who can see the post. Its author may take it down; it is
+      kept, ended.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - post
+      - author
+      - content
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: comment.write
+            who: [person]
+            why: Someone who can see a post answers it.
+
+  Reaction:
+    description: A person's small sign on a post (an emoji), which they can take back.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - post
+      - person
+      - emoji
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: reaction.give
+            who: [person]
+            why: Someone who can see a post shows how it landed.
+
+  PollVote:
+    description: A person's one choice in a post's poll, which they may change.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - post
+      - person
+      - choice
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: poll.vote
+            who: [person]
+            why: A member picks one answer in a group's poll.
+
   StaffPresence:
     description: >-
       One staff member's day at their school: when they came and when they left, as they said it
@@ -2001,6 +2081,20 @@ slots:
     range: ClassroomNote
     required: true
     description: The note this is about.
+  group:
+    range: Group
+    required: true
+    description: The group this was said in.
+  post:
+    range: Post
+    required: true
+    description: The post this answers or marks.
+  emoji:
+    required: true
+    description: The sign given, as one emoji.
+  choice:
+    required: true
+    description: The poll answer chosen, by its id in the poll.
   mood_score:
     range: integer
     required: true
