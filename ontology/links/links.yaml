@@ -301,3 +301,123 @@ vocabularies:
 # Empty today: no feature names a capability yet, so every feature shows as
 # FEATURE_NO_CAPABILITY until it is linked here.
 features: {}
+
+# The data functions screens used before the 6 Nov 2026 pivot (frozen list:
+# docs/architecture/2027-01-01-drift/before-pivot-functions.json) and where each lives now.
+# A function with no entry here is BASELINE_NO_HOME. An entry is a v1 capability, or
+# `kept:` / `retired:` with a reason. Getting back to the 6 Nov level 1:1 means this list
+# covers every function: the API thread adds a capability here when it builds one.
+before_pivot:
+  "adminCalendar.listUpcomingEvents": ops.events.list
+  "assignments.create": learning.assignments.create
+  "assignments.getAll": learning.assignments.list
+  "assignments.getRecentGradesOverviewForStudent": learning.grading.mine
+  "assignments.submitSubmission": learning.assignments.submit
+  "auth.cancelAccountDeletionRequest": identity.deletion.cancel
+  "auth.challengeAndVerifyTotp": {kept: "Supabase Auth client call; sign-in stays on Supabase Auth"}
+  "auth.getAccountLifecycleStatus": identity.deletion.status
+  "auth.getAuthSession": {kept: "Supabase Auth client call; sign-in stays on Supabase Auth"}
+  "auth.isAnonymous": {kept: "Supabase Auth client call; sign-in stays on Supabase Auth"}
+  "auth.linkAnonymousEmail": {kept: "Supabase Auth client call; sign-in stays on Supabase Auth"}
+  "auth.linkAnonymousToEmail": {kept: "Supabase Auth client call; sign-in stays on Supabase Auth"}
+  "auth.linkGoogleIdentity": {kept: "Supabase Auth client call; sign-in stays on Supabase Auth"}
+  "auth.linkOAuthIdentity": {kept: "Supabase Auth client call; sign-in stays on Supabase Auth"}
+  "auth.listMfaFactors": {kept: "Supabase Auth client call; sign-in stays on Supabase Auth"}
+  "auth.onAuthStateChange": {kept: "Supabase Auth client call; sign-in stays on Supabase Auth"}
+  "auth.registerPasskey": {kept: "Supabase Auth client call; sign-in stays on Supabase Auth"}
+  "auth.requestAccountDeletion": identity.deletion.request
+  "auth.requestPasswordReauthentication": {kept: "Supabase Auth client call; sign-in stays on Supabase Auth"}
+  "auth.requestPasswordRecovery": {kept: "Supabase Auth client call; sign-in stays on Supabase Auth"}
+  "auth.setSession": {kept: "Supabase Auth client call; sign-in stays on Supabase Auth"}
+  "auth.signIn": {kept: "Supabase Auth client call; sign-in stays on Supabase Auth"}
+  "auth.signInAnonymously": {kept: "Supabase Auth client call; sign-in stays on Supabase Auth"}
+  "auth.signInWithGoogleIdToken": {kept: "Supabase Auth client call; sign-in stays on Supabase Auth"}
+  "auth.signInWithMagicLink": {kept: "Supabase Auth client call; sign-in stays on Supabase Auth"}
+  "auth.signInWithOAuth": {kept: "Supabase Auth client call; sign-in stays on Supabase Auth"}
+  "auth.signInWithPasskey": {kept: "Supabase Auth client call; sign-in stays on Supabase Auth"}
+  "auth.signOut": {kept: "Supabase Auth client call; sign-in stays on Supabase Auth"}
+  "auth.signUp": {kept: "Supabase Auth client call; sign-in stays on Supabase Auth"}
+  "auth.updatePassword": {kept: "Supabase Auth client call; sign-in stays on Supabase Auth"}
+  "classrooms.getByTeacher": learning.classrooms.list
+  "classrooms.getTeacherClassrooms": learning.classrooms.list
+  "founder.createSchool": ops.institutions.provision
+  "grading.getGradebookSnapshot": learning.grading.gradebook
+  "grading.publishGrade": learning.grading.publish
+  "grading.saveGradeDraft": learning.grading.give
+  "groups.getAll": community.groups.list
+  "guardian.getDashboard": family.access.list
+  "guardian.getGuardianDashboard": family.access.list
+  "identity.getMyInternalId": identity.session
+  "identity.identifyActiveCitizen": identity.session
+  "identity.resolveWorkspaceContext": identity.scopes
+  "invites.generateInviteCode": ops.institutions.createInviteCode
+  "invites.getInviteCodesBySchool": ops.institutions.listInviteCodes
+  "invites.listInviteCodes": ops.institutions.listInviteCodes
+  "invites.revokeInviteCode": ops.institutions.revokeInviteCode
+  "library.bookmarkResource": library.resources.engage
+  "library.endorseResource": library.resources.engage
+  "library.getBookmarkedResources": library.resources.bookmarked
+  "library.getCollectionById": library.collections.get
+  "library.getCollections": library.collections.list
+  "library.getCollectionsCount": library.resources.counts
+  "library.getResourceById": library.resources.get
+  "library.getResources": library.resources.list
+  "library.getResourcesCount": library.resources.counts
+  "onboarding.completeOnboarding": identity.createInitialBond
+  "onboarding.createFounderSchoolBond": ops.institutions.provision
+  "onboarding.createInitialBond": identity.createInitialBond
+  "onboarding.getActivePerspective": identity.entry
+  "orpc:library.getResources": library.resources.list
+  "orpc:self.getMoodHistory": wellbeing.mood.list
+  "orpc:self.logMood": wellbeing.mood.log
+  "profile.getJourneySnapshot": journey.record.read
+  "rewards.getRewards": rewards.ledger.balance
+  "sanctuaryLibrary.fetchBookmarkedResources": library.resources.bookmarked
+  "sanctuaryLibrary.fetchLibraryCounts": library.resources.counts
+  "sanctuaryLibrary.fetchSovereignCollections": library.collections.list
+  "sanctuaryLibrary.fetchSovereignResources": library.resources.list
+  "sanctuaryLibrary.forkCollection": library.collections.fork
+  "sanctuaryLibrary.identifyCollection": library.collections.get
+  "sanctuaryLibrary.identifyResource": library.resources.get
+  "sanctuaryLibrary.recordEngagement": library.resources.engage
+  "school.create": ops.institutions.provision
+  "school.update": ops.institutions.update
+  "self.getMoodHistory": wellbeing.mood.list
+  "self.logMood": wellbeing.mood.log
+  "staffManagement.getUpcomingCalendarEvents": ops.events.list
+  "students.getHistoricalAcademicRecords": journey.record.read
+
+# Routes that belong to the app's shell, not to a room's feature: sign-in, accounts, public
+# pages, developer labs. Each needs a reason. `/x/*` covers every route under /x. Every other
+# phone or web route must be opened by a catalog feature (ROUTE_NO_FEATURE).
+shell_routes:
+  /: app entry, sends a person to welcome or their room
+  /welcome: first screen before sign-in
+  /explore-intro: guest explore introduction before sign-in
+  /sign-in: sign-in
+  /auth: sign-in (phone)
+  /auth/*: sign-in callbacks and confirmations
+  /onboarding: first bond after sign-up
+  /recovery: account recovery
+  /account-recovery: account recovery
+  /reset-password: password reset
+  /invitation-welcome: landing for an invitation link
+  /c/:: invite code link
+  /school/*: public school pages
+  /public-form/:: public form link
+  /support: help and support page
+  /settings: app settings, shared by every room
+  /notifications: notifications, shared by every room
+  /kit/*: developer component gallery
+  /kit: developer component gallery
+  /architecture: developer architecture view
+  /architecture-lab: developer architecture lab
+  /knowledge: developer knowledge view
+  /verger-lab: developer verger lab
+  /verger-diagnostics: developer verger diagnostics
+  /shell-lab: developer tab shell lab
+  /ui-showcase: developer UI showcase
+  /world-showcase: developer world showcase
+  /tutii-dance-preview: developer mascot preview
+  /icon-lab: developer icon lab
+  /agent-lab: developer agent lab
