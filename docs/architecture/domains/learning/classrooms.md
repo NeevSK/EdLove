@@ -121,6 +121,7 @@ Queries until they are admitted, so the conformance report does not count them a
 | `learning.classrooms.linkGradeClass` | command | The principal; a teacher who teaches that grade class | classroomId, gradeClassId, linked → classroom | `GRADE_CLASS_NOT_IN_SCHOOL`, `NOT_YOUR_GRADE_CLASS` | no |
 | Teaching groups | commands and a query | The classroom's teacher | groups inside a classroom. The app's `classroomGroups` functions read a `classroom_groups` table that no migration and no live database ever had, so they never worked; left out on 1 Jan 2027 (the coordinator's call, not Neev's) until asked for | | |
 | Classrooms of a school | query | The principal | as `list`, for a school. (A student's work across their own classrooms is `learning.assignments.upcoming` and `handedIn`.) | | |
+| Year history | query | The classroom's teacher and students; the school's members | a classroom's and a school's past years (`classroom_legacy_records`, `school_legacy_records`). The app read them before 6 November, but nothing has ever written either table and no migration makes them, so the timelines were always empty. Left out until something records a year | | |
 | Desk passes | command | The classroom's teacher | a printable code for a place (`classroom_desk_passes`); `claim` already takes them | | |
 
 Joining a classroom is an **Enrollment** with the classroom as its circle. A student joins with
