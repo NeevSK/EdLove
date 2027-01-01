@@ -42,7 +42,7 @@ export const lifecycles = {
     transitions: [
       { id: 'bond.suspend', from: 'active', to: 'suspended', who: ['principal'] },
       { id: 'bond.restore', from: 'suspended', to: 'active', who: ['principal'] },
-      { id: 'bond.end', from: 'active', to: 'ended', who: ['person', 'principal'] },
+      { id: 'bond.end', from: 'active', to: 'ended', who: ['person', 'principal', 'teacher'] },
       { id: 'bond.end', from: 'suspended', to: 'ended', who: ['principal'] },
     ],
   },
@@ -69,7 +69,7 @@ export const lifecycles = {
     start: 'started',
     within: 'circle',
     states: ['started', 'enrolled', 'ended'],
-    create: [{ id: 'enrollment.start', who: ['founder', 'person', 'principal'] }],
+    create: [{ id: 'enrollment.start', who: ['founder', 'person', 'principal', 'teacher'] }],
     transitions: [
       {
         id: 'enrollment.complete',

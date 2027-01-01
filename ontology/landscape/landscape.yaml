@@ -39,7 +39,7 @@ domains:
       learning.relations:
         title: Teaching relations
         concepts: [ClassroomMembership, TeachingAssignment]
-        models: [ClassroomStudent, GradeClassTeacherAssignment]
+        models: [ClassroomStudent, ClassroomDeskPass, GradeClassTeacherAssignment]
         note: Both are bonds in the ontology's sense (person joins a classroom or grade class in a capacity).
       learning.lessons:
         title: Lessons and materials

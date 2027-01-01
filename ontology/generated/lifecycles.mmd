@@ -22,7 +22,7 @@ stateDiagram-v2
   [*] --> active: bond.form (system)
   active --> suspended: bond.suspend (principal)
   suspended --> active: bond.restore (principal)
-  active --> ended: bond.end (person, principal)
+  active --> ended: bond.end (person, principal, teacher)
   suspended --> ended: bond.end (principal)
 
 %% Classroom
@@ -36,7 +36,7 @@ stateDiagram-v2
 
 %% Enrollment
 stateDiagram-v2
-  [*] --> started: enrollment.start (founder, person, principal)
+  [*] --> started: enrollment.start (founder, person, principal, teacher)
   started --> enrolled: enrollment.complete (founder, person, principal, system)
   started --> ended: enrollment.decline (founder, person, principal)
   started --> ended: enrollment.lapse (system)

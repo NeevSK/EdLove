@@ -105,7 +105,7 @@ are designed steps that are not built yet. The build closes them, and the ceilin
 | Capabilities not anchored (`CAPABILITY_UNANCHORED`) | 17 | 0 |
 | Tables with no class (`TABLE_NO_CLASS`) | 92 | 71 |
 | Values that differ (`VALUES_DIFFER`) | 30 | 27 |
-| Steps no capability carries out (`TRANSITION_NOT_BUILT`) | 20 | 43 (51 before `learning.assignments` was built: 50 after create, 46 after the rest, 43 after `learning.grading`) |
+| Steps no capability carries out (`TRANSITION_NOT_BUILT`) | 20 | 43 (51 before `learning.assignments` was built: 50 after create, 46 after the rest, 43 after `learning.grading`, 40 after `learning.classrooms`) |
 | Classes with no table (`CLASS_NOT_STORED`) | 0 | 2 (OfficialRecord, RecordResponse) |
 | Slots with no column (`SLOT_NOT_STORED`) | 34 | 69 (71 before the assignment state and hand-in time columns) |
 | Slots stored differently (`SLOT_DIFFERS`) | 3 | 10 |
@@ -149,6 +149,16 @@ the first two steps are built on the working defaults:
    student per assignment, and gives a school's principal read access to its classrooms, rolls,
    assignments and published marks. That also closes the principal-read gap assignments had.
    G2 tests cover all five on PostgreSQL 16 with the live marks RLS and the new migration.
+
+5. `learning.classrooms`, the same way, on 1 January 2027, toward Neev's ask to bring the API
+   back to everything that worked before the 6 November pivot: `get`, `roll`, `create`,
+   `update`, `close`, `place`, `updatePlace`, `endPlace` and `claim`, beside the older `list`.
+   Three claims of a place (the app's direct write with the place's invite code, desk passes
+   through `claim_student_profile`, and the similarly named school `claim_invite_code`) become
+   one: `claim` through `claim_student_profile`, rewritten to claim only for the caller.
+   Migration `20270101170000_classroom_rolls_and_claims.sql`, not applied anywhere yet, also
+   replaces the live roll policy that reads its own table: Postgres refuses every roll read
+   through it. G2 tests cover all nine on PostgreSQL 16, with the live policies reproduced.
 
 The events (*assignment published*, *marks published* and the rest) are not sent until a notice
 subscriber exists. Marks on a grade class, term and subject (`grade_marks`) are designed and not

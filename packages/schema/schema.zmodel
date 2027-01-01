@@ -265,6 +265,7 @@ model Classroom {
   deleted_at       DateTime?
   deleted_by       String?
   deletion_reason  String?
+  closed_at        DateTime? // when it was archived (closed); migration 20270101170000
   // #149 teaching group kind: homeroom | subject | cohort; null = not yet classified.
   kind             String?
 
@@ -326,6 +327,8 @@ model ClassroomStudent {
   status       String    @default("active") // active, left, suspended
   joined_at    DateTime  @default(now()) // legacy compatibility timestamp
   notes        String?
+  ended_at     DateTime? // when the place ended (status left); migration 20270101170000
+  ended_by     String?
 
   classroom    Classroom @relation(fields: [classroom_id], references: [id])
   student      User?     @relation("StudentEnrollments", fields: [student_id], references: [id])
@@ -340,6 +343,25 @@ model ClassroomStudent {
   @@allow('all', auth() != null && auth().bonds?[entity_id == this.classroom.school_id && (capacity == 'principal' || capacity == 'section_head')])
 
   @@map("classroom_students")
+}
+
+// A printable code for a place on a classroom's roll (migration 20261028030000); claimed through
+// claim_student_profile, the one claim (learning.classrooms.claim).
+model ClassroomDeskPass {
+  id                   String    @id @default(uuid())
+  classroom_id         String
+  classroom_student_id String?
+  pass_code            String    @unique
+  label                String?
+  roll_number          Int?
+  status               String    @default("active") // active, claimed, revoked, expired
+  claimed_by           String?
+  claimed_at           DateTime?
+  expires_at           DateTime?
+  created_at           DateTime  @default(now())
+
+  @@index([classroom_id, status])
+  @@map("classroom_desk_passes")
 }
 
 model Assignment {

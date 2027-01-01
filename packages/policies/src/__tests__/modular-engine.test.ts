@@ -275,6 +275,65 @@ describe('domain-namespaced Cedar engine', () => {
     });
   });
 
+  describe('learning.classrooms', () => {
+    const ask = (
+      verb: string,
+      bond: Partial<ModularRequest['bond']>,
+      attributes: Partial<Record<'schoolId' | 'taughtByActor' | 'enrolledActor', string | boolean>>,
+    ) =>
+      decideCapability(set, {
+        ...request,
+        capability: `Learning::classrooms.${verb}`,
+        bond: { ...request.bond, ...bond },
+        resource: {
+          type: 'Classroom',
+          id: 'c-1',
+          attributes: { schoolId: 'school-1', taughtByActor: false, enrolledActor: false, ...attributes },
+        },
+      });
+    const personal = { entityType: 'PERSONAL', citizenship: 'SECOND_CLASS' };
+    const keeping = ['get', 'roll', 'update', 'close', 'place', 'updatePlace', 'endPlace'];
+
+    it('lets a teacher open a classroom in their school, or their own, and nowhere else', () => {
+      expect(ask('create', {}, {}).policies).toEqual(['learning/classrooms.cedar#0']);
+      expect(ask('create', personal, { schoolId: '' }).permitted).toBe(true);
+      expect(ask('create', {}, { schoolId: 'school-2' }).permitted).toBe(false);
+      expect(ask('create', personal, {}).permitted).toBe(false);
+      expect(ask('create', { capacity: 'student' }, {}).permitted).toBe(false);
+    });
+
+    it.each(keeping)('lets the classroom teacher %s', (verb) => {
+      expect(ask(verb, {}, { taughtByActor: true }).policies).toEqual([
+        'learning/classrooms.cedar#1',
+      ]);
+      expect(ask(verb, {}, {}).permitted).toBe(false);
+      expect(ask(verb, { entityId: 'school-2' }, { taughtByActor: true }).permitted).toBe(false);
+    });
+
+    it("lets a principal run the school's classrooms but not keep their rolls", () => {
+      const principal = { capacity: 'principal' };
+      for (const verb of ['create', 'get', 'roll', 'update', 'close'])
+        expect(ask(verb, principal, {}).policies, verb).toEqual(['learning/classrooms.cedar#2']);
+      for (const verb of ['place', 'updatePlace', 'endPlace', 'claim'])
+        expect(ask(verb, principal, {}).permitted, verb).toBe(false);
+      expect(ask('get', { ...principal, entityId: 'school-2' }, {}).permitted).toBe(false);
+      expect(ask('create', { ...principal, ...personal }, { schoolId: '' }).permitted).toBe(false);
+    });
+
+    it('lets a student read a classroom they are on, and claim a place with a code', () => {
+      const student = { capacity: 'student' };
+      expect(ask('get', student, { enrolledActor: true }).policies).toEqual([
+        'learning/classrooms.cedar#3',
+      ]);
+      expect(ask('get', student, {}).permitted).toBe(false);
+      expect(ask('roll', student, { enrolledActor: true }).permitted).toBe(false);
+      expect(ask('claim', student, {}).policies).toEqual(['learning/classrooms.cedar#4']);
+      expect(ask('claim', { ...student, ...personal }, { schoolId: '' }).permitted).toBe(true);
+      expect(ask('claim', student, { schoolId: 'school-2' }).permitted).toBe(false);
+      expect(ask('claim', {}, {}).permitted).toBe(false);
+    });
+  });
+
   it('rejects capabilities outside a loaded namespace', () => {
     expect(() => decideCapability(set, { ...request, capability: 'Payroll::run' })).toThrow();
     expect(() => decideCapability(set, { ...request, capability: 'submit' })).toThrow();

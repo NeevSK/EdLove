@@ -12,6 +12,17 @@ namespace Learning {
     enrolledActor: Bool,
   };
 
+  // learning.classrooms (docs/architecture/domains/learning/classrooms.md). create is decided
+  // on the classroom it would make (in the bond's school, or the actor's own); claim on the
+  // classroom the code belongs to; the rest on the classroom named or the place's classroom.
+  action "classrooms.get", "classrooms.roll", "classrooms.create", "classrooms.update",
+    "classrooms.close", "classrooms.place", "classrooms.updatePlace", "classrooms.endPlace",
+    "classrooms.claim" appliesTo {
+    principal: [Platform::Account],
+    resource: [Classroom],
+    context: { bond: Platform::Bond },
+  };
+
   // learning.assignments (docs/architecture/domains/learning/assignments.md). Every action
   // is decided on the assignment's classroom.
   action "assignments.create", "assignments.update", "assignments.close", "assignments.reopen",

@@ -1,6 +1,6 @@
 // What every Learning capability decided on a classroom shares: the facts the Learning Cedar
 // policies read, and the two paths a call takes (a command through the platform's command path,
-// a query under the account's RLS). Used by assignments.ts and grading.ts.
+// a query under the account's RLS). Used by assignments.ts, grading.ts and classrooms.ts.
 import { ORPCError } from '@orpc/server';
 import type { DbClient } from '../core/dbPort';
 import type { OperationJSON } from '../operations/store';
@@ -12,21 +12,34 @@ export type Context = {
   platform: Pick<Platform, 'security' | 'executeAccountCommand' | 'withAccountData'>;
 };
 
-/** The classroom is named, or found from one of its assignments or marks. */
-export type ClassroomRef = { classroomId: string } | { assignmentId: string } | { markId: string };
+/** The classroom is named, or found from one of its assignments, marks or roll places. */
+export type ClassroomRef =
+  | { classroomId: string }
+  | { assignmentId: string }
+  | { markId: string }
+  | { placeId: string };
 
-/** Facts read with the policy's, for the work that follows (a student can't read classrooms). */
-export type ClassroomFacts = { archived?: boolean; schoolId?: string };
+/**
+ * Facts read with the policy's, for the work that follows (a student can't read classrooms).
+ * `load` reads more as the service, in the same locked read, once the classroom is found.
+ */
+export type ClassroomFacts = {
+  archived?: boolean;
+  schoolId?: string;
+  load?: (db: Pick<DbClient, 'query'>, classroomId: string, scope: ActiveScope) => Promise<void>;
+};
 
 /** A Learning capability name: the receipt's and the Cedar action's. */
 export type LearningCapability = `Learning::${string}`;
 
-const FROM: Record<'classroomId' | 'assignmentId' | 'markId', string> = {
+const FROM: Record<'classroomId' | 'assignmentId' | 'markId' | 'placeId', string> = {
   classroomId: 'public.classrooms c where c.id = $1::uuid',
   assignmentId:
     'public.classrooms c join public.assignments a on a.classroom_id = c.id where a.id = $1::uuid',
   markId:
     'public.classrooms c join public.student_grades g on g.classroom_id = c.id where g.id = $1::uuid',
+  placeId:
+    'public.classrooms c join public.classroom_students p on p.classroom_id = c.id where p.id = $1::uuid',
 };
 
 /** A stored number as a Decimal string, at most four places. */
@@ -68,6 +81,7 @@ export function classroomCapability(
       const row = result.rows[0];
       facts.archived = row?.is_archived;
       facts.schoolId = row?.school_id;
+      if (row && facts.load) await facts.load(db, row.id, scope);
       // Something that doesn't exist reads as not allowed, so its existence doesn't leak.
       return row
         ? {
@@ -102,6 +116,8 @@ export async function classroomCommand(
     key: string;
     ref: ClassroomRef;
     facts?: ClassroomFacts;
+    /** In place of the classroom found from ref: a classroom about to be made, or found by a code. */
+    domainCapability?: Capability;
     payload: OperationJSON;
     mutate: (client: DbClient, scope: ActiveScope) => Promise<OperationJSON>;
   },
@@ -112,7 +128,9 @@ export async function classroomCommand(
     capability: options.capability,
     key: options.key,
     payload: options.payload,
-    domainCapability: classroomCapability(options.capability, options.ref, options.facts),
+    domainCapability:
+      options.domainCapability ??
+      classroomCapability(options.capability, options.ref, options.facts),
     // One receipt space per bond: the same key through another bond is another request.
     deriveScope: (active) => `bond:${active.bondId}`,
     signal,
@@ -129,13 +147,14 @@ export async function classroomQuery<T>(
     capability: LearningCapability;
     bondId: string;
     ref: ClassroomRef;
+    facts?: ClassroomFacts;
     read: (db: DbClient, scope: ActiveScope) => Promise<T>;
   },
 ): Promise<T> {
   const scope = await resolve(context, options.bondId, signal);
   await context.platform.security.authorizeCapability(
     scope,
-    classroomCapability(options.capability, options.ref),
+    classroomCapability(options.capability, options.ref, options.facts),
     signal,
   );
   try {

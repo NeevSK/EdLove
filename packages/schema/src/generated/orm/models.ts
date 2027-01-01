@@ -14,6 +14,7 @@ export type UserSocialLink = $ModelResult<$Schema, "UserSocialLink">;
 export type Classroom = $ModelResult<$Schema, "Classroom">;
 export type PersonalClassroom = $ModelResult<$Schema, "PersonalClassroom">;
 export type ClassroomStudent = $ModelResult<$Schema, "ClassroomStudent">;
+export type ClassroomDeskPass = $ModelResult<$Schema, "ClassroomDeskPass">;
 export type Assignment = $ModelResult<$Schema, "Assignment">;
 export type Grade = $ModelResult<$Schema, "Grade">;
 export type ClassroomJoinRequest = $ModelResult<$Schema, "ClassroomJoinRequest">;

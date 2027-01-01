@@ -53,11 +53,21 @@ beforeAll(async () => {
     throw new Error('Acknowledged isolated foundation database is required');
   // The columns the command reads and writes, as the baseline and later migrations made them.
   await pool.query(`
-    create table public.classrooms (id uuid primary key, school_id uuid, teacher_id uuid,
-      name text not null, is_archived boolean not null default false, deleted_at timestamptz);
+    create table public.classrooms (id uuid primary key default gen_random_uuid(),
+      school_id uuid, teacher_id uuid, name text not null, subject text, description text,
+      is_archived boolean not null default false, created_at timestamptz not null default now(),
+      updated_at timestamptz not null default now(),
+      academic_year text not null default to_char(now(), 'YYYY'), created_by uuid,
+      deleted_at timestamptz,
+      kind text check (kind = any (array['homeroom', 'subject', 'cohort'])));
     create table public.classroom_students (id uuid primary key default gen_random_uuid(),
-      classroom_id uuid not null, student_id uuid,
-      full_name text, roll_number integer, status text not null default 'active');
+      classroom_id uuid not null references public.classrooms(id) on delete cascade, student_id uuid,
+      full_name text, invite_code text unique default substring(gen_random_uuid()::text, 1, 8),
+      roll_number integer, enrolled_at timestamptz not null default now(), claimed_at timestamptz,
+      status text not null default 'active', notes text);
+    create table public.classroom_grading_settings (
+      classroom_id uuid primary key references public.classrooms(id) on delete cascade,
+      grading_mode text not null default 'both', show_ranks boolean not null default true);
     create table public.lessons (id uuid primary key, classroom_id uuid not null references public.classrooms(id));
     create table public.assignments (
       id uuid primary key default gen_random_uuid(),
@@ -81,8 +91,9 @@ beforeAll(async () => {
       publication_state text not null default 'draft', published_at timestamptz,
       published_by uuid, publication_action text,
       created_at timestamptz not null default now());
-    grant select on public.classrooms, public.classroom_students, public.lessons
-      to authenticated;
+    grant select on public.lessons to authenticated;
+    grant select, insert, update on public.classrooms, public.classroom_students,
+      public.classroom_grading_settings to authenticated;
     grant select, insert, update on public.student_grades to authenticated;
     grant select, insert, update on public.assignments to authenticated;
     grant select, insert on public.submissions to authenticated;
@@ -101,10 +112,27 @@ beforeAll(async () => {
   ).match(/-- Existing business RLS refers to accounts\.[\s\S]*?(DO \$\$[\s\S]*?\n\$\$;)/)?.[1];
   if (!cutover) throw new Error('Canonical account RLS cutover is missing');
   await pool.query(cutover);
-  await pool.query('alter table public.classrooms enable row level security');
-  await pool.query(
-    'create policy teacher_reads on public.classrooms for select to authenticated using (teacher_id = public.get_my_id())',
-  );
+  // The classroom, roll and grading-settings policies as the live database has them.
+  await pool.query(`
+    alter table public.classrooms enable row level security;
+    create policy teacher_reads on public.classrooms for all to authenticated
+      using (teacher_id = public.get_my_id());
+    create policy classrooms_owner_all on public.classrooms for all to authenticated
+      using (public.get_my_id() = created_by or public.get_my_id() = teacher_id);
+    alter table public.classroom_students enable row level security;
+    -- This one recurses (it reads classroom_students inside its own policy); every read of the
+    -- roll as an account fails on it until 20270101170000 replaces it.
+    create policy "Classroom members can view student list" on public.classroom_students
+      for select to authenticated
+      using (exists (select 1 from public.classrooms c
+        where c.id = classroom_students.classroom_id and (c.teacher_id = public.get_my_id()
+          or exists (select 1 from public.classroom_students cs
+                      where cs.classroom_id = c.id and cs.student_id = public.get_my_id()))));
+    alter table public.classroom_grading_settings enable row level security;
+    create policy grading_manage on public.classroom_grading_settings for all to authenticated
+      using (exists (select 1 from public.classrooms c
+        where c.id = classroom_grading_settings.classroom_id and c.teacher_id = public.get_my_id()));
+  `);
   // As the live database has them: a student reads only their own marks, a teacher manages
   // their classes'.
   await pool.query(`
@@ -129,6 +157,23 @@ beforeAll(async () => {
       new URL('20270101090000_grading_marks_and_principal_reads.sql', migrations),
       'utf8',
     ),
+  );
+  // Desk passes and the claim function as 20261028030000 made them, then the classrooms
+  // migration on top, which rewrites the claim.
+  const mesh = await readFile(
+    new URL('20261028030000_cybernetic_resonance_mesh.sql', migrations),
+    'utf8',
+  );
+  for (const part of [
+    /CREATE TABLE IF NOT EXISTS public\.classroom_desk_passes[\s\S]*?\n\);/,
+    /CREATE OR REPLACE FUNCTION public\.claim_student_profile[\s\S]*?\n\$\$;/,
+  ]) {
+    const sql = mesh.match(part)?.[0];
+    if (!sql) throw new Error(`Missing from 20261028030000: ${part}`);
+    await pool.query(sql);
+  }
+  await pool.query(
+    await readFile(new URL('20270101170000_classroom_rolls_and_claims.sql', migrations), 'utf8'),
   );
 
   await pool.query('insert into public.users(id) values ($1),($2),($3),($4)', [
@@ -253,7 +298,7 @@ afterAll(async () => {
     await platform?.close();
     if (provisioned) {
       await pool.query(
-        'drop table public.student_grades, public.submissions, public.assignments, public.lessons, public.classroom_students, public.classrooms',
+        'drop table public.student_grades, public.submissions, public.assignments, public.lessons, public.classroom_desk_passes, public.classroom_grading_settings, public.classroom_students, public.classrooms cascade',
       );
       for (const table of ['operation_receipts', 'api_request_budgets'])
         await pool.query(`delete from public.${table} where account_id = any($1::uuid[])`, [
@@ -713,5 +758,178 @@ describe(`learning.grading on PostgreSQL ${['give', 'publish', 'withdraw', 'grad
       await expect(
         client(who).learning.grading.gradebook({ bondId: as(who).bondId, classroomId: classroom }),
       ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  });
+});
+
+describe(`learning.classrooms on PostgreSQL ${['get', 'roll', 'create', 'update', 'close', 'place', 'updatePlace', 'endPlace', 'claim'].map((verb) => capabilityTag(`learning.classrooms.${verb}`)).join(' ')}`, () => {
+  const open = (who: 'teacher' | 'principal', extra: Record<string, unknown> = {}) =>
+    client(who).learning.classrooms.create({ ...as(who), name: 'Grade 8 science', ...extra });
+
+  it('opens a classroom through a teacher bond, taught by that teacher, once per key', async () => {
+    const input = { ...as('teacher'), name: '  Grade 8 science ', subject: 'Science', kind: 'subject' as const };
+    const made = await client('teacher').learning.classrooms.create(input);
+    expect(made).toMatchObject({
+      name: 'Grade 8 science',
+      schoolId: school,
+      teacherId: teacher,
+      subject: 'Science',
+      kind: 'subject',
+      state: 'active',
+      validTo: null,
+      onRoll: 0,
+      claimed: 0,
+      gradingMode: 'both',
+      showRanks: true,
+      academicYear: String(new Date().getUTCFullYear()),
+    });
+    expect(await client('teacher').learning.classrooms.create(input)).toEqual(made);
+    const stored = await pool.query('select created_by::text from public.classrooms where name = $1', [
+      'Grade 8 science',
+    ]);
+    expect(stored.rows).toEqual([{ created_by: teacher }]);
+    await expect(
+      client('student').learning.classrooms.create({ ...as('student'), name: 'Mine' }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  });
+
+  it('lets a principal open one for a teacher of the school, and no one else', async () => {
+    const made = await open('principal', { name: 'Grade 9 history', teacherId: stranger });
+    expect(made).toMatchObject({ schoolId: school, teacherId: stranger });
+    await expect(open('principal', { name: 'Nope', teacherId: student })).rejects.toMatchObject({
+      code: 'TEACHER_NOT_IN_SCHOOL',
+    });
+    // The teacher named now keeps it.
+    expect(
+      await client('stranger').learning.classrooms.get({ bondId: strangerBond, classroomId: made.id }),
+    ).toMatchObject({ id: made.id, name: 'Grade 9 history' });
+  });
+
+  it('changes only the fields named, sets grading, and closes once, keeping the row', async () => {
+    const made = await open('teacher', { name: 'Art', description: 'Colour' });
+    const update = (who: 'teacher' | 'principal', fields: Record<string, unknown>) =>
+      client(who).learning.classrooms.update({ ...as(who), classroomId: made.id, ...fields });
+    expect(await update('teacher', { description: null, gradingMode: 'marks' })).toMatchObject({
+      name: 'Art',
+      description: null,
+      gradingMode: 'marks',
+      showRanks: true,
+    });
+    expect(await update('principal', { showRanks: false })).toMatchObject({
+      gradingMode: 'marks',
+      showRanks: false,
+    });
+    const close = (who: 'teacher' | 'stranger') =>
+      client(who).learning.classrooms.close({ ...as(who), classroomId: made.id });
+    await expect(close('stranger')).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    const closed = await close('teacher');
+    expect(closed).toMatchObject({ state: 'ended' });
+    expect(closed.validTo).not.toBeNull();
+    expect((await close('teacher')).validTo).toBe(closed.validTo);
+    await expect(update('teacher', { name: 'Art again' })).rejects.toMatchObject({
+      code: 'CLASSROOM_CLOSED',
+    });
+    await expect(
+      client('teacher').learning.classrooms.place({ ...as('teacher'), classroomId: made.id, fullName: 'Late' }),
+    ).rejects.toMatchObject({ code: 'CLASSROOM_CLOSED' });
+  });
+
+  it('keeps a roll: a place to claim, a claim by its code, and a place that ends', async () => {
+    const made = await open('teacher', { name: 'Music' });
+    const place = await client('teacher').learning.classrooms.place({
+      ...as('teacher'),
+      classroomId: made.id,
+      fullName: 'Asha',
+      rollNumber: 3,
+      notes: 'Sits near the front',
+    });
+    expect(place).toMatchObject({ personId: null, fullName: 'Asha', rollNumber: 3, state: 'active' });
+    expect(place.inviteCode).toMatch(/^[0-9a-f]{8}$/);
+    const code = place.inviteCode ?? '';
+
+    // The student claims it; the answer carries neither the code nor the teacher's note.
+    const claim = (key = randomUUID(), c = code) =>
+      client('student').learning.classrooms.claim({ bondId: studentBond, idempotencyKey: key, code: c });
+    const key = randomUUID();
+    const claimed = await claim(key);
+    expect(claimed).toMatchObject({ id: place.id, personId: student, inviteCode: null, notes: null });
+    expect(claimed.claimedAt).not.toBeNull();
+    expect(await claim(key)).toEqual(claimed);
+    await expect(claim()).rejects.toMatchObject({ code: 'CODE_INVALID' });
+    await expect(claim(randomUUID(), 'zzzz-unknown')).rejects.toMatchObject({ code: 'CODE_INVALID' });
+    // The student's receipts keep no trace of the code (the teacher's place answer shows it).
+    const receipt = await pool.query(
+      "select count(*)::int as n from public.operation_receipts r where r.account_id = $2 and r::text like '%' || $1 || '%'",
+      [code, student],
+    );
+    expect(receipt.rows).toEqual([{ n: 0 }]);
+
+    // A second place for the same student is refused; the student now reads the classroom.
+    await expect(
+      client('teacher').learning.classrooms.place({
+        ...as('teacher'),
+        classroomId: made.id,
+        fullName: 'Asha again',
+        personId: student,
+      }),
+    ).rejects.toMatchObject({ code: 'ALREADY_ON_ROLL' });
+    expect(
+      await client('student').learning.classrooms.get({ bondId: studentBond, classroomId: made.id }),
+    ).toMatchObject({ onRoll: 1, claimed: 1 });
+    await expect(
+      client('student').learning.classrooms.roll({ bondId: studentBond, classroomId: made.id }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+
+    const changed = await client('teacher').learning.classrooms.updatePlace({
+      ...as('teacher'),
+      placeId: place.id,
+      rollNumber: null,
+    });
+    expect(changed).toMatchObject({ rollNumber: null, notes: 'Sits near the front' });
+    const ended = await client('teacher').learning.classrooms.endPlace({ ...as('teacher'), placeId: place.id });
+    expect(ended).toMatchObject({ state: 'ended', personId: student });
+    expect(ended.validTo).not.toBeNull();
+    await expect(
+      client('teacher').learning.classrooms.updatePlace({ ...as('teacher'), placeId: place.id, fullName: 'X' }),
+    ).rejects.toMatchObject({ code: 'PLACE_ENDED' });
+    await expect(
+      client('student').learning.classrooms.get({ bondId: studentBond, classroomId: made.id }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    const kept = await pool.query('select status, ended_by::text from public.classroom_students where id = $1', [
+      place.id,
+    ]);
+    expect(kept.rows).toEqual([{ status: 'left', ended_by: teacher }]);
+  });
+
+  it('pages the roll in roll order, shows ended places on request, and hides codes from the principal', async () => {
+    const made = await open('teacher', { name: 'Drama' });
+    const add = (fullName: string, rollNumber?: number) =>
+      client('teacher').learning.classrooms.place({
+        ...as('teacher'),
+        classroomId: made.id,
+        fullName,
+        ...(rollNumber ? { rollNumber } : {}),
+      });
+    const third = await add('Chathu');
+    await add('Bimal', 2);
+    const first = await add('Amal', 1);
+    await client('teacher').learning.classrooms.endPlace({ ...as('teacher'), placeId: first.id });
+    const page = (who: 'teacher' | 'principal', extra: Record<string, unknown> = {}) =>
+      client(who).learning.classrooms.roll({ bondId: as(who).bondId, classroomId: made.id, ...extra });
+    const seen: string[] = [];
+    let cursor: string | null | undefined;
+    do {
+      const got = await page('teacher', { limit: 1, withEnded: true, ...(cursor ? { cursor } : {}) });
+      seen.push(...got.items.map((p) => p.fullName ?? ''));
+      cursor = got.nextCursor;
+    } while (cursor);
+    expect(seen).toEqual(['Amal', 'Bimal', 'Chathu']);
+    expect((await page('teacher')).items.map((p) => p.fullName)).toEqual(['Bimal', 'Chathu']);
+    const principalView = await page('principal');
+    expect(principalView.items.map((p) => [p.inviteCode, p.notes])).toEqual([
+      [null, null],
+      [null, null],
+    ]);
+    expect((await page('teacher')).items.at(-1)?.id).toBe(third.id);
+    await expect(page('teacher', { cursor: 'x' })).rejects.toMatchObject({ code: 'BAD_CURSOR' });
   });
 });

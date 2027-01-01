@@ -26,6 +26,17 @@ import {
   withdrawAssignment,
 } from '../learning/assignments';
 import {
+  claimPlace,
+  closeClassroom,
+  createClassroom,
+  endPlace,
+  getClassroom,
+  placeStudent,
+  readRoll,
+  updateClassroom,
+  updatePlace,
+} from '../learning/classrooms';
+import {
   giveGrade,
   myGrades,
   publishGrades,
@@ -186,6 +197,33 @@ export const router = api.router({
         asAccount(context, signal, (db) =>
           listClassrooms(db, context.identity.accountId, input),
         ),
+      ),
+      get: api.learning.classrooms.get.handler(({ input, context, signal }) =>
+        getClassroom(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      roll: api.learning.classrooms.roll.handler(({ input, context, signal }) =>
+        readRoll(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      create: api.learning.classrooms.create.handler(({ input, context, signal }) =>
+        createClassroom(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      update: api.learning.classrooms.update.handler(({ input, context, signal }) =>
+        updateClassroom(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      close: api.learning.classrooms.close.handler(({ input, context, signal }) =>
+        closeClassroom(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      place: api.learning.classrooms.place.handler(({ input, context, signal }) =>
+        placeStudent(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      updatePlace: api.learning.classrooms.updatePlace.handler(({ input, context, signal }) =>
+        updatePlace(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      endPlace: api.learning.classrooms.endPlace.handler(({ input, context, signal }) =>
+        endPlace(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      claim: api.learning.classrooms.claim.handler(({ input, context, signal }) =>
+        claimPlace(context, input, signal ?? AbortSignal.timeout(5000)),
       ),
     },
     assignments: {

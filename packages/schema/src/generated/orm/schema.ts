@@ -1125,6 +1125,11 @@ export class SchemaType implements SchemaDef {
                     type: "String",
                     optional: true
                 },
+                closed_at: {
+                    name: "closed_at",
+                    type: "DateTime",
+                    optional: true
+                },
                 kind: {
                     name: "kind",
                     type: "String",
@@ -1359,6 +1364,16 @@ export class SchemaType implements SchemaDef {
                     type: "String",
                     optional: true
                 },
+                ended_at: {
+                    name: "ended_at",
+                    type: "DateTime",
+                    optional: true
+                },
+                ended_by: {
+                    name: "ended_by",
+                    type: "String",
+                    optional: true
+                },
                 classroom: {
                     name: "classroom",
                     type: "Classroom",
@@ -1387,6 +1402,79 @@ export class SchemaType implements SchemaDef {
                 id: { type: "String" },
                 invite_code: { type: "String" },
                 classroom_id_student_id: { classroom_id: { type: "String" }, student_id: { type: "String" } }
+            }
+        },
+        ClassroomDeskPass: {
+            name: "ClassroomDeskPass",
+            fields: {
+                id: {
+                    name: "id",
+                    type: "String",
+                    id: true,
+                    attributes: [{ name: "@id" }, { name: "@default", args: [{ name: "value", value: ExpressionUtils.call("uuid") }] }] as readonly AttributeApplication[],
+                    default: ExpressionUtils.call("uuid") as FieldDefault
+                },
+                classroom_id: {
+                    name: "classroom_id",
+                    type: "String"
+                },
+                classroom_student_id: {
+                    name: "classroom_student_id",
+                    type: "String",
+                    optional: true
+                },
+                pass_code: {
+                    name: "pass_code",
+                    type: "String",
+                    unique: true,
+                    attributes: [{ name: "@unique" }] as readonly AttributeApplication[]
+                },
+                label: {
+                    name: "label",
+                    type: "String",
+                    optional: true
+                },
+                roll_number: {
+                    name: "roll_number",
+                    type: "Int",
+                    optional: true
+                },
+                status: {
+                    name: "status",
+                    type: "String",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("active") }] }] as readonly AttributeApplication[],
+                    default: "active" as FieldDefault
+                },
+                claimed_by: {
+                    name: "claimed_by",
+                    type: "String",
+                    optional: true
+                },
+                claimed_at: {
+                    name: "claimed_at",
+                    type: "DateTime",
+                    optional: true
+                },
+                expires_at: {
+                    name: "expires_at",
+                    type: "DateTime",
+                    optional: true
+                },
+                created_at: {
+                    name: "created_at",
+                    type: "DateTime",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
+                    default: ExpressionUtils.call("now") as FieldDefault
+                }
+            },
+            attributes: [
+                { name: "@@index", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("classroom_id"), ExpressionUtils.field("status")]) }] },
+                { name: "@@map", args: [{ name: "name", value: ExpressionUtils.literal("classroom_desk_passes") }] }
+            ] as readonly AttributeApplication[],
+            idFields: ["id"],
+            uniqueFields: {
+                id: { type: "String" },
+                pass_code: { type: "String" }
             }
         },
         Assignment: {

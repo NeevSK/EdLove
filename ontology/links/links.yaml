@@ -248,9 +248,9 @@ classes:
           grade_classes: {match: missing, why: "Kept in its own table, classroom_grade_classes (ClassroomGradeClass)."}
           state: {field: is_archived, match: close, why: "A true/false flag: true is ended."}
           valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
-          valid_to: {field: deleted_at, match: close, why: "Soft deletion keeps the row."}
+          valid_to: {field: closed_at, match: close, why: "When it closed (is_archived), from migration 20270101170000, not applied yet; deleted_at is soft deletion."}
           recorded_at: {match: missing}
-    also_in: [PersonalClassroom, ClassroomStudent, ClassroomJoinRequest, ClassroomGradingSettings, ClassroomGradeClass, ClassroomLegacyRecord]
+    also_in: [PersonalClassroom, ClassroomStudent, ClassroomDeskPass, ClassroomJoinRequest, ClassroomGradingSettings, ClassroomGradeClass, ClassroomLegacyRecord]
 
   Subject:
     stored_in:
@@ -556,6 +556,39 @@ capabilities:
     match: exact
   learning.classrooms.list:
     reads: [Classroom, Bond]
+  learning.classrooms.get:
+    reads: [Classroom, Bond]
+  learning.classrooms.roll:
+    reads: [Classroom, Bond]
+  learning.classrooms.create:
+    transition: classroom.create
+    match: close
+    why: >-
+      The classroom names its one teacher in teacher_id rather than forming a teacher bond, and
+      its subject and year are free text.
+  learning.classrooms.update:
+    edits: [Classroom]
+  learning.classrooms.close:
+    transition: classroom.close
+    match: exact
+  learning.classrooms.place:
+    transition: enrollment.start
+    match: close
+    why: >-
+      A place on the roll (classroom_students) stands for both the enrollment and the bond it
+      ends in; no separate enrollment row is kept for a classroom.
+  learning.classrooms.updatePlace:
+    edits: [Bond]
+  learning.classrooms.endPlace:
+    transition: bond.end
+    match: close
+    why: The place's status becomes 'left' (the ontology's ended) and its row is kept.
+  learning.classrooms.claim:
+    transition: enrollment.complete
+    match: close
+    why: >-
+      Claiming fills the place's account (student_id) through claim_student_profile; the place
+      is the bond, so no bond row is formed.
   learning.assignments.create:
     transition: assignment.create
     match: close

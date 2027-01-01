@@ -348,8 +348,10 @@ classes:
             - id: bond.end
               from: active
               to: ended
-              who: [person, principal]
-              why: Either side ends the bond.
+              who: [person, principal, teacher]
+              why: >-
+                Either side ends the bond. A teacher ends a student's place on their own
+                classroom's roll (working default, 1 January 2027).
               ends:
                 - class: Authority
                   via: granted_by
@@ -414,10 +416,12 @@ classes:
           start: started
           create:
             id: enrollment.start
-            who: [person, principal, founder]
+            who: [person, principal, founder, teacher]
             why: >-
               Someone starts joining: the circle invites, a person uses a code or asks, a
-              person joins on their own, or the school places a student.
+              person joins on their own, or the school places a student. A teacher starts one
+              for their own classroom by putting a student on its roll, with a code to claim
+              the place (working default, 1 January 2027).
           transitions:
             - id: enrollment.complete
               from: started
