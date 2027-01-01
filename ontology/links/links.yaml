@@ -283,16 +283,17 @@ classes:
     stored_in:
       - model: Lesson
         match: close
-        why: No withdrawn state; a lesson is draft until published_at is set.
+        why: Its state is two times (published_at, withdrawn_at from migration 20270101190000, not applied yet), not one column.
         slots:
           id: {field: id, match: exact}
           title: {field: title, match: exact}
           classroom: {field: classroom_id, match: exact}
           content: {field: content, match: exact}
-          state: {field: published_at, match: close, why: "Empty is draft, set is published; no ended."}
+          state: {field: published_at, match: close, why: "Empty is draft, set is published; withdrawn_at set is ended."}
           valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
-          valid_to: {match: missing}
+          valid_to: {field: withdrawn_at, match: close, why: "When it was withdrawn."}
           recorded_at: {match: missing}
+    also_in: [Material]
 
   Assignment:
     stored_in:
@@ -589,6 +590,29 @@ capabilities:
     why: >-
       Claiming fills the place's account (student_id) through claim_student_profile; the place
       is the bond, so no bond row is formed.
+  learning.lessons.write:
+    transition: lesson.write
+    match: exact
+  learning.lessons.update:
+    edits: [Lesson]
+  learning.lessons.publish:
+    transition: lesson.publish
+    match: exact
+  learning.lessons.withdraw:
+    transition: lesson.withdraw
+    match: exact
+  learning.lessons.list:
+    reads: [Lesson, Classroom]
+  learning.lessons.get:
+    reads: [Lesson, Classroom]
+  learning.lessons.materials:
+    reads: [Lesson, Classroom]
+  learning.lessons.addMaterial:
+    edits: [Lesson]
+  learning.lessons.updateMaterial:
+    edits: [Lesson]
+  learning.lessons.removeMaterial:
+    edits: [Lesson]
   learning.assignments.create:
     transition: assignment.create
     match: close

@@ -99,7 +99,10 @@ export const domainModules: readonly DomainManifest[] = (
       (domain === 'library' && (subdomain === 'resources' || subdomain === 'collections')) ||
       (domain === 'wellbeing' && subdomain === 'mood') ||
       (domain === 'learning' &&
-        (subdomain === 'classrooms' || subdomain === 'assignments' || subdomain === 'grading')) ||
+        (subdomain === 'classrooms' ||
+          subdomain === 'assignments' ||
+          subdomain === 'grading' ||
+          subdomain === 'lessons')) ||
       (domain === 'family' && subdomain === 'access') ||
       (domain === 'community' && subdomain === 'groups') ||
       (domain === 'journey' && subdomain === 'record') ||
@@ -553,6 +556,96 @@ export const capabilities: readonly CapabilityManifest[] = [
     name: 'learning.assignments.submissions',
     module: 'learning.assignments',
     kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'learning.lessons.write',
+    module: 'learning.lessons',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'learning.lessons.update',
+    module: 'learning.lessons',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'learning.lessons.publish',
+    module: 'learning.lessons',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'learning.lessons.withdraw',
+    module: 'learning.lessons',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'learning.lessons.list',
+    module: 'learning.lessons',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'learning.lessons.get',
+    module: 'learning.lessons',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'learning.lessons.materials',
+    module: 'learning.lessons',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'learning.lessons.addMaterial',
+    module: 'learning.lessons',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'learning.lessons.updateMaterial',
+    module: 'learning.lessons',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'learning.lessons.removeMaterial',
+    module: 'learning.lessons',
+    kind: 'command',
     channels: ['app'],
     assurance: 'session',
     status: 'admitted',

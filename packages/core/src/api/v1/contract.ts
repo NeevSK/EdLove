@@ -5,6 +5,7 @@ import { SchoolLevelSchema } from '../../logic/schemas/school.schema';
 import { learningAssignmentsContract } from './generated/learning.assignments';
 import { learningClassroomsContract } from './generated/learning.classrooms';
 import { learningGradingContract } from './generated/learning.grading';
+import { learningLessonsContract } from './generated/learning.lessons';
 
 const foundation = oc.errors({
   UNAUTHORIZED: {},
@@ -518,6 +519,8 @@ export const appContract = {
     assignments: learningAssignmentsContract,
     // Generated from ontology/api/learning/grading.tsp; change the spec, not this.
     grading: learningGradingContract,
+    // Generated from ontology/api/learning/lessons.tsp; change the spec, not this.
+    lessons: learningLessonsContract,
   },
   family: {
     access: {

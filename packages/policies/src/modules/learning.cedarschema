@@ -23,6 +23,16 @@ namespace Learning {
     context: { bond: Platform::Bond },
   };
 
+  // learning.lessons (docs/architecture/domains/learning/lessons.md). Decided on the lesson's
+  // or material's classroom.
+  action "lessons.write", "lessons.update", "lessons.publish", "lessons.withdraw", "lessons.list",
+    "lessons.get", "lessons.materials", "lessons.addMaterial", "lessons.updateMaterial",
+    "lessons.removeMaterial" appliesTo {
+    principal: [Platform::Account],
+    resource: [Classroom],
+    context: { bond: Platform::Bond },
+  };
+
   // learning.assignments (docs/architecture/domains/learning/assignments.md). Every action
   // is decided on the assignment's classroom.
   action "assignments.create", "assignments.update", "assignments.close", "assignments.reopen",

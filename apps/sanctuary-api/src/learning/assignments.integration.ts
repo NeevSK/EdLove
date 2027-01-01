@@ -4,6 +4,7 @@
 import { generateKeyPairSync, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { createV1Client } from '@repo/core/api/v1/client';
+import type { LessonsAddMaterialInput } from '@repo/core/api/v1/generated/learning.lessons';
 import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { Pool } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -68,7 +69,17 @@ beforeAll(async () => {
     create table public.classroom_grading_settings (
       classroom_id uuid primary key references public.classrooms(id) on delete cascade,
       grading_mode text not null default 'both', show_ranks boolean not null default true);
-    create table public.lessons (id uuid primary key, classroom_id uuid not null references public.classrooms(id));
+    create table public.lessons (id uuid primary key default gen_random_uuid(),
+      classroom_id uuid not null references public.classrooms(id) on delete cascade,
+      title text not null default 'Lesson', content text, order_index integer not null default 0,
+      published_at timestamptz, created_at timestamptz not null default now(),
+      updated_at timestamptz not null default now());
+    create table public.lesson_materials (id uuid primary key default gen_random_uuid(),
+      classroom_id uuid not null references public.classrooms(id) on delete cascade,
+      lesson_id uuid references public.lessons(id) on delete cascade, title text not null,
+      type text not null check (type = any (array['pdf', 'link', 'note'])), url text, content text,
+      is_pinned boolean not null default false, created_at timestamptz not null default now(),
+      updated_at timestamptz not null default now());
     create table public.assignments (
       id uuid primary key default gen_random_uuid(),
       classroom_id uuid references public.classrooms(id) on delete cascade not null,
@@ -91,7 +102,7 @@ beforeAll(async () => {
       publication_state text not null default 'draft', published_at timestamptz,
       published_by uuid, publication_action text,
       created_at timestamptz not null default now());
-    grant select on public.lessons to authenticated;
+    grant select, insert, update on public.lessons, public.lesson_materials to authenticated;
     grant select, insert, update on public.classrooms, public.classroom_students,
       public.classroom_grading_settings to authenticated;
     grant select, insert, update on public.student_grades to authenticated;
@@ -174,6 +185,24 @@ beforeAll(async () => {
   }
   await pool.query(
     await readFile(new URL('20270101170000_classroom_rolls_and_claims.sql', migrations), 'utf8'),
+  );
+  // The live lesson read policies, then the lessons migration that replaces them.
+  await pool.query(`
+    alter table public.lessons enable row level security;
+    alter table public.lesson_materials enable row level security;
+    create policy "Classroom members can view lessons" on public.lessons for select to authenticated
+      using (exists (select 1 from public.classrooms c
+        left join public.classroom_students cs on c.id = cs.classroom_id
+        where c.id = lessons.classroom_id
+          and (c.teacher_id = public.get_my_id() or cs.student_id = public.get_my_id())));
+    create policy "Classroom members can view materials" on public.lesson_materials for select
+      to authenticated using (exists (select 1 from public.classrooms c
+        left join public.classroom_students cs on c.id = cs.classroom_id
+        where c.id = lesson_materials.classroom_id
+          and (c.teacher_id = public.get_my_id() or cs.student_id = public.get_my_id())));
+  `);
+  await pool.query(
+    await readFile(new URL('20270101190000_lessons_and_materials.sql', migrations), 'utf8'),
   );
 
   await pool.query('insert into public.users(id) values ($1),($2),($3),($4)', [
@@ -298,7 +327,7 @@ afterAll(async () => {
     await platform?.close();
     if (provisioned) {
       await pool.query(
-        'drop table public.student_grades, public.submissions, public.assignments, public.lessons, public.classroom_desk_passes, public.classroom_grading_settings, public.classroom_students, public.classrooms cascade',
+        'drop table public.student_grades, public.submissions, public.assignments, public.lesson_materials, public.lessons, public.classroom_desk_passes, public.classroom_grading_settings, public.classroom_students, public.classrooms cascade',
       );
       for (const table of ['operation_receipts', 'api_request_budgets'])
         await pool.query(`delete from public.${table} where account_id = any($1::uuid[])`, [
@@ -931,5 +960,126 @@ describe(`learning.classrooms on PostgreSQL ${['get', 'roll', 'create', 'update'
     ]);
     expect((await page('teacher')).items.at(-1)?.id).toBe(third.id);
     await expect(page('teacher', { cursor: 'x' })).rejects.toMatchObject({ code: 'BAD_CURSOR' });
+  });
+});
+
+describe(`learning.lessons on PostgreSQL ${['write', 'update', 'publish', 'withdraw', 'list', 'get', 'materials', 'addMaterial', 'updateMaterial', 'removeMaterial'].map((verb) => capabilityTag(`learning.lessons.${verb}`)).join(' ')}`, () => {
+  const write = (title: string, extra: Record<string, unknown> = {}) =>
+    client('teacher').learning.lessons.write({ ...as('teacher'), classroomId: classroom, title, ...extra });
+  const step = (verb: 'publish' | 'withdraw', lessonId: string) =>
+    client('teacher').learning.lessons[verb]({ ...as('teacher'), lessonId });
+  const titles = async (who: 'teacher' | 'student' | 'principal', extra: Record<string, unknown> = {}) =>
+    (
+      await client(who).learning.lessons.list({ bondId: as(who).bondId, classroomId: classroom, limit: 100, ...extra })
+    ).items.map((l) => l.title);
+
+  it('writes drafts in order, shows them to the teacher only, and publishes once', async () => {
+    const input = { ...as('teacher'), classroomId: classroom, title: '  Fractions  ', content: 'Halves' };
+    const first = await client('teacher').learning.lessons.write(input);
+    expect(first).toMatchObject({ title: 'Fractions', state: 'draft', publishedAt: null, validTo: null });
+    expect(await client('teacher').learning.lessons.write(input)).toEqual(first);
+    const second = await write('Decimals');
+    expect(second.position).toBe(first.position + 1);
+    expect(await titles('teacher')).toEqual(expect.arrayContaining(['Fractions', 'Decimals']));
+    expect(await titles('student')).not.toContain('Fractions');
+    expect(await titles('principal')).not.toContain('Fractions');
+    await expect(
+      client('student').learning.lessons.get({ bondId: studentBond, lessonId: first.id }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+
+    const published = await step('publish', first.id);
+    expect(published.state).toBe('published');
+    expect((await step('publish', first.id)).publishedAt).toBe(published.publishedAt);
+    expect(await titles('student')).toContain('Fractions');
+    expect(await titles('principal')).toContain('Fractions');
+    await expect(
+      client('student').learning.lessons.write({ ...as('student'), classroomId: classroom, title: 'Mine' }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(
+      client('teacher').learning.lessons.write({ ...as('teacher'), classroomId: closedClassroom, title: 'Late' }),
+    ).rejects.toMatchObject({ code: 'CLASSROOM_CLOSED' });
+  });
+
+  it('changes only the fields named, withdraws and keeps the row', async () => {
+    const lesson = await write('Ratios', { content: 'Parts' });
+    const changed = await client('teacher').learning.lessons.update({ ...as('teacher'), lessonId: lesson.id, content: null });
+    expect(changed).toMatchObject({ title: 'Ratios', content: null });
+    await step('publish', lesson.id);
+    const ended = await step('withdraw', lesson.id);
+    expect(ended).toMatchObject({ state: 'ended' });
+    expect(ended.validTo).not.toBeNull();
+    expect((await step('withdraw', lesson.id)).validTo).toBe(ended.validTo);
+    await expect(step('publish', lesson.id)).rejects.toMatchObject({ code: 'LESSON_WITHDRAWN' });
+    await expect(
+      client('teacher').learning.lessons.update({ ...as('teacher'), lessonId: lesson.id, title: 'X' }),
+    ).rejects.toMatchObject({ code: 'LESSON_WITHDRAWN' });
+    expect(await titles('student')).not.toContain('Ratios');
+    expect(await titles('teacher')).not.toContain('Ratios');
+    expect(await titles('teacher', { withWithdrawn: true })).toContain('Ratios');
+    const kept = await pool.query('select withdrawn_by::text from public.lessons where id = $1', [lesson.id]);
+    expect(kept.rows).toEqual([{ withdrawn_by: teacher }]);
+  });
+
+  it("keeps materials with their lesson's sight, and removes them keeping the row", async () => {
+    const lesson = await write('Shapes');
+    const add = (extra: Omit<LessonsAddMaterialInput, 'bondId' | 'idempotencyKey' | 'classroomId'>) =>
+      client('teacher').learning.lessons.addMaterial({ ...as('teacher'), classroomId: classroom, ...extra });
+    const onLesson = await add({ lessonId: lesson.id, title: 'Worksheet', kind: 'link', url: 'https://example.org/w' });
+    const own = await add({ title: 'Reading list', kind: 'note', content: 'Chapter 3', pinned: true });
+    await expect(add({ title: 'Empty', kind: 'link' })).rejects.toMatchObject({ code: 'MATERIAL_INCOMPLETE' });
+    await expect(add({ lessonId: randomUUID(), title: 'Lost', kind: 'note', content: 'x' })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
+    const seen = async (who: 'teacher' | 'student' | 'principal') =>
+      (await client(who).learning.lessons.materials({ bondId: as(who).bondId, classroomId: classroom })).items.map(
+        (m) => m.id,
+      );
+    expect(await seen('teacher')).toEqual(expect.arrayContaining([onLesson.id, own.id]));
+    // The lesson is a draft: its material is out of the student's sight, the classroom's own is not.
+    expect(await seen('student')).toContain(own.id);
+    expect(await seen('student')).not.toContain(onLesson.id);
+    await step('publish', lesson.id);
+    expect(await seen('student')).toContain(onLesson.id);
+    expect(
+      (await client('student').learning.lessons.get({ bondId: studentBond, lessonId: lesson.id })).materials.map((m) => m.id),
+    ).toEqual([onLesson.id]);
+    await expect(
+      client('teacher').learning.lessons.updateMaterial({ ...as('teacher'), materialId: onLesson.id, url: null }),
+    ).rejects.toMatchObject({ code: 'MATERIAL_INCOMPLETE' });
+    expect(
+      await client('teacher').learning.lessons.updateMaterial({ ...as('teacher'), materialId: own.id, pinned: false }),
+    ).toMatchObject({ pinned: false, content: 'Chapter 3' });
+    const removed = await client('teacher').learning.lessons.removeMaterial({ ...as('teacher'), materialId: own.id });
+    expect(removed.validTo).not.toBeNull();
+    expect(await seen('principal')).not.toContain(own.id);
+    await expect(
+      client('teacher').learning.lessons.updateMaterial({ ...as('teacher'), materialId: own.id, title: 'Back' }),
+    ).rejects.toMatchObject({ code: 'MATERIAL_REMOVED' });
+  });
+
+  it('pages lessons in order and refuses a cursor it did not make', async () => {
+    const seen: string[] = [];
+    let cursor: string | null | undefined;
+    do {
+      const got = await client('teacher').learning.lessons.list({
+        bondId: teacherBond,
+        classroomId: classroom,
+        limit: 1,
+        ...(cursor ? { cursor } : {}),
+      });
+      seen.push(...got.items.map((l) => l.id));
+      cursor = got.nextCursor;
+    } while (cursor);
+    const stored = await pool.query(
+      'select id::text from public.lessons where classroom_id = $1 and withdrawn_at is null order by order_index, id',
+      [classroom],
+    );
+    expect(seen).toEqual(stored.rows.map((r) => r.id));
+    await expect(
+      client('teacher').learning.lessons.list({ bondId: teacherBond, classroomId: classroom, cursor: 'x' }),
+    ).rejects.toMatchObject({ code: 'BAD_CURSOR' });
+    await expect(
+      client('stranger').learning.lessons.list({ bondId: strangerBond, classroomId: classroom }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
 });

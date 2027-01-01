@@ -1,6 +1,6 @@
 // What every Learning capability decided on a classroom shares: the facts the Learning Cedar
 // policies read, and the two paths a call takes (a command through the platform's command path,
-// a query under the account's RLS). Used by assignments.ts, grading.ts and classrooms.ts.
+// a query under the account's RLS). Used by every Learning handler file.
 import { ORPCError } from '@orpc/server';
 import type { DbClient } from '../core/dbPort';
 import type { OperationJSON } from '../operations/store';
@@ -12,12 +12,14 @@ export type Context = {
   platform: Pick<Platform, 'security' | 'executeAccountCommand' | 'withAccountData'>;
 };
 
-/** The classroom is named, or found from one of its assignments, marks or roll places. */
+/** The classroom is named, or found from one of its assignments, marks, places, lessons or materials. */
 export type ClassroomRef =
   | { classroomId: string }
   | { assignmentId: string }
   | { markId: string }
-  | { placeId: string };
+  | { placeId: string }
+  | { lessonId: string }
+  | { materialId: string };
 
 /**
  * Facts read with the policy's, for the work that follows (a student can't read classrooms).
@@ -32,7 +34,10 @@ export type ClassroomFacts = {
 /** A Learning capability name: the receipt's and the Cedar action's. */
 export type LearningCapability = `Learning::${string}`;
 
-const FROM: Record<'classroomId' | 'assignmentId' | 'markId' | 'placeId', string> = {
+const FROM: Record<
+  'classroomId' | 'assignmentId' | 'markId' | 'placeId' | 'lessonId' | 'materialId',
+  string
+> = {
   classroomId: 'public.classrooms c where c.id = $1::uuid',
   assignmentId:
     'public.classrooms c join public.assignments a on a.classroom_id = c.id where a.id = $1::uuid',
@@ -40,6 +45,9 @@ const FROM: Record<'classroomId' | 'assignmentId' | 'markId' | 'placeId', string
     'public.classrooms c join public.student_grades g on g.classroom_id = c.id where g.id = $1::uuid',
   placeId:
     'public.classrooms c join public.classroom_students p on p.classroom_id = c.id where p.id = $1::uuid',
+  lessonId: 'public.classrooms c join public.lessons l on l.classroom_id = c.id where l.id = $1::uuid',
+  materialId:
+    'public.classrooms c join public.lesson_materials m on m.classroom_id = c.id where m.id = $1::uuid',
 };
 
 /** A stored number as a Decimal string, at most four places. */

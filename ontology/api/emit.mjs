@@ -35,6 +35,10 @@ const AREAS = [
     out: 'packages/core/src/api/v1/generated/learning.classrooms.ts',
   },
   {
+    spec: 'ontology/api/learning/lessons.tsp',
+    out: 'packages/core/src/api/v1/generated/learning.lessons.ts',
+  },
+  {
     spec: 'ontology/api/learning/grading.tsp',
     out: 'packages/core/src/api/v1/generated/learning.grading.ts',
   },

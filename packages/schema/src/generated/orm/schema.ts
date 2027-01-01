@@ -3169,6 +3169,16 @@ export class SchemaType implements SchemaDef {
                     type: "DateTime",
                     optional: true
                 },
+                withdrawn_at: {
+                    name: "withdrawn_at",
+                    type: "DateTime",
+                    optional: true
+                },
+                withdrawn_by: {
+                    name: "withdrawn_by",
+                    type: "String",
+                    optional: true
+                },
                 created_at: {
                     name: "created_at",
                     type: "DateTime",
@@ -3265,6 +3275,16 @@ export class SchemaType implements SchemaDef {
                     type: "DateTime",
                     updatedAt: true,
                     attributes: [{ name: "@updatedAt" }] as readonly AttributeApplication[]
+                },
+                removed_at: {
+                    name: "removed_at",
+                    type: "DateTime",
+                    optional: true
+                },
+                removed_by: {
+                    name: "removed_by",
+                    type: "String",
+                    optional: true
                 },
                 classroom: {
                     name: "classroom",

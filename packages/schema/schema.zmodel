@@ -843,6 +843,8 @@ model Lesson {
   content      String?
   order_index  Int      @default(0)
   published_at DateTime?
+  withdrawn_at DateTime? // when it was withdrawn; migration 20270101190000
+  withdrawn_by String?
   created_at   DateTime @default(now())
   updated_at   DateTime @updatedAt
 
@@ -868,6 +870,8 @@ model Material {
   is_pinned    Boolean  @default(false)
   created_at   DateTime @default(now())
   updated_at   DateTime @updatedAt
+  removed_at   DateTime? // when it was removed; migration 20270101190000
+  removed_by   String?
 
   classroom    Classroom @relation(fields: [classroom_id], references: [id])
   lesson       Lesson?   @relation(fields: [lesson_id], references: [id])

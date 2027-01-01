@@ -334,6 +334,46 @@ describe('domain-namespaced Cedar engine', () => {
     });
   });
 
+  describe('learning.lessons', () => {
+    const ask = (
+      verb: string,
+      bond: Partial<ModularRequest['bond']>,
+      attributes: Partial<Record<'schoolId' | 'taughtByActor' | 'enrolledActor', string | boolean>>,
+    ) =>
+      decideCapability(set, {
+        ...request,
+        capability: `Learning::lessons.${verb}`,
+        bond: { ...request.bond, ...bond },
+        resource: {
+          type: 'Classroom',
+          id: 'c-1',
+          attributes: { schoolId: 'school-1', taughtByActor: false, enrolledActor: false, ...attributes },
+        },
+      });
+    const writes = ['write', 'update', 'publish', 'withdraw', 'addMaterial', 'updateMaterial', 'removeMaterial'];
+    const reads = ['list', 'get', 'materials'];
+
+    it.each([...writes, ...reads])('lets the classroom teacher %s', (verb) => {
+      expect(ask(verb, {}, { taughtByActor: true }).policies).toEqual(['learning/lessons.cedar#0']);
+      expect(ask(verb, {}, {}).permitted).toBe(false);
+      expect(ask(verb, { entityId: 'school-2' }, { taughtByActor: true }).permitted).toBe(false);
+    });
+
+    it('lets a student on the roll and the principal read, never write', () => {
+      for (const verb of reads) {
+        expect(ask(verb, { capacity: 'student' }, { enrolledActor: true }).policies).toEqual([
+          'learning/lessons.cedar#1',
+        ]);
+        expect(ask(verb, { capacity: 'student' }, {}).permitted).toBe(false);
+        expect(ask(verb, { capacity: 'principal' }, {}).policies).toEqual(['learning/lessons.cedar#2']);
+      }
+      for (const verb of writes) {
+        expect(ask(verb, { capacity: 'student' }, { enrolledActor: true }).permitted, verb).toBe(false);
+        expect(ask(verb, { capacity: 'principal' }, {}).permitted, verb).toBe(false);
+      }
+    });
+  });
+
   it('rejects capabilities outside a loaded namespace', () => {
     expect(() => decideCapability(set, { ...request, capability: 'Payroll::run' })).toThrow();
     expect(() => decideCapability(set, { ...request, capability: 'submit' })).toThrow();

@@ -37,6 +37,18 @@ import {
   updatePlace,
 } from '../learning/classrooms';
 import {
+  addMaterial,
+  getLesson,
+  listLessons,
+  listMaterials,
+  publishLesson,
+  removeMaterial,
+  updateLesson,
+  updateMaterial,
+  withdrawLesson,
+  writeLesson,
+} from '../learning/lessons';
+import {
   giveGrade,
   myGrades,
   publishGrades,
@@ -270,6 +282,38 @@ export const router = api.router({
       ),
       mine: api.learning.grading.mine.handler(({ input, context, signal }) =>
         myGrades(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+    },
+    lessons: {
+      write: api.learning.lessons.write.handler(({ input, context, signal }) =>
+        writeLesson(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      update: api.learning.lessons.update.handler(({ input, context, signal }) =>
+        updateLesson(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      publish: api.learning.lessons.publish.handler(({ input, context, signal }) =>
+        publishLesson(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      withdraw: api.learning.lessons.withdraw.handler(({ input, context, signal }) =>
+        withdrawLesson(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      list: api.learning.lessons.list.handler(({ input, context, signal }) =>
+        listLessons(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      get: api.learning.lessons.get.handler(({ input, context, signal }) =>
+        getLesson(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      materials: api.learning.lessons.materials.handler(({ input, context, signal }) =>
+        listMaterials(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      addMaterial: api.learning.lessons.addMaterial.handler(({ input, context, signal }) =>
+        addMaterial(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      updateMaterial: api.learning.lessons.updateMaterial.handler(({ input, context, signal }) =>
+        updateMaterial(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      removeMaterial: api.learning.lessons.removeMaterial.handler(({ input, context, signal }) =>
+        removeMaterial(context, input, signal ?? AbortSignal.timeout(5000)),
       ),
     },
   },
