@@ -1129,6 +1129,83 @@ classes:
             who: [teacher]
             why: A teacher writes down what they noticed, for themselves.
 
+  StaffPresence:
+    description: >-
+      One staff member's day at their school: when they came and when they left, as they said it
+      (check in, check out). It is the school's working record, read by the person and the
+      school's principal, never a measure of the person.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - person
+      - institution
+      - on_date
+      - arrived_at
+      - left_at
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: presence.arrive
+            who: [teacher, principal]
+            why: A staff member says they have arrived at school today.
+
+  StaffLeave:
+    description: >-
+      Time away a staff member asks for, which counts as leave once the school's principal
+      grants it. The asker can take it back while it waits; a refused or taken-back request is
+      kept, ended.
+    mixins:
+      - Recognition
+      - Bitemporal
+    slots:
+      - id
+      - person
+      - institution
+      - starts_on
+      - ends_on
+      - reason
+      - reviewed_by
+      - state
+    slot_usage:
+      state:
+        range: LeaveState
+      reason:
+        required: false
+      reviewed_by:
+        required: false
+    # That it ends on or after the day it starts is checked by the API (LEAVE_DATES).
+    annotations:
+      ufo: relator
+      lifecycle:
+        value:
+          state: state
+          within: institution
+          start: requested
+          create:
+            id: leave.request
+            who: [teacher, principal]
+            why: A staff member asks for days away.
+          transitions:
+            - id: leave.grant
+              from: requested
+              to: granted
+              who: [principal]
+              why: The school's principal grants it; the days count as leave.
+            - id: leave.refuse
+              from: requested
+              to: ended
+              who: [principal]
+              why: The principal says no. The request is kept.
+            - id: leave.withdraw
+              from: requested
+              to: ended
+              who: [teacher, principal]
+              why: The asker takes it back before it is decided.
+
   PrincipalNote:
     description: >-
       An entry a principal writes in their school logbook: a to-do, something they observed, a
@@ -1738,6 +1815,30 @@ slots:
     range: decimal
     required: true
     description: The marks given, never more than max_score.
+  on_date:
+    range: date
+    required: true
+    description: The school day, in the school's own time zone.
+  arrived_at:
+    range: datetime
+    required: true
+    description: When the person said they arrived.
+  left_at:
+    range: datetime
+    description: When the person said they left. Empty while they are still there.
+  starts_on:
+    range: date
+    required: true
+    description: The first day.
+  ends_on:
+    range: date
+    required: true
+    description: The last day.
+  reviewed_by:
+    range: Person
+    description: Who decided it.
+    annotations:
+      reality: recognised_by
   graded_by:
     range: Person
     required: true
@@ -1867,6 +1968,12 @@ enums:
     description: Lifecycle of an invite code.
     permissible_values:
       open: {}
+      ended: {}
+  LeaveState:
+    description: Lifecycle of a leave request.
+    permissible_values:
+      requested: {}
+      granted: {}
       ended: {}
   AuthorityState:
     description: Lifecycle of an authority.

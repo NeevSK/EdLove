@@ -1796,3 +1796,184 @@ describe(`ops.staff logbook on PostgreSQL ${['writeNote', 'pinNote', 'checkNote'
     expect(next.items[0]?.content).toBe('Page 1');
   });
 });
+
+describe(`ops.staff presence and leave on PostgreSQL ${['checkIn', 'checkOut', 'myPresence', 'requestLeave', 'withdrawLeave', 'grantLeave', 'refuseLeave', 'myLeaves', 'schoolLeaves', 'today'].map((verb) => capabilityTag(`ops.staff.${verb}`)).join(' ')}`, () => {
+  let day = '';
+  beforeAll(async () => {
+    await pool.query('delete from public.api_request_budgets where account_id = any($1::uuid[])', [
+      [teacher, stranger, student, principal],
+    ]);
+    // The school's time zone, the names the principal's day shows, and the two staff tables
+    // with their live policies (14 Dec schema dump); then the migration.
+    await pool.query(`
+      create table public.schools (id uuid primary key, name text not null,
+        timezone text not null default 'Asia/Colombo');
+      alter table public.users add column full_name text not null default 'Sanctuary User';
+      create table public.staff_attendance (id uuid primary key default gen_random_uuid(),
+        user_id uuid not null references public.users(id) on delete cascade, school_id uuid not null,
+        check_in timestamptz default now(), check_out timestamptz, status text default 'present',
+        notes text, created_at timestamptz default now(), date date not null default current_date);
+      create table public.staff_leaves (id uuid primary key default gen_random_uuid(),
+        user_id uuid not null references public.users(id) on delete cascade, school_id uuid not null,
+        leave_type text not null, start_date date not null, end_date date not null, reason text,
+        status text not null default 'pending', reviewed_by uuid references public.users(id),
+        reviewed_at timestamptz, created_at timestamptz not null default now());
+      alter table public.staff_attendance enable row level security;
+      alter table public.staff_leaves enable row level security;
+      grant select, insert, update on public.staff_attendance, public.staff_leaves to authenticated;
+      create policy "Users can view their own attendance" on public.staff_attendance for select
+        to authenticated using ((user_id = get_my_id()));
+      create policy "Users can manage their own leave requests" on public.staff_leaves for all
+        to authenticated using ((user_id = get_my_id())) with check ((user_id = get_my_id()));
+    `);
+    await pool.query(`insert into public.schools(id, name) values ($1, 'Fixture school')`, [school]);
+    await pool.query(`update public.users set full_name = 'Teacher' where id = $1`, [teacher]);
+    await pool.query(`update public.users set display_name = 'Mr Stranger' where id = $1`, [stranger]);
+    const sql = await readFile(new URL('20270101260000_staff_presence_and_leave.sql', migrations), 'utf8');
+    await pool.query(sql);
+    // Safe to apply repeatedly.
+    await pool.query(sql);
+    day = (
+      await pool.query<{ d: string }>(
+        `select to_char((now() at time zone 'Asia/Colombo')::date, 'YYYY-MM-DD') as d`,
+      )
+    ).rows[0]?.d ?? '';
+  });
+  afterAll(async () => {
+    await pool.query(`
+      drop function if exists public.school_staff_on(uuid, date);
+      drop table if exists public.staff_attendance, public.staff_leaves, public.schools;
+      drop function if exists public.is_staff_of_school(uuid), public.is_principal_of_school(uuid);
+      alter table public.users drop column if exists full_name;
+    `);
+  });
+
+  const staff = (who: Who) => client(who).ops.staff;
+  const bond = (who: Who) => ({ bondId: as(who).bondId });
+
+  it("keeps one day per person on the school's date, and the latest check-out", async () => {
+    await expect(staff('stranger').checkOut(as('stranger'))).rejects.toMatchObject({
+      code: 'NOT_CHECKED_IN',
+    });
+    const first = await staff('teacher').checkIn(as('teacher'));
+    expect(first).toMatchObject({ personId: teacher, institutionId: school, onDate: day, leftAt: null });
+    const again = await staff('teacher').checkIn(as('teacher'));
+    expect(again.id).toBe(first.id);
+    const left = await staff('teacher').checkOut(as('teacher'));
+    expect(left.id).toBe(first.id);
+    expect(left.leftAt).not.toBeNull();
+    const mine = await staff('teacher').myPresence(bond('teacher'));
+    expect(mine.items.map((d) => d.id)).toEqual([first.id]);
+    // A colleague sees only their own days, and a student has none to keep.
+    expect((await staff('stranger').myPresence(bond('stranger'))).items).toEqual([]);
+    await expect(staff('student').checkIn(as('student'))).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  });
+
+  it('asks for leave, refuses bad days, and never lets staff decide their own', async () => {
+    await expect(
+      staff('teacher').requestLeave({ ...as('teacher'), kind: 'sick', startsOn: '2099-03-05', endsOn: '2099-03-04' }),
+    ).rejects.toMatchObject({ code: 'LEAVE_DATES' });
+    const asked = await staff('teacher').requestLeave({
+      ...as('teacher'),
+      kind: 'annual',
+      startsOn: '2099-03-01',
+      endsOn: '2099-03-05',
+      reason: 'Family wedding',
+    });
+    expect(asked).toMatchObject({ personId: teacher, state: 'requested', kind: 'annual', decidedAt: null });
+    await expect(
+      staff('teacher').requestLeave({ ...as('teacher'), kind: 'casual', startsOn: '2099-03-05', endsOn: '2099-03-06' }),
+    ).rejects.toMatchObject({ code: 'LEAVE_OVERLAPS' });
+
+    // Only the principal decides; a colleague cannot even see it.
+    await expect(staff('teacher').grantLeave({ ...as('teacher'), leaveId: asked.id })).rejects.toMatchObject({
+      code: 'FORBIDDEN',
+    });
+    await expect(
+      staff('stranger').withdrawLeave({ ...as('stranger'), leaveId: asked.id }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    // The live policy let a person approve their own leave; the migration closes that.
+    const db = await pool.connect();
+    try {
+      await db.query('begin');
+      await db.query(`select set_config('request.jwt.claims',$1,true)`, [
+        JSON.stringify({ sub: teacherSubject, role: 'authenticated' }),
+      ]);
+      await db.query('set local role authenticated');
+      await expect(
+        db.query(`update public.staff_leaves set status = 'approved' where id = $1`, [asked.id]),
+      ).rejects.toThrow(/row-level security/);
+    } finally {
+      await db.query('rollback');
+      db.release();
+    }
+
+    const granted = await staff('principal').grantLeave({ ...as('principal'), leaveId: asked.id });
+    expect(granted).toMatchObject({ state: 'granted', reviewedById: principal });
+    await expect(
+      staff('principal').refuseLeave({ ...as('principal'), leaveId: asked.id }),
+    ).rejects.toMatchObject({ code: 'LEAVE_DECIDED' });
+    await expect(
+      staff('teacher').withdrawLeave({ ...as('teacher'), leaveId: asked.id }),
+    ).rejects.toMatchObject({ code: 'LEAVE_DECIDED' });
+
+    const own = await staff('principal').requestLeave({
+      ...as('principal'),
+      kind: 'casual',
+      startsOn: '2099-04-01',
+      endsOn: '2099-04-01',
+    });
+    await expect(staff('principal').grantLeave({ ...as('principal'), leaveId: own.id })).rejects.toMatchObject({
+      code: 'OWN_REQUEST',
+    });
+  });
+
+  it('keeps refused and taken-back requests, ended, and lists them by state', async () => {
+    const a = await staff('stranger').requestLeave({ ...as('stranger'), kind: 'other', startsOn: '2099-05-01', endsOn: '2099-05-02' });
+    const b = await staff('stranger').requestLeave({ ...as('stranger'), kind: 'sick', startsOn: '2099-06-01', endsOn: '2099-06-01' });
+    const refused = await staff('principal').refuseLeave({ ...as('principal'), leaveId: a.id });
+    expect(refused).toMatchObject({ state: 'ended', withdrawnAt: null });
+    const back = await staff('stranger').withdrawLeave({ ...as('stranger'), leaveId: b.id });
+    expect(back.state).toBe('ended');
+    expect(back.withdrawnAt).not.toBeNull();
+    const ended = await staff('stranger').myLeaves({ ...bond('stranger'), state: 'ended' });
+    expect(ended.items.map((l) => l.id).sort()).toEqual([a.id, b.id].sort());
+    expect((await staff('stranger').myLeaves({ ...bond('stranger'), state: 'granted' })).items).toEqual([]);
+    const all = await staff('principal').schoolLeaves({ ...bond('principal'), limit: 100 });
+    expect(all.items.map((l) => l.personId)).toEqual(expect.arrayContaining([teacher, stranger, principal]));
+    await expect(staff('teacher').schoolLeaves(bond('teacher'))).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    const firstPage = await staff('principal').schoolLeaves({ ...bond('principal'), limit: 2 });
+    const secondPage = await staff('principal').schoolLeaves({
+      ...bond('principal'),
+      limit: 2,
+      cursor: firstPage.nextCursor ?? undefined,
+    });
+    expect(secondPage.items.map((l) => l.id)).not.toContain(firstPage.items[0]?.id);
+  });
+
+  it("shows the principal the school's day: who is in, who is on leave, what waits", async () => {
+    const away = await staff('stranger').requestLeave({ ...as('stranger'), kind: 'sick', startsOn: day, endsOn: day });
+    await staff('principal').grantLeave({ ...as('principal'), leaveId: away.id });
+    await staff('stranger').requestLeave({ ...as('stranger'), kind: 'annual', startsOn: '2099-07-01', endsOn: '2099-07-02' });
+    const now = await staff('principal').today(bond('principal'));
+    expect(now.onDate).toBe(day);
+    const byId = Object.fromEntries(now.staff.map((s) => [s.personId, s]));
+    // Earlier blocks made more classrooms; the count is of this school's standing ones.
+    const taught = await pool.query<{ n: number }>(
+      'select count(*)::int as n from public.classrooms where school_id = $1 and teacher_id = $2 and deleted_at is null',
+      [school, teacher],
+    );
+    expect(byId[teacher]).toMatchObject({
+      displayName: 'Teacher',
+      capacity: 'teacher',
+      onLeave: false,
+      classrooms: taught.rows[0]?.n,
+    });
+    expect(byId[teacher]?.arrivedAt).not.toBeNull();
+    expect(byId[stranger]).toMatchObject({ displayName: 'Mr Stranger', onLeave: true, arrivedAt: null });
+    expect(byId[principal]).toMatchObject({ capacity: 'principal' });
+    expect(byId[student]).toBeUndefined();
+    expect(now).toMatchObject({ present: 1, onLeave: 1, notIn: 1, waitingLeave: 2 });
+    await expect(staff('teacher').today(bond('teacher'))).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  });
+});

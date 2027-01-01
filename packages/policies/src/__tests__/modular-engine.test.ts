@@ -137,6 +137,33 @@ describe('domain-namespaced Cedar engine', () => {
       }
     });
 
+    it('lets teachers and the principal keep their own presence and leave, in their school only', () => {
+      for (const verb of [
+        'checkIn',
+        'checkOut',
+        'myPresence',
+        'requestLeave',
+        'withdrawLeave',
+        'myLeaves',
+      ]) {
+        expect(ask(verb, {}).policies, verb).toEqual(['ops/staff.cedar#1']);
+        expect(ask(verb, { capacity: 'teacher' }).policies, verb).toEqual(['ops/staff.cedar#1']);
+        expect(ask(verb, { capacity: 'teacher' }, 'school-2').permitted, verb).toBe(false);
+        expect(ask(verb, { capacity: 'student' }).permitted, verb).toBe(false);
+        expect(ask(verb, { capacity: 'guardian' }).permitted, verb).toBe(false);
+        expect(ask(verb, { citizenship: 'SECOND_CLASS' }).permitted, verb).toBe(false);
+      }
+    });
+
+    it("lets only the school's principal decide leave and read the school's day", () => {
+      for (const verb of ['grantLeave', 'refuseLeave', 'schoolLeaves', 'today']) {
+        expect(ask(verb, {}).policies, verb).toEqual(['ops/staff.cedar#2']);
+        expect(ask(verb, {}, 'school-2').permitted, verb).toBe(false);
+        expect(ask(verb, { capacity: 'teacher' }).permitted, verb).toBe(false);
+        expect(ask(verb, { citizenship: 'SECOND_CLASS' }).permitted, verb).toBe(false);
+      }
+    });
+
     it('fails closed on an Ops action no card declares', () => {
       expect(() => ask('anything', {})).toThrow();
     });

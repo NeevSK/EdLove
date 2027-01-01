@@ -433,6 +433,42 @@ classes:
           valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
           valid_to: {field: withdrawn_at, match: close, why: "Withdrawn, not ended in the world."}
           recorded_at: {field: created_at, match: exact}
+  StaffPresence:
+    stored_in:
+      - model: StaffAttendance
+        match: close
+        why: >-
+          staff_attendance, one row per person, school and date (index from migration
+          20270101260000, not applied yet). status and notes are kept but not read.
+        slots:
+          id: {field: id, match: exact}
+          person: {field: user_id, match: exact}
+          institution: {field: school_id, match: exact}
+          on_date: {field: date, match: exact}
+          arrived_at: {field: check_in, match: close, why: "Nullable in the table; written on every check-in."}
+          left_at: {field: check_out, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time."}
+          valid_to: {match: missing, why: "A day is not ended; it is only left."}
+          recorded_at: {field: created_at, match: exact}
+  StaffLeave:
+    stored_in:
+      - model: StaffLeave
+        match: close
+        why: >-
+          staff_leaves; requested, granted and ended are stored as pending, approved, and
+          rejected or withdrawn. withdrawn_at is from migration 20270101260000 (not applied yet).
+        slots:
+          id: {field: id, match: exact}
+          person: {field: user_id, match: exact}
+          institution: {field: school_id, match: exact}
+          starts_on: {field: start_date, match: exact}
+          ends_on: {field: end_date, match: exact}
+          reason: {field: reason, match: exact}
+          reviewed_by: {field: reviewed_by, match: exact}
+          state: {field: status, match: close, why: "Stored words differ; ended is rejected or withdrawn."}
+          valid_from: {field: created_at, match: close, why: "Row creation time."}
+          valid_to: {match: missing, why: "The days are the leave; the request is not ended in time."}
+          recorded_at: {field: created_at, match: exact}
   Device:
     stored_in:
       - model: DeviceRegistry
@@ -839,6 +875,31 @@ capabilities:
     edits: [PrincipalNote]
   ops.staff.notes:
     reads: [PrincipalNote]
+  ops.staff.checkIn:
+    transition: presence.arrive
+    match: exact
+  ops.staff.checkOut:
+    edits: [StaffPresence]
+  ops.staff.myPresence:
+    reads: [StaffPresence]
+  ops.staff.requestLeave:
+    transition: leave.request
+    match: exact
+  ops.staff.withdrawLeave:
+    transition: leave.withdraw
+    match: exact
+  ops.staff.grantLeave:
+    transition: leave.grant
+    match: exact
+  ops.staff.refuseLeave:
+    transition: leave.refuse
+    match: exact
+  ops.staff.myLeaves:
+    reads: [StaffLeave]
+  ops.staff.schoolLeaves:
+    reads: [StaffLeave]
+  ops.staff.today:
+    reads: [StaffPresence, StaffLeave]
   devices.list:
     reads: [DeviceLink, Device]
   devices.register:

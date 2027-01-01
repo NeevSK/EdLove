@@ -31,6 +31,18 @@ import {
   writeLogbookNote,
 } from '../ops/staff';
 import {
+  checkIn,
+  checkOut,
+  grantLeave,
+  myLeaves,
+  myPresence,
+  refuseLeave,
+  requestLeave,
+  schoolLeaves,
+  schoolToday,
+  withdrawLeave,
+} from '../ops/presence';
+import {
   closeAssignment,
   createAssignment,
   getAssignment,
@@ -241,6 +253,36 @@ export const router = api.router({
       ),
       notes: api.ops.staff.notes.handler(({ input, context, signal }) =>
         listLogbook(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      checkIn: api.ops.staff.checkIn.handler(({ input, context, signal }) =>
+        checkIn(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      checkOut: api.ops.staff.checkOut.handler(({ input, context, signal }) =>
+        checkOut(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      myPresence: api.ops.staff.myPresence.handler(({ input, context, signal }) =>
+        myPresence(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      requestLeave: api.ops.staff.requestLeave.handler(({ input, context, signal }) =>
+        requestLeave(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      withdrawLeave: api.ops.staff.withdrawLeave.handler(({ input, context, signal }) =>
+        withdrawLeave(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      grantLeave: api.ops.staff.grantLeave.handler(({ input, context, signal }) =>
+        grantLeave(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      refuseLeave: api.ops.staff.refuseLeave.handler(({ input, context, signal }) =>
+        refuseLeave(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      myLeaves: api.ops.staff.myLeaves.handler(({ input, context, signal }) =>
+        myLeaves(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      schoolLeaves: api.ops.staff.schoolLeaves.handler(({ input, context, signal }) =>
+        schoolLeaves(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      today: api.ops.staff.today.handler(({ input, context, signal }) =>
+        schoolToday(context, input, signal ?? AbortSignal.timeout(5000)),
       ),
     },
   },

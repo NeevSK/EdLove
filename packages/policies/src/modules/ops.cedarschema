@@ -15,4 +15,14 @@ namespace Ops {
     resource: [School],
     context: { bond: Platform::Bond },
   };
+
+  // ops.staff presence and leave. Staff act through their own school bond; the principal
+  // decides leave and reads the school's day.
+  action "staff.checkIn", "staff.checkOut", "staff.myPresence", "staff.requestLeave",
+    "staff.withdrawLeave", "staff.myLeaves", "staff.grantLeave", "staff.refuseLeave",
+    "staff.schoolLeaves", "staff.today" appliesTo {
+    principal: [Platform::Account],
+    resource: [School],
+    context: { bond: Platform::Bond },
+  };
 }

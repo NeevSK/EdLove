@@ -152,6 +152,17 @@ stateDiagram-v2
   [*] --> active: section.create (principal)
   active --> ended: section.close (principal)
 
+%% StaffLeave
+stateDiagram-v2
+  [*] --> requested: leave.request (principal, teacher)
+  requested --> granted: leave.grant (principal)
+  requested --> ended: leave.refuse (principal)
+  requested --> ended: leave.withdraw (principal, teacher)
+
+%% StaffPresence
+stateDiagram-v2
+  [*] --> StaffPresence: presence.arrive (principal, teacher)
+
 %% Subject
 stateDiagram-v2
   [*] --> active: subject.add (principal)

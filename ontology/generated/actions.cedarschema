@@ -33,6 +33,8 @@ namespace Gurudevi {
   entity ResourceEngagement;
   entity SchoolEvent;
   entity Section;
+  entity StaffLeave;
+  entity StaffPresence;
   entity Subject;
   entity Submission;
   entity Term;
@@ -73,6 +75,10 @@ namespace Gurudevi {
   action "institution.register" appliesTo { principal: [Person], resource: [Institution] };
   action "invite.create" appliesTo { principal: [Person], resource: [InviteCode] };
   action "invite.withdraw" appliesTo { principal: [Person], resource: [InviteCode] };
+  action "leave.grant" appliesTo { principal: [Person], resource: [StaffLeave] };
+  action "leave.refuse" appliesTo { principal: [Person], resource: [StaffLeave] };
+  action "leave.request" appliesTo { principal: [Person], resource: [StaffLeave] };
+  action "leave.withdraw" appliesTo { principal: [Person], resource: [StaffLeave] };
   action "lesson.publish" appliesTo { principal: [Person], resource: [Lesson] };
   action "lesson.withdraw" appliesTo { principal: [Person], resource: [Lesson] };
   action "lesson.write" appliesTo { principal: [Person], resource: [Lesson] };
@@ -90,6 +96,7 @@ namespace Gurudevi {
   action "person.register" appliesTo { principal: [Person], resource: [Person] };
   action "policy.set" appliesTo { principal: [Person], resource: [EnrollmentPolicy] };
   action "policy.withdraw" appliesTo { principal: [Person], resource: [EnrollmentPolicy] };
+  action "presence.arrive" appliesTo { principal: [Person], resource: [StaffPresence] };
   action "record.correct" appliesTo { principal: [Person], resource: [OfficialRecord] };
   action "record.make_official" appliesTo { principal: [Person], resource: [OfficialRecord] };
   action "record.respond" appliesTo { principal: [Person], resource: [RecordResponse] };

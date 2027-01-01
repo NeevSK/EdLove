@@ -2,6 +2,23 @@
 import { oc } from '@orpc/contract';
 import { z } from 'zod';
 
+export const StaffCheckInInput = z.strictObject({
+  bondId: z.uuid(),
+  idempotencyKey: z.uuid(),
+});
+export type StaffCheckInInput = z.infer<typeof StaffCheckInInput>;
+
+export const PresenceDay = z.strictObject({
+  id: z.uuid(),
+  personId: z.uuid(),
+  institutionId: z.uuid(),
+  onDate: z.iso.date(),
+  arrivedAt: z.iso.datetime({ offset: true }),
+  leftAt: z.iso.datetime({ offset: true }).nullable(),
+  validFrom: z.iso.datetime({ offset: true }),
+});
+export type PresenceDay = z.infer<typeof PresenceDay>;
+
 export const StaffCheckNoteInput = z.strictObject({
   noteId: z.uuid(),
   done: z.boolean(),
@@ -34,6 +51,68 @@ export const LogbookEntry = z.strictObject({
 });
 export type LogbookEntry = z.infer<typeof LogbookEntry>;
 
+export const StaffCheckOutInput = z.strictObject({
+  bondId: z.uuid(),
+  idempotencyKey: z.uuid(),
+});
+export type StaffCheckOutInput = z.infer<typeof StaffCheckOutInput>;
+
+export const StaffGrantLeaveInput = z.strictObject({
+  leaveId: z.uuid(),
+  bondId: z.uuid(),
+  idempotencyKey: z.uuid(),
+});
+export type StaffGrantLeaveInput = z.infer<typeof StaffGrantLeaveInput>;
+
+export const LeaveState = z.enum(['requested', 'granted', 'ended']);
+export type LeaveState = z.infer<typeof LeaveState>;
+
+export const LeaveKind = z.enum(['sick', 'casual', 'annual', 'maternity', 'paternity', 'other']);
+export type LeaveKind = z.infer<typeof LeaveKind>;
+
+export const LeaveRequest = z.strictObject({
+  id: z.uuid(),
+  personId: z.uuid(),
+  institutionId: z.uuid(),
+  startsOn: z.iso.date(),
+  endsOn: z.iso.date(),
+  reason: z.string().nullable(),
+  reviewedById: z.uuid().nullable(),
+  state: LeaveState,
+  validFrom: z.iso.datetime({ offset: true }),
+  kind: LeaveKind,
+  decidedAt: z.iso.datetime({ offset: true }).nullable(),
+  withdrawnAt: z.iso.datetime({ offset: true }).nullable(),
+});
+export type LeaveRequest = z.infer<typeof LeaveRequest>;
+
+export const StaffMyLeavesInput = z.strictObject({
+  state: LeaveState.optional(),
+  cursor: z.string().trim().optional(),
+  limit: z.number().int().min(1).max(100).optional(),
+  bondId: z.uuid(),
+});
+export type StaffMyLeavesInput = z.infer<typeof StaffMyLeavesInput>;
+
+export const LeaveRequests = z.strictObject({
+  items: z.array(LeaveRequest),
+  nextCursor: z.string().nullable(),
+});
+export type LeaveRequests = z.infer<typeof LeaveRequests>;
+
+export const StaffMyPresenceInput = z.strictObject({
+  cursor: z.string().trim().optional(),
+  limit: z.number().int().min(1).max(100).optional(),
+  bondId: z.uuid(),
+});
+export type StaffMyPresenceInput = z.infer<typeof StaffMyPresenceInput>;
+
+export const PresenceDays = z.strictObject({
+  items: z.array(PresenceDay),
+  nextCursor: z.string().nullable(),
+});
+export type PresenceDays = z.infer<typeof PresenceDays>;
+
 export const StaffNotesInput = z.strictObject({
   kind: LogbookKind.optional(),
   openOnly: z.boolean().optional(),
@@ -57,6 +136,64 @@ export const StaffPinNoteInput = z.strictObject({
 });
 export type StaffPinNoteInput = z.infer<typeof StaffPinNoteInput>;
 
+export const StaffRefuseLeaveInput = z.strictObject({
+  leaveId: z.uuid(),
+  bondId: z.uuid(),
+  idempotencyKey: z.uuid(),
+});
+export type StaffRefuseLeaveInput = z.infer<typeof StaffRefuseLeaveInput>;
+
+export const StaffRequestLeaveInput = z.strictObject({
+  kind: LeaveKind,
+  startsOn: z.iso.date(),
+  endsOn: z.iso.date(),
+  reason: z.string().trim().max(2000).optional(),
+  bondId: z.uuid(),
+  idempotencyKey: z.uuid(),
+});
+export type StaffRequestLeaveInput = z.infer<typeof StaffRequestLeaveInput>;
+
+export const StaffSchoolLeavesInput = z.strictObject({
+  state: LeaveState.optional(),
+  cursor: z.string().trim().optional(),
+  limit: z.number().int().min(1).max(100).optional(),
+  bondId: z.uuid(),
+});
+export type StaffSchoolLeavesInput = z.infer<typeof StaffSchoolLeavesInput>;
+
+export const StaffTodayInput = z.strictObject({
+  bondId: z.uuid(),
+});
+export type StaffTodayInput = z.infer<typeof StaffTodayInput>;
+
+export const StaffToday = z.strictObject({
+  personId: z.uuid(),
+  displayName: z.string(),
+  capacity: z.string(),
+  arrivedAt: z.iso.datetime({ offset: true }).nullable(),
+  leftAt: z.iso.datetime({ offset: true }).nullable(),
+  onLeave: z.boolean(),
+  classrooms: z.number().int(),
+});
+export type StaffToday = z.infer<typeof StaffToday>;
+
+export const SchoolToday = z.strictObject({
+  onDate: z.iso.date(),
+  staff: z.array(StaffToday),
+  present: z.number().int(),
+  onLeave: z.number().int(),
+  notIn: z.number().int(),
+  waitingLeave: z.number().int(),
+});
+export type SchoolToday = z.infer<typeof SchoolToday>;
+
+export const StaffWithdrawLeaveInput = z.strictObject({
+  leaveId: z.uuid(),
+  bondId: z.uuid(),
+  idempotencyKey: z.uuid(),
+});
+export type StaffWithdrawLeaveInput = z.infer<typeof StaffWithdrawLeaveInput>;
+
 export const StaffWithdrawNoteInput = z.strictObject({
   noteId: z.uuid(),
   bondId: z.uuid(),
@@ -79,6 +216,16 @@ export type StaffWriteNoteInput = z.infer<typeof StaffWriteNoteInput>;
 
 /** ops.staff: the procedures, for the v1 contract. */
 export const opsStaffContract = {
+  checkIn: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      CONFLICT: {},
+    })
+    .input(StaffCheckInInput)
+    .output(PresenceDay),
   checkNote: oc
     .errors({
       UNAUTHORIZED: {},
@@ -92,6 +239,50 @@ export const opsStaffContract = {
     })
     .input(StaffCheckNoteInput)
     .output(LogbookEntry),
+  checkOut: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      CONFLICT: {},
+      NOT_CHECKED_IN: {},
+    })
+    .input(StaffCheckOutInput)
+    .output(PresenceDay),
+  grantLeave: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      CONFLICT: {},
+      LEAVE_DECIDED: {},
+      NOT_FOUND: {},
+      OWN_REQUEST: {},
+    })
+    .input(StaffGrantLeaveInput)
+    .output(LeaveRequest),
+  myLeaves: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      BAD_CURSOR: {},
+    })
+    .input(StaffMyLeavesInput)
+    .output(LeaveRequests),
+  myPresence: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      BAD_CURSOR: {},
+    })
+    .input(StaffMyPresenceInput)
+    .output(PresenceDays),
   notes: oc
     .errors({
       UNAUTHORIZED: {},
@@ -115,6 +306,58 @@ export const opsStaffContract = {
     })
     .input(StaffPinNoteInput)
     .output(LogbookEntry),
+  refuseLeave: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      CONFLICT: {},
+      LEAVE_DECIDED: {},
+      NOT_FOUND: {},
+      OWN_REQUEST: {},
+    })
+    .input(StaffRefuseLeaveInput)
+    .output(LeaveRequest),
+  requestLeave: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      CONFLICT: {},
+      LEAVE_DATES: {},
+      LEAVE_OVERLAPS: {},
+    })
+    .input(StaffRequestLeaveInput)
+    .output(LeaveRequest),
+  schoolLeaves: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      BAD_CURSOR: {},
+    })
+    .input(StaffSchoolLeavesInput)
+    .output(LeaveRequests),
+  today: oc
+    .errors({ UNAUTHORIZED: {}, FORBIDDEN: {}, SERVICE_UNAVAILABLE: {}, TOO_MANY_REQUESTS: {} })
+    .input(StaffTodayInput)
+    .output(SchoolToday),
+  withdrawLeave: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      CONFLICT: {},
+      LEAVE_DECIDED: {},
+      NOT_FOUND: {},
+      NOT_THE_ASKER: {},
+    })
+    .input(StaffWithdrawLeaveInput)
+    .output(LeaveRequest),
   withdrawNote: oc
     .errors({
       UNAUTHORIZED: {},
@@ -144,6 +387,22 @@ export const opsStaffContract = {
 /** ops.staff: what each capability declares, for the catalog and the conformance audit. */
 export const opsStaffManifest = [
   {
+    name: 'ops.staff.checkIn',
+    kind: 'command',
+    step: 'presence.arrive',
+    edits: null,
+    outside: null,
+    requiresBond: {
+      entity: 'SCHOOL',
+      capacities: ['teacher', 'principal'],
+    },
+    delegable: null,
+    offline: false,
+    idempotent: true,
+    rate: 'write',
+    errors: [],
+  },
+  {
     name: 'ops.staff.checkNote',
     kind: 'command',
     step: null,
@@ -158,6 +417,70 @@ export const opsStaffManifest = [
     idempotent: true,
     rate: 'write',
     errors: ['ENTRY_WITHDRAWN', 'NOT_FOUND', 'NOT_THE_WRITER'],
+  },
+  {
+    name: 'ops.staff.checkOut',
+    kind: 'command',
+    step: null,
+    edits: 'StaffPresence',
+    outside: null,
+    requiresBond: {
+      entity: 'SCHOOL',
+      capacities: ['teacher', 'principal'],
+    },
+    delegable: null,
+    offline: false,
+    idempotent: true,
+    rate: 'write',
+    errors: ['NOT_CHECKED_IN'],
+  },
+  {
+    name: 'ops.staff.grantLeave',
+    kind: 'command',
+    step: 'leave.grant',
+    edits: null,
+    outside: null,
+    requiresBond: {
+      entity: 'SCHOOL',
+      capacities: ['principal'],
+    },
+    delegable: null,
+    offline: false,
+    idempotent: true,
+    rate: 'write',
+    errors: ['LEAVE_DECIDED', 'NOT_FOUND', 'OWN_REQUEST'],
+  },
+  {
+    name: 'ops.staff.myLeaves',
+    kind: 'query',
+    step: null,
+    edits: null,
+    outside: null,
+    requiresBond: {
+      entity: 'SCHOOL',
+      capacities: ['teacher', 'principal'],
+    },
+    delegable: 'run',
+    offline: false,
+    idempotent: false,
+    rate: 'read',
+    errors: ['BAD_CURSOR'],
+  },
+  {
+    name: 'ops.staff.myPresence',
+    kind: 'query',
+    step: null,
+    edits: null,
+    outside: null,
+    requiresBond: {
+      entity: 'SCHOOL',
+      capacities: ['teacher', 'principal'],
+    },
+    delegable: 'run',
+    offline: false,
+    idempotent: false,
+    rate: 'read',
+    errors: ['BAD_CURSOR'],
   },
   {
     name: 'ops.staff.notes',
@@ -190,6 +513,86 @@ export const opsStaffManifest = [
     idempotent: true,
     rate: 'write',
     errors: ['ENTRY_WITHDRAWN', 'NOT_FOUND', 'NOT_THE_WRITER'],
+  },
+  {
+    name: 'ops.staff.refuseLeave',
+    kind: 'command',
+    step: 'leave.refuse',
+    edits: null,
+    outside: null,
+    requiresBond: {
+      entity: 'SCHOOL',
+      capacities: ['principal'],
+    },
+    delegable: null,
+    offline: false,
+    idempotent: true,
+    rate: 'write',
+    errors: ['LEAVE_DECIDED', 'NOT_FOUND', 'OWN_REQUEST'],
+  },
+  {
+    name: 'ops.staff.requestLeave',
+    kind: 'command',
+    step: 'leave.request',
+    edits: null,
+    outside: null,
+    requiresBond: {
+      entity: 'SCHOOL',
+      capacities: ['teacher', 'principal'],
+    },
+    delegable: 'propose',
+    offline: false,
+    idempotent: true,
+    rate: 'write',
+    errors: ['LEAVE_DATES', 'LEAVE_OVERLAPS'],
+  },
+  {
+    name: 'ops.staff.schoolLeaves',
+    kind: 'query',
+    step: null,
+    edits: null,
+    outside: null,
+    requiresBond: {
+      entity: 'SCHOOL',
+      capacities: ['principal'],
+    },
+    delegable: 'run',
+    offline: false,
+    idempotent: false,
+    rate: 'read',
+    errors: ['BAD_CURSOR'],
+  },
+  {
+    name: 'ops.staff.today',
+    kind: 'query',
+    step: null,
+    edits: null,
+    outside: null,
+    requiresBond: {
+      entity: 'SCHOOL',
+      capacities: ['principal'],
+    },
+    delegable: 'run',
+    offline: false,
+    idempotent: false,
+    rate: 'read',
+    errors: [],
+  },
+  {
+    name: 'ops.staff.withdrawLeave',
+    kind: 'command',
+    step: 'leave.withdraw',
+    edits: null,
+    outside: null,
+    requiresBond: {
+      entity: 'SCHOOL',
+      capacities: ['teacher', 'principal'],
+    },
+    delegable: 'propose',
+    offline: false,
+    idempotent: true,
+    rate: 'write',
+    errors: ['LEAVE_DECIDED', 'NOT_FOUND', 'NOT_THE_ASKER'],
   },
   {
     name: 'ops.staff.withdrawNote',

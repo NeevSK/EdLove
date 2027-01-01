@@ -86,8 +86,8 @@ domains:
         note: Owner still open (Learning or Ops). Two student shapes and two teacher shapes exist.
       ops.staff:
         title: Staff and workforce
-        concepts: [StaffLeave, PrincipalNote]
-        models: [StaffLeave, PrincipalNote]
+        concepts: [StaffLeave, StaffPresence, PrincipalNote]
+        models: [StaffLeave, StaffAttendance, PrincipalNote]
       ops.welfare:
         title: Welfare
         concepts: [HouseholdWelfare]

@@ -14,17 +14,10 @@ import {
 } from '@repo/core/api/v1/generated/ops.staff';
 import { decodeCursor, encodeCursor } from '../core/cursor';
 import type { DbClient } from '../core/dbPort';
-import type { OperationJSON } from '../operations/store';
-import type { Platform } from '../platform';
-import type { ActiveScope, AuthenticatedIdentity, Capability } from '../security/security';
-
-type Context = {
-  identity: AuthenticatedIdentity;
-  platform: Pick<Platform, 'security' | 'executeAccountCommand' | 'withAccountData'>;
-};
+import type { ActiveScope, Capability } from '../security/security';
+import { type Context, schoolCapability as school, schoolCommand, schoolQuery } from './school';
 
 type Verb = 'writeNote' | 'pinNote' | 'checkNote' | 'withdrawNote' | 'notes';
-const capabilityName = (verb: Verb) => `Ops::staff.${verb}` as const;
 const PAGE = 50;
 
 /** What the decision read as the service, for the command to act on. */
@@ -39,44 +32,29 @@ function schoolCapability(
   facts: Facts = {},
   about: { teacherId?: string; classroomId?: string } = {},
 ): Capability {
-  return {
-    name: capabilityName(verb),
-    resourceType: 'School',
-    resolveResource: async (db, scope) => {
-      if (scope.entityType !== 'SCHOOL') return null;
-      if (about.teacherId) {
-        const teacher = await db.query(
-          `select 1 from public.bonds
-            where user_id = $1::uuid and entity_type = 'SCHOOL' and entity_id = $2
-              and capacity = 'teacher' and status = 'active'
-            limit 1`,
-          [about.teacherId, scope.entityId],
-        );
-        facts.teacherInSchool = teacher.rows.length > 0;
-      }
-      if (about.classroomId) {
-        const classroom = await db.query(
-          `select 1 from public.classrooms
-            where id = $1::uuid and school_id::text = $2 and deleted_at is null`,
-          [about.classroomId, scope.entityId],
-        );
-        facts.classroomInSchool = classroom.rows.length > 0;
-      }
-      return { id: scope.entityId, attributes: { schoolId: scope.entityId } };
-    },
-  };
+  return school(verb, async (db, schoolId) => {
+    if (about.teacherId) {
+      const teacher = await db.query(
+        `select 1 from public.bonds
+          where user_id = $1::uuid and entity_type = 'SCHOOL' and entity_id = $2
+            and capacity = 'teacher' and status = 'active'
+          limit 1`,
+        [about.teacherId, schoolId],
+      );
+      facts.teacherInSchool = teacher.rows.length > 0;
+    }
+    if (about.classroomId) {
+      const classroom = await db.query(
+        `select 1 from public.classrooms
+          where id = $1::uuid and school_id::text = $2 and deleted_at is null`,
+        [about.classroomId, schoolId],
+      );
+      facts.classroomInSchool = classroom.rows.length > 0;
+    }
+  });
 }
 
-async function resolve(context: Context, bondId: string, signal: AbortSignal) {
-  try {
-    return await context.platform.security.resolveScope(context.identity, bondId, signal);
-  } catch (error) {
-    if (error instanceof ORPCError) throw error;
-    throw new ORPCError('SERVICE_UNAVAILABLE');
-  }
-}
-
-async function command(
+function command(
   context: Context,
   signal: AbortSignal,
   verb: Verb,
@@ -85,19 +63,16 @@ async function command(
   mutate: (client: DbClient, scope: ActiveScope) => Promise<LogbookEntry>,
   domainCapability: Capability = schoolCapability(verb),
 ): Promise<LogbookEntry> {
-  const scope = await resolve(context, input.bondId, signal);
-  const done = await context.platform.executeAccountCommand({
-    scope,
-    capability: capabilityName(verb),
-    key: input.idempotencyKey,
-    payload: payload as OperationJSON,
-    domainCapability,
-    // One receipt space per bond: the same key through another bond is another request.
-    deriveScope: (active) => `bond:${active.bondId}`,
+  return schoolCommand(
+    context,
     signal,
-    mutate: (client) => mutate(client, scope) as Promise<never>,
-  });
-  return LogbookEntry.parse(done.result);
+    verb,
+    input,
+    payload,
+    (value) => LogbookEntry.parse(value),
+    mutate,
+    domainCapability,
+  );
 }
 
 interface EntryRow {
@@ -268,40 +243,33 @@ export async function listLogbook(
 ): Promise<Logbook> {
   const after = decodeCursor(input.cursor);
   const limit = input.limit ?? PAGE;
-  const scope = await resolve(context, input.bondId, signal);
-  await context.platform.security.authorizeCapability(scope, schoolCapability('notes'), signal);
-  try {
-    return await context.platform.withAccountData(context.identity, signal, async (db) => {
-      const values: unknown[] = [scope.entityId, scope.identity.accountId];
-      const where = ['n.school_id::text = $1', 'n.author_id = $2::uuid', 'n.withdrawn_at is null'];
-      if (input.kind) {
-        values.push(input.kind);
-        where.push(`n.note_type = $${values.length}`);
-      }
-      if (input.openOnly) where.push(`n.note_type = 'todo' and not n.is_done`);
-      if (after) {
-        values.push(after[0], after[1]);
-        const at = values.length - 1;
-        where.push(
-          `(date_trunc('milliseconds', n.created_at), n.id) < ($${at}::timestamptz, $${at + 1}::uuid)`,
-        );
-      }
-      values.push(limit + 1);
-      const rows = await db.query<EntryRow>(
-        `${ENTRY_SELECT} where ${where.join(' and ')}
-         order by date_trunc('milliseconds', n.created_at) desc, n.id desc
-         limit $${values.length}`,
-        values,
+  return schoolQuery(context, signal, 'notes', input.bondId, async (db, scope) => {
+    const values: unknown[] = [scope.entityId, scope.identity.accountId];
+    const where = ['n.school_id::text = $1', 'n.author_id = $2::uuid', 'n.withdrawn_at is null'];
+    if (input.kind) {
+      values.push(input.kind);
+      where.push(`n.note_type = $${values.length}`);
+    }
+    if (input.openOnly) where.push(`n.note_type = 'todo' and not n.is_done`);
+    if (after) {
+      values.push(after[0], after[1]);
+      const at = values.length - 1;
+      where.push(
+        `(date_trunc('milliseconds', n.created_at), n.id) < ($${at}::timestamptz, $${at + 1}::uuid)`,
       );
-      const page = rows.rows.slice(0, limit);
-      const last = page.at(-1);
-      return Logbook.parse({
-        items: page.map(toEntry),
-        nextCursor: rows.rows.length > limit && last ? encodeCursor(last.created_at, last.id) : null,
-      });
+    }
+    values.push(limit + 1);
+    const rows = await db.query<EntryRow>(
+      `${ENTRY_SELECT} where ${where.join(' and ')}
+       order by date_trunc('milliseconds', n.created_at) desc, n.id desc
+       limit $${values.length}`,
+      values,
+    );
+    const page = rows.rows.slice(0, limit);
+    const last = page.at(-1);
+    return Logbook.parse({
+      items: page.map(toEntry),
+      nextCursor: rows.rows.length > limit && last ? encodeCursor(last.created_at, last.id) : null,
     });
-  } catch (error) {
-    if (error instanceof ORPCError) throw error;
-    throw new ORPCError('SERVICE_UNAVAILABLE');
-  }
+  });
 }

@@ -290,6 +290,26 @@ export const lifecycles = {
     create: [{ id: 'section.create', who: ['principal'] }],
     transitions: [{ id: 'section.close', from: 'active', to: 'ended', who: ['principal'] }],
   },
+  StaffLeave: {
+    field: 'state',
+    start: 'requested',
+    within: 'institution',
+    states: ['requested', 'granted', 'ended'],
+    create: [{ id: 'leave.request', who: ['principal', 'teacher'] }],
+    transitions: [
+      { id: 'leave.grant', from: 'requested', to: 'granted', who: ['principal'] },
+      { id: 'leave.refuse', from: 'requested', to: 'ended', who: ['principal'] },
+      { id: 'leave.withdraw', from: 'requested', to: 'ended', who: ['principal', 'teacher'] },
+    ],
+  },
+  StaffPresence: {
+    field: null,
+    start: null,
+    within: null,
+    states: [],
+    create: [{ id: 'presence.arrive', who: ['principal', 'teacher'] }],
+    transitions: [],
+  },
   Subject: {
     field: 'state',
     start: 'active',

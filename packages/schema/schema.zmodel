@@ -2218,6 +2218,25 @@ model SchoolGrade {
 // HR & STAFF DOMAIN
 // ============================================================================
 
+// One staff member's day at school (ops.staff presence). Migration 20270101260000 adds the one-day
+// index and the self-write and principal-read policies.
+model StaffAttendance {
+  id         String    @id @default(uuid())
+  user_id    String
+  school_id  String
+  check_in   DateTime? @default(now())
+  check_out  DateTime?
+  status     String?   @default("present")
+  notes      String?
+  created_at DateTime? @default(now())
+  date       DateTime  @default(now()) @db.Date
+
+  @@unique([school_id, user_id, date])
+  @@allow('create,update', auth() != null && auth().id == user_id)
+  @@allow('read', auth() != null && (auth().id == user_id || auth().bonds?[entity_id == this.school_id && capacity == 'principal']))
+  @@map("staff_attendance")
+}
+
 model StaffLeave {
   id           String   @id @default(uuid())
   school_id    String
@@ -2226,9 +2245,10 @@ model StaffLeave {
   start_date   DateTime
   end_date     DateTime
   reason       String?
-  status       String   @default("pending") // pending, approved, rejected
+  status       String   @default("pending") // pending, approved, rejected, withdrawn
   reviewed_by  String?
   reviewed_at  DateTime?
+  withdrawn_at DateTime?
   created_at   DateTime @default(now())
 
   school       School   @relation(fields: [school_id], references: [id])

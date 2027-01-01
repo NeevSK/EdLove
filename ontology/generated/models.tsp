@@ -34,6 +34,9 @@ enum HolonState { active, ended }
 /** Lifecycle of an invite code. */
 enum InviteState { open, ended }
 
+/** Lifecycle of a leave request. */
+enum LeaveState { requested, granted, ended }
+
 /** Whether something in the library is out for people to use, or withdrawn. It has no draft. */
 enum ListingState { published, ended }
 
@@ -366,6 +369,30 @@ model Section {
   name: string;
   institutionId: Id;
   state: HolonState;
+  validFrom: offsetDateTime;
+}
+
+/** Time away a staff member asks for, which counts as leave once the school's principal grants it. The asker can take it back while it waits; a refused or taken-back request is kept, ended. */
+model StaffLeave {
+  id: Id;
+  personId: Id;
+  institutionId: Id;
+  startsOn: plainDate;
+  endsOn: plainDate;
+  reason: string | null;
+  reviewedById: Id | null;
+  state: LeaveState;
+  validFrom: offsetDateTime;
+}
+
+/** One staff member's day at their school: when they came and when they left, as they said it (check in, check out). It is the school's working record, read by the person and the school's principal, never a measure of the person. */
+model StaffPresence {
+  id: Id;
+  personId: Id;
+  institutionId: Id;
+  onDate: plainDate;
+  arrivedAt: offsetDateTime;
+  leftAt: offsetDateTime | null;
   validFrom: offsetDateTime;
 }
 

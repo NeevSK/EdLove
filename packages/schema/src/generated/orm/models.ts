@@ -94,6 +94,7 @@ export type TeacherDailyAttendance = $ModelResult<$Schema, "TeacherDailyAttendan
 export type TeacherAttendanceSession = $ModelResult<$Schema, "TeacherAttendanceSession">;
 export type GradeMark = $ModelResult<$Schema, "GradeMark">;
 export type SchoolGrade = $ModelResult<$Schema, "SchoolGrade">;
+export type StaffAttendance = $ModelResult<$Schema, "StaffAttendance">;
 export type StaffLeave = $ModelResult<$Schema, "StaffLeave">;
 export type Announcement = $ModelResult<$Schema, "Announcement">;
 export type SchoolModePolicy = $ModelResult<$Schema, "SchoolModePolicy">;
