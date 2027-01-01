@@ -167,6 +167,13 @@ model Comment {
   validFrom: offsetDateTime;
 }
 
+/** Two people writing to each other directly. Either may open it while they share a school and neither has blocked the other; it lasts while they use it, and what was said stays. */
+model Conversation {
+  id: Id;
+  participantsId: Id;
+  validFrom: offsetDateTime;
+}
+
 /** A phone, tablet or computer Gurudevi runs on: one installation, with what it said it was (platform, model, system version). It belongs to no one; people link to it. */
 model Device {
   id: Id;
@@ -179,6 +186,15 @@ model DeviceLink {
   personId: Id;
   deviceId: Id;
   state: HolonState;
+  validFrom: offsetDateTime;
+}
+
+/** What one person says to the other in their conversation. Its author may take it back; it is kept, ended, and no one sees its words any more. */
+model DirectMessage {
+  id: Id;
+  conversationId: Id;
+  authorId: Id;
+  content: string | null;
   validFrom: offsetDateTime;
 }
 
@@ -250,6 +266,15 @@ model Group {
   name: string;
   institutionId: Id;
   state: HolonState;
+  validFrom: offsetDateTime;
+}
+
+/** A line in a group's chat, said by one of its active members. Its author, or an admin, may take it back; it is kept, ended. */
+model GroupMessage {
+  id: Id;
+  groupId: Id;
+  authorId: Id;
+  content: string | null;
   validFrom: offsetDateTime;
 }
 

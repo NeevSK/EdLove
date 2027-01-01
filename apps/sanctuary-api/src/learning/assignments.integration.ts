@@ -2905,7 +2905,7 @@ describe(`ops.enrolment on PostgreSQL ${['classMembers', 'unplaced', 'place', 'm
   });
 });
 
-describe(`community groups and posts on PostgreSQL ${[...['get', 'create', 'update', 'join', 'leave', 'members', 'decide', 'acceptAll', 'setRole', 'remove'].map((verb) => capabilityTag(`community.groups.${verb}`)), ...['feed', 'write', 'edit', 'remove', 'comments', 'comment', 'removeComment', 'react', 'unreact', 'vote'].map((verb) => capabilityTag(`community.posts.${verb}`))].join(' ')}`, () => {
+describe(`community groups, posts and conversations on PostgreSQL ${[...['get', 'create', 'update', 'join', 'leave', 'members', 'decide', 'acceptAll', 'setRole', 'remove'].map((verb) => capabilityTag(`community.groups.${verb}`)), ...['feed', 'write', 'edit', 'remove', 'comments', 'comment', 'removeComment', 'react', 'unreact', 'vote'].map((verb) => capabilityTag(`community.posts.${verb}`)), ...['list', 'open', 'messages', 'send', 'unsend', 'groupMessages', 'sendToGroup', 'unsendInGroup'].map((verb) => capabilityTag(`community.conversations.${verb}`))].join(' ')}`, () => {
   const otherSchool = randomUUID();
   const elsewhere = randomUUID();
   let made: string[] = [];
@@ -2979,6 +2979,28 @@ describe(`community groups and posts on PostgreSQL ${[...['get', 'create', 'upda
         for each row execute function public.community_touch();
       create trigger tr_community_comments_updated_at before update on public.community_comments
         for each row execute function public.community_touch();
+      create table public.direct_conversations (id uuid primary key default gen_random_uuid(),
+        user1_id uuid not null, user2_id uuid not null, created_at timestamptz not null default now(),
+        updated_at timestamptz not null default now(), constraint unique_user_pair unique (user1_id, user2_id));
+      create table public.direct_messages (id uuid primary key default gen_random_uuid(),
+        conversation_id uuid not null references public.direct_conversations(id) on delete cascade,
+        author_id uuid not null, content text not null, created_at timestamptz not null default now(),
+        updated_at timestamptz not null default now(), deleted_at timestamptz);
+      create table public.group_messages (id uuid primary key default gen_random_uuid(),
+        group_id uuid not null references public.community_groups(id) on delete cascade, author_id uuid not null,
+        content text not null, created_at timestamptz not null default now(),
+        updated_at timestamptz not null default now(), deleted_at timestamptz, idempotency_key text unique);
+      create trigger tr_direct_messages_updated_at before update on public.direct_messages
+        for each row execute function public.community_touch();
+      create trigger tr_group_messages_updated_at before update on public.group_messages
+        for each row execute function public.community_touch();
+      -- As live: not the definer, so it needs a right to change the conversation.
+      create function public.update_conversation_timestamp() returns trigger language plpgsql
+        set search_path to 'public' as $f$
+        begin update public.direct_conversations set updated_at = now() where id = new.conversation_id;
+        return new; end; $f$;
+      create trigger trigger_update_conv_timestamp after insert on public.direct_messages
+        for each row execute function public.update_conversation_timestamp();
     `);
     made = (
       await pool.query<{ name: string }>(
@@ -3045,12 +3067,50 @@ describe(`community groups and posts on PostgreSQL ${[...['get', 'create', 'upda
         using ((get_my_id() = user_id));
       create policy "community_entity_versions_select_own_scope" on public.community_entity_versions
         for select to authenticated using (true);
+      alter table public.direct_conversations enable row level security;
+      alter table public.direct_messages enable row level security;
+      alter table public.group_messages enable row level security;
+      grant select, insert, update, delete on public.direct_conversations, public.direct_messages,
+        public.group_messages to authenticated;
+      create policy "direct_conversations_read" on public.direct_conversations for select to authenticated
+        using (((get_my_id() = user1_id) or (get_my_id() = user2_id)));
+      create policy "Users cannot message blocked users" on public.direct_messages for insert
+        with check ((not (exists (select 1 from user_blocks
+          where (((user_blocks.blocker_id = get_my_id()) and (user_blocks.blocked_id = (select direct_conversations.user1_id
+              from direct_conversations where (direct_conversations.id = direct_messages.conversation_id)
+            union select direct_conversations.user2_id from direct_conversations
+              where (direct_conversations.id = direct_messages.conversation_id))))
+          or ((user_blocks.blocker_id = (select direct_conversations.user1_id from direct_conversations
+              where (direct_conversations.id = direct_messages.conversation_id)
+            union select direct_conversations.user2_id from direct_conversations
+              where (direct_conversations.id = direct_messages.conversation_id)))
+            and (user_blocks.blocked_id = get_my_id())))))));
+      create policy "direct_messages_insert" on public.direct_messages for insert to authenticated
+        with check (((author_id = get_my_id()) and (exists (select 1 from direct_conversations c
+          where ((c.id = direct_messages.conversation_id) and ((get_my_id() = c.user1_id) or (get_my_id() = c.user2_id))
+            and (not (exists (select 1 from user_blocks b where ((b.blocker_id = case when (c.user1_id = get_my_id())
+              then c.user2_id else c.user1_id end) and (b.blocked_id = get_my_id()))))))))));
+      create policy "direct_messages_read" on public.direct_messages for select to authenticated
+        using ((exists (select 1 from direct_conversations c where ((c.id = direct_messages.conversation_id)
+          and ((get_my_id() = c.user1_id) or (get_my_id() = c.user2_id))))));
+      create policy "group_messages_member_insert" on public.group_messages for insert
+        with check (((author_id = get_my_id()) and (exists (select 1 from community_group_members m
+          where ((m.group_id = group_messages.group_id) and (m.user_id = get_my_id()) and (m.status = 'active'::text))))));
+      create policy "group_messages_member_read" on public.group_messages for select
+        using ((exists (select 1 from community_group_members m
+          where ((m.group_id = group_messages.group_id) and (m.user_id = get_my_id()) and (m.status = 'active'::text)))));
+      create policy "group_messages_own_delete" on public.group_messages for delete to authenticated
+        using ((author_id = get_my_id()));
     `);
     await pool.query(
       `insert into public.community_groups(id, school_id, name, created_by, is_public) values ($1, $2, 'Elsewhere', $3, true)`,
       [elsewhere, otherSchool, principal],
     );
-    for (const file of ['20270101290000_community_groups.sql', '20270101300000_community_posts.sql']) {
+    for (const file of [
+      '20270101290000_community_groups.sql',
+      '20270101300000_community_posts.sql',
+      '20270101310000_community_conversations.sql',
+    ]) {
       const sql = await readFile(new URL(file, migrations), 'utf8');
       await pool.query(sql);
       // Safe to apply repeatedly.
@@ -3059,11 +3119,15 @@ describe(`community groups and posts on PostgreSQL ${[...['get', 'create', 'upda
   });
   afterAll(async () => {
     await pool.query(`
-      drop table if exists public.community_entity_versions, public.user_blocks, public.community_poll_votes,
+      drop table if exists public.group_messages, public.direct_messages, public.direct_conversations,
+        public.community_entity_versions, public.user_blocks, public.community_poll_votes,
         public.community_reactions, public.community_comments, public.community_posts,
         public.community_group_members, public.community_groups;
       drop function if exists public.group_member_names(uuid), public.holds_school_bond(uuid),
-        public.post_group(uuid), public.community_words_guard(), public.community_touch();
+        public.post_group(uuid), public.community_words_guard(), public.community_touch(),
+        public.shares_school_with(uuid), public.blocked_between(uuid), public.conversation_partner(uuid),
+        public.conversation_people(), public.get_or_create_direct_conversation(uuid),
+        public.update_conversation_timestamp(), public.message_fixed_guard();
     `);
     for (const name of wanted)
       if (made.includes(name)) await pool.query(`drop function public.${name}`);
@@ -3314,5 +3378,84 @@ describe(`community groups and posts on PostgreSQL ${[...['get', 'create', 'upda
     await pool.query('insert into public.user_blocks (blocker_id, blocked_id) values ($1, $2)', [stranger, teacher]);
     expect((await asAccount(strangerSubject, 'select id from public.community_posts where id = $1', [poll])).rows).toEqual([]);
     await pool.query('delete from public.user_blocks');
+  });
+
+  const c = (who: Who) => client(who).community.conversations;
+  let talk = '';
+
+  it('lets two people at the same school write to each other, and take words back', async () => {
+    await expect(c('teacher').open({ ...as('teacher'), personId: teacher })).rejects.toMatchObject({ code: 'SELF' });
+    // Someone with no bond at the school is out of reach, like anyone else the caller may not reach.
+    await expect(c('teacher').open({ ...as('teacher'), personId: randomUUID() })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+
+    const opened = await c('teacher').open({ ...as('teacher'), personId: student });
+    expect(opened).toMatchObject({ personId: student, lastMessage: null, lastAt: null });
+    talk = opened.id;
+    // Opening again, from either side, finds the same conversation.
+    expect((await c('student').open({ ...as('student'), personId: teacher })).id).toBe(talk);
+
+    const hello = await c('teacher').send({ ...as('teacher'), conversationId: talk, content: 'Your essay was lovely' });
+    expect(hello).toMatchObject({ conversationId: talk, groupId: null, authorId: teacher, authorName: 'Ms Perera', content: 'Your essay was lovely' });
+    await c('student').send({ ...as('student'), conversationId: talk, content: 'Thank you!' });
+    await expect(c('stranger').messages({ ...bond('stranger'), conversationId: talk })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(c('stranger').send({ ...as('stranger'), conversationId: talk, content: 'Hi' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+
+    const first = await c('student').messages({ ...bond('student'), conversationId: talk, limit: 1 });
+    expect(first.items.map((m) => m.content)).toEqual(['Thank you!']);
+    const rest = await c('student').messages({ ...bond('student'), conversationId: talk, cursor: first.nextCursor ?? undefined });
+    expect(rest.items.map((m) => m.content)).toEqual(['Your essay was lovely']);
+    const mine = await c('student').list(bond('student'));
+    expect(mine.items).toEqual([expect.objectContaining({ id: talk, personId: teacher, displayName: 'Ms Perera', lastMessage: 'Thank you!' })]);
+
+    await expect(c('student').unsend({ ...as('student'), messageId: hello.id })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    expect((await c('teacher').unsend({ ...as('teacher'), messageId: hello.id })).content).toBeNull();
+    await expect(c('teacher').unsend({ ...as('teacher'), messageId: hello.id })).rejects.toMatchObject({ code: 'REMOVED' });
+    expect((await c('student').messages({ ...bond('student'), conversationId: talk })).items.map((m) => m.content)).toEqual([
+      'Thank you!',
+      null,
+    ]);
+
+    // A block stops new words both ways, and new conversations; what was said stays.
+    await pool.query('insert into public.user_blocks (blocker_id, blocked_id) values ($1, $2)', [student, teacher]);
+    await expect(c('teacher').send({ ...as('teacher'), conversationId: talk, content: 'Still there?' })).rejects.toMatchObject({ code: 'BLOCKED' });
+    await expect(c('student').open({ ...as('student'), personId: teacher })).rejects.toMatchObject({ code: 'BLOCKED' });
+    expect((await c('teacher').messages({ ...bond('teacher'), conversationId: talk })).items).toHaveLength(2);
+    await pool.query('delete from public.user_blocks');
+  });
+
+  it("keeps a group's chat to its members, taken back by its author or an admin", async () => {
+    const said = await c('stranger').sendToGroup({ ...as('stranger'), groupId: staffRoom, content: 'Tea at ten?' });
+    expect(said).toMatchObject({ groupId: staffRoom, conversationId: null, authorId: stranger, authorName: 'Mr Stranger' });
+    await expect(c('student').sendToGroup({ ...as('student'), groupId: staffRoom, content: 'Me too' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(c('student').groupMessages({ ...bond('student'), groupId: staffRoom })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    const reply = await c('principal').sendToGroup({ ...as('principal'), groupId: staffRoom, content: 'Yes' });
+    expect((await c('teacher').groupMessages({ ...bond('teacher'), groupId: staffRoom })).items.map((m) => m.content)).toEqual(['Yes', 'Tea at ten?']);
+
+    await expect(c('stranger').unsendInGroup({ ...as('stranger'), messageId: reply.id })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    // The teacher is the staff room's admin.
+    expect((await c('teacher').unsendInGroup({ ...as('teacher'), messageId: reply.id })).content).toBeNull();
+    expect((await c('stranger').unsendInGroup({ ...as('stranger'), messageId: said.id })).content).toBeNull();
+    expect((await pool.query('select count(*)::int as n from public.group_messages where group_id = $1', [staffRoom])).rows[0]).toEqual({ n: 2 });
+  });
+
+  it('closes the live ways to write as someone else or reach anyone', async () => {
+    // The permissive block rule let anyone write into any conversation under any name.
+    await expect(
+      asAccount(strangerSubject, 'insert into public.direct_messages (conversation_id, author_id, content) values ($1, $2, $3)', [talk, teacher, 'forged']),
+    ).rejects.toThrow(/row-level security/);
+    await expect(
+      asAccount(strangerSubject, 'insert into public.direct_messages (conversation_id, author_id, content) values ($1, $2, $3)', [talk, stranger, 'sneaking in']),
+    ).rejects.toThrow(/row-level security/);
+    // The old definer function no longer opens a conversation with anyone at all.
+    await expect(asAccount(teacherSubject, 'select public.get_or_create_direct_conversation($1)', [randomUUID()])).rejects.toThrow(
+      /no conversation with this person/,
+    );
+    expect((await asAccount(teacherSubject, 'select public.get_or_create_direct_conversation($1) as id', [student])).rows[0]).toEqual({ id: talk });
+    // Nobody can swap the other person of a conversation, change sent words or delete messages.
+    expect((await asAccount(teacherSubject, 'update public.direct_conversations set user2_id = $2 where id = $1', [talk, stranger])).rowCount).toBe(0);
+    await expect(
+      asAccount(studentSubject, `update public.direct_messages set content = 'edited' where conversation_id = $1 and author_id = $2`, [talk, student]),
+    ).rejects.toThrow(/kept as it was sent/);
+    expect((await asAccount(principalSubject, 'delete from public.group_messages where group_id = $1', [staffRoom])).rowCount).toBe(0);
   });
 });

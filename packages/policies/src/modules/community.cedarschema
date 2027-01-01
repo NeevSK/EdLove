@@ -20,6 +20,45 @@ namespace Community {
     authorActor: Bool,
   };
 
+  // A direct conversation as a request sees it: the school whose bond carries the request,
+  // whether the actor is one of its two people, and whether the other person holds an active
+  // bond with that school too. One about to be opened names the person it would be with.
+  entity Conversation {
+    schoolId: String,
+    participantActor: Bool,
+    otherInSchool: Bool,
+  };
+
+  // A message as a request sees it: its school, whether the actor may read where it was said
+  // (one of the conversation's two people, or an active member of the group), whether the
+  // actor wrote it, and whether the actor is an admin of its group.
+  entity Message {
+    schoolId: String,
+    readerActor: Bool,
+    authorActor: Bool,
+    adminActor: Bool,
+  };
+
+  // community.conversations (docs/architecture/domains/community/conversations.md). Direct
+  // conversations are decided on the conversation; a group's chat on the group; taking a
+  // message back on the message.
+  action "conversations.list", "conversations.open", "conversations.messages",
+    "conversations.send" appliesTo {
+    principal: [Platform::Account],
+    resource: [Conversation],
+    context: { bond: Platform::Bond },
+  };
+  action "conversations.groupMessages", "conversations.sendToGroup" appliesTo {
+    principal: [Platform::Account],
+    resource: [Group],
+    context: { bond: Platform::Bond },
+  };
+  action "conversations.unsend", "conversations.unsendInGroup" appliesTo {
+    principal: [Platform::Account],
+    resource: [Message],
+    context: { bond: Platform::Bond },
+  };
+
   // community.posts (docs/architecture/domains/community/posts.md). A group's feed and new
   // posts are decided on the group; everything about one post or comment on the post.
   action "posts.feed", "posts.write" appliesTo {

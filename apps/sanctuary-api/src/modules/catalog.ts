@@ -111,7 +111,8 @@ export const domainModules: readonly DomainManifest[] = (
           subdomain === 'notes' ||
           subdomain === 'relations')) ||
       (domain === 'family' && subdomain === 'access') ||
-      (domain === 'community' && (subdomain === 'groups' || subdomain === 'posts')) ||
+      (domain === 'community' &&
+        (subdomain === 'groups' || subdomain === 'posts' || subdomain === 'conversations')) ||
       (domain === 'journey' && subdomain === 'record') ||
       (domain === 'rewards' && subdomain === 'ledger') ||
       (domain === 'agents' && subdomain === 'memory')
@@ -1453,6 +1454,78 @@ export const capabilities: readonly CapabilityManifest[] = [
   {
     name: 'community.posts.vote',
     module: 'community.posts',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.conversations.list',
+    module: 'community.conversations',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.conversations.open',
+    module: 'community.conversations',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.conversations.messages',
+    module: 'community.conversations',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.conversations.send',
+    module: 'community.conversations',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.conversations.unsend',
+    module: 'community.conversations',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.conversations.groupMessages',
+    module: 'community.conversations',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.conversations.sendToGroup',
+    module: 'community.conversations',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.conversations.unsendInGroup',
+    module: 'community.conversations',
     kind: 'command',
     channels: ['app'],
     assurance: 'session',

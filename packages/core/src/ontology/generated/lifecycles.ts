@@ -96,6 +96,14 @@ export const lifecycles = {
     create: [{ id: 'comment.write', who: ['person'] }],
     transitions: [],
   },
+  Conversation: {
+    field: null,
+    start: null,
+    within: null,
+    states: [],
+    create: [{ id: 'conversation.open', who: ['person'] }],
+    transitions: [],
+  },
   DeviceLink: {
     field: 'state',
     start: 'active',
@@ -103,6 +111,14 @@ export const lifecycles = {
     states: ['active', 'ended'],
     create: [{ id: 'device.link', who: ['person'] }],
     transitions: [{ id: 'device.unlink', from: 'active', to: 'ended', who: ['person'] }],
+  },
+  DirectMessage: {
+    field: null,
+    start: null,
+    within: null,
+    states: [],
+    create: [{ id: 'message.send', who: ['person'] }],
+    transitions: [],
   },
   Enrollment: {
     field: 'state',
@@ -171,6 +187,14 @@ export const lifecycles = {
     states: ['active', 'ended'],
     create: [{ id: 'group.create', who: ['person'] }],
     transitions: [{ id: 'group.close', from: 'active', to: 'ended', who: ['person'] }],
+  },
+  GroupMessage: {
+    field: null,
+    start: null,
+    within: null,
+    states: [],
+    create: [{ id: 'group_message.send', who: ['person'] }],
+    transitions: [],
   },
   GuardianLink: {
     field: 'state',

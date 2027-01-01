@@ -1,7 +1,7 @@
 // What every community capability shares: the group or post as the Community Cedar policies see
 // it (read as the service, since RLS would hide a group from someone about to join it), and
 // the two paths a call takes (a command through the platform's command path, a read under the
-// account's RLS). Used by groups.ts and posts.ts.
+// account's RLS). Used by groups.ts, posts.ts and conversations.ts.
 import { ORPCError } from '@orpc/server';
 import type { DbClient } from '../core/dbPort';
 import type { OperationJSON } from '../operations/store';
@@ -122,6 +122,137 @@ export function postResource(
               adminActor: row.admin,
               authorActor: row.author,
             },
+          }
+        : null;
+    },
+  };
+}
+
+/** What the conversation read found, for the work that follows. */
+export interface ConversationFacts {
+  otherId?: string;
+  blocked?: boolean;
+}
+
+/**
+ * A direct conversation as the policy sees it: whether the actor is one of its two people, and
+ * whether the other holds an active bond with the bond's school. With a person named, the one
+ * that would be opened with them; with neither, the caller's own list. Read as the service.
+ */
+export function conversationResource(
+  name: CommunityCapability,
+  ref: { list: true } | { personId: string } | { conversationId: string },
+  facts: ConversationFacts = {},
+): Capability {
+  return {
+    name,
+    resourceType: 'Conversation',
+    resolveResource: async (db, scope) => {
+      if (scope.entityType !== 'SCHOOL') return null;
+      const me = scope.identity.accountId;
+      const stand = (participantActor: boolean, otherInSchool: boolean) => ({
+        id: 'conversationId' in ref ? ref.conversationId : scope.entityId,
+        attributes: { schoolId: scope.entityId, participantActor, otherInSchool },
+      });
+      if ('list' in ref) return stand(true, true);
+      let other: string;
+      let participant = true;
+      if ('personId' in ref) other = ref.personId;
+      else {
+        const pair = (
+          await db.query<{ user1_id: string; user2_id: string }>(
+            `select user1_id::text, user2_id::text from public.direct_conversations where id = $1::uuid for share`,
+            [ref.conversationId],
+          )
+        ).rows[0];
+        if (!pair) return null;
+        participant = pair.user1_id === me || pair.user2_id === me;
+        other = pair.user1_id === me ? pair.user2_id : pair.user1_id;
+      }
+      const row = (
+        await db.query<{ in_school: boolean; blocked: boolean }>(
+          `select exists (select 1 from public.bonds where user_id = $1::uuid and entity_type = 'SCHOOL'
+                           and entity_id = $2 and status = 'active') as in_school,
+                  exists (select 1 from public.user_blocks
+                           where (blocker_id = $3::uuid and blocked_id = $1::uuid)
+                              or (blocker_id = $1::uuid and blocked_id = $3::uuid)) as blocked`,
+          [other, scope.entityId, me],
+        )
+      ).rows[0];
+      facts.otherId = other;
+      facts.blocked = row?.blocked ?? false;
+      return stand(participant, row?.in_school ?? false);
+    },
+  };
+}
+
+/** What the message read found, for the work that follows. */
+export interface MessageFacts {
+  removed?: boolean;
+  /** The conversation or group it was said in. */
+  whereId?: string;
+}
+
+interface MessageRead {
+  where_id: string;
+  school_id: string;
+  reader: boolean;
+  author: boolean;
+  admin: boolean;
+  removed: boolean;
+}
+
+/**
+ * A message as the policy sees it: whether the actor may read where it was said (one of the
+ * conversation's two people while the other is at the school too, or an active member of the
+ * group), whether the actor wrote it, and whether the actor is an admin of its group.
+ */
+export function messageResource(
+  name: CommunityCapability,
+  ref: { direct: string } | { group: string },
+  facts: MessageFacts = {},
+): Capability {
+  return {
+    name,
+    resourceType: 'Message',
+    resolveResource: async (db, scope) => {
+      if (scope.entityType !== 'SCHOOL') return null;
+      const me = scope.identity.accountId;
+      const row = (
+        'direct' in ref
+          ? await db.query<MessageRead>(
+              `select m.conversation_id::text as where_id, $3::text as school_id,
+                      ($2::uuid in (c.user1_id, c.user2_id) and exists (
+                        select 1 from public.bonds b
+                         where b.user_id = case when c.user1_id = $2::uuid then c.user2_id else c.user1_id end
+                           and b.entity_type = 'SCHOOL' and b.entity_id = $3 and b.status = 'active')) as reader,
+                      m.author_id = $2::uuid as author, false as admin, m.deleted_at is not null as removed
+                 from public.direct_messages m
+                 join public.direct_conversations c on c.id = m.conversation_id
+                where m.id = $1::uuid
+                for share of m`,
+              [ref.direct, me, scope.entityId],
+            )
+          : await db.query<MessageRead>(
+              `select m.group_id::text as where_id, g.school_id::text,
+                      coalesce(gm.status = 'active', false) as reader,
+                      m.author_id = $2::uuid as author,
+                      coalesce(gm.status = 'active' and gm.role in ${ADMIN_ROLES}, false) as admin,
+                      m.deleted_at is not null as removed
+                 from public.group_messages m
+                 join public.community_groups g on g.id = m.group_id
+                 left join public.community_group_members gm on gm.group_id = g.id and gm.user_id = $2::uuid
+                where m.id = $1::uuid
+                for share of m`,
+              [ref.group, me],
+            )
+      ).rows[0];
+      facts.removed = row?.removed;
+      facts.whereId = row?.where_id;
+      return row
+        ? {
+            id: 'direct' in ref ? ref.direct : ref.group,
+            attributes: { schoolId: row.school_id, readerActor: row.reader, authorActor: row.author, adminActor: row.admin },
           }
         : null;
     },

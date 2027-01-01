@@ -662,8 +662,11 @@ model GroupMessage {
   group       Group    @relation(fields: [group_id], references: [id])
   author      User     @relation(fields: [author_id], references: [id])
 
-  @@allow('read', group.members?[user_id == auth().id])
-  @@allow('create', group.members?[user_id == auth().id])
+  // Read and written by the group's active members; taken back (deleted_at) by the author or a
+  // group admin, never deleted (migration 20270101310000).
+  @@allow('read', group.members?[user_id == auth().id && status == 'active'])
+  @@allow('create', author_id == auth().id && group.members?[user_id == auth().id && status == 'active'])
+  @@allow('update', deleted_at == null && (author_id == auth().id || group.created_by == auth().id || group.members?[user_id == auth().id && status == 'active' && role in ['admin', 'owner']]))
 
   @@map("group_messages")
   @@index([group_id, created_at])
@@ -787,10 +790,12 @@ model DirectConversation {
   @@index([user1_id])
   @@index([user2_id])
 
+  // Rules as in migration 20270101310000 and community.conversations: read by its two people,
+  // opened by one of them; the pair's order, sharing a school and blocks are checked by the
+  // migration's policy and the API. Never changed or deleted by an account (the newest
+  // message's time is stamped by a definer trigger).
   @@allow('read', auth() != null && (user1_id == auth().id || user2_id == auth().id))
   @@allow('create', auth() != null && (user1_id == auth().id || user2_id == auth().id))
-  @@allow('update', auth() != null && (user1_id == auth().id || user2_id == auth().id))
-  @@allow('delete', auth() != null && (user1_id == auth().id || user2_id == auth().id))
 
   @@map("direct_conversations")
 }
@@ -801,6 +806,8 @@ model DirectMessage {
   author_id       String
   content         String
   created_at      DateTime @default(now())
+  updated_at      DateTime @default(now()) @updatedAt
+  deleted_at      DateTime?
 
   conversation    DirectConversation @relation(fields: [conversation_id], references: [id], onDelete: Cascade)
   author          User               @relation("DirectMessageAuthor", fields: [author_id], references: [id], onDelete: Cascade)
@@ -809,7 +816,8 @@ model DirectMessage {
 
   @@allow('read', auth() != null && (conversation.user1_id == auth().id || conversation.user2_id == auth().id))
   @@allow('create', auth() != null && author_id == auth().id && (conversation.user1_id == auth().id || conversation.user2_id == auth().id))
-  @@allow('delete', auth() != null && author_id == auth().id)
+  // Taken back (deleted_at) by its author, never deleted; the words stay as sent.
+  @@allow('update', auth() != null && author_id == auth().id && deleted_at == null)
 
   @@map("direct_messages")
 }

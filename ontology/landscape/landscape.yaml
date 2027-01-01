@@ -130,15 +130,15 @@ domains:
       community.groups:
         title: Groups
         concepts: [Group, GroupMembership]
-        models: [Group, GroupMember, GroupMessage]
+        models: [Group, GroupMember]
       community.posts:
         title: Posts and reactions
         concepts: [Post, Comment, Reaction, PollVote]
         models: [Post, CommunityComment, CommunityReaction, CommunityPollVote, CommunityCommentUpvote, SanctuaryManifesto, ManifestoEndorsement]
       community.conversations:
         title: Conversations
-        concepts: [Conversation, Message]
-        models: [DirectConversation, DirectMessage]
+        concepts: [Conversation, DirectMessage, GroupMessage]
+        models: [DirectConversation, DirectMessage, GroupMessage]
       community.notices:
         title: Notices
         concepts: [Notice]

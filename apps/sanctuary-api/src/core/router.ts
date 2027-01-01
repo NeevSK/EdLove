@@ -45,6 +45,7 @@ import {
 import * as attendance from '../ops/attendance';
 import * as enrolment from '../ops/enrolment';
 import * as groups from '../community/groups';
+import * as conversations from '../community/conversations';
 import * as posts from '../community/posts';
 import * as structure from '../institutions/structure';
 import {
@@ -639,6 +640,32 @@ export const router = api.router({
       ),
       vote: api.community.posts.vote.handler(({ input, context, signal }) =>
         posts.vote(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+    },
+    conversations: {
+      list: api.community.conversations.list.handler(({ input, context, signal }) =>
+        conversations.list(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      open: api.community.conversations.open.handler(({ input, context, signal }) =>
+        conversations.open(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      messages: api.community.conversations.messages.handler(({ input, context, signal }) =>
+        conversations.messages(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      send: api.community.conversations.send.handler(({ input, context, signal }) =>
+        conversations.send(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      unsend: api.community.conversations.unsend.handler(({ input, context, signal }) =>
+        conversations.unsend(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      groupMessages: api.community.conversations.groupMessages.handler(({ input, context, signal }) =>
+        conversations.groupMessages(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      sendToGroup: api.community.conversations.sendToGroup.handler(({ input, context, signal }) =>
+        conversations.sendToGroup(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      unsendInGroup: api.community.conversations.unsendInGroup.handler(({ input, context, signal }) =>
+        conversations.unsendInGroup(context, input, signal ?? AbortSignal.timeout(5000)),
       ),
     },
   },

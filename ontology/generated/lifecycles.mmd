@@ -50,10 +50,18 @@ stateDiagram-v2
 stateDiagram-v2
   [*] --> Comment: comment.write (person)
 
+%% Conversation
+stateDiagram-v2
+  [*] --> Conversation: conversation.open (person)
+
 %% DeviceLink
 stateDiagram-v2
   [*] --> active: device.link (person)
   active --> ended: device.unlink (person)
+
+%% DirectMessage
+stateDiagram-v2
+  [*] --> DirectMessage: message.send (person)
 
 %% Enrollment
 stateDiagram-v2
@@ -87,6 +95,10 @@ stateDiagram-v2
 stateDiagram-v2
   [*] --> active: group.create (person)
   active --> ended: group.close (person)
+
+%% GroupMessage
+stateDiagram-v2
+  [*] --> GroupMessage: group_message.send (person)
 
 %% GuardianLink
 stateDiagram-v2

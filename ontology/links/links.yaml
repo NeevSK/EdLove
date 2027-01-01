@@ -277,6 +277,46 @@ classes:
           valid_to: {match: missing}
           recorded_at: {match: missing}
 
+  Conversation:
+    stored_in:
+      - model: DirectConversation
+        match: close
+        why: The two people are two columns, stored in order (user1_id < user2_id), one row a pair.
+        slots:
+          id: {field: id, match: exact}
+          participants: {field: user1_id, match: close, why: "With user2_id: the pair, in order."}
+          valid_from: {field: created_at, match: close, why: "Row creation time."}
+          valid_to: {match: missing, why: "A conversation is not ended; it lapses when unused."}
+          recorded_at: {match: missing}
+
+  DirectMessage:
+    stored_in:
+      - model: DirectMessage
+        match: close
+        why: Taken back sets deleted_at (migration 20270101310000, not applied yet); the words stay.
+        slots:
+          id: {field: id, match: exact}
+          conversation: {field: conversation_id, match: exact}
+          author: {field: author_id, match: exact}
+          content: {field: content, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time."}
+          valid_to: {field: deleted_at, match: close, why: "Set when its author takes it back."}
+          recorded_at: {match: missing}
+
+  GroupMessage:
+    stored_in:
+      - model: GroupMessage
+        match: close
+        why: Taken back sets deleted_at; the words stay.
+        slots:
+          id: {field: id, match: exact}
+          group: {field: group_id, match: exact}
+          author: {field: author_id, match: exact}
+          content: {field: content, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time."}
+          valid_to: {field: deleted_at, match: close, why: "Set when its author or an admin takes it back."}
+          recorded_at: {match: missing}
+
   AcademicCycle:
     stored_in:
       - model: AcademicCycle
@@ -1006,6 +1046,30 @@ capabilities:
     transition: poll.vote
     match: close
     why: A changed vote overwrites the earlier one (one row a person per poll).
+  community.conversations.list:
+    reads: [Conversation, DirectMessage, Bond]
+  community.conversations.open:
+    transition: conversation.open
+    match: close
+    why: Opening again finds the conversation already open (one row a pair).
+  community.conversations.messages:
+    reads: [DirectMessage, Conversation, Bond]
+  community.conversations.send:
+    transition: message.send
+    match: exact
+  community.conversations.unsend:
+    edits: [DirectMessage]
+    match: close
+    why: Sets deleted_at; the row and its words are kept.
+  community.conversations.groupMessages:
+    reads: [GroupMessage, Group, Bond]
+  community.conversations.sendToGroup:
+    transition: group_message.send
+    match: exact
+  community.conversations.unsendInGroup:
+    edits: [GroupMessage]
+    match: close
+    why: Sets deleted_at; the row and its words are kept.
   family.access.list:
     reads: [GuardianLink, Authority]
   ops.events.list:

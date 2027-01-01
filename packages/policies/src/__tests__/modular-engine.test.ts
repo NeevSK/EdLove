@@ -347,6 +347,61 @@ describe('domain-namespaced Cedar engine', () => {
     });
   });
 
+  describe('community.conversations', () => {
+    const ask = (
+      verb: string,
+      type: 'Conversation' | 'Group' | 'Message',
+      facts: Record<string, boolean>,
+      schoolId = 'school-1',
+    ) =>
+      decideCapability(set, {
+        ...request,
+        capability: `Community::conversations.${verb}`,
+        bond: { ...request.bond, capacity: 'teacher' },
+        resource: {
+          type,
+          id: 'x-1',
+          attributes:
+            type === 'Conversation'
+              ? { schoolId, participantActor: false, otherInSchool: false, ...facts }
+              : type === 'Group'
+                ? { schoolId, memberActor: false, adminActor: false, visibleToActor: true, ...facts }
+                : { schoolId, readerActor: false, authorActor: false, adminActor: false, ...facts },
+        },
+      });
+
+    it('lets two people at the same school write to each other, and no one else read it', () => {
+      for (const verb of ['list', 'open', 'messages', 'send']) {
+        const both = { participantActor: true, otherInSchool: true };
+        expect(ask(verb, 'Conversation', both).policies, verb).toEqual(['community/conversations.cedar#0']);
+        expect(ask(verb, 'Conversation', { participantActor: true }).permitted, verb).toBe(false);
+        expect(ask(verb, 'Conversation', { otherInSchool: true }).permitted, verb).toBe(false);
+        expect(ask(verb, 'Conversation', both, 'school-2').permitted, verb).toBe(false);
+      }
+    });
+
+    it("keeps a group's chat to its members", () => {
+      for (const verb of ['groupMessages', 'sendToGroup']) {
+        expect(ask(verb, 'Group', { memberActor: true }).policies, verb).toEqual(['community/conversations.cedar#1']);
+        expect(ask(verb, 'Group', {}).permitted, verb).toBe(false);
+      }
+    });
+
+    it('lets the author take a message back, and an admin in a group', () => {
+      expect(ask('unsend', 'Message', { readerActor: true, authorActor: true }).policies).toEqual([
+        'community/conversations.cedar#2',
+      ]);
+      expect(ask('unsend', 'Message', { readerActor: true, adminActor: true }).permitted).toBe(false);
+      for (const facts of [{ authorActor: true }, { adminActor: true }]) {
+        expect(ask('unsendInGroup', 'Message', { readerActor: true, ...facts }).policies).toEqual([
+          'community/conversations.cedar#3',
+        ]);
+      }
+      expect(ask('unsendInGroup', 'Message', { readerActor: true }).permitted).toBe(false);
+      expect(ask('unsendInGroup', 'Message', { authorActor: true }).permitted).toBe(false);
+    });
+  });
+
   describe('learning.assignments', () => {
     const classroom = (
       attributes: Partial<Record<'schoolId' | 'taughtByActor' | 'enrolledActor', string | boolean>>,
