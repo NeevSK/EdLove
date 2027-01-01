@@ -39,6 +39,9 @@ jobs:
         run: node scripts/screen-calls.mjs --check
       - name: No new repeats (same job under another name, copied file names)
         run: node scripts/audit-half-brains.mjs --ratchet
+      - name: ripgrep for the ratchet
+        # ratchet.mjs counts patterns with rg, which the runner image does not ship.
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ripgrep
       - name: Architectural ratchet
         run: node scripts/ratchet.mjs
 
