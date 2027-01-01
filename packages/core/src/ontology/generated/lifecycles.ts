@@ -23,6 +23,22 @@ export const lifecycles = {
       { id: 'assignment.withdraw', from: 'closed', to: 'ended', who: ['teacher'] },
     ],
   },
+  AttendanceCorrection: {
+    field: null,
+    start: null,
+    within: null,
+    states: [],
+    create: [{ id: 'attendance.correct', who: ['principal', 'teacher'] }],
+    transitions: [],
+  },
+  AttendanceMark: {
+    field: null,
+    start: null,
+    within: null,
+    states: [],
+    create: [{ id: 'attendance.mark', who: ['principal', 'teacher'] }],
+    transitions: [],
+  },
   Authority: {
     field: 'state',
     start: 'held',

@@ -96,7 +96,10 @@ export const domainModules: readonly DomainManifest[] = (
     domain,
     status:
       (domain === 'ops' &&
-        (subdomain === 'institutions' || subdomain === 'events' || subdomain === 'staff')) ||
+        (subdomain === 'institutions' ||
+          subdomain === 'events' ||
+          subdomain === 'staff' ||
+          subdomain === 'attendance')) ||
       (domain === 'library' && (subdomain === 'resources' || subdomain === 'collections')) ||
       (domain === 'wellbeing' && subdomain === 'mood') ||
       (domain === 'learning' &&
@@ -756,6 +759,78 @@ export const capabilities: readonly CapabilityManifest[] = [
   {
     name: 'ops.staff.today',
     module: 'ops.staff',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'ops.attendance.myClasses',
+    module: 'ops.attendance',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'ops.attendance.roll',
+    module: 'ops.attendance',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'ops.attendance.markRoll',
+    module: 'ops.attendance',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'ops.attendance.correctMark',
+    module: 'ops.attendance',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'ops.attendance.history',
+    module: 'ops.attendance',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'ops.attendance.mine',
+    module: 'ops.attendance',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'ops.attendance.schoolDay',
+    module: 'ops.attendance',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'ops.attendance.report',
+    module: 'ops.attendance',
     kind: 'query',
     channels: ['app'],
     assurance: 'session',

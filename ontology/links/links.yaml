@@ -469,6 +469,40 @@ classes:
           valid_from: {field: created_at, match: close, why: "Row creation time."}
           valid_to: {match: missing, why: "The days are the leave; the request is not ended in time."}
           recorded_at: {field: created_at, match: exact}
+  AttendanceMark:
+    stored_in:
+      - model: DailyAttendance
+        match: close
+        why: >-
+          daily_attendance, one mark per student, grade class and school day (unique live).
+          recorded_by is whoever set the mark last; earlier marks are in daily_attendance_changes
+          (migration 20270101270000, not applied yet).
+        slots:
+          id: {field: id, match: exact}
+          student: {field: student_id, match: exact}
+          grade_class: {field: grade_class_id, match: exact}
+          on_date: {field: attendance_date, match: exact}
+          mark: {field: status, match: exact}
+          remark: {field: note, match: exact}
+          recorded_by: {field: recorded_by, match: close, why: "Who set it last, not who first took it."}
+          valid_from: {field: updated_at, match: close, why: "When the mark was last set."}
+          valid_to: {match: missing, why: "A mark is changed, never ended."}
+          recorded_at: {field: created_at, match: exact}
+  AttendanceCorrection:
+    stored_in:
+      - model: DailyAttendanceChange
+        match: exact
+        why: daily_attendance_changes (migration 20270101270000, not applied yet); rows are never changed.
+        slots:
+          id: {field: id, match: exact}
+          attendance: {field: daily_attendance_id, match: exact}
+          from_mark: {field: from_status, match: exact}
+          mark: {field: to_status, match: exact}
+          reason: {field: reason, match: exact}
+          recorded_by: {field: changed_by, match: exact}
+          valid_from: {field: changed_at, match: exact}
+          valid_to: {match: missing, why: "A change is never ended."}
+          recorded_at: {field: changed_at, match: exact}
   Device:
     stored_in:
       - model: DeviceRegistry
@@ -900,6 +934,24 @@ capabilities:
     reads: [StaffLeave]
   ops.staff.today:
     reads: [StaffPresence, StaffLeave]
+  ops.attendance.myClasses:
+    reads: [GradeClass]
+  ops.attendance.roll:
+    reads: [AttendanceMark, GradeClass]
+  ops.attendance.markRoll:
+    transition: attendance.mark
+    match: exact
+  ops.attendance.correctMark:
+    transition: attendance.correct
+    match: exact
+  ops.attendance.history:
+    reads: [AttendanceMark, AttendanceCorrection]
+  ops.attendance.mine:
+    reads: [AttendanceMark, AttendanceCorrection]
+  ops.attendance.schoolDay:
+    reads: [AttendanceMark, GradeClass]
+  ops.attendance.report:
+    reads: [AttendanceMark]
   devices.list:
     reads: [DeviceLink, Device]
   devices.register:

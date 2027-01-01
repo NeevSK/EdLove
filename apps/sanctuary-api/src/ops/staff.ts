@@ -15,7 +15,9 @@ import {
 import { decodeCursor, encodeCursor } from '../core/cursor';
 import type { DbClient } from '../core/dbPort';
 import type { ActiveScope, Capability } from '../security/security';
-import { type Context, schoolCapability as school, schoolCommand, schoolQuery } from './school';
+import { type Context, opsArea } from './school';
+
+const { schoolCapability: school, schoolCommand, schoolQuery } = opsArea('staff');
 
 type Verb = 'writeNote' | 'pinNote' | 'checkNote' | 'withdrawNote' | 'notes';
 const PAGE = 50;

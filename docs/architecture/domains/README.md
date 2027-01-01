@@ -43,7 +43,7 @@ namespace that isn't admitted, or if a domain lacks its Cedar namespace in
 | Institution operations | `ops` | Schools and academic structure | `ops.institutions` | admitted (`provision`, `handleAvailable`, `update`, `createInviteCode`, `listInviteCodes`, `revokeInviteCode`; [card](ops/institutions.md)) |
 | | | Enrolment | `ops.enrolment` | skeleton |
 | | | Timetables | `ops.timetables` | skeleton |
-| | | Attendance | `ops.attendance` | card ([draft](ops/attendance.md); owner to confirm: Learning or Ops) |
+| | | Attendance | `ops.attendance` | admitted (`myClasses`, `roll`, `markRoll`, `correctMark`, `history`, `mine`, `schoolDay`, `report`; [card](ops/attendance.md)) |
 | | | Staff and workforce | `ops.staff` | admitted (`writeNote`, `pinNote`, `checkNote`, `withdrawNote`, `notes`, `checkIn`, `checkOut`, `myPresence`, `requestLeave`, `withdrawLeave`, `grantLeave`, `refuseLeave`, `myLeaves`, `schoolLeaves`, `today`; [card](ops/staff.md)) |
 | | | Welfare | `ops.welfare` | skeleton |
 | | | Inventory | `ops.inventory` | skeleton |

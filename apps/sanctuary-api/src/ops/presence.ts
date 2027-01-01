@@ -23,7 +23,9 @@ import {
 } from '@repo/core/api/v1/generated/ops.staff';
 import { decodeCursor, encodeCursor } from '../core/cursor';
 import type { DbClient } from '../core/dbPort';
-import { type Context, schoolCapability, schoolCommand, schoolQuery } from './school';
+import { type Context, opsArea } from './school';
+
+const { schoolCapability, schoolCommand, schoolQuery } = opsArea('staff');
 
 const PAGE = 50;
 

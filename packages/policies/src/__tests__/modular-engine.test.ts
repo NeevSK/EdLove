@@ -169,6 +169,46 @@ describe('domain-namespaced Cedar engine', () => {
     });
   });
 
+  describe('ops.attendance', () => {
+    const ask = (verb: string, bond: Partial<ModularRequest['bond']>, schoolId = 'school-1') =>
+      decideCapability(set, {
+        ...request,
+        capability: `Ops::attendance.${verb}`,
+        bond: { ...request.bond, capacity: 'principal', ...bond },
+        resource: { type: 'School', id: schoolId, attributes: { schoolId } },
+      });
+
+    it("lets teachers and the principal take and read the roll, in their school only", () => {
+      for (const verb of ['myClasses', 'roll', 'markRoll', 'correctMark', 'history', 'report']) {
+        expect(ask(verb, {}).policies, verb).toEqual(['ops/attendance.cedar#0']);
+        expect(ask(verb, { capacity: 'teacher' }).policies, verb).toEqual([
+          'ops/attendance.cedar#0',
+        ]);
+        expect(ask(verb, { capacity: 'teacher' }, 'school-2').permitted, verb).toBe(false);
+        expect(ask(verb, { capacity: 'student' }).permitted, verb).toBe(false);
+        expect(ask(verb, { capacity: 'guardian' }).permitted, verb).toBe(false);
+        expect(ask(verb, { citizenship: 'SECOND_CLASS' }).permitted, verb).toBe(false);
+      }
+    });
+
+    it("lets only the school's principal read the whole school's day", () => {
+      expect(ask('schoolDay', {}).policies).toEqual(['ops/attendance.cedar#1']);
+      expect(ask('schoolDay', {}, 'school-2').permitted).toBe(false);
+      expect(ask('schoolDay', { capacity: 'teacher' }).permitted).toBe(false);
+      expect(ask('schoolDay', { capacity: 'student' }).permitted).toBe(false);
+    });
+
+    it('lets a student read only their own marks, through their school bond', () => {
+      expect(ask('mine', { capacity: 'student' }).policies).toEqual(['ops/attendance.cedar#2']);
+      expect(ask('mine', { capacity: 'student' }, 'school-2').permitted).toBe(false);
+      expect(ask('mine', { capacity: 'teacher' }).permitted).toBe(false);
+      expect(ask('mine', { capacity: 'student', citizenship: 'SECOND_CLASS' }).permitted).toBe(
+        false,
+      );
+      expect(ask('markRoll', { capacity: 'student' }).permitted).toBe(false);
+    });
+  });
+
   describe('learning.assignments', () => {
     const classroom = (
       attributes: Partial<Record<'schoolId' | 'taughtByActor' | 'enrolledActor', string | boolean>>,

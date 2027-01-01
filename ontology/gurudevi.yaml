@@ -1206,6 +1206,66 @@ classes:
               who: [teacher, principal]
               why: The asker takes it back before it is decided.
 
+  AttendanceMark:
+    description: >-
+      A teacher's mark for one student in one grade class on one school day: present, absent,
+      late or excused. It is the school's roll, read by the student, the class's teachers and
+      the school's principal, never a measure of the child. A changed mark keeps what it was as
+      an AttendanceCorrection.
+    mixins:
+      - Recognition
+      - Bitemporal
+    slots:
+      - id
+      - student
+      - grade_class
+      - on_date
+      - mark
+      - remark
+      - recorded_by
+    slot_usage:
+      student:
+        description: The student marked.
+      recorded_by:
+        description: The teacher or principal who took the roll.
+    annotations:
+      ufo: relator
+      lifecycle:
+        value:
+          create:
+            id: attendance.mark
+            who: [teacher, principal]
+            why: A teacher takes the roll for their grade class on a school day.
+
+  AttendanceCorrection:
+    description: >-
+      A change to a mark already taken: what it was, what it became, who changed it and why.
+      A mark is never silently overwritten; each change is kept.
+    mixins:
+      - Recognition
+      - Bitemporal
+    slots:
+      - id
+      - attendance
+      - from_mark
+      - mark
+      - reason
+      - recorded_by
+    slot_usage:
+      reason:
+        required: false
+        description: Why the mark changed. Required when an older day is corrected.
+      recorded_by:
+        description: Who changed the mark.
+    annotations:
+      ufo: relator
+      lifecycle:
+        value:
+          create:
+            id: attendance.correct
+            who: [teacher, principal]
+            why: A mark taken was wrong and is changed, with the reason kept.
+
   PrincipalNote:
     description: >-
       An entry a principal writes in their school logbook: a to-do, something they observed, a
@@ -1775,6 +1835,25 @@ slots:
     range: Classroom
     required: true
     description: The classroom this belongs to.
+  grade_class:
+    range: GradeClass
+    required: true
+    description: The grade class this belongs to.
+  mark:
+    range: AttendanceStatus
+    required: true
+    description: Whether the student was there.
+  from_mark:
+    range: AttendanceStatus
+    required: true
+    description: The mark before the change.
+  remark:
+    required: false
+    description: A short word from the teacher about the mark (for example why a child was excused).
+  attendance:
+    range: AttendanceMark
+    required: true
+    description: The mark this changes.
   grade_classes:
     range: GradeClass
     multivalued: true
@@ -1969,6 +2048,13 @@ enums:
     permissible_values:
       open: {}
       ended: {}
+  AttendanceStatus:
+    description: A mark on the roll.
+    permissible_values:
+      present: {}
+      absent: {}
+      late: {}
+      excused: {}
   LeaveState:
     description: Lifecycle of a leave request.
     permissible_values:

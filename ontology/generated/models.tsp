@@ -7,6 +7,9 @@ namespace Gurudevi.Ontology;
 /** Lifecycle of an assignment. */
 enum AssignmentState { open, closed, ended }
 
+/** A mark on the roll. */
+enum AttendanceStatus { present, absent, late, excused }
+
 /** Lifecycle of an authority. */
 enum AuthorityState { held, ended }
 
@@ -89,6 +92,29 @@ model Assignment {
   dueAt: offsetDateTime | null;
   maxScore: Decimal;
   state: AssignmentState;
+  validFrom: offsetDateTime;
+}
+
+/** A change to a mark already taken: what it was, what it became, who changed it and why. A mark is never silently overwritten; each change is kept. */
+model AttendanceCorrection {
+  id: Id;
+  attendanceId: Id;
+  fromMark: AttendanceStatus;
+  mark: AttendanceStatus;
+  reason: string | null;
+  recordedById: Id;
+  validFrom: offsetDateTime;
+}
+
+/** A teacher's mark for one student in one grade class on one school day: present, absent, late or excused. It is the school's roll, read by the student, the class's teachers and the school's principal, never a measure of the child. A changed mark keeps what it was as an AttendanceCorrection. */
+model AttendanceMark {
+  id: Id;
+  studentId: Id;
+  gradeClassId: Id;
+  onDate: plainDate;
+  mark: AttendanceStatus;
+  remark: string | null;
+  recordedById: Id;
   validFrom: offsetDateTime;
 }
 

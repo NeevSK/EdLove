@@ -25,4 +25,15 @@ namespace Ops {
     resource: [School],
     context: { bond: Platform::Bond },
   };
+
+  // ops.attendance, the daily roll (docs/architecture/domains/ops/attendance.md). Decided on
+  // the bond's school; that a teacher takes the roll only for a grade class they are assigned
+  // to is checked by the command (NOT_YOUR_CLASS) and kept by the data.
+  action "attendance.myClasses", "attendance.roll", "attendance.markRoll",
+    "attendance.correctMark", "attendance.history", "attendance.report",
+    "attendance.schoolDay", "attendance.mine" appliesTo {
+    principal: [Platform::Account],
+    resource: [School],
+    context: { bond: Platform::Bond },
+  };
 }

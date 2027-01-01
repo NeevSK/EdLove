@@ -42,6 +42,7 @@ import {
   schoolToday,
   withdrawLeave,
 } from '../ops/presence';
+import * as attendance from '../ops/attendance';
 import {
   closeAssignment,
   createAssignment,
@@ -283,6 +284,32 @@ export const router = api.router({
       ),
       today: api.ops.staff.today.handler(({ input, context, signal }) =>
         schoolToday(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+    },
+    attendance: {
+      myClasses: api.ops.attendance.myClasses.handler(({ input, context, signal }) =>
+        attendance.myClasses(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      roll: api.ops.attendance.roll.handler(({ input, context, signal }) =>
+        attendance.roll(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      markRoll: api.ops.attendance.markRoll.handler(({ input, context, signal }) =>
+        attendance.markRoll(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      correctMark: api.ops.attendance.correctMark.handler(({ input, context, signal }) =>
+        attendance.correctMark(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      history: api.ops.attendance.history.handler(({ input, context, signal }) =>
+        attendance.history(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      mine: api.ops.attendance.mine.handler(({ input, context, signal }) =>
+        attendance.mine(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      schoolDay: api.ops.attendance.schoolDay.handler(({ input, context, signal }) =>
+        attendance.schoolDay(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      report: api.ops.attendance.report.handler(({ input, context, signal }) =>
+        attendance.report(context, input, signal ?? AbortSignal.timeout(5000)),
       ),
     },
   },

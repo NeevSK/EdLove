@@ -1977,3 +1977,346 @@ describe(`ops.staff presence and leave on PostgreSQL ${['checkIn', 'checkOut', '
     await expect(staff('teacher').today(bond('teacher'))).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
 });
+
+describe(`ops.attendance on PostgreSQL ${['myClasses', 'roll', 'markRoll', 'correctMark', 'history', 'mine', 'schoolDay', 'report'].map((verb) => capabilityTag(`ops.attendance.${verb}`)).join(' ')}`, () => {
+  const pupil = '01234567-89ab-8101-8000-a1a2a3a4a511';
+  const otherPupil = '01234567-89ab-8101-8000-a1a2a3a4a512';
+  const cycle = randomUUID();
+  const sevenB = randomUUID();
+  const sevenC = randomUUID();
+  let day = '';
+  let made: string[] = [];
+  const shift = (days: number) =>
+    new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+
+  beforeAll(async () => {
+    await pool.query('delete from public.api_request_budgets where account_id = any($1::uuid[])', [
+      [teacher, stranger, student, principal],
+    ]);
+    day = (
+      await pool.query<{ d: string }>(
+        `select to_char((now() at time zone 'Asia/Colombo')::date, 'YYYY-MM-DD') as d`,
+      )
+    ).rows[0]?.d ?? '';
+    // The live helpers the grade-class policies call, where the foundation database lacks them.
+    made = (
+      await pool.query<{ name: string }>(
+        `select n.name from unnest(array['has_capacity_in_school', 'academic_lifecycle_is_school_member']) as n(name)
+          where not exists (select 1 from pg_proc p join pg_namespace s on s.oid = p.pronamespace
+                             where s.nspname = 'public' and p.proname = n.name)`,
+      )
+    ).rows.map((r) => r.name);
+    if (made.includes('has_capacity_in_school'))
+      await pool.query(`create function public.has_capacity_in_school(p_capacity text, p_school_id uuid)
+        returns boolean language plpgsql security definer as $f$
+        begin return exists (select 1 from public.bonds where user_id = public.get_my_id()
+          and capacity = p_capacity and entity_id = p_school_id::text); end; $f$`);
+    if (made.includes('academic_lifecycle_is_school_member'))
+      await pool.query(`create function public.academic_lifecycle_is_school_member(p_school_id uuid)
+        returns boolean language sql stable security definer set search_path to 'public', 'pg_temp' as $f$
+        select public.get_my_id() is not null and (
+          public.has_capacity_in_school('student', p_school_id)
+          or public.has_capacity_in_school('teacher', p_school_id)
+          or public.has_capacity_in_school('principal', p_school_id)); $f$`);
+    // The grade-class tables with their live columns, checks and policies (14 Dec schema dump);
+    // then the migration.
+    await pool.query(`
+      create table public.schools (id uuid primary key, name text not null,
+        timezone text not null default 'Asia/Colombo');
+      create table public.academic_cycles (id uuid primary key, school_id uuid not null,
+        name text not null, start_date date not null, end_date date not null);
+      create table public.grade_classes (id uuid primary key, school_id uuid not null,
+        grade_level_id uuid not null, academic_cycle_id uuid not null references public.academic_cycles(id),
+        name text not null, status text not null default 'active'
+          check (status in ('active', 'archived')));
+      create table public.grade_class_teacher_assignments (id uuid primary key default gen_random_uuid(),
+        grade_class_id uuid not null references public.grade_classes(id), academic_cycle_id uuid not null,
+        teacher_id uuid not null, subject_id uuid, role text not null, effective_from timestamptz not null,
+        effective_to timestamptz, status text not null default 'active'
+          check (status in ('active', 'completed', 'ended')));
+      create table public.student_grade_class_enrollments (id uuid primary key default gen_random_uuid(),
+        school_id uuid not null, academic_cycle_id uuid not null,
+        grade_class_id uuid not null references public.grade_classes(id), student_id uuid not null,
+        effective_from timestamptz not null, effective_to timestamptz,
+        status text not null default 'active' check (status in ('active', 'completed', 'withdrawn')),
+        is_primary boolean not null default true);
+      create table public.daily_attendance (id uuid primary key default gen_random_uuid(),
+        school_id uuid not null references public.schools(id),
+        academic_cycle_id uuid not null references public.academic_cycles(id),
+        grade_class_id uuid not null references public.grade_classes(id),
+        student_id uuid not null references public.users(id), attendance_date date not null,
+        status text not null check (status in ('present', 'absent', 'late', 'excused')), note text,
+        recorded_by uuid not null references public.users(id),
+        created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
+        unique (student_id, grade_class_id, attendance_date));
+      alter table public.academic_cycles enable row level security;
+      alter table public.grade_classes enable row level security;
+      alter table public.grade_class_teacher_assignments enable row level security;
+      alter table public.student_grade_class_enrollments enable row level security;
+      alter table public.daily_attendance enable row level security;
+      grant select on public.schools, public.academic_cycles, public.grade_classes,
+        public.grade_class_teacher_assignments, public.student_grade_class_enrollments to authenticated;
+      grant select, insert, update, delete on public.daily_attendance to authenticated;
+      create policy "academic_cycles_member_read" on public.academic_cycles for select
+        to authenticated using (academic_lifecycle_is_school_member(school_id));
+      create policy "grade_classes_member_read" on public.grade_classes for select
+        to authenticated using (academic_lifecycle_is_school_member(school_id));
+      create policy "grade_class_teacher_assignments_member_read" on public.grade_class_teacher_assignments
+        for select to authenticated using ((exists (select 1 from grade_classes c
+          where ((c.id = grade_class_teacher_assignments.grade_class_id)
+            and academic_lifecycle_is_school_member(c.school_id)))));
+      create policy "student_grade_class_enrollments_self_or_school_read" on public.student_grade_class_enrollments
+        for select to authenticated using (((student_id = get_my_id()) or academic_lifecycle_is_school_member(school_id)));
+      create policy "daily_attendance_self_or_school_read" on public.daily_attendance for select
+        to authenticated using (((student_id = get_my_id()) or academic_lifecycle_is_school_member(school_id)));
+    `);
+    await pool.query('insert into public.users(id, display_name) values ($1, $2), ($3, $4)', [
+      pupil,
+      'Amaya',
+      otherPupil,
+      'Kasun',
+    ]);
+    await pool.query(`update public.users set display_name = 'Nimali' where id = $1`, [student]);
+    await pool.query(`insert into public.schools(id, name) values ($1, 'Fixture school')`, [school]);
+    await pool.query(
+      `insert into public.academic_cycles(id, school_id, name, start_date, end_date)
+       values ($1, $2, '2027', $3::date, $4::date)`,
+      [cycle, school, shift(-3), shift(300)],
+    );
+    await pool.query(
+      `insert into public.grade_classes(id, school_id, grade_level_id, academic_cycle_id, name)
+       values ($1, $3, gen_random_uuid(), $4, '7B'), ($2, $3, gen_random_uuid(), $4, '7C')`,
+      [sevenB, sevenC, school, cycle],
+    );
+    await pool.query(
+      `insert into public.grade_class_teacher_assignments
+         (grade_class_id, academic_cycle_id, teacher_id, role, effective_from)
+       values ($1, $2, $3, 'homeroom', now() - interval '3 days')`,
+      [sevenB, cycle, teacher],
+    );
+    await pool.query(
+      `insert into public.student_grade_class_enrollments
+         (school_id, academic_cycle_id, grade_class_id, student_id, effective_from)
+       values ($1, $2, $3, $4, now() - interval '3 days'), ($1, $2, $3, $5, now() - interval '3 days'),
+              ($1, $2, $6, $7, now() - interval '3 days')`,
+      [school, cycle, sevenB, student, pupil, sevenC, otherPupil],
+    );
+    const sql = await readFile(new URL('20270101270000_attendance_roll.sql', migrations), 'utf8');
+    await pool.query(sql);
+    // Safe to apply repeatedly.
+    await pool.query(sql);
+  });
+  afterAll(async () => {
+    await pool.query(`
+      drop function if exists public.roll_students(uuid, uuid, date, date);
+      drop table if exists public.daily_attendance_changes, public.daily_attendance,
+        public.student_grade_class_enrollments, public.grade_class_teacher_assignments,
+        public.grade_classes, public.academic_cycles, public.schools;
+      drop function if exists public.is_school_leader(uuid), public.is_assigned_teacher_of(uuid);
+    `);
+    if (made.includes('academic_lifecycle_is_school_member'))
+      await pool.query('drop function public.academic_lifecycle_is_school_member(uuid)');
+    if (made.includes('has_capacity_in_school'))
+      await pool.query('drop function public.has_capacity_in_school(text, uuid)');
+    await pool.query('delete from public.users where id = any($1::uuid[])', [[pupil, otherPupil]]);
+  });
+
+  const roll = (who: Who) => client(who).ops.attendance;
+  const bond = (who: Who) => ({ bondId: as(who).bondId });
+
+  /** Rows a person sees directly under RLS, as the app's own session would. */
+  async function seen(subject: string, sql: string, values: unknown[] = []) {
+    const db = await pool.connect();
+    try {
+      await db.query('begin');
+      await db.query(`select set_config('request.jwt.claims',$1,true)`, [
+        JSON.stringify({ sub: subject, role: 'authenticated' }),
+      ]);
+      await db.query('set local role authenticated');
+      return (await db.query(sql, values)).rows;
+    } finally {
+      await db.query('rollback');
+      db.release();
+    }
+  }
+
+  it('lists the classes each person may take the roll for', async () => {
+    expect(await roll('teacher').myClasses(bond('teacher'))).toEqual([
+      { gradeClassId: sevenB, name: '7B', academicCycleId: cycle, role: 'homeroom', students: 2 },
+    ]);
+    expect(await roll('stranger').myClasses(bond('stranger'))).toEqual([]);
+    expect(
+      (await roll('principal').myClasses(bond('principal'))).map((c) => [c.name, c.role, c.students]),
+    ).toEqual([
+      ['7B', null, 2],
+      ['7C', null, 1],
+    ]);
+    await expect(roll('student').myClasses(bond('student'))).rejects.toMatchObject({
+      code: 'FORBIDDEN',
+    });
+  });
+
+  it('takes the roll once, offline or not, and keeps a retaken mark', async () => {
+    const empty = await roll('teacher').roll({ ...bond('teacher'), gradeClassId: sevenB });
+    expect(empty).toMatchObject({ onDate: day, marked: 0, unmarked: 2 });
+    expect(empty.students.map((s) => s.displayName)).toEqual(['Amaya', 'Nimali']);
+
+    const take = {
+      ...as('teacher'),
+      gradeClassId: sevenB,
+      onDate: day,
+      marks: [
+        { studentId: student, mark: 'present' as const },
+        { studentId: pupil, mark: 'absent' as const, remark: 'Rain' },
+      ],
+    };
+    const taken = await roll('teacher').markRoll(take);
+    expect(taken).toMatchObject({ marked: 2, unmarked: 0 });
+    // Sent again with the same key (an offline roll replayed), it counts once.
+    expect(await roll('teacher').markRoll(take)).toEqual(taken);
+    const count = await pool.query<{ n: number }>(
+      'select count(*)::int as n from public.daily_attendance where grade_class_id = $1',
+      [sevenB],
+    );
+    expect(count.rows[0]?.n).toBe(2);
+
+    const retaken = await roll('teacher').markRoll({
+      ...as('teacher'),
+      gradeClassId: sevenB,
+      onDate: day,
+      marks: [{ studentId: pupil, mark: 'late' }],
+    });
+    expect(retaken.students.find((s) => s.studentId === pupil)).toMatchObject({ mark: 'late', remark: null });
+    const changes = await pool.query(
+      'select from_status, to_status, reason, changed_by::text from public.daily_attendance_changes',
+    );
+    expect(changes.rows).toEqual([
+      { from_status: 'absent', to_status: 'late', reason: null, changed_by: teacher },
+    ]);
+  });
+
+  it('refuses the wrong class, student, day or list', async () => {
+    const mark = (who: Who, extra: Record<string, unknown>) =>
+      roll(who).markRoll({
+        ...as(who),
+        gradeClassId: sevenB,
+        onDate: day,
+        marks: [{ studentId: student, mark: 'present' }],
+        ...extra,
+      } as Parameters<ReturnType<typeof roll>['markRoll']>[0]);
+    await expect(mark('stranger', {})).rejects.toMatchObject({ code: 'NOT_YOUR_CLASS' });
+    await expect(mark('teacher', { gradeClassId: sevenC })).rejects.toMatchObject({
+      code: 'NOT_YOUR_CLASS',
+    });
+    await expect(mark('teacher', { gradeClassId: randomUUID() })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
+    await expect(
+      mark('teacher', { marks: [{ studentId: otherPupil, mark: 'present' }] }),
+    ).rejects.toMatchObject({ code: 'NOT_ENROLLED' });
+    await expect(
+      mark('teacher', {
+        marks: [
+          { studentId: student, mark: 'present' },
+          { studentId: student, mark: 'late' },
+        ],
+      }),
+    ).rejects.toMatchObject({ code: 'DUPLICATE_STUDENT' });
+    await expect(mark('teacher', { onDate: shift(1) })).rejects.toMatchObject({ code: 'ROLL_IN_FUTURE' });
+    await expect(mark('teacher', { onDate: shift(-8) })).rejects.toMatchObject({ code: 'ROLL_TOO_OLD' });
+    await expect(mark('teacher', { onDate: shift(-5) })).rejects.toMatchObject({ code: 'OUTSIDE_CYCLE' });
+    await expect(mark('student', {})).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(
+      roll('teacher').roll({ ...bond('teacher'), gradeClassId: sevenB, onDate: shift(1) }),
+    ).rejects.toMatchObject({ code: 'ROLL_IN_FUTURE' });
+  });
+
+  it("shows marks only to the child and the class, never to the rest of the school", async () => {
+    // Live, any member of the school read every child's marks; now a colleague who does not
+    // teach the class, and a classmate, see none of them.
+    expect(await seen(strangerSubject, 'select id from public.daily_attendance')).toEqual([]);
+    expect(
+      (await seen(studentSubject, 'select student_id::text from public.daily_attendance')).map(
+        (r) => r.student_id,
+      ),
+    ).toEqual([student]);
+    expect(await seen(teacherSubject, 'select id from public.daily_attendance')).toHaveLength(2);
+    // Not even the class's teacher writes a mark in someone else's name, or deletes one.
+    await expect(
+      seen(
+        teacherSubject,
+        `insert into public.daily_attendance
+           (school_id, academic_cycle_id, grade_class_id, student_id, attendance_date, status, recorded_by)
+         values ($1, $2, $3, $4, $5::date, 'present', $6)`,
+        [school, cycle, sevenB, student, shift(-1), principal],
+      ),
+    ).rejects.toThrow(/row-level security/);
+    expect(
+      await seen(teacherSubject, 'delete from public.daily_attendance returning id'),
+    ).toEqual([]);
+  });
+
+  it('corrects an earlier mark with its reason, and shows who sees what', async () => {
+    const [first] = (await roll('teacher').history({ ...bond('teacher'), studentId: student })).items;
+    if (!first) throw new Error('expected a mark');
+    await expect(
+      roll('stranger').correctMark({ ...as('stranger'), markId: first.id, mark: 'excused', reason: 'Note' }),
+    ).rejects.toMatchObject({ code: 'NOT_YOUR_CLASS' });
+    await expect(
+      roll('principal').correctMark({ ...as('principal'), markId: randomUUID(), mark: 'excused', reason: 'Note' }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(
+      roll('principal').correctMark({ ...as('principal'), markId: first.id, mark: 'present', reason: 'Same' }),
+    ).rejects.toMatchObject({ code: 'SAME_MARK' });
+    const corrected = await roll('principal').correctMark({
+      ...as('principal'),
+      markId: first.id,
+      mark: 'excused',
+      reason: 'Doctor’s note brought in',
+    });
+    expect(corrected).toMatchObject({ mark: 'excused', recordedById: principal, gradeClassName: '7B' });
+    expect(corrected.changes).toMatchObject([
+      { fromMark: 'present', mark: 'excused', reason: 'Doctor’s note brought in', recordedById: principal },
+    ]);
+
+    const mine = await roll('student').mine(bond('student'));
+    expect(mine.items.map((m) => [m.studentId, m.mark, m.changes.length])).toEqual([[student, 'excused', 1]]);
+    expect((await roll('stranger').history({ ...bond('stranger'), studentId: student })).items).toEqual([]);
+    expect(
+      (await roll('teacher').history({ ...bond('teacher'), studentId: pupil })).items.map((m) => m.mark),
+    ).toEqual(['late']);
+    await expect(
+      roll('teacher').history({ ...bond('teacher'), studentId: student, from: shift(1), to: shift(0) }),
+    ).rejects.toMatchObject({ code: 'BAD_RANGE' });
+    await expect(roll('teacher').mine(bond('teacher'))).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  });
+
+  it("counts the school's day for its principal and reports a span", async () => {
+    const today = await roll('principal').schoolDay(bond('principal'));
+    expect(today).toMatchObject({ onDate: day, enrolled: 3, present: 0, late: 1, absent: 0, excused: 1, unmarked: 1 });
+    expect(today.classes.map((c) => [c.name, c.enrolled, c.unmarked])).toEqual([
+      ['7B', 2, 0],
+      ['7C', 1, 1],
+    ]);
+    await expect(roll('teacher').schoolDay(bond('teacher'))).rejects.toMatchObject({ code: 'FORBIDDEN' });
+
+    const span = { from: shift(-3), to: day };
+    const mine = await roll('teacher').report({ ...bond('teacher'), ...span, gradeClassId: sevenB });
+    expect(mine).toMatchObject({ gradeClassId: sevenB, late: 1, excused: 1, present: 0, absent: 0 });
+    expect(mine.students.map((s) => [s.displayName, s.late, s.excused])).toEqual([
+      ['Amaya', 1, 0],
+      ['Nimali', 0, 1],
+    ]);
+    await expect(roll('teacher').report({ ...bond('teacher'), ...span })).rejects.toMatchObject({
+      code: 'NOT_YOUR_CLASS',
+    });
+    await expect(
+      roll('stranger').report({ ...bond('stranger'), ...span, gradeClassId: sevenB }),
+    ).rejects.toMatchObject({ code: 'NOT_YOUR_CLASS' });
+    const whole = await roll('principal').report({ ...bond('principal'), ...span });
+    expect(whole.students).toHaveLength(3);
+    await expect(
+      roll('principal').report({ ...bond('principal'), from: shift(-400), to: day }),
+    ).rejects.toMatchObject({ code: 'BAD_RANGE' });
+  });
+});

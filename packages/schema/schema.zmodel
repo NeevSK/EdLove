@@ -2061,14 +2061,38 @@ model DailyAttendance {
   grade_class GradeClass @relation(fields: [grade_class_id], references: [id])
   student User @relation("DailyAttendanceStudent", fields: [student_id], references: [id])
   sessions AttendanceSession[]
+  changes  DailyAttendanceChange[]
 
   @@unique([student_id, grade_class_id, attendance_date])
   @@index([grade_class_id, attendance_date])
   // Verified guardians read their ward's attendance (pending/revoked links never count).
   @@allow('read', auth() != null && auth().student_guardian_links_as_guardian?[student_id == this.student_id && verification_status == 'verified'])
   @@allow('read', auth() != null && (auth().id == student_id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'] || auth().bonds?[entity_id == this.school_id && (capacity == 'principal' || capacity == 'section_head' || capacity == 'grade_head' || capacity == 'teacher')]))
-  @@allow('all', auth() != null && (auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'] || auth().bonds?[entity_id == this.school_id && (capacity == 'principal' || capacity == 'section_head' || capacity == 'grade_head' || capacity == 'teacher')] || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
+  // A mark is changed, never deleted; each change is kept in DailyAttendanceChange. The
+  // enforcing rules are the RLS policies of migration 20270101270000 (a teacher only for the
+  // grade classes they are assigned to; an ended bond never counts).
+  @@allow('create,update', auth() != null && (auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'] || auth().bonds?[entity_id == this.school_id && (capacity == 'principal' || capacity == 'section_head' || capacity == 'grade_head' || capacity == 'teacher')] || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
   @@map("daily_attendance")
+}
+
+/// A change to a mark already taken: what it was, what it became, who and why. Never changed.
+model DailyAttendanceChange {
+  id                  String   @id @default(uuid())
+  daily_attendance_id String
+  school_id           String
+  grade_class_id      String
+  from_status         String // present, absent, late, excused
+  to_status           String
+  reason              String?
+  changed_by          String
+  changed_at          DateTime @default(now())
+
+  daily_attendance DailyAttendance @relation(fields: [daily_attendance_id], references: [id])
+
+  @@index([daily_attendance_id, changed_at])
+  @@allow('read', auth() != null && (auth().id == daily_attendance.student_id || auth().bonds?[entity_id == this.school_id && (capacity == 'principal' || capacity == 'section_head' || capacity == 'grade_head' || capacity == 'teacher') && status == 'active']))
+  @@allow('create', auth() != null && auth().id == changed_by && auth().bonds?[entity_id == this.school_id && (capacity == 'principal' || capacity == 'section_head' || capacity == 'grade_head' || capacity == 'teacher') && status == 'active'])
+  @@map("daily_attendance_changes")
 }
 
 model AttendanceSession {

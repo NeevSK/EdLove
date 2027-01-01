@@ -12,6 +12,14 @@ stateDiagram-v2
   open --> ended: assignment.withdraw (teacher)
   closed --> ended: assignment.withdraw (teacher)
 
+%% AttendanceCorrection
+stateDiagram-v2
+  [*] --> AttendanceCorrection: attendance.correct (principal, teacher)
+
+%% AttendanceMark
+stateDiagram-v2
+  [*] --> AttendanceMark: attendance.mark (principal, teacher)
+
 %% Authority
 stateDiagram-v2
   [*] --> held: authority.grant (founder, principal)

@@ -89,6 +89,10 @@ export type GradeClassSubject = $ModelResult<$Schema, "GradeClassSubject">;
 export type GradeClassTeacherAssignment = $ModelResult<$Schema, "GradeClassTeacherAssignment">;
 export type StudentGradeClassEnrollment = $ModelResult<$Schema, "StudentGradeClassEnrollment">;
 export type DailyAttendance = $ModelResult<$Schema, "DailyAttendance">;
+/**
+ * A change to a mark already taken: what it was, what it became, who and why. Never changed.
+ */
+export type DailyAttendanceChange = $ModelResult<$Schema, "DailyAttendanceChange">;
 export type AttendanceSession = $ModelResult<$Schema, "AttendanceSession">;
 export type TeacherDailyAttendance = $ModelResult<$Schema, "TeacherDailyAttendance">;
 export type TeacherAttendanceSession = $ModelResult<$Schema, "TeacherAttendanceSession">;

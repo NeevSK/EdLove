@@ -1,6 +1,7 @@
-// What every ops.staff operation shares: the bond's school as the policy sees it, and a command
-// run through that bond with receipts, audit and the RLS role switch. The logbook (staff.ts) and
-// presence and leave (presence.ts) both act through it.
+// What every school-bond operation of the ops domain shares: the bond's school as the policy sees
+// it, and a command run through that bond with receipts, audit and the RLS role switch. The
+// logbook (staff.ts), presence and leave (presence.ts) and the roll (attendance.ts) act through it,
+// each bound to its subdomain with opsArea.
 import { ORPCError } from '@orpc/server';
 import type { DbClient } from '../core/dbPort';
 import type { OperationJSON } from '../operations/store';
@@ -12,22 +13,30 @@ export type Context = {
   platform: Pick<Platform, 'security' | 'executeAccountCommand' | 'withAccountData'>;
 };
 
-export const capabilityName = (verb: string) => `Ops::staff.${verb}` as const;
+/** An ops subdomain whose operations act on the bond's school. */
+export type OpsArea = 'staff' | 'attendance';
+
+const capabilityName = (area: OpsArea, verb: string) => `Ops::${area}.${verb}` as const;
 
 /**
  * The bond's school as a Cedar resource. `read` runs in the same service read, for facts RLS
  * hides from the caller (a teacher's bond, the school's time zone).
  */
-export function schoolCapability(
+function schoolCapability(
+  area: OpsArea,
   verb: string,
-  read?: (db: Parameters<Capability['resolveResource']>[0], schoolId: string) => Promise<void>,
+  read?: (
+    db: Parameters<Capability['resolveResource']>[0],
+    schoolId: string,
+    scope: ActiveScope,
+  ) => Promise<void>,
 ): Capability {
   return {
-    name: capabilityName(verb),
+    name: capabilityName(area, verb),
     resourceType: 'School',
     resolveResource: async (db, scope) => {
       if (scope.entityType !== 'SCHOOL') return null;
-      await read?.(db, scope.entityId);
+      await read?.(db, scope.entityId, scope);
       return { id: scope.entityId, attributes: { schoolId: scope.entityId } };
     },
   };
@@ -42,7 +51,8 @@ export async function resolve(context: Context, bondId: string, signal: AbortSig
   }
 }
 
-export async function schoolCommand<T>(
+async function schoolCommand<T>(
+  area: OpsArea,
   context: Context,
   signal: AbortSignal,
   verb: string,
@@ -50,12 +60,12 @@ export async function schoolCommand<T>(
   payload: Record<string, unknown>,
   parse: (value: unknown) => T,
   mutate: (client: DbClient, scope: ActiveScope) => Promise<T>,
-  domainCapability: Capability = schoolCapability(verb),
+  domainCapability: Capability = schoolCapability(area, verb),
 ): Promise<T> {
   const scope = await resolve(context, input.bondId, signal);
   const done = await context.platform.executeAccountCommand({
     scope,
-    capability: capabilityName(verb),
+    capability: capabilityName(area, verb),
     key: input.idempotencyKey,
     payload: payload as OperationJSON,
     domainCapability,
@@ -68,13 +78,14 @@ export async function schoolCommand<T>(
 }
 
 /** A read through the bond: the policy decides on the school, then RLS as the account. */
-export async function schoolQuery<T>(
+async function schoolQuery<T>(
+  area: OpsArea,
   context: Context,
   signal: AbortSignal,
   verb: string,
   bondId: string,
   read: (db: DbClient, scope: ActiveScope) => Promise<T>,
-  domainCapability: Capability = schoolCapability(verb),
+  domainCapability: Capability = schoolCapability(area, verb),
 ): Promise<T> {
   const scope = await resolve(context, bondId, signal);
   await context.platform.security.authorizeCapability(scope, domainCapability, signal);
@@ -84,4 +95,19 @@ export async function schoolQuery<T>(
     if (error instanceof ORPCError) throw error;
     throw new ORPCError('SERVICE_UNAVAILABLE');
   }
+}
+
+type Rest<F> = F extends (area: OpsArea, ...rest: infer R) => infer T ? (...rest: R) => T : never;
+
+/** The school capability, command and query of one ops subdomain. */
+export function opsArea(area: OpsArea): {
+  schoolCapability: Rest<typeof schoolCapability>;
+  schoolCommand: <T>(...rest: Parameters<Rest<typeof schoolCommand<T>>>) => Promise<T>;
+  schoolQuery: <T>(...rest: Parameters<Rest<typeof schoolQuery<T>>>) => Promise<T>;
+} {
+  return {
+    schoolCapability: (...rest) => schoolCapability(area, ...rest),
+    schoolCommand: (...rest) => schoolCommand(area, ...rest),
+    schoolQuery: (...rest) => schoolQuery(area, ...rest),
+  };
 }

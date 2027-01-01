@@ -4,6 +4,8 @@ namespace Gurudevi {
   entity AcademicCycle;
   entity AiMessage;
   entity Assignment;
+  entity AttendanceCorrection;
+  entity AttendanceMark;
   entity Authority;
   entity Bond;
   entity Circle;
@@ -44,6 +46,8 @@ namespace Gurudevi {
   action "assignment.create" appliesTo { principal: [Person], resource: [Assignment] };
   action "assignment.reopen" appliesTo { principal: [Person], resource: [Assignment] };
   action "assignment.withdraw" appliesTo { principal: [Person], resource: [Assignment] };
+  action "attendance.correct" appliesTo { principal: [Person], resource: [AttendanceCorrection] };
+  action "attendance.mark" appliesTo { principal: [Person], resource: [AttendanceMark] };
   action "authority.grant" appliesTo { principal: [Person], resource: [Authority] };
   action "authority.revoke" appliesTo { principal: [Person], resource: [Authority] };
   action "batch.close" appliesTo { principal: [Person], resource: [TuitionBatch] };

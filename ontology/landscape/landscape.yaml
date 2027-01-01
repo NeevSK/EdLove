@@ -81,8 +81,8 @@ domains:
         models: [TimetablePeriod]
       ops.attendance:
         title: Attendance
-        concepts: [AttendanceMark, AttendanceSession]
-        models: [AttendanceRecord, DailyAttendance, AttendanceSession, TeacherDailyAttendance, TeacherAttendanceSession]
+        concepts: [AttendanceMark, AttendanceCorrection, AttendanceSession]
+        models: [AttendanceRecord, DailyAttendance, DailyAttendanceChange, AttendanceSession, TeacherDailyAttendance, TeacherAttendanceSession]
         note: Owner still open (Learning or Ops). Two student shapes and two teacher shapes exist.
       ops.staff:
         title: Staff and workforce
