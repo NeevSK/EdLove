@@ -54,6 +54,15 @@ ratchet (`audit-half-brains --ratchet`, FUNCTION_OVERLAP 14) keeps their number 
 | 10 | Four places check "is this my classroom" by reading `classrooms` (`ai/src/api/agents.ts` TimetableScheduler, `ai/src/hooks/useAIAgent.ts`, `core/src/lib/authorization.adapter.ts` `requireClassroomAccess`, `core/src/logic/agents/reliefAgent.adapter.ts`) | each its own | One rule: authority is decided on the server (Cedar, `learning.classrooms`); client copies go. This is the "Authority read from client stores" ratchet's job too. |
 | 11 | `DocumentReaderDesk` and `VideoPlayerDesk` (web) both get a resource and record engagement | two screens | Fine as two screens; share one hook if they grow. Not a half-brain. |
 
+### Found while building the v1 API (from the API thread, 1 Jan 2027)
+
+| # | Repeat or half | Proposal |
+|---|---|---|
+| 12 | A teacher's private notebook (`teacher_notes`, kinds venting / reflection / note; `teacherInsights.createPrivateNote`, `listPrivateNotes`, `deletePrivateNote`) beside the personal journals (`fire_journal_entries`, `decision_journal`, thought records, the other journal tables) | One personal journal: `wellbeing.journal` (already named in `catalog.ts`) with the notebook's kinds as entry kinds, writer-only under Neev's rule on personal notes. No second journal API. Folding the tables together is a data move, so it is for Neev to approve. |
+| 13 | `classroom_legacy_records`, `school_legacy_records` (`getClassroomLegacyHistory`, `getSchoolLegacyHistory`, `ClassroomLegacyTimeline`, `SchoolLegacyTimeline`) | Read-only halves: nothing writes them and no migration creates them. Either a history capability that writes them is designed, or the two timelines go (ask Neev). |
+| 14 | `teacher_insight_events`: full copies of teachers' private notes and observations, written from the client by the old `teacherInsightsRepository`, readable by the whole school's staff | A privacy leak, not only a repeat. Migration 20270101250000 on PR #162 makes it writer-only (not applied). |
+| 15 | Device trust (row 7) | v1 devices and sessions are built on PR #162 (`ba9f15c2`). Once it lands: bind the device security port to v1 and move the four callers of `native/deviceTrust.ts` to `devices.register`. Then both copies can go, with Neev's yes. |
+
 ## Just before the pivot: the repeats that matter for getting back 1:1
 
 From the same run on `308aa4f35^` (full table below). These are the ones the API thread should build **once**:
