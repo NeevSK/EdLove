@@ -9,14 +9,18 @@ import {
   type AssignmentsCloseInput,
   type AssignmentsCreateInput,
   type AssignmentsGetInput,
+  type AssignmentsHandedInInput,
   type AssignmentsListInput,
   type AssignmentsSubmissionsInput,
   type AssignmentsSubmitInput,
   type AssignmentsUpdateInput,
+  type AssignmentsUpcomingInput,
+  type AssignmentAcrossPage,
   AssignmentView,
   type AssignmentViewPage,
   HandedIn,
   type SubmissionsPage,
+  type Upcoming,
 } from '@repo/core/api/v1/generated/learning.assignments';
 import { canMove } from '@repo/core/ontology/generated/lifecycles';
 import type { DbClient } from '../core/dbPort';
@@ -25,6 +29,7 @@ import {
   type ClassroomFacts,
   type Context,
   classroomCapability,
+  circleQuery,
   classroomCommand,
   classroomQuery,
   decimal,
@@ -41,7 +46,9 @@ type Verb =
   | 'submit'
   | 'list'
   | 'get'
-  | 'submissions';
+  | 'submissions'
+  | 'upcoming'
+  | 'handedIn';
 
 /** The receipt and the Cedar decision name the same thing: learning + assignments.<verb>. */
 export const capabilityName = (verb: Verb) => `Learning::assignments.${verb}` as const;
@@ -559,6 +566,93 @@ export async function listSubmissions(
         nextCursor:
           rows.rows.length > limit && last ? encodeCursor(last.submitted_at, last.id) : null,
         notHandedIn: missing.rows.map((m) => ({ personId: m.student_id, fullName: m.full_name })),
+      };
+    },
+  });
+}
+
+/**
+ * learning.assignments.upcoming: open assignments due from now across the caller's classrooms
+ * in the bond's circle, soonest first, with the caller's own work.
+ */
+export async function upcomingAssignments(
+  context: Context,
+  input: AssignmentsUpcomingInput,
+  signal: AbortSignal,
+): Promise<Upcoming> {
+  return circleQuery(context, signal, {
+    capability: capabilityName('upcoming'),
+    bondId: input.bondId,
+    read: async (db, classrooms, scope) => {
+      if (classrooms.length === 0) return { items: [] };
+      const names = new Map(classrooms.map((c) => [c.id, c.name]));
+      const rows = await db.query<ViewRow>(
+        `${viewQuery(
+          true,
+          `a.classroom_id = any($1::uuid[]) and a.state = 'open' and a.due_date >= clock_timestamp()`,
+        )}
+         order by a.due_date, a.id limit $3`,
+        [[...names.keys()], scope.identity.accountId, input.limit ?? 6],
+      );
+      return {
+        items: rows.rows.map((row) => ({
+          ...toView(row),
+          classroomName: names.get(row.classroom_id) ?? '',
+        })),
+      };
+    },
+  });
+}
+
+/**
+ * learning.assignments.handedIn: the work the caller handed in across their classrooms in the
+ * bond's circle, or in one of them, newest first, with any published mark.
+ */
+export async function handedInAssignments(
+  context: Context,
+  input: AssignmentsHandedInInput,
+  signal: AbortSignal,
+): Promise<AssignmentAcrossPage> {
+  const after = decodeCursor(input.cursor);
+  const limit = input.limit ?? PAGE;
+  return circleQuery(context, signal, {
+    capability: capabilityName('handedIn'),
+    bondId: input.bondId,
+    read: async (db, classrooms, scope) => {
+      const names = new Map(
+        classrooms
+          .filter((c) => !input.classroomId || c.id === input.classroomId)
+          .map((c) => [c.id, c.name]),
+      );
+      if (names.size === 0) return { items: [], nextCursor: null };
+      const handedAt = 'coalesce(s.handed_in_at, s.submitted_at)';
+      const values: unknown[] = [[...names.keys()], scope.identity.accountId];
+      const where = ['a.classroom_id = any($1::uuid[])', `a.state <> 'ended'`, 's.id is not null'];
+      if (after) {
+        values.push(after[0], after[1]);
+        const at = values.length - 1;
+        where.push(
+          `(date_trunc('milliseconds', ${handedAt}), s.id) < ($${at}::timestamptz, $${at + 1}::uuid)`,
+        );
+      }
+      values.push(limit + 1);
+      const rows = await db.query<ViewRow>(
+        `${viewQuery(true, where.join(' and '))}
+         order by date_trunc('milliseconds', ${handedAt}) desc, s.id desc
+         limit $${values.length}`,
+        values,
+      );
+      const page = rows.rows.slice(0, limit);
+      const last = page.at(-1);
+      return {
+        items: page.map((row) => ({
+          ...toView(row),
+          classroomName: names.get(row.classroom_id) ?? '',
+        })),
+        nextCursor:
+          rows.rows.length > limit && last?.submission_id && last.handed_in_at
+            ? encodeCursor(last.handed_in_at, last.submission_id)
+            : null,
       };
     },
   });

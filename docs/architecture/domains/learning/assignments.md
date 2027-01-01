@@ -144,12 +144,16 @@ may not see reads as `FORBIDDEN`, so its existence doesn't leak.
 - `learning.assignments.list`
 - `learning.assignments.get`
 - `learning.assignments.submissions`
+- `learning.assignments.upcoming`
+- `learning.assignments.handedIn`
 
 | Query | Takes → gives | Errors beyond the shared ones | Offline | Rate |
 | --- | --- | --- | --- | --- |
 | `learning.assignments.list` | classroomId, state?, cursor?, limit (1 to 100, default 50) → assignments, newest first, and the next cursor. A student sees their own submission and any published mark on each one, and never a withdrawn one. | `BAD_CURSOR` | read when online | read |
 | `learning.assignments.get` | assignmentId → the assignment, and the caller's own work if they are a student | `NOT_FOUND` | read when online | read |
 | `learning.assignments.submissions` | assignmentId, cursor?, limit → the work handed in, newest first, and who on the roll has not handed in (teachers only) | `NOT_FOUND`, `BAD_CURSOR` | read when online | read |
+| `learning.assignments.upcoming` | bondId (a student bond: its school, or through a personal bond the classrooms outside any school), limit (1 to 50, default 6) → open assignments due from now across the classrooms the caller is active on the roll of, soonest first, each with its classroom's name and the caller's own work | none | read when online | read |
+| `learning.assignments.handedIn` | bondId, classroomId?, cursor?, limit (1 to 100, default 50) → the work the caller handed in across those classrooms, or in one, newest first, with any published mark. Never a withdrawn assignment. | `BAD_CURSOR` | read when online | read |
 
 ## Events it publishes
 
@@ -177,6 +181,13 @@ Checked against `packages/schema/schema.zmodel` on 2026-12-31:
 - `submissions` holds `grade` and `feedback`, which belong to grading.
 
 These gaps are counted in [`ontology/links/links.yaml`](../../../../ontology/links/links.yaml).
+
+## Designed next, not admitted yet
+
+- Teacher tasks (the app's `tasks.create`, `tasks.updateStatus`, `tasks.delete`): a teacher's own
+  to-do list. They read a `tasks` table that no migration and no live database ever had, so they
+  never worked. Left out on 1 Jan 2027 (the coordinator's call, not Neev's) until asked for; a
+  teacher's to-do list is personal, so it would follow the personal-notes rule.
 
 ## Open questions
 

@@ -191,6 +191,59 @@ export async function classroomQuery<T>(
   }
 }
 
+/** A classroom the caller is an active student of, as a read across a circle finds it. */
+export type MyClassroom = { id: string; name: string };
+
+/**
+ * A student's read across their classrooms in the bond's circle: its school, or, through a
+ * personal bond, the classrooms outside any school. The policy decides on the circle; the
+ * classrooms the caller is active on the roll of are found as the service in the same decision
+ * (RLS shows classrooms only to their teachers), then the read runs as the account under RLS.
+ */
+export async function circleQuery<T>(
+  context: Context,
+  signal: AbortSignal,
+  options: {
+    capability: LearningCapability;
+    bondId: string;
+    read: (db: DbClient, classrooms: MyClassroom[], scope: ActiveScope) => Promise<T>;
+  },
+): Promise<T> {
+  const scope = await resolve(context, options.bondId, signal);
+  let classrooms: MyClassroom[] = [];
+  await context.platform.security.authorizeCapability(
+    scope,
+    {
+      name: options.capability,
+      resourceType: 'Circle',
+      resolveResource: async (db, active) => {
+        const school = active.entityType === 'SCHOOL' ? active.entityId : null;
+        const rows = await db.query<MyClassroom>(
+          `select c.id::text, c.name
+             from public.classrooms c
+             join public.classroom_students cs on cs.classroom_id = c.id
+            where cs.student_id = $1::uuid and cs.status = 'active' and c.deleted_at is null
+              and ($2::uuid is null and c.school_id is null or c.school_id = $2::uuid)
+            order by c.name, c.id
+            for share of c`,
+          [active.identity.accountId, school],
+        );
+        classrooms = rows.rows;
+        return { id: active.entityId, attributes: { schoolId: school ?? '' } };
+      },
+    },
+    signal,
+  );
+  try {
+    return await context.platform.withAccountData(context.identity, signal, (db) =>
+      options.read(db, classrooms, scope),
+    );
+  } catch (error) {
+    if (error instanceof ORPCError) throw error;
+    throw new ORPCError('SERVICE_UNAVAILABLE');
+  }
+}
+
 /** A cursor is the last row's (key, id), opaque to the client. */
 export function encodeCursor(at: Date | string | number, id: string): string {
   const key = at instanceof Date ? at.toISOString() : at;

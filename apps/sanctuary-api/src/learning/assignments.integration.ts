@@ -1540,3 +1540,118 @@ describe(`learning.notes records on PostgreSQL ${['writeRecord', 'makeOfficial',
     ).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
 });
+
+describe(`a student's work across classrooms on PostgreSQL ${['upcoming', 'handedIn'].map((verb) => capabilityTag(`learning.assignments.${verb}`)).join(' ')}`, () => {
+  const otherClassroom = randomUUID();
+  beforeAll(async () => {
+    await pool.query('delete from public.api_request_budgets where account_id = any($1::uuid[])', [
+      [teacher, stranger, student, principal],
+    ]);
+    // A classroom of the same school the student is not on, with work due soon.
+    await pool.query(
+      `insert into public.classrooms(id,school_id,teacher_id,name) values ($1,$2,$3,'Grade 8 science')`,
+      [otherClassroom, school, stranger],
+    );
+    await pool.query(
+      `insert into public.assignments(classroom_id,title,due_date) values ($1,'Not my class',now() + interval '1 hour')`,
+      [otherClassroom],
+    );
+  });
+
+  it('shows what is due next in my classrooms only, soonest first, with my own work', async () => {
+    const later = await set('Across: later', { dueAt: '2099-03-01T08:00:00Z' });
+    const sooner = await set('Across: sooner', { dueAt: '2098-12-01T08:00:00Z' });
+    const withdrawn = await set('Across: withdrawn', { dueAt: '2098-11-01T08:00:00Z' });
+    await client('teacher').learning.assignments.withdraw({
+      ...as('teacher'),
+      assignmentId: withdrawn.id,
+    });
+    const closed = await set('Across: closed', { dueAt: '2098-11-02T08:00:00Z' });
+    await client('teacher').learning.assignments.close({ ...as('teacher'), assignmentId: closed.id });
+    await pool.query(
+      `insert into public.assignments(classroom_id,title,due_date) values ($1,'Across: past',now() - interval '1 day')`,
+      [classroom],
+    );
+
+    const next = await client('student').learning.assignments.upcoming({
+      bondId: studentBond,
+      limit: 50,
+    });
+    const titles = next.items.map((i) => i.assignment.title);
+    expect(titles.indexOf('Across: sooner')).toBeLessThan(titles.indexOf('Across: later'));
+    for (const hidden of ['Not my class', 'Across: withdrawn', 'Across: closed', 'Across: past'])
+      expect(titles, hidden).not.toContain(hidden);
+    const due = next.items.map((i) => Date.parse(i.assignment.dueAt ?? ''));
+    expect(due).toEqual([...due].sort((a, b) => a - b));
+    expect(next.items.every((i) => i.classroomName === 'Grade 7 maths')).toBe(true);
+    expect(next.items.every((i) => i.assignment.state === 'open')).toBe(true);
+    // The first six by default.
+    expect(
+      (await client('student').learning.assignments.upcoming({ bondId: studentBond })).items.length,
+    ).toBeLessThanOrEqual(6);
+
+    await client('student').learning.assignments.submit({
+      ...as('student'),
+      assignmentId: sooner.id,
+      answer: 'Done early.',
+    });
+    const after = await client('student').learning.assignments.upcoming({
+      bondId: studentBond,
+      limit: 50,
+    });
+    expect(after.items.find((i) => i.assignment.id === sooner.id)?.mine).toMatchObject({
+      late: false,
+      mark: null,
+    });
+    expect(after.items.find((i) => i.assignment.id === later.id)?.mine).toBeNull();
+  });
+
+  it('lists the work I handed in, newest first, page by page, and in one classroom', async () => {
+    const first = await client('student').learning.assignments.handedIn({
+      bondId: studentBond,
+      limit: 1,
+    });
+    expect(first.items).toHaveLength(1);
+    expect(first.items[0]).toMatchObject({
+      classroomName: 'Grade 7 maths',
+      assignment: { title: 'Across: sooner' },
+    });
+    expect(first.nextCursor).not.toBeNull();
+    const rest = await client('student').learning.assignments.handedIn({
+      bondId: studentBond,
+      cursor: first.nextCursor ?? undefined,
+      limit: 100,
+    });
+    expect(rest.items.length).toBeGreaterThan(0);
+    expect(rest.items.map((i) => i.assignment.id)).not.toContain(first.items[0]?.assignment.id);
+    expect(rest.items.every((i) => i.mine !== null)).toBe(true);
+    const handed = [...first.items, ...rest.items].map((i) => Date.parse(i.mine?.handedInAt ?? ''));
+    expect(handed).toEqual([...handed].sort((a, b) => b - a));
+
+    expect(
+      (
+        await client('student').learning.assignments.handedIn({
+          bondId: studentBond,
+          classroomId: otherClassroom,
+        })
+      ).items,
+    ).toEqual([]);
+    await expect(
+      client('student').learning.assignments.handedIn({ bondId: studentBond, cursor: 'nope' }),
+    ).rejects.toMatchObject({ code: 'BAD_CURSOR' });
+  });
+
+  it('is for the student alone: not a teacher, principal or another person’s bond', async () => {
+    for (const who of ['teacher', 'principal', 'stranger'] as const) {
+      await expect(
+        client(who).learning.assignments.upcoming({ bondId: as(who).bondId }),
+      ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+      await expect(
+        client(who).learning.assignments.handedIn({ bondId: as(who).bondId }),
+      ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    }
+    await expect(
+      client('teacher').learning.assignments.upcoming({ bondId: studentBond }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  });
+});

@@ -58,6 +58,27 @@ export const AssignmentView = z.strictObject({
 });
 export type AssignmentView = z.infer<typeof AssignmentView>;
 
+export const AssignmentsHandedInInput = z.strictObject({
+  classroomId: z.uuid().optional(),
+  cursor: z.string().trim().optional(),
+  limit: z.number().int().min(1).max(100).optional(),
+  bondId: z.uuid(),
+});
+export type AssignmentsHandedInInput = z.infer<typeof AssignmentsHandedInInput>;
+
+export const AssignmentAcross = z.strictObject({
+  assignment: Assignment,
+  mine: MyWork.nullable(),
+  classroomName: z.string(),
+});
+export type AssignmentAcross = z.infer<typeof AssignmentAcross>;
+
+export const AssignmentAcrossPage = z.strictObject({
+  items: z.array(AssignmentAcross),
+  nextCursor: z.string().nullable(),
+});
+export type AssignmentAcrossPage = z.infer<typeof AssignmentAcrossPage>;
+
 export const AssignmentsListInput = z.strictObject({
   classroomId: z.uuid(),
   state: AssignmentState.optional(),
@@ -127,6 +148,17 @@ export const AssignmentsSubmitInput = z.strictObject({
 });
 export type AssignmentsSubmitInput = z.infer<typeof AssignmentsSubmitInput>;
 
+export const AssignmentsUpcomingInput = z.strictObject({
+  limit: z.number().int().min(1).max(50).optional(),
+  bondId: z.uuid(),
+});
+export type AssignmentsUpcomingInput = z.infer<typeof AssignmentsUpcomingInput>;
+
+export const Upcoming = z.strictObject({
+  items: z.array(AssignmentAcross),
+});
+export type Upcoming = z.infer<typeof Upcoming>;
+
 export const AssignmentsUpdateInput = z.strictObject({
   assignmentId: z.uuid(),
   title: z.string().trim().min(1).max(200).optional(),
@@ -183,6 +215,16 @@ export const learningAssignmentsContract = {
     })
     .input(AssignmentsGetInput)
     .output(AssignmentView),
+  handedIn: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      BAD_CURSOR: {},
+    })
+    .input(AssignmentsHandedInInput)
+    .output(AssignmentAcrossPage),
   list: oc
     .errors({
       UNAUTHORIZED: {},
@@ -230,6 +272,10 @@ export const learningAssignmentsContract = {
     })
     .input(AssignmentsSubmitInput)
     .output(HandedIn),
+  upcoming: oc
+    .errors({ UNAUTHORIZED: {}, FORBIDDEN: {}, SERVICE_UNAVAILABLE: {}, TOO_MANY_REQUESTS: {} })
+    .input(AssignmentsUpcomingInput)
+    .output(Upcoming),
   update: oc
     .errors({
       UNAUTHORIZED: {},
@@ -310,6 +356,22 @@ export const learningAssignmentsManifest = [
     errors: ['NOT_FOUND'],
   },
   {
+    name: 'learning.assignments.handedIn',
+    kind: 'query',
+    step: null,
+    edits: null,
+    outside: null,
+    requiresBond: {
+      entity: 'SCHOOL',
+      capacities: ['student'],
+    },
+    delegable: 'run',
+    offline: false,
+    idempotent: false,
+    rate: 'read',
+    errors: ['BAD_CURSOR'],
+  },
+  {
     name: 'learning.assignments.list',
     kind: 'query',
     step: null,
@@ -372,6 +434,22 @@ export const learningAssignmentsManifest = [
     idempotent: true,
     rate: 'write',
     errors: ['ALREADY_SUBMITTED', 'NOT_FOUND', 'SUBMISSIONS_CLOSED'],
+  },
+  {
+    name: 'learning.assignments.upcoming',
+    kind: 'query',
+    step: null,
+    edits: null,
+    outside: null,
+    requiresBond: {
+      entity: 'SCHOOL',
+      capacities: ['student'],
+    },
+    delegable: 'run',
+    offline: false,
+    idempotent: false,
+    rate: 'read',
+    errors: [],
   },
   {
     name: 'learning.assignments.update',

@@ -757,6 +757,10 @@ capabilities:
     reads: [Assignment, Submission, Classroom]
   learning.assignments.get:
     reads: [Assignment, Submission, Classroom]
+  learning.assignments.upcoming:
+    reads: [Assignment, Submission, Classroom]
+  learning.assignments.handedIn:
+    reads: [Submission, Assignment, Classroom]
   learning.assignments.submissions:
     reads: [Assignment, Submission, Classroom]
   learning.grading.give:

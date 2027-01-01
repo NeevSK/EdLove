@@ -12,6 +12,12 @@ namespace Learning {
     enrolledActor: Bool,
   };
 
+  // The classrooms a bond reaches, for a read across them: the bond's school, or, for a
+  // personal bond, the classrooms outside any school (schoolId "").
+  entity Circle {
+    schoolId: String,
+  };
+
   // learning.classrooms (docs/architecture/domains/learning/classrooms.md). create is decided
   // on the classroom it would make (in the bond's school, or the actor's own); claim on the
   // classroom the code belongs to; the rest on the classroom named or the place's classroom.
@@ -59,6 +65,14 @@ namespace Learning {
     "assignments.submissions" appliesTo {
     principal: [Platform::Account],
     resource: [Classroom],
+    context: { bond: Platform::Bond },
+  };
+
+  // A student's reads across their classrooms, decided on the bond's circle; which classrooms
+  // count (the ones the student is active on the roll of) is kept by the data.
+  action "assignments.upcoming", "assignments.handedIn" appliesTo {
+    principal: [Platform::Account],
+    resource: [Circle],
     context: { bond: Platform::Bond },
   };
 

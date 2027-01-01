@@ -180,6 +180,11 @@ visibility in the database.
 | `learning.relations.withdraw`    | Withdraws an item.                                                                 |
 | `learning.relations.correctItem` | Adds a corrected version of an item.                                               |
 
+Student echoes (a student's feedback to a teacher, `echo.*` and `teacherFeedback.*` in the app
+before 6 November) come here as `ask` items once built. No server answered those calls and no
+table held them, so they never worked; left out on 1 Jan 2027 (the coordinator's call, not
+Neev's) until asked for.
+
 ## Queries designed next
 
 | Query                          | What it returns                                                                                          |

@@ -27,11 +27,13 @@ import {
   closeAssignment,
   createAssignment,
   getAssignment,
+  handedInAssignments,
   listAssignments,
   listSubmissions,
   reopenAssignment,
   submitWork,
   updateAssignment,
+  upcomingAssignments,
   withdrawAssignment,
 } from '../learning/assignments';
 import {
@@ -290,6 +292,12 @@ export const router = api.router({
       ),
       submissions: api.learning.assignments.submissions.handler(({ input, context, signal }) =>
         listSubmissions(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      upcoming: api.learning.assignments.upcoming.handler(({ input, context, signal }) =>
+        upcomingAssignments(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      handedIn: api.learning.assignments.handedIn.handler(({ input, context, signal }) =>
+        handedInAssignments(context, input, signal ?? AbortSignal.timeout(5000)),
       ),
     },
     grading: {

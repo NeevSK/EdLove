@@ -119,8 +119,8 @@ Queries until they are admitted, so the conformance report does not count them a
 | Capability | Kind | Who may | Takes → gives | Errors beyond the shared ones | Offline |
 | --- | --- | --- | --- | --- | --- |
 | `learning.classrooms.linkGradeClass` | command | The principal; a teacher who teaches that grade class | classroomId, gradeClassId, linked → classroom | `GRADE_CLASS_NOT_IN_SCHOOL`, `NOT_YOUR_GRADE_CLASS` | no |
-| Teaching groups | commands and a query | The classroom's teacher | groups inside a classroom (`classroom_groups`), which the app kept before 6 November | | |
-| Classrooms of a school, of a student | queries | The principal; the student | as `list`, for a school or for the student's own places | | |
+| Teaching groups | commands and a query | The classroom's teacher | groups inside a classroom. The app's `classroomGroups` functions read a `classroom_groups` table that no migration and no live database ever had, so they never worked; left out on 1 Jan 2027 (the coordinator's call, not Neev's) until asked for | | |
+| Classrooms of a school | query | The principal | as `list`, for a school. (A student's work across their own classrooms is `learning.assignments.upcoming` and `handedIn`.) | | |
 | Desk passes | command | The classroom's teacher | a printable code for a place (`classroom_desk_passes`); `claim` already takes them | | |
 
 Joining a classroom is an **Enrollment** with the classroom as its circle. A student joins with

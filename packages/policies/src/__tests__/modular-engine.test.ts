@@ -210,6 +210,32 @@ describe('domain-namespaced Cedar engine', () => {
       expect(ask('list', principal, { schoolId: '' }).permitted).toBe(false);
     });
 
+    it("lets a student read what is due and what they handed in across their bond's circle only", () => {
+      const across = (verb: string, bond: Partial<ModularRequest['bond']>, schoolId: string) =>
+        decideCapability(set, {
+          ...request,
+          capability: `Learning::assignments.${verb}`,
+          bond: { ...request.bond, ...bond },
+          resource: { type: 'Circle', id: 'school-1', attributes: { schoolId } },
+        });
+      const student = { capacity: 'student' };
+      for (const verb of ['upcoming', 'handedIn']) {
+        expect(across(verb, student, 'school-1').permitted, verb).toBe(true);
+        expect(across(verb, student, 'school-2').permitted, verb).toBe(false);
+        expect(across(verb, { capacity: 'teacher' }, 'school-1').permitted, verb).toBe(false);
+        expect(across(verb, { capacity: 'principal' }, 'school-1').permitted, verb).toBe(false);
+        expect(
+          across(verb, { ...student, entityType: 'PERSONAL', citizenship: 'SECOND_CLASS' }, '')
+            .permitted,
+          verb,
+        ).toBe(true);
+        expect(
+          across(verb, { ...student, citizenship: 'SECOND_CLASS' }, 'school-1').permitted,
+          verb,
+        ).toBe(false);
+      }
+    });
+
     it('fails closed on a Learning action no card declares', () => {
       expect(() => ask('anything', {}, { taughtByActor: true })).toThrow();
     });

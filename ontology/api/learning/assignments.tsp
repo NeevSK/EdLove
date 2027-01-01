@@ -191,3 +191,41 @@ op submissions(
   cursor?: string,
   @minValue(1) @maxValue(100) limit?: int32,
 ): SubmissionsPage | NotFound | BadCursor;
+
+/** An assignment from one of the caller's classrooms, with that classroom's name. */
+model AssignmentAcross {
+  ...AssignmentView;
+  classroomName: string;
+}
+
+/** The caller's upcoming assignments, soonest due first. */
+model Upcoming {
+  items: AssignmentAcross[];
+}
+
+/**
+ * What is due next across the classrooms the caller is a student of, in the bond's school (or,
+ * through a personal bond, outside any school): open assignments due from now, soonest first,
+ * with the caller's own work on each.
+ */
+@capability("learning.assignments.upcoming")
+@query
+@requiresBond("SCHOOL", #["student"])
+@delegable("run")
+@rate("read")
+op upcoming(@minValue(1) @maxValue(50) limit?: int32): Upcoming;
+
+/**
+ * The work the caller has handed in across those classrooms, or in one of them, newest first,
+ * with any published mark.
+ */
+@capability("learning.assignments.handedIn")
+@query
+@requiresBond("SCHOOL", #["student"])
+@delegable("run")
+@rate("read")
+op handedIn(
+  classroomId?: Id,
+  cursor?: string,
+  @minValue(1) @maxValue(100) limit?: int32,
+): Page<AssignmentAcross> | BadCursor;

@@ -68,3 +68,25 @@ when {
   resource.schoolId != "" &&
   resource.schoolId == context.bond.entityId
 };
+
+// A student reads what is due next and the work they handed in, across their classrooms in the
+// bond's circle.
+permit (
+  principal,
+  action in [
+    Learning::Action::"assignments.upcoming",
+    Learning::Action::"assignments.handedIn"
+  ],
+  resource is Learning::Circle
+)
+when {
+  context.bond.capacity == "student" &&
+  (
+    (context.bond.entityType == "SCHOOL" &&
+     context.bond.citizenship == "FIRST_CLASS" &&
+     resource.schoolId == context.bond.entityId) ||
+    (context.bond.entityType == "PERSONAL" &&
+     context.bond.citizenship == "SECOND_CLASS" &&
+     resource.schoolId == "")
+  )
+};
