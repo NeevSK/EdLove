@@ -103,7 +103,8 @@ export const domainModules: readonly DomainManifest[] = (
           subdomain === 'assignments' ||
           subdomain === 'grading' ||
           subdomain === 'lessons' ||
-          subdomain === 'notes')) ||
+          subdomain === 'notes' ||
+          subdomain === 'relations')) ||
       (domain === 'family' && subdomain === 'access') ||
       (domain === 'community' && subdomain === 'groups') ||
       (domain === 'journey' && subdomain === 'record') ||
@@ -700,6 +701,42 @@ export const capabilities: readonly CapabilityManifest[] = [
   {
     name: 'learning.notes.list',
     module: 'learning.notes',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'learning.relations.noteMoment',
+    module: 'learning.relations',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'learning.relations.reveal',
+    module: 'learning.relations',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'learning.relations.withdraw',
+    module: 'learning.relations',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'learning.relations.moments',
+    module: 'learning.relations',
     kind: 'query',
     channels: ['app'],
     assurance: 'session',

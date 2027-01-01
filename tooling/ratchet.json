@@ -48,7 +48,7 @@
   "ontologyLinkGaps": {
     "LINK_BROKEN": 0,
     "CLASS_NOT_STORED": 2,
-    "SLOT_NOT_STORED": 65,
+    "SLOT_NOT_STORED": 67,
     "SLOT_DIFFERS": 10,
     "VALUES_DIFFER": 27,
     "VALUE_SPELLINGS": 3,

@@ -33,6 +33,15 @@ namespace Learning {
     context: { bond: Platform::Bond },
   };
 
+  // learning.relations, the moments built so far (docs/architecture/domains/learning/relations.md).
+  // Decided on the moment's classroom; who reads each one is kept by the data.
+  action "relations.noteMoment", "relations.reveal", "relations.withdraw",
+    "relations.moments" appliesTo {
+    principal: [Platform::Account],
+    resource: [Classroom],
+    context: { bond: Platform::Bond },
+  };
+
   // learning.notes (docs/architecture/domains/learning/notes.md). Decided on the note's
   // classroom; that only the writer reads, shares or withdraws a note is kept by the data.
   action "notes.write", "notes.pin", "notes.withdraw", "notes.share", "notes.unshare",

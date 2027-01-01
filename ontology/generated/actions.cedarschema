@@ -22,6 +22,7 @@ namespace Gurudevi {
   entity LibraryResource;
   entity MoodLog;
   entity NoteShare;
+  entity Observation;
   entity OfficialRecord;
   entity Payment;
   entity Person;
@@ -77,6 +78,7 @@ namespace Gurudevi {
   action "note.share" appliesTo { principal: [Person], resource: [NoteShare] };
   action "note.unshare" appliesTo { principal: [Person], resource: [NoteShare] };
   action "note.write" appliesTo { principal: [Person], resource: [ClassroomNote] };
+  action "observation.note" appliesTo { principal: [Person], resource: [Observation] };
   action "payment.record" appliesTo { principal: [Person], resource: [Payment] };
   action "person.close" appliesTo { principal: [Person], resource: [Person] };
   action "person.register" appliesTo { principal: [Person], resource: [Person] };

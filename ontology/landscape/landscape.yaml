@@ -38,8 +38,8 @@ domains:
         models: [Classroom, PersonalClassroom, ClassroomGradeClass, ClassroomJoinRequest, ClassroomLegacyRecord]
       learning.relations:
         title: Teaching relations
-        concepts: [ClassroomMembership, TeachingAssignment]
-        models: [ClassroomStudent, ClassroomDeskPass, GradeClassTeacherAssignment]
+        concepts: [ClassroomMembership, TeachingAssignment, Observation]
+        models: [ClassroomStudent, ClassroomDeskPass, GradeClassTeacherAssignment, StudentObservation]
         note: Both are bonds in the ontology's sense (person joins a classroom or grade class in a capacity).
       learning.lessons:
         title: Lessons and materials

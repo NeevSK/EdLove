@@ -43,6 +43,10 @@ const AREAS = [
     out: 'packages/core/src/api/v1/generated/learning.notes.ts',
   },
   {
+    spec: 'ontology/api/learning/relations.tsp',
+    out: 'packages/core/src/api/v1/generated/learning.relations.ts',
+  },
+  {
     spec: 'ontology/api/learning/grading.tsp',
     out: 'packages/core/src/api/v1/generated/learning.grading.ts',
   },

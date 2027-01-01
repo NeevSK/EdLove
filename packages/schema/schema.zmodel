@@ -2775,6 +2775,29 @@ model ClassroomNote {
   @@map("classroom_notes")
 }
 
+/// What a teacher noticed about one student on a classroom place: a moment in their teaching
+/// relation, private to its writer until shown to the student (student_visible) or handed over
+/// to the student's teachers (handover_visible). Migrations 20260306120000 and 20270101210000.
+model StudentObservation {
+  id                           String    @id @default(uuid())
+  classroom_id                 String
+  classroom_student_id         String
+  student_id                   String?
+  author_id                    String
+  content                      String
+  observation_type             String    @default("neutral") // positive, growth, neutral, concern
+  visibility                   String    @default("private") // private, student_visible, handover_visible
+  is_finalized                 Boolean   @default(false)
+  honesty_declaration_accepted Boolean   @default(false)
+  idempotency_key              String?   @unique
+  created_at                   DateTime  @default(now())
+  updated_at                   DateTime  @updatedAt
+  withdrawn_at                 DateTime?
+  withdrawn_by                 String?
+
+  @@map("student_observations")
+}
+
 /// The writer's own choice to let an audience read one note (public: the classroom; internal: the
 /// school's staff). Only the writer gives or takes back a share. Migration 20270101200000.
 model ClassroomNoteShare {

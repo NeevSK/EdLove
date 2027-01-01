@@ -122,6 +122,12 @@ export type Invoice = $ModelResult<$Schema, "Invoice">;
 export type Receipt = $ModelResult<$Schema, "Receipt">;
 export type ClassroomNote = $ModelResult<$Schema, "ClassroomNote">;
 /**
+ * What a teacher noticed about one student on a classroom place: a moment in their teaching
+ * relation, private to its writer until shown to the student (student_visible) or handed over
+ * to the student's teachers (handover_visible). Migrations 20260306120000 and 20270101210000.
+ */
+export type StudentObservation = $ModelResult<$Schema, "StudentObservation">;
+/**
  * The writer's own choice to let an audience read one note (public: the classroom; internal: the
  * school's staff). Only the writer gives or takes back a share. Migration 20270101200000.
  */

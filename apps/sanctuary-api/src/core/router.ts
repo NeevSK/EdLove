@@ -56,6 +56,7 @@ import {
   withdrawNote,
   writeNote,
 } from '../learning/notes';
+import { listMoments, noteMoment, revealMoment, withdrawMoment } from '../learning/relations';
 import {
   giveGrade,
   myGrades,
@@ -342,6 +343,20 @@ export const router = api.router({
       ),
       list: api.learning.notes.list.handler(({ input, context, signal }) =>
         listNotes(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+    },
+    relations: {
+      noteMoment: api.learning.relations.noteMoment.handler(({ input, context, signal }) =>
+        noteMoment(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      reveal: api.learning.relations.reveal.handler(({ input, context, signal }) =>
+        revealMoment(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      withdraw: api.learning.relations.withdraw.handler(({ input, context, signal }) =>
+        withdrawMoment(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      moments: api.learning.relations.moments.handler(({ input, context, signal }) =>
+        listMoments(context, input, signal ?? AbortSignal.timeout(5000)),
       ),
     },
   },

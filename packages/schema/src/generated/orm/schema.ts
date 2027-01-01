@@ -10633,6 +10633,100 @@ export class SchemaType implements SchemaDef {
                 id: { type: "String" }
             }
         },
+        StudentObservation: {
+            name: "StudentObservation",
+            fields: {
+                id: {
+                    name: "id",
+                    type: "String",
+                    id: true,
+                    attributes: [{ name: "@id" }, { name: "@default", args: [{ name: "value", value: ExpressionUtils.call("uuid") }] }] as readonly AttributeApplication[],
+                    default: ExpressionUtils.call("uuid") as FieldDefault
+                },
+                classroom_id: {
+                    name: "classroom_id",
+                    type: "String"
+                },
+                classroom_student_id: {
+                    name: "classroom_student_id",
+                    type: "String"
+                },
+                student_id: {
+                    name: "student_id",
+                    type: "String",
+                    optional: true
+                },
+                author_id: {
+                    name: "author_id",
+                    type: "String"
+                },
+                content: {
+                    name: "content",
+                    type: "String"
+                },
+                observation_type: {
+                    name: "observation_type",
+                    type: "String",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("neutral") }] }] as readonly AttributeApplication[],
+                    default: "neutral" as FieldDefault
+                },
+                visibility: {
+                    name: "visibility",
+                    type: "String",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("private") }] }] as readonly AttributeApplication[],
+                    default: "private" as FieldDefault
+                },
+                is_finalized: {
+                    name: "is_finalized",
+                    type: "Boolean",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal(false) }] }] as readonly AttributeApplication[],
+                    default: false as FieldDefault
+                },
+                honesty_declaration_accepted: {
+                    name: "honesty_declaration_accepted",
+                    type: "Boolean",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal(false) }] }] as readonly AttributeApplication[],
+                    default: false as FieldDefault
+                },
+                idempotency_key: {
+                    name: "idempotency_key",
+                    type: "String",
+                    unique: true,
+                    optional: true,
+                    attributes: [{ name: "@unique" }] as readonly AttributeApplication[]
+                },
+                created_at: {
+                    name: "created_at",
+                    type: "DateTime",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
+                    default: ExpressionUtils.call("now") as FieldDefault
+                },
+                updated_at: {
+                    name: "updated_at",
+                    type: "DateTime",
+                    updatedAt: true,
+                    attributes: [{ name: "@updatedAt" }] as readonly AttributeApplication[]
+                },
+                withdrawn_at: {
+                    name: "withdrawn_at",
+                    type: "DateTime",
+                    optional: true
+                },
+                withdrawn_by: {
+                    name: "withdrawn_by",
+                    type: "String",
+                    optional: true
+                }
+            },
+            attributes: [
+                { name: "@@map", args: [{ name: "name", value: ExpressionUtils.literal("student_observations") }] }
+            ] as readonly AttributeApplication[],
+            idFields: ["id"],
+            uniqueFields: {
+                id: { type: "String" },
+                idempotency_key: { type: "String" }
+            }
+        },
         ClassroomNoteShare: {
             name: "ClassroomNoteShare",
             fields: {

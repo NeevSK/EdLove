@@ -107,6 +107,10 @@ stateDiagram-v2
   [*] --> held: note.share (person)
   held --> ended: note.unshare (person)
 
+%% Observation
+stateDiagram-v2
+  [*] --> Observation: observation.note (teacher)
+
 %% OfficialRecord
 stateDiagram-v2
   [*] --> written: record.write (principal, teacher)

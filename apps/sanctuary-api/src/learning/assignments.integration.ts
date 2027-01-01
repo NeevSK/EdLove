@@ -111,6 +111,19 @@ beforeAll(async () => {
       is_pinned boolean not null default false, created_at timestamptz not null default now(),
       updated_at timestamptz not null default now());
     grant select, insert, update, delete on public.classroom_notes to authenticated;
+    create table public.student_observations (id uuid primary key default gen_random_uuid(),
+      classroom_id uuid not null references public.classrooms(id) on delete cascade,
+      classroom_student_id uuid not null references public.classroom_students(id) on delete cascade,
+      student_id uuid references public.users(id) on delete set null,
+      author_id uuid not null references public.users(id) on delete cascade, content text not null,
+      observation_type text not null default 'neutral'
+        check (observation_type = any (array['positive', 'growth', 'neutral', 'concern'])),
+      visibility text not null default 'private'
+        check (visibility = any (array['private', 'student_visible', 'handover_visible'])),
+      is_finalized boolean not null default false,
+      honesty_declaration_accepted boolean not null default false, idempotency_key text unique,
+      created_at timestamptz not null default now(), updated_at timestamptz not null default now());
+    grant select, insert, update, delete on public.student_observations to authenticated;
     grant select, insert, update on public.lessons, public.lesson_materials to authenticated;
     grant select, insert, update on public.classrooms, public.classroom_students,
       public.classroom_grading_settings to authenticated;
@@ -232,6 +245,34 @@ beforeAll(async () => {
   `);
   await pool.query(
     await readFile(new URL('20270101200000_classroom_note_shares.sql', migrations), 'utf8'),
+  );
+  // The observation policies as 20260309000000 left them (the principal's through its
+  // school capacity here), then the migration that keeps observations with their writer.
+  await pool.query(`
+    alter table public.student_observations enable row level security;
+    create policy "Teachers can view their own observations" on public.student_observations
+      for select to authenticated using (public.get_my_id() = author_id);
+    create policy "Teachers can insert their own non-finalized observations"
+      on public.student_observations for insert to authenticated
+      with check (public.get_my_id() = author_id and is_finalized = false);
+    create policy "Teachers can update their own non-finalized observations"
+      on public.student_observations for update to authenticated
+      using (public.get_my_id() = author_id and is_finalized = false)
+      with check (public.get_my_id() = author_id and is_finalized = false);
+    create policy "Current teachers can view historical observations" on public.student_observations
+      for select to authenticated using (exists (select 1 from public.classroom_students cs
+        join public.classrooms c on c.id = cs.classroom_id
+        where cs.student_id = student_observations.student_id and c.teacher_id = public.get_my_id()));
+    create policy "Principals can view all observations in their school" on public.student_observations
+      for select to authenticated using (exists (select 1 from public.classrooms c
+        where c.id = student_observations.classroom_id
+          and public.has_capacity_in_school('principal', c.school_id)));
+    create policy "Students can view their own visible observations" on public.student_observations
+      for select to authenticated
+      using (public.get_my_id() = student_id and visibility = 'student_visible');
+  `);
+  await pool.query(
+    await readFile(new URL('20270101210000_observations_stay_with_their_writer.sql', migrations), 'utf8'),
   );
 
   await pool.query('insert into public.users(id) values ($1),($2),($3),($4)', [
@@ -356,7 +397,7 @@ afterAll(async () => {
     await platform?.close();
     if (provisioned) {
       await pool.query(
-        'drop table public.classroom_note_shares, public.classroom_notes, public.student_grades, public.submissions, public.assignments, public.lesson_materials, public.lessons, public.classroom_desk_passes, public.classroom_grading_settings, public.classroom_students, public.classrooms cascade',
+        'drop table public.student_observations, public.classroom_note_shares, public.classroom_notes, public.student_grades, public.submissions, public.assignments, public.lesson_materials, public.lessons, public.classroom_desk_passes, public.classroom_grading_settings, public.classroom_students, public.classrooms cascade',
       );
       for (const table of ['operation_receipts', 'api_request_budgets'])
         await pool.query(`delete from public.${table} where account_id = any($1::uuid[])`, [
@@ -1254,6 +1295,134 @@ describe(`learning.notes on PostgreSQL ${['write', 'pin', 'withdraw', 'share', '
     expect(new Set(seen).size).toBe(seen.length);
     await expect(
       client('teacher').learning.notes.list({ bondId: teacherBond, classroomId: classroom, cursor: 'x' }),
+    ).rejects.toMatchObject({ code: 'BAD_CURSOR' });
+  });
+});
+
+describe(`learning.relations moments on PostgreSQL ${['noteMoment', 'reveal', 'withdraw', 'moments'].map((verb) => capabilityTag(`learning.relations.${verb}`)).join(' ')}`, () => {
+  let asha = '';
+  let ravi = '';
+  const other = randomUUID();
+  const note = (placeId: string, content: string, extra: Record<string, unknown> = {}) =>
+    client('teacher').learning.relations.noteMoment({
+      ...as('teacher'),
+      classroomId: classroom,
+      placeId,
+      content,
+      ...extra,
+    });
+  const seen = async (who: 'teacher' | 'stranger' | 'student', classroomId = classroom) =>
+    (
+      await client(who).learning.relations.moments({ bondId: as(who).bondId, classroomId, limit: 100 })
+    ).items.map((m) => m.content);
+  const reveal = (observationId: string, visibility: 'private' | 'student_visible' | 'handover_visible') =>
+    client('teacher').learning.relations.reveal({ ...as('teacher'), observationId, visibility });
+
+  beforeAll(async () => {
+    await pool.query('delete from public.api_request_budgets where account_id = any($1::uuid[])', [
+      [teacher, stranger, student, principal],
+    ]);
+    const places = await pool.query<{ id: string; full_name: string }>(
+      'select id::text, full_name from public.classroom_students where classroom_id = $1',
+      [classroom],
+    );
+    asha = places.rows.find((p) => p.full_name === 'Asha')?.id ?? '';
+    ravi = places.rows.find((p) => p.full_name === 'Ravi')?.id ?? '';
+    // Asha is also on the stranger's roll, in another classroom of the school.
+    await pool.query(
+      "insert into public.classrooms(id,school_id,teacher_id,name,is_archived) values ($1,$2,$3,'Grade 7 science',false)",
+      [other, school, stranger],
+    );
+    await pool.query(
+      "insert into public.classroom_students(classroom_id,student_id,full_name,roll_number) values ($1,$2,'Asha',1)",
+      [other, student],
+    );
+  });
+
+  it('keeps a new moment to its writer, even from the principal and the student', async () => {
+    const input = { ...as('teacher'), classroomId: classroom, placeId: asha, content: 'Asha asked a sharp question', kind: 'positive' as const, honestyDeclared: true };
+    const moment = await client('teacher').learning.relations.noteMoment(input);
+    expect(moment).toMatchObject({ mine: true, visibility: 'private', personId: student, placeId: asha });
+    expect(await client('teacher').learning.relations.noteMoment(input)).toEqual(moment);
+    expect(await seen('teacher')).toContain(moment.content);
+    expect(await seen('student')).not.toContain(moment.content);
+    expect(await seen('stranger', other)).not.toContain(moment.content);
+    await expect(
+      client('principal').learning.relations.moments({ bondId: principalBond, classroomId: classroom }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    // The principal's database account can't read it either.
+    const direct = await pool.connect();
+    try {
+      await direct.query('begin');
+      await direct.query("select set_config('request.jwt.claims', $1, true)", [
+        JSON.stringify({ canonical_account_id: principal, sub: principalSubject, role: 'authenticated' }),
+      ]);
+      await direct.query('set local role authenticated');
+      // The session really is the principal's, so an empty answer means the rules refused.
+      expect((await direct.query('select public.get_my_id()::text as id')).rows).toEqual([{ id: principal }]);
+      const rows = await direct.query('select id from public.student_observations where id = $1', [moment.id]);
+      expect(rows.rows).toEqual([]);
+    } finally {
+      await direct.query('rollback');
+      direct.release();
+    }
+    // An unclaimed place takes a moment too; a place not on this roll doesn't.
+    expect((await note(ravi, 'Ravi was quiet today')).personId).toBeNull();
+    await expect(note(randomUUID(), 'Nobody')).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  });
+
+  it('shows a moment to the student, or hands it over to their other teachers, and takes it back', async () => {
+    const moment = await note(asha, 'Asha is ready for harder problems', { kind: 'growth' });
+    await reveal(moment.id, 'student_visible');
+    expect(await seen('student')).toContain(moment.content);
+    expect(await seen('stranger', other)).not.toContain(moment.content);
+    await reveal(moment.id, 'handover_visible');
+    expect(await seen('student')).not.toContain(moment.content);
+    const handed = (
+      await client('stranger').learning.relations.moments({ bondId: strangerBond, classroomId: other, limit: 100 })
+    ).items.find((m) => m.id === moment.id);
+    expect(handed).toMatchObject({ mine: false, authorId: teacher });
+    await expect(
+      client('stranger').learning.relations.reveal({ ...as('stranger'), observationId: moment.id, visibility: 'private' }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+
+    const gone = await client('teacher').learning.relations.withdraw({ ...as('teacher'), observationId: moment.id });
+    expect(gone.validTo).not.toBeNull();
+    expect(await seen('stranger', other)).not.toContain(moment.content);
+    expect(await seen('teacher')).not.toContain(moment.content);
+    await expect(reveal(moment.id, 'student_visible')).rejects.toMatchObject({ code: 'OBSERVATION_FIXED' });
+  });
+
+  it("refuses a moment it can read but didn't write, and pages newest first", async () => {
+    const theirs = await client('stranger').learning.relations.noteMoment({
+      ...as('stranger'),
+      classroomId: other,
+      placeId: (
+        await pool.query<{ id: string }>('select id::text from public.classroom_students where classroom_id = $1', [other])
+      ).rows[0]?.id ?? '',
+      content: 'Asha helps others in science',
+    });
+    await client('stranger').learning.relations.reveal({ ...as('stranger'), observationId: theirs.id, visibility: 'handover_visible' });
+    expect(await seen('teacher')).toContain(theirs.content);
+    await expect(
+      client('teacher').learning.relations.withdraw({ ...as('teacher'), observationId: theirs.id }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    const ids: string[] = [];
+    let cursor: string | null | undefined;
+    do {
+      const got = await client('teacher').learning.relations.moments({
+        bondId: teacherBond,
+        classroomId: classroom,
+        limit: 1,
+        ...(cursor ? { cursor } : {}),
+      });
+      ids.push(...got.items.map((m) => m.id));
+      cursor = got.nextCursor;
+    } while (cursor);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toContain(theirs.id);
+    await expect(
+      client('teacher').learning.relations.moments({ bondId: teacherBond, classroomId: classroom, cursor: 'x' }),
     ).rejects.toMatchObject({ code: 'BAD_CURSOR' });
   });
 });

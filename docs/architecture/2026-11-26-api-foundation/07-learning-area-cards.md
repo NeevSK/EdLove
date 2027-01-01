@@ -172,6 +172,13 @@ the first two steps are built on the working defaults:
    share on its own so it can be taken back, and makes readers follow standing shares. Official
    records, the other half of the card, come next.
 
+8. The first part of `learning.relations`: the moments a teacher notes about a student
+   (`noteMoment`, `reveal`, `withdraw`, `moments`), on the table the old observations used.
+   Migration `20270101210000_observations_stay_with_their_writer.sql`, not applied anywhere
+   yet, removes the live rules that let the principal, and any teacher who ever had the
+   student, read every observation. The new `Observation` class adds two honest gaps (no
+   end time, no recorded time), so the `SLOT_NOT_STORED` ceiling goes from 65 to 67.
+
 The events (*assignment published*, *marks published* and the rest) are not sent until a notice
 subscriber exists. Marks on a grade class, term and subject (`grade_marks`) are designed and not
 built yet.

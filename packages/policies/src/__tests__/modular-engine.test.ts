@@ -413,6 +413,40 @@ describe('domain-namespaced Cedar engine', () => {
     });
   });
 
+  describe('learning.relations', () => {
+    const ask = (
+      verb: string,
+      bond: Partial<ModularRequest['bond']>,
+      attributes: Partial<Record<'schoolId' | 'taughtByActor' | 'enrolledActor', string | boolean>>,
+    ) =>
+      decideCapability(set, {
+        ...request,
+        capability: `Learning::relations.${verb}`,
+        bond: { ...request.bond, ...bond },
+        resource: {
+          type: 'Classroom',
+          id: 'c-1',
+          attributes: { schoolId: 'school-1', taughtByActor: false, enrolledActor: false, ...attributes },
+        },
+      });
+
+    it.each(['noteMoment', 'reveal', 'withdraw', 'moments'])('lets the classroom teacher %s', (verb) => {
+      expect(ask(verb, {}, { taughtByActor: true }).policies).toEqual(['learning/relations.cedar#0']);
+      expect(ask(verb, {}, {}).permitted).toBe(false);
+      expect(ask(verb, { entityId: 'school-2' }, { taughtByActor: true }).permitted).toBe(false);
+    });
+
+    it('lets a student on the roll list what was shown to them, and no principal anything', () => {
+      expect(ask('moments', { capacity: 'student' }, { enrolledActor: true }).policies).toEqual([
+        'learning/relations.cedar#1',
+      ]);
+      for (const verb of ['noteMoment', 'reveal', 'withdraw'])
+        expect(ask(verb, { capacity: 'student' }, { enrolledActor: true }).permitted).toBe(false);
+      for (const verb of ['noteMoment', 'reveal', 'withdraw', 'moments'])
+        expect(ask(verb, { capacity: 'principal' }, {}).permitted, verb).toBe(false);
+    });
+  });
+
   it('rejects capabilities outside a loaded namespace', () => {
     expect(() => decideCapability(set, { ...request, capability: 'Payroll::run' })).toThrow();
     expect(() => decideCapability(set, { ...request, capability: 'submit' })).toThrow();

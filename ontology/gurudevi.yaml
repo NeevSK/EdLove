@@ -1172,6 +1172,37 @@ classes:
               who: [person]
               why: The writer takes the share back; the note is theirs alone again.
 
+  Observation:
+    description: >-
+      What a teacher noticed about one student on their roll: a moment in their teaching
+      relation. Private to its writer (Neev, 31 Dec 2026: a personal note is readable only by
+      its writer unless they explicitly share it) until they show it to the student or hand
+      it over to the student's next teachers. Working default (1 Jan 2027, the coordinator's
+      call): kept on the classroom place for now, and moves under the teaching relation
+      (docs/architecture/domains/learning/relations.md) once that is built.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - classroom
+      - person
+      - author
+      - content
+      - observation_kind
+      - observation_visibility
+    slot_usage:
+      person:
+        description: The student it is about.
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: observation.note
+            who: [teacher]
+            why: A teacher notes what they noticed about one student, for themselves.
+
   OfficialRecord:
     description: >-
       Something the school officially records about a person, written openly and for a reason
@@ -1657,6 +1688,14 @@ slots:
     range: OfficialRecord
     required: true
     description: The official record this answers.
+  observation_kind:
+    range: ObservationKind
+    required: true
+    description: What the observation is, in the teacher's words of kind.
+  observation_visibility:
+    range: ObservationVisibility
+    required: true
+    description: Who an observation's writer has shown it to.
   visibility:
     range: NoteVisibility
     required: true
@@ -1778,6 +1817,19 @@ enums:
       open: {description: Work is taken.}
       closed: {description: No more work is taken.}
       ended: {description: Withdrawn; work already handed in is kept.}
+  ObservationKind:
+    description: What an observation is (the code's values).
+    permissible_values:
+      positive: {}
+      growth: {}
+      neutral: {}
+      concern: {}
+  ObservationVisibility:
+    description: Who an observation's writer has shown it to (the code's values).
+    permissible_values:
+      private: {description: Its writer only.}
+      student_visible: {description: The student it is about.}
+      handover_visible: {description: "The student's teachers, now and next."}
   NoteVisibility:
     description: Who a note's writer shares it with (the code's values; without a share, only the writer reads it).
     permissible_values:

@@ -34,7 +34,7 @@ namespace that isn't admitted, or if a domain lacks its Cedar namespace in
 | | | Reflection | `wellbeing.reflection` | skeleton |
 | | | Practice and goals | `wellbeing.practice` | skeleton |
 | Learning | `learning` | Classrooms | `learning.classrooms` | admitted ([card](learning/classrooms.md)) |
-| | | Teaching relations | `learning.relations` | card ([draft](learning/relations.md)) |
+| | | Teaching relations | `learning.relations` | admitted, moments only ([card](learning/relations.md)) |
 | | | Lessons and materials | `learning.lessons` | admitted ([card](learning/lessons.md)) |
 | | | Assignments and submissions | `learning.assignments` | admitted ([card](learning/assignments.md)) |
 | | | Assessments and quizzes | `learning.assessments` | card ([draft](learning/assessments.md)) |

@@ -40,6 +40,12 @@ enum ListingState { published, ended }
 /** Who a note's writer shares it with (the code's values; without a share, only the writer reads it). */
 enum NoteVisibility { teacher, internal, public }
 
+/** What an observation is (the code's values). */
+enum ObservationKind { positive, growth, neutral, concern }
+
+/** Who an observation's writer has shown it to (the code's values). */
+enum ObservationVisibility { private, student_visible, handover_visible }
+
 /** Whether joining needs payment, and when. */
 enum PaymentOrder { none, before, after }
 
@@ -257,6 +263,18 @@ model NoteShare {
   noteId: Id;
   visibility: NoteVisibility;
   state: AuthorityState;
+  validFrom: offsetDateTime;
+}
+
+/** What a teacher noticed about one student on their roll: a moment in their teaching relation. Private to its writer (Neev, 31 Dec 2026: a personal note is readable only by its writer unless they explicitly share it) until they show it to the student or hand it over to the student's next teachers. Working default (1 Jan 2027, the coordinator's call): kept on the classroom place for now, and moves under the teaching relation (docs/architecture/domains/learning/relations.md) once that is built. */
+model Observation {
+  id: Id;
+  classroomId: Id;
+  personId: Id;
+  authorId: Id;
+  content: string | null;
+  observationKind: ObservationKind;
+  observationVisibility: ObservationVisibility;
   validFrom: offsetDateTime;
 }
 

@@ -207,6 +207,14 @@ export const lifecycles = {
     create: [{ id: 'note.share', who: ['person'] }],
     transitions: [{ id: 'note.unshare', from: 'held', to: 'ended', who: ['person'] }],
   },
+  Observation: {
+    field: null,
+    start: null,
+    within: null,
+    states: [],
+    create: [{ id: 'observation.note', who: ['teacher'] }],
+    transitions: [],
+  },
   OfficialRecord: {
     field: 'state',
     start: 'written',
