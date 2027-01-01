@@ -34,6 +34,12 @@ capability does on the server). Those come from the links graph (04).
 
 Nothing is deleted here. Deleting a file needs Neev's yes; the list of files to delete comes to Neev first.
 
+None of these is a plain move. A screen that reads a table itself (rows 3, 5, 6, 8) could call the legacy
+function beside it, but new imports of the frozen pre-v1 `@repo/core/api/*` are ratcheted
+(`legacyCoreApiImports`), so that would go the wrong way: those screens move to v1 when the capability is built.
+The rest need Neev's yes to delete (rows 1, 2) or a v1 capability first (rows 4, 7, 10). Until then the repeat
+ratchet (`audit-half-brains --ratchet`, FUNCTION_OVERLAP 14) keeps their number from growing.
+
 | # | Repeat | Who calls which | Proposal |
 |---|---|---|---|
 | 1 | `DocumentWorkflowEngine` (class, `admin/src/document-workflow/engine.ts`) and `documentWorkflowAPI` (`admin/src/document-workflow/api.ts`): 22 function pairs writing `document_workflows` and `document_versions` | The class is used by no file; `documentWorkflowAPI` by 3 | Keep `documentWorkflowAPI`; delete `engine.ts` (ask Neev). Documents have no v1 area yet: they belong under ops when built. |
@@ -42,7 +48,7 @@ Nothing is deleted here. Deleting a file needs Neev's yes; the list of files to 
 | 4 | `markUserPresenceSeen` (`community/src/api/presence.ts`) writes `users` beside `SupabaseIdentityAdapter` | presence hooks | Presence belongs to identity; move the write behind the adapter, then a v1 identity command. |
 | 5 | `onboardingAPI` reads and marks `notifications` beside `SupabaseNotificationAdapter` | onboarding | Onboarding uses the notification adapter (platform notify when built). |
 | 6 | `CurriculumPulse` (component) reads `curriculum_progress` beside `insightsAPI.listCurriculumProgress` | component side door | Component calls `insightsAPI`. |
-| 7 | `deviceTrustAPI` in `core/src/api/deviceTrust.ts` and in `core/src/native/deviceTrust.ts`, both `log_my_device_audit` | `api/index.ts` exports the first; four adapters import the second | Keep `core/native/deviceTrust.ts` (the one the adapters use); make the `api` one re-export it, then drop it. |
+| 7 | Device trust in three places: `deviceTrustAPI` in `core/src/api/deviceTrust.ts` (full: devices, sessions, audit, offline queue), a smaller `deviceTrustAPI` in `core/src/native/deviceTrust.ts` (trust and audit only, no offline queue), and `SupabaseDeviceSecurityAdapter`, which the device security port (`effect/bindings/deviceSecurity.ts`, used by `useScopedDeviceSecurity`) is bound to and which refuses every call ("not admitted by the v1 foundation") | the four adapters use the native one; the security screens' port gets the refusing one; the full one is reachable only as `api.deviceTrust` | Not a move: the copies behave differently, so one cannot re-export another without changing behaviour. This is a half-brain left by the pivot: the device and session screens worked before 6 Nov and now always fail. Survivor: a v1 security capability set (devices, sessions, audit) that the port binds to; then the native copy and the legacy one go (ask Neev). Passed to the API thread. |
 | 8 | `useTeacherProfessionalHistory` (web `lib/sanctuary`) reads `teacher_professional_records` beside `studentsAPI.getHistoricalProfessionalRecords` | web hook side door | Web hook calls the core function; both move to `journey.record` in v1. |
 | 9 | `structureAPI.listGrades` and analytics `Predictor` both read `grades` | different purposes (list vs model input) | Keep both for now; the model should read through `learning.grading` once it has a read for analysts. Low priority. |
 | 10 | Four places check "is this my classroom" by reading `classrooms` (`ai/src/api/agents.ts` TimetableScheduler, `ai/src/hooks/useAIAgent.ts`, `core/src/lib/authorization.adapter.ts` `requireClassroomAccess`, `core/src/logic/agents/reliefAgent.adapter.ts`) | each its own | One rule: authority is decided on the server (Cedar, `learning.classrooms`); client copies go. This is the "Authority read from client stores" ratchet's job too. |
