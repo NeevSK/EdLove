@@ -112,7 +112,10 @@ export const domainModules: readonly DomainManifest[] = (
           subdomain === 'relations')) ||
       (domain === 'family' && subdomain === 'access') ||
       (domain === 'community' &&
-        (subdomain === 'groups' || subdomain === 'posts' || subdomain === 'conversations')) ||
+        (subdomain === 'groups' ||
+          subdomain === 'posts' ||
+          subdomain === 'conversations' ||
+          subdomain === 'notices')) ||
       (domain === 'journey' && subdomain === 'record') ||
       (domain === 'rewards' && subdomain === 'ledger') ||
       (domain === 'agents' && subdomain === 'memory')
@@ -1526,6 +1529,87 @@ export const capabilities: readonly CapabilityManifest[] = [
   {
     name: 'community.conversations.unsendInGroup',
     module: 'community.conversations',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.notices.classes',
+    module: 'community.notices',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.notices.settings',
+    module: 'community.notices',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.notices.preview',
+    module: 'community.notices',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.notices.list',
+    module: 'community.notices',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.notices.board',
+    module: 'community.notices',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.notices.schedule',
+    module: 'community.notices',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.notices.reschedule',
+    module: 'community.notices',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.notices.cancel',
+    module: 'community.notices',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.notices.setQuietHours',
+    module: 'community.notices',
     kind: 'command',
     channels: ['app'],
     assurance: 'session',

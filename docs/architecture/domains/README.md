@@ -55,7 +55,7 @@ namespace that isn't admitted, or if a domain lacks its Cedar namespace in
 | Community and messaging | `community` | Groups | `community.groups` | admitted (`list`, `get`, `create`, `update`, `join`, `leave`, `members`, `decide`, `acceptAll`, `setRole`, `remove`; [card](community/groups.md)) |
 | | | Posts and reactions | `community.posts` | admitted (`feed`, `write`, `edit`, `remove`, `comments`, `comment`, `removeComment`, `react`, `unreact`, `vote`; [card](community/posts.md)) |
 | | | Conversations | `community.conversations` | admitted (`list`, `open`, `messages`, `send`, `unsend`, `groupMessages`, `sendToGroup`, `unsendInGroup`; [card](community/conversations.md)) |
-| | | Notices | `community.notices` | skeleton |
+| | | Notices | `community.notices` | admitted (`classes`, `settings`, `preview`, `list`, `board`, `schedule`, `reschedule`, `cancel`, `setQuietHours`; [card](community/notices.md)) |
 | | | Moderation and safety | `community.moderation` | skeleton |
 | Library and commons | `library` | Resources | `library.resources` | admitted ([card](library/resources.md)) |
 | | | Collections | `library.collections` | admitted ([card](library/collections.md)) |

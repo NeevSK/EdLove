@@ -279,6 +279,24 @@ export const lifecycles = {
     create: [{ id: 'note.share', who: ['person'] }],
     transitions: [{ id: 'note.unshare', from: 'held', to: 'ended', who: ['person'] }],
   },
+  Notice: {
+    field: 'noticeState',
+    start: 'scheduled',
+    within: 'institution',
+    states: ['scheduled', 'sent', 'ended', 'failed'],
+    create: [{ id: 'notice.schedule', who: ['principal', 'teacher'] }],
+    transitions: [
+      {
+        id: 'notice.reschedule',
+        from: 'scheduled',
+        to: 'scheduled',
+        who: ['principal', 'teacher'],
+      },
+      { id: 'notice.cancel', from: 'scheduled', to: 'ended', who: ['principal', 'teacher'] },
+      { id: 'notice.release', from: 'scheduled', to: 'sent', who: ['system'] },
+      { id: 'notice.fail', from: 'scheduled', to: 'failed', who: ['system'] },
+    ],
+  },
   Observation: {
     field: null,
     start: null,
@@ -336,6 +354,14 @@ export const lifecycles = {
     within: null,
     states: [],
     create: [{ id: 'logbook.write', who: ['principal'] }],
+    transitions: [],
+  },
+  QuietHours: {
+    field: null,
+    start: null,
+    within: null,
+    states: [],
+    create: [{ id: 'quiet_hours.set', who: ['principal'] }],
     transitions: [],
   },
   Reaction: {

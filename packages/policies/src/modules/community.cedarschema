@@ -39,6 +39,24 @@ namespace Community {
     adminActor: Bool,
   };
 
+  // A notice, or the audience of one about to be written, as a request sees it: its school,
+  // whether it is for the whole school, whether the actor teaches its grade class now, and
+  // whether the actor wrote it.
+  entity Notice {
+    schoolId: String,
+    schoolWide: Bool,
+    teachesClass: Bool,
+    authorActor: Bool,
+  };
+
+  // community.notices (docs/architecture/domains/community/notices.md).
+  action "notices.classes", "notices.settings", "notices.preview", "notices.list", "notices.board",
+    "notices.schedule", "notices.reschedule", "notices.cancel", "notices.setQuietHours" appliesTo {
+    principal: [Platform::Account],
+    resource: [Notice],
+    context: { bond: Platform::Bond },
+  };
+
   // community.conversations (docs/architecture/domains/community/conversations.md). Direct
   // conversations are decided on the conversation; a group's chat on the group; taking a
   // message back on the message.

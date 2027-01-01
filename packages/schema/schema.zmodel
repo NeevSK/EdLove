@@ -2362,12 +2362,16 @@ model Announcement {
       (grade_class_id != null && auth().bonds?[entity_id == this.grade_class_id])
     ))
   ))
-  @@allow('create,update,delete', auth() != null && (
-    author_id == auth().id ||
-    auth().bonds?[entity_id == this.school_id && (capacity == 'principal' || capacity == 'admin')] ||
-    auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']
+  // Migration 20270101320000: leaders write for the school, a class's teachers for their class (the
+  // class check lives in the policy); only a waiting notice changes; a notice is never deleted.
+  @@allow('create', auth() != null && author_id == auth().id && (
+    auth().bonds?[entity_id == this.school_id && capacity == 'principal'] ||
+    (audience_scope == 'grade_class' && auth().bonds?[entity_id == this.school_id && capacity == 'teacher'])
   ))
-  @@allow('all', auth() != null && auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
+  @@allow('update', auth() != null && status == 'scheduled' && (
+    author_id == auth().id ||
+    auth().bonds?[entity_id == this.school_id && capacity == 'principal']
+  ))
   @@map("announcements")
 }
 
@@ -2395,7 +2399,8 @@ model SchoolModePolicy {
 
   @@unique([school_id, mode_key])
   @@allow('read', auth() != null && auth().bonds?[entity_id == this.school_id])
-  @@allow('all', auth() != null && auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
+  // Migration 20270101320000: the school's principal sets its quiet hours.
+  @@allow('create,update', auth() != null && auth().bonds?[entity_id == this.school_id && capacity == 'principal'])
   @@map("school_mode_policies")
 }
 

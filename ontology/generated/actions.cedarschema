@@ -31,6 +31,7 @@ namespace Gurudevi {
   entity LibraryResource;
   entity MoodLog;
   entity NoteShare;
+  entity Notice;
   entity Observation;
   entity OfficialRecord;
   entity Payment;
@@ -38,6 +39,7 @@ namespace Gurudevi {
   entity PollVote;
   entity Post;
   entity PrincipalNote;
+  entity QuietHours;
   entity Reaction;
   entity RecordResponse;
   entity ResourceEngagement;
@@ -108,6 +110,11 @@ namespace Gurudevi {
   action "note.share" appliesTo { principal: [Person], resource: [NoteShare] };
   action "note.unshare" appliesTo { principal: [Person], resource: [NoteShare] };
   action "note.write" appliesTo { principal: [Person], resource: [ClassroomNote] };
+  action "notice.cancel" appliesTo { principal: [Person], resource: [Notice] };
+  action "notice.fail" appliesTo { principal: [Person], resource: [Notice] };
+  action "notice.release" appliesTo { principal: [Person], resource: [Notice] };
+  action "notice.reschedule" appliesTo { principal: [Person], resource: [Notice] };
+  action "notice.schedule" appliesTo { principal: [Person], resource: [Notice] };
   action "observation.note" appliesTo { principal: [Person], resource: [Observation] };
   action "payment.record" appliesTo { principal: [Person], resource: [Payment] };
   action "person.close" appliesTo { principal: [Person], resource: [Person] };
@@ -117,6 +124,7 @@ namespace Gurudevi {
   action "poll.vote" appliesTo { principal: [Person], resource: [PollVote] };
   action "post.write" appliesTo { principal: [Person], resource: [Post] };
   action "presence.arrive" appliesTo { principal: [Person], resource: [StaffPresence] };
+  action "quiet_hours.set" appliesTo { principal: [Person], resource: [QuietHours] };
   action "reaction.give" appliesTo { principal: [Person], resource: [Reaction] };
   action "record.correct" appliesTo { principal: [Person], resource: [OfficialRecord] };
   action "record.make_official" appliesTo { principal: [Person], resource: [OfficialRecord] };

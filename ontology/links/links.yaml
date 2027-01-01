@@ -317,6 +317,37 @@ classes:
           valid_to: {field: deleted_at, match: close, why: "Set when its author or an admin takes it back."}
           recorded_at: {match: missing}
 
+  Notice:
+    stored_in:
+      - model: Announcement
+        match: close
+        why: >-
+          announcements rows are notices; a school-wide one has audience_scope 'school', a class one
+          the grade class. Status draft and cancelled fold into the notice's states (cancelled = ended).
+        slots:
+          id: {field: id, match: exact}
+          institution: {field: school_id, match: exact}
+          grade_class: {field: grade_class_id, match: exact}
+          author: {field: author_id, match: exact}
+          title: {field: title, match: exact}
+          content: {field: content, match: exact}
+          notice_state: {field: status, match: close, why: "cancelled is stored for ended; draft is never written by the API."}
+          valid_from: {field: send_at, match: close, why: "When the notice is to go out."}
+          valid_to: {match: missing}
+          recorded_at: {field: created_at, match: close, why: "Row creation time."}
+
+  QuietHours:
+    stored_in:
+      - model: SchoolModePolicy
+        match: close
+        why: One row per school and mode (good_night, rest_day); a missing row means the provisional defaults.
+        slots:
+          id: {field: id, match: exact}
+          drawn_by: {field: school_id, match: exact}
+          valid_from: {field: updated_at, match: close, why: "The current rule holds from its last change; earlier versions are not kept."}
+          recorded_at: {field: updated_at, match: close, why: "Stamped on each change."}
+          valid_to: {match: missing, why: "A rule is changed in place, never ended."}
+
   AcademicCycle:
     stored_in:
       - model: AcademicCycle
@@ -1070,6 +1101,28 @@ capabilities:
     edits: [GroupMessage]
     match: close
     why: Sets deleted_at; the row and its words are kept.
+  community.notices.classes:
+    reads: [GradeClass, Bond]
+  community.notices.settings:
+    reads: [QuietHours]
+  community.notices.preview:
+    reads: [QuietHours, GradeClass, Bond]
+  community.notices.list:
+    reads: [Notice]
+  community.notices.board:
+    reads: [Notice, Bond]
+  community.notices.schedule:
+    transition: notice.schedule
+    match: exact
+  community.notices.reschedule:
+    transition: notice.reschedule
+    match: exact
+  community.notices.cancel:
+    transition: notice.cancel
+    match: exact
+  community.notices.setQuietHours:
+    transition: quiet_hours.set
+    match: exact
   family.access.list:
     reads: [GuardianLink, Authority]
   ops.events.list:

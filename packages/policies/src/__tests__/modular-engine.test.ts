@@ -402,6 +402,50 @@ describe('domain-namespaced Cedar engine', () => {
     });
   });
 
+  describe('community.notices', () => {
+    const ask = (verb: string, capacity: string, facts: Record<string, boolean> = {}, schoolId = 'school-1') =>
+      decideCapability(set, {
+        ...request,
+        capability: `Community::notices.${verb}`,
+        bond: { ...request.bond, capacity },
+        resource: {
+          type: 'Notice',
+          id: 'n-1',
+          attributes: { schoolId, schoolWide: false, teachesClass: false, authorActor: false, ...facts },
+        },
+      });
+    const all = ['classes', 'settings', 'preview', 'list', 'board', 'schedule', 'reschedule', 'cancel', 'setQuietHours'];
+
+    it('lets the principal do everything in their own school', () => {
+      for (const verb of all) {
+        expect(ask(verb, 'principal', { schoolWide: true }).policies, verb).toEqual(['community/notices.cedar#0']);
+        expect(ask(verb, 'principal', {}, 'school-2').permitted, verb).toBe(false);
+      }
+    });
+
+    it('lets a teacher write only to a class they teach, and change only their own notice', () => {
+      for (const verb of ['classes', 'settings', 'list', 'board'])
+        expect(ask(verb, 'teacher').policies, verb).toEqual(['community/notices.cedar#1']);
+      for (const verb of ['preview', 'schedule']) {
+        expect(ask(verb, 'teacher', { teachesClass: true }).policies, verb).toEqual(['community/notices.cedar#2']);
+        expect(ask(verb, 'teacher', { teachesClass: true, schoolWide: true }).permitted, verb).toBe(false);
+        expect(ask(verb, 'teacher').permitted, verb).toBe(false);
+      }
+      for (const verb of ['reschedule', 'cancel']) {
+        expect(ask(verb, 'teacher', { teachesClass: true, authorActor: true }).policies, verb).toEqual(['community/notices.cedar#3']);
+        expect(ask(verb, 'teacher', { teachesClass: true }).permitted, verb).toBe(false);
+        expect(ask(verb, 'teacher', { authorActor: true }).permitted, verb).toBe(false);
+      }
+      expect(ask('setQuietHours', 'teacher', { teachesClass: true, authorActor: true }).permitted).toBe(false);
+    });
+
+    it('lets a student only read what was sent to them', () => {
+      expect(ask('board', 'student').policies).toEqual(['community/notices.cedar#4']);
+      for (const verb of all.filter((v) => v !== 'board'))
+        expect(ask(verb, 'student', { teachesClass: true, authorActor: true }).permitted, verb).toBe(false);
+    });
+  });
+
   describe('learning.assignments', () => {
     const classroom = (
       attributes: Partial<Record<'schoolId' | 'taughtByActor' | 'enrolledActor', string | boolean>>,

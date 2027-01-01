@@ -144,6 +144,14 @@ stateDiagram-v2
   [*] --> held: note.share (person)
   held --> ended: note.unshare (person)
 
+%% Notice
+stateDiagram-v2
+  [*] --> scheduled: notice.schedule (principal, teacher)
+  scheduled --> scheduled: notice.reschedule (principal, teacher)
+  scheduled --> ended: notice.cancel (principal, teacher)
+  scheduled --> sent: notice.release (system)
+  scheduled --> failed: notice.fail (system)
+
 %% Observation
 stateDiagram-v2
   [*] --> Observation: observation.note (teacher)
@@ -174,6 +182,10 @@ stateDiagram-v2
 %% PrincipalNote
 stateDiagram-v2
   [*] --> PrincipalNote: logbook.write (principal)
+
+%% QuietHours
+stateDiagram-v2
+  [*] --> QuietHours: quiet_hours.set (principal)
 
 %% Reaction
 stateDiagram-v2

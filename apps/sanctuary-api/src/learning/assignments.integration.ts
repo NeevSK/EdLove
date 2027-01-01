@@ -3459,3 +3459,350 @@ describe(`community groups, posts and conversations on PostgreSQL ${[...['get', 
     expect((await asAccount(principalSubject, 'delete from public.group_messages where group_id = $1', [staffRoom])).rowCount).toBe(0);
   });
 });
+
+describe(`community.notices on PostgreSQL ${['classes', 'settings', 'preview', 'list', 'board', 'schedule', 'reschedule', 'cancel', 'setQuietHours'].map((verb) => capabilityTag(`community.notices.${verb}`)).join(' ')}`, () => {
+  const guardian = '01234567-89ab-8101-8000-a1a2a3a4a521';
+  const cycle = randomUUID();
+  const eightA = randomUUID();
+  const eightB = randomUUID();
+  const elsewhereEvent = randomUUID();
+  const planBridge = new URL('20261017210000_plan_bridge_calm_notices.sql', migrations);
+  const roll = new URL('20270101270000_attendance_roll.sql', migrations);
+  let made: string[] = [];
+  const wanted = [
+    'has_capacity_in_school',
+    'academic_lifecycle_is_school_member',
+    'academic_lifecycle_is_assigned_teacher',
+    'academic_lifecycle_is_leader',
+    'plan_bridge_viewer_id',
+    'plan_bridge_can_view_grade_class',
+    'release_school_notice',
+  ];
+  /** One function's text from a migration, from its CREATE up to a marker. */
+  const cut = (sql: string, from: string, to: string) => sql.slice(sql.indexOf(from), sql.indexOf(to, sql.indexOf(from)));
+
+  beforeAll(async () => {
+    await pool.query('delete from public.api_request_budgets where account_id = any($1::uuid[])', [
+      [teacher, stranger, student, principal],
+    ]);
+    made = (
+      await pool.query<{ name: string }>(
+        `select n.name from unnest($1::text[]) as n(name)
+          where not exists (select 1 from pg_proc p join pg_namespace s on s.oid = p.pronamespace
+                             where s.nspname = 'public' and p.proname = n.name)`,
+        [wanted],
+      )
+    ).rows.map((r) => r.name);
+    await pool.query(`
+      alter table public.users add column school_id uuid;
+      -- The live read policy looks up the reader's legacy school column (Supabase grants users reads).
+      grant select (id, school_id) on public.users to authenticated;
+      create table public.schools (id uuid primary key, name text not null,
+        timezone text not null default 'Asia/Colombo', guardian_verification_required boolean not null default false,
+        usage_signal_opt_in boolean not null default false);
+      create table public.academic_cycles (id uuid primary key, school_id uuid not null,
+        name text not null, start_date date not null, end_date date not null);
+      create table public.grade_classes (id uuid primary key, school_id uuid not null,
+        grade_level_id uuid not null, academic_cycle_id uuid not null references public.academic_cycles(id),
+        name text not null, status text not null default 'active' check (status in ('active', 'archived')));
+      create table public.grade_class_teacher_assignments (id uuid primary key default gen_random_uuid(),
+        grade_class_id uuid not null references public.grade_classes(id), academic_cycle_id uuid not null,
+        teacher_id uuid not null, subject_id uuid, role text not null, effective_from timestamptz not null,
+        effective_to timestamptz, status text not null default 'active'
+          check (status in ('active', 'completed', 'ended')));
+      create table public.student_grade_class_enrollments (id uuid primary key default gen_random_uuid(),
+        school_id uuid not null, academic_cycle_id uuid not null,
+        grade_class_id uuid not null references public.grade_classes(id), student_id uuid not null,
+        effective_from timestamptz not null, effective_to timestamptz,
+        status text not null default 'active' check (status in ('active', 'completed', 'withdrawn')),
+        is_primary boolean not null default true);
+      create table public.student_guardian_relationships (id uuid primary key default gen_random_uuid(),
+        student_id uuid not null, guardian_id uuid not null, relationship_type text not null default 'parent',
+        created_at timestamptz not null default now(), verification_status text not null default 'pending',
+        verified_by uuid, verified_at timestamptz);
+      create table public.calendar_events (id uuid primary key default gen_random_uuid(), school_id uuid not null,
+        title text not null, type text not null, start_date timestamptz not null, end_date timestamptz,
+        is_public boolean not null default true, created_by uuid, created_at timestamptz not null default now(),
+        grade_class_id uuid, notice_lead_days integer, description text);
+      create table public.announcements (id uuid primary key default gen_random_uuid(), school_id uuid not null,
+        author_id uuid, title text not null, content text not null, is_pinned boolean default false,
+        created_at timestamptz not null default now(), audience_scope text not null default 'school',
+        grade_class_id uuid references public.grade_classes(id), status text not null default 'sent',
+        send_at timestamptz, sent_at timestamptz, calendar_event_id uuid references public.calendar_events(id),
+        held_by_mode text, drafted_in_quiet_hours boolean not null default false, override_reason text,
+        overridden_by uuid, overridden_at timestamptz, schedule_version integer not null default 0,
+        recipient_count integer, failure_code text, updated_at timestamptz not null default now(),
+        constraint announcements_audience_check check ((((audience_scope = 'school'::text) and (grade_class_id is null))
+          or ((audience_scope = 'grade_class'::text) and (grade_class_id is not null)))),
+        constraint announcements_override_check check ((((overridden_by is null) and (override_reason is null)
+          and (overridden_at is null)) or ((overridden_by is not null) and (overridden_at is not null)
+          and ((char_length(btrim(override_reason)) >= 10) and (char_length(btrim(override_reason)) <= 500))))),
+        constraint announcements_status_check check (((status = any (array['draft'::text, 'scheduled'::text,
+          'sent'::text, 'failed'::text, 'cancelled'::text])) and ((status <> 'scheduled'::text) or (send_at is not null)))));
+      create table public.school_notice_events (id uuid primary key default gen_random_uuid(),
+        notice_id uuid not null references public.announcements(id) on delete cascade, school_id uuid not null,
+        actor_id uuid, event text not null check (event in ('created', 'scheduled', 'rescheduled', 'override',
+          'cancelled', 'released', 'failed')), detail jsonb not null default '{}'::jsonb,
+        created_at timestamptz not null default now());
+      create table public.school_mode_policies (id uuid primary key default gen_random_uuid(),
+        school_id uuid not null references public.schools(id) on delete cascade,
+        mode_key text not null check (mode_key in ('good_night', 'rest_day', 'school_day', 'office_hours', 'teaching', 'exam')),
+        capacities text[], lock text not null check (lock in ('locked', 'suggested', 'off')), schedule jsonb not null,
+        trigger jsonb not null default '{"source":"schedule"}'::jsonb, effects jsonb not null default '{}'::jsonb,
+        override_roles text[] not null, override_rate_limit_per_day integer, version integer not null default 1,
+        created_by uuid, updated_by uuid, created_at timestamptz not null default now(),
+        updated_at timestamptz not null default now(),
+        constraint school_mode_policies_school_mode_key unique (school_id, mode_key));
+      create table public.notifications (id uuid primary key default gen_random_uuid(), user_id uuid not null,
+        type text not null, title text not null, body text not null, metadata jsonb default '{}'::jsonb,
+        read_at timestamptz, created_at timestamptz not null default now(), is_read boolean not null default false,
+        reference_id uuid, reference_type text, idempotency_key text unique);
+    `);
+    // The live helpers the notice policies and the sweep call (14 Dec schema dump and the Plan &
+    // Bridge migration), made where the foundation database lacks them.
+    const bridge = await readFile(planBridge, 'utf8');
+    const live: Record<string, string> = {
+      has_capacity_in_school: `create function public.has_capacity_in_school(p_capacity text, p_school_id uuid)
+        returns boolean language plpgsql security definer as $f$
+        begin return exists (select 1 from public.bonds where user_id = public.get_my_id()
+          and capacity = p_capacity and entity_id = p_school_id::text); end; $f$`,
+      academic_lifecycle_is_school_member: `create function public.academic_lifecycle_is_school_member(p_school_id uuid)
+        returns boolean language sql stable security definer set search_path to 'public', 'pg_temp' as $f$
+        select public.get_my_id() is not null and (public.has_capacity_in_school('student', p_school_id)
+          or public.has_capacity_in_school('teacher', p_school_id)
+          or public.has_capacity_in_school('principal', p_school_id)); $f$`,
+      academic_lifecycle_is_assigned_teacher: `create function public.academic_lifecycle_is_assigned_teacher(
+          p_grade_class_id uuid, p_subject_id uuid default null::uuid)
+        returns boolean language sql stable security definer set search_path to 'public', 'pg_temp' as $f$
+        select public.get_my_id() is not null and exists (select 1 from public.grade_class_teacher_assignments a
+          join public.grade_classes c on c.id = a.grade_class_id where a.grade_class_id = p_grade_class_id
+          and a.teacher_id = public.get_my_id() and a.status = 'active' and a.effective_from <= now()
+          and (a.effective_to is null or a.effective_to >= now())
+          and (p_subject_id is null or a.subject_id is null or a.subject_id = p_subject_id)
+          and public.academic_lifecycle_is_school_member(c.school_id)); $f$`,
+      // Live also counts a platform admin (has_capacity('admin', 'GLOBAL')); no fixture account is one.
+      academic_lifecycle_is_leader: `create function public.academic_lifecycle_is_leader(p_school_id uuid)
+        returns boolean language sql stable security definer set search_path to 'public', 'pg_temp' as $f$
+        select public.get_my_id() is not null and (public.has_capacity_in_school('principal', p_school_id)
+          or public.has_capacity_in_school('section_head', p_school_id)
+          or public.has_capacity_in_school('grade_head', p_school_id)); $f$`,
+      plan_bridge_viewer_id: `create function public.plan_bridge_viewer_id() returns uuid language sql stable
+        security definer set search_path = '' as $f$ select coalesce(public.get_my_id(), public.get_my_id()); $f$`,
+      plan_bridge_can_view_grade_class: cut(bridge, 'CREATE OR REPLACE FUNCTION public.plan_bridge_can_view_grade_class', 'REVOKE ALL ON FUNCTION public.plan_bridge_can_view_grade_class'),
+      release_school_notice: cut(bridge, 'CREATE OR REPLACE FUNCTION public.release_school_notice(', '-- Sweep:'),
+    };
+    for (const name of wanted) if (made.includes(name)) await pool.query(live[name] as string);
+    await pool.query(`
+      alter table public.grade_classes enable row level security;
+      alter table public.grade_class_teacher_assignments enable row level security;
+      alter table public.student_grade_class_enrollments enable row level security;
+      alter table public.student_guardian_relationships enable row level security;
+      alter table public.calendar_events enable row level security;
+      alter table public.announcements enable row level security;
+      alter table public.school_notice_events enable row level security;
+      alter table public.school_mode_policies enable row level security;
+      grant select on public.schools, public.grade_classes, public.grade_class_teacher_assignments,
+        public.student_grade_class_enrollments to authenticated;
+      grant select, insert, update, delete on public.announcements to authenticated;
+      revoke all on table public.school_notice_events from authenticated;
+      revoke all on table public.school_mode_policies from authenticated;
+      grant select on table public.school_mode_policies to authenticated;
+      create policy "grade_classes_member_read" on public.grade_classes for select
+        to authenticated using (academic_lifecycle_is_school_member(school_id));
+      create policy "grade_class_teacher_assignments_member_read" on public.grade_class_teacher_assignments
+        for select to authenticated using ((exists (select 1 from grade_classes c
+          where ((c.id = grade_class_teacher_assignments.grade_class_id)
+            and academic_lifecycle_is_school_member(c.school_id)))));
+      create policy "student_grade_class_enrollments_self_or_school_read" on public.student_grade_class_enrollments
+        for select to authenticated using (((student_id = get_my_id()) or academic_lifecycle_is_school_member(school_id)));
+      create policy school_mode_policies_member_read on public.school_mode_policies
+        for select to authenticated using (public.academic_lifecycle_is_school_member(school_id));
+      create policy "announcements_audience_read" on public.announcements for select to authenticated
+        using (((author_id = plan_bridge_viewer_id()) or ((status = 'sent'::text) and (((audience_scope = 'school'::text)
+          and ((school_id in (select u.school_id from users u where (u.id = plan_bridge_viewer_id())))
+            or academic_lifecycle_is_school_member(school_id)))
+          or ((audience_scope = 'grade_class'::text) and plan_bridge_can_view_grade_class(grade_class_id))))));
+    `);
+    await pool.query('insert into public.users(id, display_name) values ($1, $2)', [guardian, 'Mrs Silva']);
+    await pool.query(`insert into public.schools(id, name) values ($1, 'Fixture school')`, [school]);
+    await pool.query(
+      `insert into public.academic_cycles(id, school_id, name, start_date, end_date)
+       values ($1, $2, '2027', current_date - 10, current_date + 300)`,
+      [cycle, school],
+    );
+    await pool.query(
+      `insert into public.grade_classes(id, school_id, grade_level_id, academic_cycle_id, name)
+       values ($1, $3, gen_random_uuid(), $4, '8A'), ($2, $3, gen_random_uuid(), $4, '8B')`,
+      [eightA, eightB, school, cycle],
+    );
+    await pool.query(
+      `insert into public.grade_class_teacher_assignments (grade_class_id, academic_cycle_id, teacher_id, role, effective_from)
+       values ($1, $2, $3, 'homeroom', now() - interval '3 days')`,
+      [eightA, cycle, teacher],
+    );
+    await pool.query(
+      `insert into public.student_grade_class_enrollments (school_id, academic_cycle_id, grade_class_id, student_id, effective_from)
+       values ($1, $2, $3, $4, now() - interval '3 days')`,
+      [school, cycle, eightA, student],
+    );
+    await pool.query(
+      `insert into public.student_guardian_relationships (student_id, guardian_id, verification_status)
+       values ($1, $2, 'verified')`,
+      [student, guardian],
+    );
+    await pool.query(
+      `insert into public.calendar_events (id, school_id, title, type, start_date, grade_class_id)
+       values ($1, $2, '8B trip', 'trip', now() + interval '9 days', $3)`,
+      [elsewhereEvent, school, eightB],
+    );
+    const rollSql = await readFile(roll, 'utf8');
+    await pool.query(cut(rollSql, 'CREATE OR REPLACE FUNCTION public.is_school_leader', 'DROP POLICY IF EXISTS "daily_attendance_self_or_school_read"'));
+    const sql = await readFile(new URL('20270101320000_community_notices.sql', migrations), 'utf8');
+    await pool.query(sql);
+    // Safe to apply repeatedly.
+    await pool.query(sql);
+  });
+  afterAll(async () => {
+    await pool.query(`
+      drop table if exists public.notifications, public.school_mode_policies, public.school_notice_events,
+        public.announcements, public.calendar_events, public.student_guardian_relationships,
+        public.student_grade_class_enrollments, public.grade_class_teacher_assignments, public.grade_classes,
+        public.academic_cycles, public.schools;
+      drop function if exists public.notice_fixed_guard(), public.log_school_notice_event(uuid, text, jsonb),
+        public.my_notice_overrides_since(uuid, timestamptz), public.notice_audience(uuid), public.notice_reach(uuid, uuid),
+        public.school_grade_class_names(uuid), public.is_school_principal(uuid), public.set_school_timezone(uuid, text),
+        public.is_school_leader(uuid), public.is_assigned_teacher_of(uuid);
+      revoke select (id, school_id) on public.users from authenticated;
+      alter table public.users drop column if exists school_id;
+    `);
+    for (const name of [...wanted].reverse()) {
+      if (!made.includes(name)) continue;
+      await pool.query(`drop function public.${name}`);
+    }
+    await pool.query('delete from public.users where id = $1', [guardian]);
+  });
+
+  const n = (who: Who) => client(who).community.notices;
+  const bond = (who: Who) => ({ bondId: as(who).bondId });
+  const allWeek = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+  let waiting = '';
+  let urgent = '';
+
+  /** Runs SQL as one account under RLS, as the app's own session would. */
+  async function asAccount(subject: string, sql: string, values: unknown[]) {
+    const db = await pool.connect();
+    try {
+      await db.query('begin');
+      await db.query(`select set_config('request.jwt.claims',$1,true)`, [JSON.stringify({ sub: subject, role: 'authenticated' })]);
+      await db.query('set local role authenticated');
+      return await db.query(sql, values);
+    } finally {
+      await db.query('rollback');
+      db.release();
+    }
+  }
+
+  it('lets the principal set quiet hours, and shows them to staff', async () => {
+    const before = await n('teacher').settings(bond('teacher'));
+    expect(before).toMatchObject({ schoolId: school, timezone: 'Asia/Colombo', canEdit: false, canOverride: false });
+    expect(before.quietTimes.map((q) => [q.mode, q.provisional])).toEqual([['good_night', true], ['rest_day', true]]);
+    await expect(n('student').settings(bond('student'))).rejects.toMatchObject({ code: 'FORBIDDEN' });
+
+    const rule = { days: allWeek, start: '00:00', end: '23:59' };
+    await expect(n('teacher').setQuietHours({ ...as('teacher'), mode: 'good_night', weekly: [rule] })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(n('principal').setQuietHours({ ...as('principal'), mode: 'good_night', weekly: [{ ...rule, days: ['funday'] }] })).rejects.toMatchObject({ code: 'BAD_SCHEDULE' });
+    await expect(n('principal').setQuietHours({ ...as('principal'), mode: 'good_night', weekly: [rule], timezone: 'Mars/Olympus' })).rejects.toMatchObject({ code: 'BAD_TIMEZONE' });
+    // Quiet all day, so every notice meets it; the principal may send anyway, once a day.
+    const set = await n('principal').setQuietHours({
+      ...as('principal'),
+      mode: 'good_night',
+      weekly: [rule],
+      lock: 'locked',
+      overrideRoles: ['principal'],
+      overridesPerDay: 1,
+      timezone: 'Asia/Kolkata',
+    });
+    expect(set).toMatchObject({ timezone: 'Asia/Kolkata', canEdit: true, canOverride: true });
+    expect(set.quietTimes[0]).toMatchObject({ mode: 'good_night', lock: 'locked', provisional: false, overridesPerDay: 1 });
+    expect((await pool.query('select timezone from public.schools where id = $1', [school])).rows[0]).toEqual({ timezone: 'Asia/Kolkata' });
+
+    expect((await n('teacher').classes(bond('teacher'))).map((c) => [c.name, c.enrolled, c.reaches])).toEqual([['8A', 1, 1]]);
+    expect((await n('principal').classes(bond('principal'))).map((c) => c.name)).toEqual(['8A', '8B']);
+  });
+
+  it('holds notices for quiet hours unless the school lets the sender override', async () => {
+    const shown = await n('teacher').preview({ ...bond('teacher'), gradeClassId: eightA });
+    expect(shown).toMatchObject({ inQuietHours: true, mode: 'good_night', lock: 'locked', canOverride: false, reaches: 1 });
+
+    const words = { title: 'Sports day', body: 'Sports day is on Friday; bring water.' };
+    await expect(n('teacher').schedule({ ...as('teacher'), gradeClassId: eightB, ...words, timing: 'next_allowed' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(n('teacher').schedule({ ...as('teacher'), ...words, timing: 'next_allowed' })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(n('teacher').schedule({ ...as('teacher'), gradeClassId: eightA, ...words, timing: 'as_requested' })).rejects.toMatchObject({ code: 'QUIET_HOURS' });
+    await expect(
+      n('teacher').schedule({ ...as('teacher'), gradeClassId: eightA, ...words, timing: 'override', overrideReason: 'It cannot wait at all' }),
+    ).rejects.toMatchObject({ code: 'OVERRIDE_NOT_ALLOWED' });
+    await expect(
+      n('teacher').schedule({ ...as('teacher'), gradeClassId: eightA, ...words, timing: 'next_allowed', calendarEventId: elsewhereEvent }),
+    ).rejects.toMatchObject({ code: 'BAD_EVENT' });
+    await expect(
+      n('teacher').schedule({ ...as('teacher'), gradeClassId: eightA, ...words, timing: 'next_allowed', sendAt: new Date(Date.now() - 3_600_000).toISOString() }),
+    ).rejects.toMatchObject({ code: 'IN_THE_PAST' });
+
+    const held = await n('teacher').schedule({ ...as('teacher'), gradeClassId: eightA, ...words, timing: 'next_allowed' });
+    expect(held).toMatchObject({ noticeState: 'scheduled', gradeClassName: '8A', heldBy: 'good_night', authorId: teacher, sentAt: null });
+    expect(Date.parse(held.sendAt ?? '')).toBeGreaterThan(Date.now());
+    waiting = held.id;
+
+    await expect(n('principal').schedule({ ...as('principal'), ...words, timing: 'override' })).rejects.toMatchObject({ code: 'OVERRIDE_REASON_REQUIRED' });
+    const now = await n('principal').schedule({ ...as('principal'), title: 'Water cut', body: 'No water after noon today.', timing: 'override', overrideReason: 'The water board told us an hour ago' });
+    expect(now).toMatchObject({ gradeClassId: null, heldBy: null, overrideReason: 'The water board told us an hour ago' });
+    expect(Math.abs(Date.parse(now.sendAt ?? '') - Date.now())).toBeLessThan(60_000);
+    urgent = now.id;
+    await expect(
+      n('principal').schedule({ ...as('principal'), ...words, timing: 'override', overrideReason: 'Another urgent one today' }),
+    ).rejects.toMatchObject({ code: 'OVERRIDE_RATE_LIMITED' });
+    const log = await pool.query<{ event: string }>('select event from public.school_notice_events where notice_id = $1 order by created_at, event', [urgent]);
+    expect(log.rows.map((r) => r.event).sort()).toEqual(['created', 'override', 'scheduled']);
+  });
+
+  it('lets staff see what they oversee, readers what was sent, and authors move or call off', async () => {
+    expect((await n('teacher').list(bond('teacher'))).items.map((x) => x.id)).toEqual([waiting]);
+    expect((await n('principal').list(bond('principal'))).items.map((x) => x.id)).toEqual([urgent, waiting]);
+    expect((await n('student').board(bond('student'))).items).toEqual([]);
+
+    // The school's sweep sends what is due.
+    await pool.query('select * from public.release_school_notice($1, null, now())', [urgent]);
+    const board = await n('student').board(bond('student'));
+    expect(board.items.map((x) => [x.id, x.noticeState, x.reached])).toEqual([[urgent, 'sent', 1]]);
+    expect((await pool.query('select user_id from public.notifications where reference_id = $1', [urgent])).rows).toEqual([{ user_id: guardian }]);
+    await expect(n('principal').cancel({ ...as('principal'), noticeId: urgent })).rejects.toMatchObject({ code: 'NOT_SCHEDULED' });
+
+    await expect(
+      n('stranger').reschedule({ ...as('stranger'), noticeId: waiting, title: 'Changed', body: 'Changed by someone else', timing: 'next_allowed' }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    const moved = await n('teacher').reschedule({ ...as('teacher'), noticeId: waiting, title: 'Sports day moved', body: 'Sports day is now on Monday.', timing: 'next_allowed' });
+    expect(moved).toMatchObject({ title: 'Sports day moved', noticeState: 'scheduled' });
+    expect((await pool.query('select schedule_version from public.announcements where id = $1', [waiting])).rows[0]).toEqual({ schedule_version: 1 });
+    const off = await n('teacher').cancel({ ...as('teacher'), noticeId: waiting });
+    expect(off).toMatchObject({ noticeState: 'ended', content: null });
+    await expect(n('teacher').cancel({ ...as('teacher'), noticeId: waiting })).rejects.toMatchObject({ code: 'NOT_SCHEDULED' });
+  });
+
+  it('closes the ways around the notice rules under RLS', async () => {
+    await expect(
+      asAccount(teacherSubject, `insert into public.announcements (school_id, author_id, title, content, status, send_at) values ($1, $2, 'All', 'To everyone', 'scheduled', now())`, [school, teacher]),
+    ).rejects.toThrow(/row-level security/);
+    await expect(
+      asAccount(teacherSubject, `insert into public.announcements (school_id, author_id, title, content, audience_scope, grade_class_id, status, send_at, sent_at) values ($1, $2, 'Sent', 'Pretend sent', 'grade_class', $3, 'sent', now(), now())`, [school, teacher, eightA]),
+    ).rejects.toThrow(/row-level security/);
+    expect((await asAccount(principalSubject, `update public.announcements set content = 'rewritten' where id = $1`, [urgent])).rowCount).toBe(0);
+    await expect(
+      asAccount(teacherSubject, `insert into public.school_mode_policies (school_id, mode_key, lock, schedule, override_roles, created_by) values ($1, 'rest_day', 'off', '{"weekly":[]}', '{}', $2)`, [school, teacher]),
+    ).rejects.toThrow(/permission denied|row-level security/);
+    await expect(asAccount(strangerSubject, `select public.log_school_notice_event($1, 'cancelled', '{}')`, [urgent])).rejects.toThrow(/not your notice/);
+    await expect(asAccount(teacherSubject, `select public.set_school_timezone($1, 'UTC')`, [school])).rejects.toThrow(/only the principal/);
+    // A student sees no notice still waiting.
+    const fresh = await n('principal').schedule({ ...as('principal'), gradeClassId: eightA, title: 'Later', body: 'A notice for later.', timing: 'next_allowed' });
+    expect((await asAccount(studentSubject, 'select id from public.announcements where id = $1', [fresh.id])).rows).toEqual([]);
+  });
+});

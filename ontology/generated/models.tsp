@@ -46,6 +46,9 @@ enum ListingState { published, ended }
 /** Who a note's writer shares it with (the code's values; without a share, only the writer reads it). */
 enum NoteVisibility { teacher, internal, public }
 
+/** Lifecycle of a school notice (the live announcements.status values). */
+enum NoticeState { scheduled, sent, ended, failed }
+
 /** What an observation is (the code's values). */
 enum ObservationKind { positive, growth, neutral, concern }
 
@@ -353,6 +356,18 @@ model NoteShare {
   validFrom: offsetDateTime;
 }
 
+/** Something a school tells its families: words, addressed to the whole school or one grade class, sent at a time chosen with the school's quiet hours in mind. A school leader, or a teacher for a class they teach, writes it; it waits, scheduled, until it goes out, and may be moved or called off before then. Once sent it stays as it was. */
+model Notice {
+  id: Id;
+  institutionId: Id;
+  gradeClassId: Id | null;
+  authorId: Id;
+  title: string;
+  content: string | null;
+  noticeState: NoticeState;
+  validFrom: offsetDateTime;
+}
+
 /** What a teacher noticed about one student on their roll: a moment in their teaching relation. Private to its writer (Neev, 31 Dec 2026: a personal note is readable only by its writer unless they explicitly share it) until they show it to the student or hand it over to the student's next teachers. Working default (1 Jan 2027, the coordinator's call): kept on the classroom place for now, and moves under the teaching relation (docs/architecture/domains/learning/relations.md) once that is built. */
 model Observation {
   id: Id;
@@ -420,6 +435,13 @@ model PrincipalNote {
   institutionId: Id;
   authorId: Id;
   content: string | null;
+  validFrom: offsetDateTime;
+}
+
+/** When a school does not send notices: its quiet hours on school nights and its rest days, as a weekly schedule in the school's time zone, with who may send anyway and how often. A school without its own uses the provisional defaults, and says so. */
+model QuietHours {
+  id: Id;
+  drawnById: Id;
   validFrom: offsetDateTime;
 }
 

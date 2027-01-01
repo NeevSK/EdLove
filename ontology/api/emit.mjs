@@ -82,6 +82,10 @@ const AREAS = [
     spec: 'ontology/api/community/conversations.tsp',
     out: 'packages/core/src/api/v1/generated/community.conversations.ts',
   },
+  {
+    spec: 'ontology/api/community/notices.tsp',
+    out: 'packages/core/src/api/v1/generated/community.notices.ts',
+  },
 ];
 const FOUNDATION_ERRORS = ['UNAUTHORIZED', 'FORBIDDEN', 'SERVICE_UNAVAILABLE', 'TOO_MANY_REQUESTS'];
 

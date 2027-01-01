@@ -7,6 +7,7 @@ import { opsAttendanceContract } from './generated/ops.attendance';
 import { opsEnrolmentContract } from './generated/ops.enrolment';
 import { communityGroupsContract } from './generated/community.groups';
 import { communityConversationsContract } from './generated/community.conversations';
+import { communityNoticesContract } from './generated/community.notices';
 import { communityPostsContract } from './generated/community.posts';
 import { opsInstitutionsContract } from './generated/ops.institutions';
 import { opsStaffContract } from './generated/ops.staff';
@@ -561,6 +562,8 @@ export const appContract = {
     posts: communityPostsContract,
     // Generated from ontology/api/community/conversations.tsp; change the spec, not this.
     conversations: communityConversationsContract,
+    // Generated from ontology/api/community/notices.tsp; change the spec, not this.
+    notices: communityNoticesContract,
   },
   journey: {
     record: {

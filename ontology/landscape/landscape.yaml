@@ -141,7 +141,7 @@ domains:
         models: [DirectConversation, DirectMessage, GroupMessage]
       community.notices:
         title: Notices
-        concepts: [Notice]
+        concepts: [Notice, QuietHours]
         models: [Announcement, SchoolNoticeEvent]
       community.moderation:
         title: Moderation and safety

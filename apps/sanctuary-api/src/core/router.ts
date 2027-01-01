@@ -46,6 +46,7 @@ import * as attendance from '../ops/attendance';
 import * as enrolment from '../ops/enrolment';
 import * as groups from '../community/groups';
 import * as conversations from '../community/conversations';
+import * as notices from '../community/notices';
 import * as posts from '../community/posts';
 import * as structure from '../institutions/structure';
 import {
@@ -666,6 +667,35 @@ export const router = api.router({
       ),
       unsendInGroup: api.community.conversations.unsendInGroup.handler(({ input, context, signal }) =>
         conversations.unsendInGroup(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+    },
+    notices: {
+      classes: api.community.notices.classes.handler(({ input, context, signal }) =>
+        notices.classes(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      settings: api.community.notices.settings.handler(({ input, context, signal }) =>
+        notices.settings(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      preview: api.community.notices.preview.handler(({ input, context, signal }) =>
+        notices.preview(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      list: api.community.notices.list.handler(({ input, context, signal }) =>
+        notices.list(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      board: api.community.notices.board.handler(({ input, context, signal }) =>
+        notices.board(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      schedule: api.community.notices.schedule.handler(({ input, context, signal }) =>
+        notices.schedule(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      reschedule: api.community.notices.reschedule.handler(({ input, context, signal }) =>
+        notices.reschedule(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      cancel: api.community.notices.cancel.handler(({ input, context, signal }) =>
+        notices.cancel(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      setQuietHours: api.community.notices.setQuietHours.handler(({ input, context, signal }) =>
+        notices.setQuietHours(context, input, signal ?? AbortSignal.timeout(5000)),
       ),
     },
   },

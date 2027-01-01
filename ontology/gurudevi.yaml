@@ -1298,6 +1298,85 @@ classes:
             who: [person]
             why: A member says something in the group's chat.
 
+  Notice:
+    description: >-
+      Something a school tells its families: words, addressed to the whole school or one grade
+      class, sent at a time chosen with the school's quiet hours in mind. A school leader, or a
+      teacher for a class they teach, writes it; it waits, scheduled, until it goes out, and may
+      be moved or called off before then. Once sent it stays as it was.
+    mixins:
+      - Structure
+      - Bitemporal
+    slots:
+      - id
+      - institution
+      - grade_class
+      - author
+      - title
+      - content
+      - notice_state
+    slot_usage:
+      grade_class:
+        required: false
+        description: The grade class it is for; empty for the whole school.
+    annotations:
+      ufo: object
+      lifecycle:
+        value:
+          state: notice_state
+          within: institution
+          start: scheduled
+          create:
+            id: notice.schedule
+            who: [teacher, principal]
+            why: >-
+              A leader, or a teacher for a class they teach, writes to the families and picks
+              when it goes; quiet hours may move it later unless the sender may override.
+          transitions:
+            - id: notice.reschedule
+              from: scheduled
+              to: scheduled
+              who: [teacher, principal]
+              why: Its author or a leader changes its words or its time before it goes.
+            - id: notice.cancel
+              from: scheduled
+              to: ended
+              who: [teacher, principal]
+              why: Its author or a leader calls it off before it goes; it is kept.
+            - id: notice.release
+              from: scheduled
+              to: sent
+              who: [system]
+              why: At its time the school's sweep sends it to the families it addresses.
+            - id: notice.fail
+              from: scheduled
+              to: failed
+              who: [system]
+              why: It could not be sent.
+
+  QuietHours:
+    description: >-
+      When a school does not send notices: its quiet hours on school nights and its rest days,
+      as a weekly schedule in the school's time zone, with who may send anyway and how often.
+      A school without its own uses the provisional defaults, and says so.
+    mixins:
+      - Context
+      - Bitemporal
+    slots:
+      - id
+      - drawn_by
+    slot_usage:
+      drawn_by:
+        description: The school whose quiet hours these are; its principal sets them.
+    annotations:
+      ufo: mode
+      lifecycle:
+        value:
+          create:
+            id: quiet_hours.set
+            who: [principal]
+            why: The principal sets when the school stays quiet, or changes it.
+
   StaffPresence:
     description: >-
       One staff member's day at their school: when they came and when they left, as they said it
@@ -2165,6 +2244,10 @@ slots:
     multivalued: true
     required: true
     description: The two people in a conversation.
+  notice_state:
+    range: NoticeState
+    required: true
+    description: Where a notice is, from scheduled to sent or called off.
   mood_score:
     range: integer
     required: true
@@ -2285,6 +2368,13 @@ enums:
       draft: {}
       published: {}
       ended: {}
+  NoticeState:
+    description: Lifecycle of a school notice (the live announcements.status values).
+    permissible_values:
+      scheduled: {description: Waits for its time.}
+      sent: {description: Gone out to the families it addresses.}
+      ended: {description: Called off before it went (stored as cancelled).}
+      failed: {description: Could not be sent.}
   AssignmentState:
     description: Lifecycle of an assignment.
     permissible_values:
