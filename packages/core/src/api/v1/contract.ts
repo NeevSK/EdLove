@@ -6,6 +6,7 @@ import { learningAssignmentsContract } from './generated/learning.assignments';
 import { learningClassroomsContract } from './generated/learning.classrooms';
 import { learningGradingContract } from './generated/learning.grading';
 import { learningLessonsContract } from './generated/learning.lessons';
+import { learningNotesContract } from './generated/learning.notes';
 
 const foundation = oc.errors({
   UNAUTHORIZED: {},
@@ -521,6 +522,8 @@ export const appContract = {
     grading: learningGradingContract,
     // Generated from ontology/api/learning/lessons.tsp; change the spec, not this.
     lessons: learningLessonsContract,
+    // Generated from ontology/api/learning/notes.tsp; change the spec, not this.
+    notes: learningNotesContract,
   },
   family: {
     access: {

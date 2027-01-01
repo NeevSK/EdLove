@@ -102,6 +102,15 @@ beforeAll(async () => {
       publication_state text not null default 'draft', published_at timestamptz,
       published_by uuid, publication_action text,
       created_at timestamptz not null default now());
+    create table public.classroom_notes (id uuid primary key default gen_random_uuid(),
+      classroom_id uuid not null references public.classrooms(id) on delete cascade,
+      author_id uuid not null references public.users(id) on delete cascade, content text not null,
+      note_type text not null default 'note'
+        check (note_type = any (array['note', 'announcement', 'lesson_recap', 'reminder', 'personal'])),
+      visibility text not null default 'private' check (visibility = any (array['private', 'class'])),
+      is_pinned boolean not null default false, created_at timestamptz not null default now(),
+      updated_at timestamptz not null default now());
+    grant select, insert, update, delete on public.classroom_notes to authenticated;
     grant select, insert, update on public.lessons, public.lesson_materials to authenticated;
     grant select, insert, update on public.classrooms, public.classroom_students,
       public.classroom_grading_settings to authenticated;
@@ -203,6 +212,26 @@ beforeAll(async () => {
   `);
   await pool.query(
     await readFile(new URL('20270101190000_lessons_and_materials.sql', migrations), 'utf8'),
+  );
+  // The live note policies, then the notes migration that records shares and follows them.
+  await pool.query(`
+    alter table public.classroom_notes enable row level security;
+    create policy "classroom_notes_class_read" on public.classroom_notes for select to authenticated
+      using (visibility = 'class' and (exists (select 1 from public.classrooms c
+          where c.id = classroom_notes.classroom_id and c.teacher_id = public.get_my_id())
+        or exists (select 1 from public.classroom_students cs
+          where cs.classroom_id = classroom_notes.classroom_id and cs.student_id = public.get_my_id())));
+    create policy "classroom_notes_delete" on public.classroom_notes for delete to authenticated
+      using (author_id = public.get_my_id());
+    create policy "classroom_notes_insert" on public.classroom_notes for insert to authenticated
+      with check (author_id = public.get_my_id());
+    create policy "classroom_notes_own_read" on public.classroom_notes for select to authenticated
+      using (author_id = public.get_my_id());
+    create policy "classroom_notes_update" on public.classroom_notes for update to authenticated
+      using (author_id = public.get_my_id());
+  `);
+  await pool.query(
+    await readFile(new URL('20270101200000_classroom_note_shares.sql', migrations), 'utf8'),
   );
 
   await pool.query('insert into public.users(id) values ($1),($2),($3),($4)', [
@@ -327,7 +356,7 @@ afterAll(async () => {
     await platform?.close();
     if (provisioned) {
       await pool.query(
-        'drop table public.student_grades, public.submissions, public.assignments, public.lesson_materials, public.lessons, public.classroom_desk_passes, public.classroom_grading_settings, public.classroom_students, public.classrooms cascade',
+        'drop table public.classroom_note_shares, public.classroom_notes, public.student_grades, public.submissions, public.assignments, public.lesson_materials, public.lessons, public.classroom_desk_passes, public.classroom_grading_settings, public.classroom_students, public.classrooms cascade',
       );
       for (const table of ['operation_receipts', 'api_request_budgets'])
         await pool.query(`delete from public.${table} where account_id = any($1::uuid[])`, [
@@ -1081,5 +1110,150 @@ describe(`learning.lessons on PostgreSQL ${['write', 'update', 'publish', 'withd
     await expect(
       client('stranger').learning.lessons.list({ bondId: strangerBond, classroomId: classroom }),
     ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  });
+});
+
+describe(`learning.notes on PostgreSQL ${['write', 'pin', 'withdraw', 'share', 'unshare', 'list'].map((verb) => capabilityTag(`learning.notes.${verb}`)).join(' ')}`, () => {
+  const write = (content: string, extra: Record<string, unknown> = {}) =>
+    client('teacher').learning.notes.write({ ...as('teacher'), classroomId: classroom, content, ...extra });
+  const notes = async (who: 'teacher' | 'stranger' | 'student' | 'principal', extra: Record<string, unknown> = {}) =>
+    (
+      await client(who).learning.notes.list({ bondId: as(who).bondId, classroomId: classroom, limit: 100, ...extra })
+    ).items;
+  const contents = async (who: 'teacher' | 'stranger' | 'student' | 'principal') =>
+    (await notes(who)).map((n) => n.content);
+  const share = (noteId: string, audience: 'public' | 'internal') =>
+    client('teacher').learning.notes.share({ ...as('teacher'), noteId, audience });
+
+  // This file makes more calls in a minute than one account's budget (120) allows; the budget
+  // itself is proven in platform.integration.ts, so each area here starts a fresh window.
+  beforeAll(async () => {
+    await pool.query('delete from public.api_request_budgets where account_id = any($1::uuid[])', [
+      [teacher, stranger, student, principal],
+    ]);
+  });
+
+  it('keeps a new note to its writer alone, whoever else may ask', async () => {
+    const input = { ...as('teacher'), classroomId: classroom, content: 'Asha struggled with fractions today' };
+    const note = await client('teacher').learning.notes.write(input);
+    expect(note).toMatchObject({ mine: true, state: 'active', kind: 'note', shares: [], authorId: teacher });
+    expect(await client('teacher').learning.notes.write(input)).toEqual(note);
+    expect(await contents('teacher')).toContain(note.content);
+    for (const who of ['student', 'principal', 'stranger'] as const) expect(await contents(who)).not.toContain(note.content);
+    const stored = await pool.query('select visibility from public.classroom_notes where id = $1', [note.id]);
+    expect(stored.rows).toEqual([{ visibility: 'private' }]);
+    await expect(
+      client('teacher').learning.notes.write({ ...as('teacher'), classroomId: closedClassroom, content: 'Late' }),
+    ).rejects.toMatchObject({ code: 'CLASSROOM_CLOSED' });
+    await expect(write('A fix', { corrects: randomUUID() })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    const fix = await write('Asha struggled with decimals, not fractions', { corrects: note.id });
+    expect(fix.corrects).toBe(note.id);
+  });
+
+  it('shares with the classroom or the school, once per audience, and takes it back', async () => {
+    const note = await write('Bring your atlas on Monday', { kind: 'announcement' });
+    const once = await share(note.id, 'public');
+    expect(once.shares).toHaveLength(1);
+    expect((await share(note.id, 'public')).shares).toEqual(once.shares);
+    const seen = (await notes('student')).find((n) => n.id === note.id);
+    // A reader sees the note and its writer, never the share itself.
+    expect(seen).toMatchObject({ mine: false, authorId: teacher, shares: [] });
+    expect(await contents('principal')).not.toContain(note.content);
+    expect(await contents('stranger')).not.toContain(note.content);
+    expect((await pool.query('select visibility from public.classroom_notes where id = $1', [note.id])).rows).toEqual([
+      { visibility: 'class' },
+    ]);
+
+    const both = await share(note.id, 'internal');
+    expect(await contents('principal')).toContain(note.content);
+    expect(await contents('stranger')).toContain(note.content);
+    const publicShare = both.shares.find((s) => s.audience === 'public');
+    if (!publicShare) throw new Error('the public share is missing');
+    const after = await client('teacher').learning.notes.unshare({ ...as('teacher'), shareId: publicShare.id });
+    expect(after.shares.find((s) => s.id === publicShare.id)).toMatchObject({ state: 'ended' });
+    expect(await contents('student')).not.toContain(note.content);
+    expect(await contents('principal')).toContain(note.content);
+    expect((await pool.query('select visibility from public.classroom_notes where id = $1', [note.id])).rows).toEqual([
+      { visibility: 'private' },
+    ]);
+  });
+
+  it('lets only the writer pin, share, unshare or withdraw, and a withdrawn note is read by no one', async () => {
+    const note = await write('Staff: plan the sports day');
+    const shared = await share(note.id, 'internal');
+    const shareId = shared.shares[0]?.id;
+    if (!shareId) throw new Error('the share is missing');
+    // The stranger teaches in the school and can read it, but didn't write it; and
+    // Cedar refuses them the write verbs on a classroom they don't teach.
+    await expect(
+      client('stranger').learning.notes.pin({ ...as('stranger'), noteId: note.id, pinned: true }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(
+      client('principal').learning.notes.unshare({ ...as('principal'), shareId }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    expect(
+      await client('teacher').learning.notes.pin({ ...as('teacher'), noteId: note.id, pinned: true }),
+    ).toMatchObject({ pinned: true, content: note.content });
+
+    const gone = await client('teacher').learning.notes.withdraw({ ...as('teacher'), noteId: note.id });
+    expect(gone).toMatchObject({ state: 'ended' });
+    expect(gone.validTo).not.toBeNull();
+    expect(gone.shares.every((s) => s.state === 'ended')).toBe(true);
+    expect(await contents('principal')).not.toContain(note.content);
+    expect(await contents('teacher')).not.toContain(note.content);
+    expect((await notes('teacher', { withWithdrawn: true })).map((n) => n.id)).toContain(note.id);
+    await expect(share(note.id, 'public')).rejects.toMatchObject({ code: 'NOTE_WITHDRAWN' });
+    const kept = await pool.query('select withdrawn_by::text from public.classroom_notes where id = $1', [note.id]);
+    expect(kept.rows).toEqual([{ withdrawn_by: teacher }]);
+  });
+
+  it("refuses another writer's note it can read, as not the writer's", async () => {
+    // Another account writes in the same classroom only through the database here; the API
+    // checks the writer, not just the classroom.
+    const other = await pool.query<{ id: string }>(
+      `insert into public.classroom_notes (classroom_id, author_id, content) values ($1, $2, 'Not yours')
+       returning id::text`,
+      [classroom, principal],
+    );
+    const id = other.rows[0]?.id;
+    if (!id) throw new Error('no note');
+    await pool.query(
+      "insert into public.classroom_note_shares (note_id, audience, shared_by) values ($1, 'public', $2)",
+      [id, principal],
+    );
+    expect(await contents('teacher')).toContain('Not yours');
+    await expect(
+      client('teacher').learning.notes.pin({ ...as('teacher'), noteId: id, pinned: true }),
+    ).rejects.toMatchObject({ code: 'NOT_THE_WRITER' });
+    await pool.query("update public.classroom_note_shares set withdrawn_at = now() where note_id = $1", [id]);
+    await expect(
+      client('teacher').learning.notes.withdraw({ ...as('teacher'), noteId: id }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  });
+
+  it('pages newest first and refuses a cursor it did not make', async () => {
+    const seen: string[] = [];
+    let cursor: string | null | undefined;
+    do {
+      const got = await client('teacher').learning.notes.list({
+        bondId: teacherBond,
+        classroomId: classroom,
+        limit: 1,
+        ...(cursor ? { cursor } : {}),
+      });
+      seen.push(...got.items.map((n) => n.id));
+      cursor = got.nextCursor;
+    } while (cursor);
+    const stored = await pool.query(
+      `select id::text from public.classroom_notes
+        where classroom_id = $1 and withdrawn_at is null and author_id = $2
+        order by date_trunc('milliseconds', created_at) desc, id desc`,
+      [classroom, teacher],
+    );
+    expect(seen).toEqual(expect.arrayContaining(stored.rows.map((r) => r.id)));
+    expect(new Set(seen).size).toBe(seen.length);
+    await expect(
+      client('teacher').learning.notes.list({ bondId: teacherBond, classroomId: classroom, cursor: 'x' }),
+    ).rejects.toMatchObject({ code: 'BAD_CURSOR' });
   });
 });

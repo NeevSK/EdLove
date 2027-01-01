@@ -121,6 +121,11 @@ export type PaymentIntent = $ModelResult<$Schema, "PaymentIntent">;
 export type Invoice = $ModelResult<$Schema, "Invoice">;
 export type Receipt = $ModelResult<$Schema, "Receipt">;
 export type ClassroomNote = $ModelResult<$Schema, "ClassroomNote">;
+/**
+ * The writer's own choice to let an audience read one note (public: the classroom; internal: the
+ * school's staff). Only the writer gives or takes back a share. Migration 20270101200000.
+ */
+export type ClassroomNoteShare = $ModelResult<$Schema, "ClassroomNoteShare">;
 export type StudentLongitudinalEvent = $ModelResult<$Schema, "StudentLongitudinalEvent">;
 export type SentinelAuditLog = $ModelResult<$Schema, "SentinelAuditLog">;
 export type FeatureFlag = $ModelResult<$Schema, "FeatureFlag">;

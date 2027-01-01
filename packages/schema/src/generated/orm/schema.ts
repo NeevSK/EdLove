@@ -10589,6 +10589,21 @@ export class SchemaType implements SchemaDef {
                     updatedAt: true,
                     attributes: [{ name: "@updatedAt" }] as readonly AttributeApplication[]
                 },
+                corrects_note_id: {
+                    name: "corrects_note_id",
+                    type: "String",
+                    optional: true
+                },
+                withdrawn_at: {
+                    name: "withdrawn_at",
+                    type: "DateTime",
+                    optional: true
+                },
+                withdrawn_by: {
+                    name: "withdrawn_by",
+                    type: "String",
+                    optional: true
+                },
                 classroom: {
                     name: "classroom",
                     type: "Classroom",
@@ -10600,12 +10615,74 @@ export class SchemaType implements SchemaDef {
                     type: "User",
                     attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("author_id")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }] }] as readonly AttributeApplication[],
                     relation: { opposite: "classroom_notes", fields: ["author_id"], references: ["id"] }
+                },
+                shares: {
+                    name: "shares",
+                    type: "ClassroomNoteShare",
+                    array: true,
+                    relation: { opposite: "note" }
                 }
             },
             attributes: [
                 { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("all") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["id"]), "==", ExpressionUtils.field("author_id")), "||", ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["bonds"]), "?", ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.field("capacity"), "==", ExpressionUtils.literal("admin")), "&&", ExpressionUtils.binary(ExpressionUtils.field("entity_type"), "==", ExpressionUtils.literal("PLATFORM"))))) }] },
                 { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.binary(ExpressionUtils.binary(ExpressionUtils.member(ExpressionUtils.call("auth"), ["school_id"]), "==", ExpressionUtils.member(ExpressionUtils.field("classroom"), ["school_id"])), "&&", ExpressionUtils.binary(ExpressionUtils.field("visibility"), "!=", ExpressionUtils.literal("private"))) }] },
                 { name: "@@map", args: [{ name: "name", value: ExpressionUtils.literal("classroom_notes") }] }
+            ] as readonly AttributeApplication[],
+            idFields: ["id"],
+            uniqueFields: {
+                id: { type: "String" }
+            }
+        },
+        ClassroomNoteShare: {
+            name: "ClassroomNoteShare",
+            fields: {
+                id: {
+                    name: "id",
+                    type: "String",
+                    id: true,
+                    attributes: [{ name: "@id" }, { name: "@default", args: [{ name: "value", value: ExpressionUtils.call("uuid") }] }] as readonly AttributeApplication[],
+                    default: ExpressionUtils.call("uuid") as FieldDefault
+                },
+                note_id: {
+                    name: "note_id",
+                    type: "String",
+                    foreignKeyFor: [
+                        "note"
+                    ] as readonly string[]
+                },
+                audience: {
+                    name: "audience",
+                    type: "String"
+                },
+                shared_by: {
+                    name: "shared_by",
+                    type: "String"
+                },
+                shared_at: {
+                    name: "shared_at",
+                    type: "DateTime",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
+                    default: ExpressionUtils.call("now") as FieldDefault
+                },
+                withdrawn_at: {
+                    name: "withdrawn_at",
+                    type: "DateTime",
+                    optional: true
+                },
+                withdrawn_by: {
+                    name: "withdrawn_by",
+                    type: "String",
+                    optional: true
+                },
+                note: {
+                    name: "note",
+                    type: "ClassroomNote",
+                    attributes: [{ name: "@relation", args: [{ name: "fields", value: ExpressionUtils.array("String", [ExpressionUtils.field("note_id")]) }, { name: "references", value: ExpressionUtils.array("String", [ExpressionUtils.field("id")]) }, { name: "onDelete", value: ExpressionUtils.enum("ReferentialAction", "Cascade") }] }] as readonly AttributeApplication[],
+                    relation: { opposite: "shares", fields: ["note_id"], references: ["id"], onDelete: "Cascade" }
+                }
+            },
+            attributes: [
+                { name: "@@map", args: [{ name: "name", value: ExpressionUtils.literal("classroom_note_shares") }] }
             ] as readonly AttributeApplication[],
             idFields: ["id"],
             uniqueFields: {

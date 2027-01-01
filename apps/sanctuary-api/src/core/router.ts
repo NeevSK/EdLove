@@ -49,6 +49,14 @@ import {
   writeLesson,
 } from '../learning/lessons';
 import {
+  listNotes,
+  pinNote,
+  shareNote,
+  unshareNote,
+  withdrawNote,
+  writeNote,
+} from '../learning/notes';
+import {
   giveGrade,
   myGrades,
   publishGrades,
@@ -314,6 +322,26 @@ export const router = api.router({
       ),
       removeMaterial: api.learning.lessons.removeMaterial.handler(({ input, context, signal }) =>
         removeMaterial(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+    },
+    notes: {
+      write: api.learning.notes.write.handler(({ input, context, signal }) =>
+        writeNote(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      pin: api.learning.notes.pin.handler(({ input, context, signal }) =>
+        pinNote(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      withdraw: api.learning.notes.withdraw.handler(({ input, context, signal }) =>
+        withdrawNote(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      share: api.learning.notes.share.handler(({ input, context, signal }) =>
+        shareNote(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      unshare: api.learning.notes.unshare.handler(({ input, context, signal }) =>
+        unshareNote(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      list: api.learning.notes.list.handler(({ input, context, signal }) =>
+        listNotes(context, input, signal ?? AbortSignal.timeout(5000)),
       ),
     },
   },

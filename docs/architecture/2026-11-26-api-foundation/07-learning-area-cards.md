@@ -105,7 +105,7 @@ are designed steps that are not built yet. The build closes them, and the ceilin
 | Capabilities not anchored (`CAPABILITY_UNANCHORED`) | 17 | 0 |
 | Tables with no class (`TABLE_NO_CLASS`) | 92 | 71 |
 | Values that differ (`VALUES_DIFFER`) | 30 | 27 |
-| Steps no capability carries out (`TRANSITION_NOT_BUILT`) | 20 | 43 (51 before `learning.assignments` was built: 50 after create, 46 after the rest, 43 after `learning.grading`, 40 after `learning.classrooms`, 37 after `learning.lessons`) |
+| Steps no capability carries out (`TRANSITION_NOT_BUILT`) | 20 | 43 (51 before `learning.assignments` was built: 50 after create, 46 after the rest, 43 after `learning.grading`, 40 after `learning.classrooms`, 37 after `learning.lessons`, 34 after `learning.notes`) |
 | Classes with no table (`CLASS_NOT_STORED`) | 0 | 2 (OfficialRecord, RecordResponse) |
 | Slots with no column (`SLOT_NOT_STORED`) | 34 | 69 (71 before the assignment state and hand-in time columns) |
 | Slots stored differently (`SLOT_DIFFERS`) | 3 | 10 |
@@ -165,6 +165,12 @@ the first two steps are built on the working defaults:
    `20270101190000_lessons_and_materials.sql`, not applied anywhere yet, replaces the live read
    policies, which joined `classrooms` (which a student can't read) and so showed students no
    lesson, and gives the teacher the write policies the tables never had.
+
+7. `learning.notes`, the same way: `write`, `pin`, `withdraw`, `share`, `unshare` and `list`,
+   following Neev's rule that a personal note is read only by its writer until they share it.
+   Migration `20270101200000_classroom_note_shares.sql`, not applied anywhere yet, records each
+   share on its own so it can be taken back, and makes readers follow standing shares. Official
+   records, the other half of the card, come next.
 
 The events (*assignment published*, *marks published* and the rest) are not sent until a notice
 subscriber exists. Marks on a grade class, term and subject (`grade_marks`) are designed and not

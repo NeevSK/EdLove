@@ -102,7 +102,8 @@ export const domainModules: readonly DomainManifest[] = (
         (subdomain === 'classrooms' ||
           subdomain === 'assignments' ||
           subdomain === 'grading' ||
-          subdomain === 'lessons')) ||
+          subdomain === 'lessons' ||
+          subdomain === 'notes')) ||
       (domain === 'family' && subdomain === 'access') ||
       (domain === 'community' && subdomain === 'groups') ||
       (domain === 'journey' && subdomain === 'record') ||
@@ -646,6 +647,60 @@ export const capabilities: readonly CapabilityManifest[] = [
     name: 'learning.lessons.removeMaterial',
     module: 'learning.lessons',
     kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'learning.notes.write',
+    module: 'learning.notes',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'learning.notes.pin',
+    module: 'learning.notes',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'learning.notes.withdraw',
+    module: 'learning.notes',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'learning.notes.share',
+    module: 'learning.notes',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'learning.notes.unshare',
+    module: 'learning.notes',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'learning.notes.list',
+    module: 'learning.notes',
+    kind: 'query',
     channels: ['app'],
     assurance: 'session',
     status: 'admitted',

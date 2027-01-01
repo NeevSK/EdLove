@@ -369,31 +369,33 @@ classes:
     stored_in:
       - model: ClassroomNote
         match: close
-        why: A note can be rewritten in place, and its visibility column defaults to teacher, not to its writer alone.
+        why: >-
+          A note is fixed once written; withdrawn_at (migration 20270101200000, not applied yet)
+          only takes it out of sight. The old policies still let its writer rewrite it, which
+          the API doesn't.
         slots:
           id: {field: id, match: exact}
           classroom: {field: classroom_id, match: exact}
           author: {field: author_id, match: exact}
           content: {field: content, match: exact}
           valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
-          valid_to: {match: missing}
+          valid_to: {match: missing, why: "A note is fixed once written; withdrawn_at only hides it."}
           recorded_at: {match: missing}
 
   NoteShare:
     stored_in:
-      - model: ClassroomNote
-        match: differs
+      - model: ClassroomNoteShare
+        match: close
         why: >-
-          No share is recorded. The visibility column on the note stands for one, set when the
-          note is written and defaulting to teacher, so a note is shared without its writer
-          choosing it.
+          Recorded on its own from migration 20270101200000 (not applied yet); its state is a
+          time, and it offers two of the three audiences (a classroom has one teacher).
         slots:
-          id: {field: id, match: close, why: "The note's own id; a share has none."}
-          note: {field: id, match: close, why: "The share is a column of the note it widens."}
-          visibility: {field: visibility, match: close, why: "note_type private also hides a note."}
-          state: {match: missing, why: "No share can be taken back separately."}
-          valid_from: {match: missing}
-          valid_to: {match: missing}
+          id: {field: id, match: exact}
+          note: {field: note_id, match: exact}
+          visibility: {field: audience, match: close, why: "internal and public; no teacher."}
+          state: {field: withdrawn_at, match: close, why: "Empty is held, set is ended."}
+          valid_from: {field: shared_at, match: exact}
+          valid_to: {field: withdrawn_at, match: exact}
           recorded_at: {match: missing}
 
   # OfficialRecord and RecordResponse (31 Dec 2026, the personal-notes split) have no table
@@ -590,6 +592,21 @@ capabilities:
     why: >-
       Claiming fills the place's account (student_id) through claim_student_profile; the place
       is the bond, so no bond row is formed.
+  learning.notes.write:
+    transition: note.write
+    match: exact
+  learning.notes.pin:
+    edits: [ClassroomNote]
+  learning.notes.withdraw:
+    edits: [ClassroomNote]
+  learning.notes.share:
+    transition: note.share
+    match: exact
+  learning.notes.unshare:
+    transition: note.unshare
+    match: exact
+  learning.notes.list:
+    reads: [ClassroomNote, NoteShare, Classroom]
   learning.lessons.write:
     transition: lesson.write
     match: exact

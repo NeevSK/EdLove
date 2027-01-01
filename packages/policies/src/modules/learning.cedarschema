@@ -33,6 +33,15 @@ namespace Learning {
     context: { bond: Platform::Bond },
   };
 
+  // learning.notes (docs/architecture/domains/learning/notes.md). Decided on the note's
+  // classroom; that only the writer reads, shares or withdraws a note is kept by the data.
+  action "notes.write", "notes.pin", "notes.withdraw", "notes.share", "notes.unshare",
+    "notes.list" appliesTo {
+    principal: [Platform::Account],
+    resource: [Classroom],
+    context: { bond: Platform::Bond },
+  };
+
   // learning.assignments (docs/architecture/domains/learning/assignments.md). Every action
   // is decided on the assignment's classroom.
   action "assignments.create", "assignments.update", "assignments.close", "assignments.reopen",

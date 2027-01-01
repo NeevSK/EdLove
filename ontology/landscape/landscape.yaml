@@ -60,7 +60,7 @@ domains:
       learning.notes:
         title: Classroom notes
         concepts: [ClassroomNote]
-        models: [ClassroomNote, PrincipalNote]
+        models: [ClassroomNote, ClassroomNoteShare, PrincipalNote]
   ops:
     title: Institution operations
     kind: business

@@ -2762,13 +2762,33 @@ model ClassroomNote {
   is_pinned    Boolean  @default(false)
   created_at   DateTime @default(now())
   updated_at   DateTime @updatedAt
+  corrects_note_id String? // the note this corrects; migration 20270101200000
+  withdrawn_at DateTime? // when its writer withdrew it
+  withdrawn_by String?
 
   classroom    Classroom @relation(fields: [classroom_id], references: [id])
   author       User      @relation(fields: [author_id], references: [id])
+  shares       ClassroomNoteShare[]
 
   @@allow('all', auth().id == author_id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
   @@allow('read', auth().school_id == classroom.school_id && visibility != 'private')
   @@map("classroom_notes")
+}
+
+/// The writer's own choice to let an audience read one note (public: the classroom; internal: the
+/// school's staff). Only the writer gives or takes back a share. Migration 20270101200000.
+model ClassroomNoteShare {
+  id           String    @id @default(uuid())
+  note_id      String
+  audience     String // internal, public
+  shared_by    String
+  shared_at    DateTime  @default(now())
+  withdrawn_at DateTime?
+  withdrawn_by String?
+
+  note         ClassroomNote @relation(fields: [note_id], references: [id], onDelete: Cascade)
+
+  @@map("classroom_note_shares")
 }
 
 model StudentLongitudinalEvent {

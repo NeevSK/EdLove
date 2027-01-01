@@ -433,6 +433,8 @@ const toView = (row: ViewRow): AssignmentView => ({
 });
 
 /** learning.assignments.list: a classroom's assignments, newest first. */
+// Cursors carry milliseconds and Postgres keeps microseconds, so the order and the cursor both
+// compare at milliseconds; otherwise two rows written in one millisecond could be skipped.
 export async function listAssignments(
   context: Context,
   input: AssignmentsListInput,
@@ -458,13 +460,13 @@ export async function listAssignments(
       if (after) {
         values.push(after[0], after[1]);
         where.push(
-          `(a.created_at, a.id) < ($${values.length - 1}::timestamptz, $${values.length}::uuid)`,
+          `(date_trunc('milliseconds', a.created_at), a.id) < ($${values.length - 1}::timestamptz, $${values.length}::uuid)`,
         );
       }
       values.push(limit + 1);
       const rows = await db.query<ViewRow>(
         `${viewQuery(student, where.join(' and '))}
-         order by a.created_at desc, a.id desc limit $${values.length}`,
+         order by date_trunc('milliseconds', a.created_at) desc, a.id desc limit $${values.length}`,
         values,
       );
       const page = rows.rows.slice(0, limit);
@@ -518,7 +520,7 @@ export async function listSubmissions(
       let page = '';
       if (after) {
         values.push(after[0], after[1]);
-        page = 'and (s.submitted_at, s.id) < ($2::timestamptz, $3::uuid)';
+        page = "and (date_trunc('milliseconds', s.submitted_at), s.id) < ($2::timestamptz, $3::uuid)";
       }
       values.push(limit + 1);
       const rows = await db.query<
@@ -533,7 +535,7 @@ export async function listSubmissions(
            left join public.classroom_students cs
              on cs.classroom_id = a.classroom_id and cs.student_id = s.student_id
           where s.assignment_id = $1::uuid ${page}
-          order by s.submitted_at desc, s.id desc
+          order by date_trunc('milliseconds', s.submitted_at) desc, s.id desc
           limit $${values.length}`,
         values,
       );

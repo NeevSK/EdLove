@@ -39,7 +39,7 @@ namespace that isn't admitted, or if a domain lacks its Cedar namespace in
 | | | Assignments and submissions | `learning.assignments` | admitted ([card](learning/assignments.md)) |
 | | | Assessments and quizzes | `learning.assessments` | card ([draft](learning/assessments.md)) |
 | | | Grading | `learning.grading` | admitted ([card](learning/grading.md)) |
-| | | Classroom notes | `learning.notes` | card ([draft](learning/notes.md)) |
+| | | Classroom notes | `learning.notes` | admitted ([card](learning/notes.md)) |
 | Institution operations | `ops` | Schools and academic structure | `ops.institutions` | admitted (`provision`, `handleAvailable`, `update`, `createInviteCode`, `listInviteCodes`, `revokeInviteCode`; [card](ops/institutions.md)) |
 | | | Enrolment | `ops.enrolment` | skeleton |
 | | | Timetables | `ops.timetables` | skeleton |

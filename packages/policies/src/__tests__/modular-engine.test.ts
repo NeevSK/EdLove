@@ -374,6 +374,45 @@ describe('domain-namespaced Cedar engine', () => {
     });
   });
 
+  describe('learning.notes', () => {
+    const ask = (
+      verb: string,
+      bond: Partial<ModularRequest['bond']>,
+      attributes: Partial<Record<'schoolId' | 'taughtByActor' | 'enrolledActor', string | boolean>>,
+    ) =>
+      decideCapability(set, {
+        ...request,
+        capability: `Learning::notes.${verb}`,
+        bond: { ...request.bond, ...bond },
+        resource: {
+          type: 'Classroom',
+          id: 'c-1',
+          attributes: { schoolId: 'school-1', taughtByActor: false, enrolledActor: false, ...attributes },
+        },
+      });
+    const writes = ['write', 'pin', 'withdraw', 'share', 'unshare'];
+
+    it.each(writes)('lets only the classroom teacher %s', (verb) => {
+      expect(ask(verb, {}, { taughtByActor: true }).policies).toEqual(['learning/notes.cedar#0']);
+      expect(ask(verb, {}, {}).permitted).toBe(false);
+      expect(ask(verb, { entityId: 'school-2' }, { taughtByActor: true }).permitted).toBe(false);
+      expect(ask(verb, { capacity: 'student' }, { enrolledActor: true }).permitted).toBe(false);
+      expect(ask(verb, { capacity: 'principal' }, {}).permitted).toBe(false);
+    });
+
+    it('lets the roll and the school ask for the notes shared with them', () => {
+      expect(ask('list', { capacity: 'student' }, { enrolledActor: true }).policies).toEqual([
+        'learning/notes.cedar#1',
+      ]);
+      expect(ask('list', { capacity: 'student' }, {}).permitted).toBe(false);
+      expect(ask('list', { capacity: 'principal' }, {}).policies).toEqual(['learning/notes.cedar#2']);
+      // Another teacher of the school, for notes shared with the school's staff.
+      expect(ask('list', {}, {}).policies).toEqual(['learning/notes.cedar#2']);
+      expect(ask('list', { capacity: 'principal' }, { schoolId: 'school-2' }).permitted).toBe(false);
+      expect(ask('list', { capacity: 'guardian' }, {}).permitted).toBe(false);
+    });
+  });
+
   it('rejects capabilities outside a loaded namespace', () => {
     expect(() => decideCapability(set, { ...request, capability: 'Payroll::run' })).toThrow();
     expect(() => decideCapability(set, { ...request, capability: 'submit' })).toThrow();

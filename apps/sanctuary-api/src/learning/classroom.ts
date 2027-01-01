@@ -12,14 +12,16 @@ export type Context = {
   platform: Pick<Platform, 'security' | 'executeAccountCommand' | 'withAccountData'>;
 };
 
-/** The classroom is named, or found from one of its assignments, marks, places, lessons or materials. */
+/** The classroom is named, or found from one of its assignments, marks, places, lessons, materials, notes or note shares. */
 export type ClassroomRef =
   | { classroomId: string }
   | { assignmentId: string }
   | { markId: string }
   | { placeId: string }
   | { lessonId: string }
-  | { materialId: string };
+  | { materialId: string }
+  | { noteId: string }
+  | { shareId: string };
 
 /**
  * Facts read with the policy's, for the work that follows (a student can't read classrooms).
@@ -35,7 +37,7 @@ export type ClassroomFacts = {
 export type LearningCapability = `Learning::${string}`;
 
 const FROM: Record<
-  'classroomId' | 'assignmentId' | 'markId' | 'placeId' | 'lessonId' | 'materialId',
+  'classroomId' | 'assignmentId' | 'markId' | 'placeId' | 'lessonId' | 'materialId' | 'noteId' | 'shareId',
   string
 > = {
   classroomId: 'public.classrooms c where c.id = $1::uuid',
@@ -48,6 +50,10 @@ const FROM: Record<
   lessonId: 'public.classrooms c join public.lessons l on l.classroom_id = c.id where l.id = $1::uuid',
   materialId:
     'public.classrooms c join public.lesson_materials m on m.classroom_id = c.id where m.id = $1::uuid',
+  noteId:
+    'public.classrooms c join public.classroom_notes n on n.classroom_id = c.id where n.id = $1::uuid',
+  shareId: `public.classrooms c join public.classroom_notes n on n.classroom_id = c.id
+    join public.classroom_note_shares s on s.note_id = n.id where s.id = $1::uuid`,
 };
 
 /** A stored number as a Decimal string, at most four places. */
