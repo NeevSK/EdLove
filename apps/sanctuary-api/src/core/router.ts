@@ -129,6 +129,14 @@ import {
   updateCollection,
   withdrawCollection,
 } from '../library/collections';
+import {
+  addResource,
+  reportBrokenLink,
+  searchResources,
+  updateResource,
+  verifyResource,
+  withdrawResource,
+} from '../library/resources';
 import { readRewardsBalance } from '../rewards/rewards';
 import { listMoodLogs, logMood } from '../wellbeing/wellbeing';
 import type { Platform } from '../platform';
@@ -801,6 +809,24 @@ export const router = api.router({
       ),
       counts: api.library.resources.counts.handler(({ context, signal }) =>
         asAccount(context, signal, (db) => getLibraryCounts(db, context.identity.accountId)),
+      ),
+      add: api.library.resources.add.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => addResource(db, input)),
+      ),
+      update: api.library.resources.update.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => updateResource(db, input)),
+      ),
+      withdraw: api.library.resources.withdraw.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => withdrawResource(db, input)),
+      ),
+      verify: api.library.resources.verify.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => verifyResource(db, input)),
+      ),
+      reportBrokenLink: api.library.resources.reportBrokenLink.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => reportBrokenLink(db, input)),
+      ),
+      search: api.library.resources.search.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => searchResources(db, input)),
       ),
     },
     collections: {

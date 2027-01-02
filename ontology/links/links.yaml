@@ -811,9 +811,9 @@ classes:
           title: {field: title, match: exact}
           author: {field: creator_id, match: exact}
           institution: {field: school_id, match: exact}
-          state: {match: missing, why: "No withdrawn state; link_status says whether a link still works."}
+          state: {field: withdrawn_at, match: close, why: "Withdrawn when withdrawn_at is set (migration 20270102040000); link_status says whether a link still works."}
           valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
-          valid_to: {match: missing}
+          valid_to: {field: withdrawn_at, match: close, why: "Set when withdrawn; recorded time, not valid time."}
           recorded_at: {match: missing}
 
   LibraryCollection:
@@ -1252,6 +1252,25 @@ capabilities:
     transition: resource.engage
     match: close
     why: It also raises the resource's stored counters, which the ontology works out from engagements.
+  library.resources.add:
+    transition: resource.add
+    match: exact
+  library.resources.update:
+    edits: [LibraryResource]
+    match: exact
+  library.resources.withdraw:
+    transition: resource.withdraw
+    match: exact
+  library.resources.verify:
+    edits: [LibraryResource]
+    match: close
+    why: Platform staff's check (verified, verified_by), kept on the row; the ontology has no verification yet.
+  library.resources.reportBrokenLink:
+    edits: [LibraryResource]
+    match: close
+    why: Platform staff's mark on the link (link_status, fail_count), kept on the row; the ontology does not model links.
+  library.resources.search:
+    reads: [LibraryResource]
   library.collections.list:
     reads: [LibraryCollection]
   library.collections.get:

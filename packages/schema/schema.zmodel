@@ -1550,14 +1550,20 @@ model LibraryResource {
   is_ministry_official Boolean?
   media            Json?
   created_at       DateTime @default(now())
+  withdrawn_at     DateTime?
   updated_at       DateTime @updatedAt
   
   engagements      ResourceEngagement[]
   collection_nodes CollectionNode[]
   collection_node_events CollectionNodeEvent[]
 
-  @@allow('read', visibility == 'public' || auth().id == creator_id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
-  @@allow('all', auth().id == creator_id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
+  // Migration 20270102040000: the maker adds and changes their own, never its checks, marks or
+  // counts; withdrawn is kept and shown only to the maker; platform staff verify and mark links
+  // through definer functions; no one deletes.
+  @@allow('read', (withdrawn_at == null && (visibility == 'public' || verified == true)) || auth().id == creator_id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
+  @@allow('create', auth().id == creator_id && verified == false && verified_by == null && is_ministry_official != true && curriculum_aligned != true && views == 0 && withdrawn_at == null)
+  @@allow('update', auth().id == creator_id && withdrawn_at == null)
+  @@allow('all', auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
   @@map("nodes")
 }
 

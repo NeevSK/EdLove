@@ -4211,3 +4211,137 @@ describe(`library.collections writes on PostgreSQL ${['make', 'update', 'add', '
     ).toBe(0);
   });
 });
+
+describe(`library.resources writes on PostgreSQL ${['add', 'update', 'withdraw', 'verify', 'reportBrokenLink', 'search'].map((verb) => capabilityTag(`library.resources.${verb}`)).join(' ')}`, () => {
+  const staffBond = randomUUID();
+  const theirs = randomUUID();
+
+  beforeAll(async () => {
+    await pool.query('delete from public.api_request_budgets where account_id = any($1::uuid[])', [
+      [teacher, stranger, student, principal],
+    ]);
+    // The live table, grants and policies (14 Dec schema dump; Supabase grants tables to authenticated).
+    await pool.query(`
+      create table public.nodes (id uuid primary key default gen_random_uuid(), school_id uuid, creator_id uuid, title text not null,
+        description text, url text, thumbnail_url text, created_at timestamptz not null default now(), type text not null,
+        creator_name text, creator_role text not null, subjects text[] not null default '{}', topics text[] not null default '{}',
+        grades integer[] not null default '{}', difficulty text default 'intermediate', language text[] not null default array['si'],
+        tags text[] default '{}', verified boolean not null default false, verified_by uuid, curriculum_aligned boolean default false,
+        copyright_notice text, views integer not null default 0, uses_count integer not null default 0,
+        endorsements integer not null default 0, bookmarks integer not null default 0, link_status text default 'unknown',
+        last_checked_at timestamptz, fail_count integer default 0, title_si text, title_ta text, title_en text,
+        description_si text, description_ta text, description_en text, is_community boolean not null default false,
+        format text not null default 'document', license text, is_ministry_official boolean default false, media jsonb,
+        updated_at timestamptz not null default now(), visibility text not null default 'public', file_path text);
+      alter table public.nodes enable row level security;
+      grant select, insert, update, delete on public.nodes to authenticated;
+      create policy "Public library nodes are viewable by everyone" on public.nodes for select to anon, authenticated
+        using (((visibility = 'public'::text) or (verified = true)));
+      create policy "nodes_community_insert" on public.nodes for insert to authenticated with check ((creator_id = get_my_id()));
+      create policy "nodes_creator_read_own" on public.nodes for select to authenticated using ((creator_id = get_my_id()));
+    `);
+    await pool.query(
+      `insert into public.nodes (id, creator_id, creator_role, title, type, visibility) values ($1, $2, 'member', 'Stranger''s photosynthesis notes', 'document', 'private')`,
+      [theirs, stranger],
+    );
+    // The principal is platform staff for this block.
+    await pool.query(
+      `insert into public.bonds (id, user_id, entity_id, entity_type, capacity, status, valid_from) values ($1, $2, 'GLOBAL', 'PLATFORM', 'admin', 'active', now())`,
+      [staffBond, principal],
+    );
+    const sql = await readFile(new URL('20270102040000_library_resource_writes.sql', migrations), 'utf8');
+    await pool.query(sql);
+    // Safe to apply repeatedly.
+    await pool.query(sql);
+  });
+  afterAll(async () => {
+    await pool.query('delete from public.bonds where id = $1', [staffBond]);
+    await pool.query('drop table if exists public.nodes');
+    await pool.query(
+      'drop function if exists public.verify_library_resource(uuid), public.mark_library_link_broken(uuid), public.library_resource_withdrawn_guard(), public.is_platform_admin()',
+    );
+  });
+
+  const lr = (who: Who) => client(who).library.resources;
+
+  /** Runs SQL as one account under RLS, as the app's own session would. */
+  async function asAccount(subject: string, sql: string, values: unknown[]) {
+    const db = await pool.connect();
+    try {
+      await db.query('begin');
+      await db.query(`select set_config('request.jwt.claims',$1,true)`, [JSON.stringify({ sub: subject, role: 'authenticated' })]);
+      await db.query('set local role authenticated');
+      return await db.query(sql, values);
+    } finally {
+      await db.query('rollback');
+      db.release();
+    }
+  }
+
+  it('lets a person add, change and withdraw their own resource, and finds what they may see', async () => {
+    const added = await lr('teacher').add({
+      title: 'Photosynthesis explained',
+      description: 'How plants make food from light',
+      kind: 'video',
+      format: 'video',
+      url: 'https://example.org/photosynthesis',
+      subjects: ['biology'],
+      grades: [10],
+      languages: ['si', 'en'],
+    });
+    expect(added).toMatchObject({ authorId: teacher, state: 'published', visibility: 'public', verified: false, languages: ['si', 'en'], linkStatus: 'unknown' });
+    await expect(lr('teacher').add({ title: 'Bad', kind: 'link', format: 'web', url: 'javascript:alert(1)' })).rejects.toMatchObject({ code: 'BAD_LINK' });
+
+    const changed = await lr('teacher').update({ resourceId: added.id, title: 'Photosynthesis, explained', description: null, url: null });
+    expect(changed).toMatchObject({ title: 'Photosynthesis, explained', description: null, url: null, kind: 'video' });
+
+    // Search finds what the caller may see, and not someone else's private notes.
+    expect((await lr('student').search({ query: 'photosynthesis' })).items.map((r) => r.id)).toEqual([added.id]);
+    expect((await lr('stranger').search({ query: 'photosynthesis' })).items.map((r) => r.id).sort()).toEqual([added.id, theirs].sort());
+    expect((await lr('student').search({ query: 'photosynthesis', kind: 'document' })).items).toEqual([]);
+    expect((await lr('student').search({ query: '100%' })).items).toEqual([]);
+
+    // Someone else's reads as not there.
+    await expect(lr('student').update({ resourceId: added.id, title: 'Mine now' })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(lr('teacher').withdraw({ resourceId: theirs })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+
+    const ended = await lr('teacher').withdraw({ resourceId: added.id });
+    expect(ended.state).toBe('ended');
+    await expect(lr('teacher').withdraw({ resourceId: added.id })).rejects.toMatchObject({ code: 'WITHDRAWN' });
+    await expect(lr('teacher').update({ resourceId: added.id, title: 'Back' })).rejects.toMatchObject({ code: 'WITHDRAWN' });
+    // Kept, and shown to no one but its maker.
+    expect((await lr('student').search({ query: 'photosynthesis' })).items).toEqual([]);
+    await expect(client('student').library.resources.get({ id: added.id })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  });
+
+  it('lets only platform staff verify a resource or mark its link broken', async () => {
+    const added = await lr('teacher').add({ title: 'Cell division', kind: 'document', format: 'pdf' });
+    await expect(lr('teacher').verify({ resourceId: added.id })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(lr('teacher').reportBrokenLink({ resourceId: added.id })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    expect(await lr('principal').verify({ resourceId: added.id })).toMatchObject({ verified: true });
+    expect(await lr('principal').reportBrokenLink({ resourceId: added.id })).toMatchObject({ linkStatus: 'broken' });
+    expect((await pool.query('select verified_by::text as by, fail_count from public.nodes where id = $1', [added.id])).rows[0]).toEqual({
+      by: principal,
+      fail_count: 1,
+    });
+    await expect(lr('principal').verify({ resourceId: randomUUID() })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  });
+
+  it('closes the live ways to add a resource already verified, set its counts, or delete it', async () => {
+    const added = await lr('stranger').add({ title: 'My resource', kind: 'document', format: 'text' });
+    for (const set of ['verified = true', 'is_ministry_official = true', 'views = 999', 'fail_count = 0', 'creator_id = null']) {
+      await expect(asAccount(strangerSubject, `update public.nodes set ${set} where id = $1`, [added.id])).rejects.toThrow(/permission denied/);
+    }
+    await expect(asAccount(strangerSubject, 'delete from public.nodes where id = $1', [added.id])).rejects.toThrow(/permission denied/);
+    await expect(
+      asAccount(strangerSubject, `insert into public.nodes (creator_id, creator_role, title, type, verified) values ($1, 'member', 'Fake', 'document', true)`, [stranger]),
+    ).rejects.toThrow(/row-level security/);
+    await expect(
+      asAccount(strangerSubject, `insert into public.nodes (creator_id, creator_role, title, type, endorsements) values ($1, 'member', 'Fake', 'document', 50)`, [stranger]),
+    ).rejects.toThrow(/row-level security/);
+    await expect(asAccount(strangerSubject, 'select public.verify_library_resource($1)', [added.id])).rejects.toThrow(/platform staff/);
+    // A withdrawn resource stays as it was, even written to directly.
+    await lr('stranger').withdraw({ resourceId: added.id });
+    await expect(asAccount(strangerSubject, `update public.nodes set title = 'Back' where id = $1`, [added.id])).rejects.toThrow(/withdrawn/);
+  });
+});

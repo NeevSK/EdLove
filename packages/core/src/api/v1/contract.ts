@@ -12,6 +12,7 @@ import { communityModerationContract } from './generated/community.moderation';
 import { communityNoticesContract } from './generated/community.notices';
 import { communityPostsContract } from './generated/community.posts';
 import { libraryCollectionsContract } from './generated/library.collections';
+import { libraryResourcesContract } from './generated/library.resources';
 import { opsInstitutionsContract } from './generated/ops.institutions';
 import { opsStaffContract } from './generated/ops.staff';
 import { learningAssignmentsContract } from './generated/learning.assignments';
@@ -596,6 +597,7 @@ export const appContract = {
         .input(LibraryBookmarkedListInput)
         .output(LibraryResourcesListResult),
       counts: libraryFoundation.input(z.undefined()).output(LibraryCountsResult),
+      ...libraryResourcesContract,
     },
     collections: {
       list: libraryFoundation.input(LibraryCollectionsListInput).output(LibraryCollectionsListResult),
