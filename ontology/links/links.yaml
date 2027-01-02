@@ -892,14 +892,14 @@ classes:
     stored_in:
       - model: StudentGuardianRelationship
         match: close
-        why: No end is kept; a link is deleted or left pending.
+        why: An ended link is kept as revoked with ended_at and ended_by (migration 20270102070000).
         slots:
           id: {field: id, match: exact}
           guardian: {field: guardian_id, match: exact}
           student: {field: student_id, match: exact}
-          state: {field: verification_status, match: close, why: "pending and verified; no ended."}
+          state: {field: verification_status, match: close, why: "pending, verified; ended is stored as revoked."}
           valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
-          valid_to: {match: missing}
+          valid_to: {field: ended_at, match: close, why: "When it ended; recorded time, not valid time."}
           recorded_at: {match: missing}
 
   AiMessage:
@@ -1328,6 +1328,18 @@ capabilities:
   library.collections.withdraw:
     transition: collection.withdraw
     match: exact
+  family.verification.claim:
+    transition: guardian_link.claim
+    match: exact
+  family.verification.verify:
+    transition: guardian_link.verify
+    match: exact
+  family.verification.end:
+    transition: guardian_link.end
+    match: close
+    why: Stored as verification_status revoked, with ended_at and ended_by.
+  family.verification.schoolLinks:
+    reads: [GuardianLink, Person]
   journey.profile.me:
     reads: [Person]
   journey.profile.card:

@@ -11,6 +11,7 @@ import { communityConversationsContract } from './generated/community.conversati
 import { communityModerationContract } from './generated/community.moderation';
 import { communityNoticesContract } from './generated/community.notices';
 import { communityPostsContract } from './generated/community.posts';
+import { familyVerificationContract } from './generated/family.verification';
 import { journeyProfileContract } from './generated/journey.profile';
 import { libraryCollectionsContract } from './generated/library.collections';
 import { libraryResourcesContract } from './generated/library.resources';
@@ -555,6 +556,7 @@ export const appContract = {
   // Generated from ontology/api/platform/notify.tsp; change the spec, not this.
   notify: notifyContract,
   family: {
+    verification: familyVerificationContract,
     access: {
       list: foundation.input(z.undefined()).output(FamilyAccessListResult),
     },

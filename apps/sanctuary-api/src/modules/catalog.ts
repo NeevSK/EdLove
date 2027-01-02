@@ -110,7 +110,7 @@ export const domainModules: readonly DomainManifest[] = (
           subdomain === 'lessons' ||
           subdomain === 'notes' ||
           subdomain === 'relations')) ||
-      (domain === 'family' && subdomain === 'access') ||
+      (domain === 'family' && (subdomain === 'access' || subdomain === 'verification')) ||
       (domain === 'community' &&
         (subdomain === 'groups' ||
           subdomain === 'posts' ||
@@ -1458,6 +1458,42 @@ export const capabilities: readonly CapabilityManifest[] = [
   {
     name: 'learning.grading.mine',
     module: 'learning.grading',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'family.verification.claim',
+    module: 'family.verification',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'family.verification.verify',
+    module: 'family.verification',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'family.verification.end',
+    module: 'family.verification',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'family.verification.schoolLinks',
+    module: 'family.verification',
     kind: 'query',
     channels: ['app'],
     assurance: 'session',

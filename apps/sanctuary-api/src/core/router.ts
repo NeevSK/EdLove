@@ -23,6 +23,7 @@ import { listNotifications, markAllRead, markRead, unreadCount } from '../notify
 import { listCommunityGroups } from '../community/community';
 import { listSchoolEvents } from '../events/events';
 import { listFamilyLinks } from '../family/family';
+import { claimStudent, endLink, schoolLinks, verifyLink } from '../family/verification';
 import { readJourneyRecord } from '../journey/journey';
 import {
   listLinks,
@@ -606,6 +607,20 @@ export const router = api.router({
     markAllRead: api.notify.markAllRead.handler(({ context, signal }) => asAccount(context, signal, markAllRead)),
   },
   family: {
+    verification: {
+      claim: api.family.verification.claim.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => claimStudent(db, context.identity.accountId, input)),
+      ),
+      verify: api.family.verification.verify.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => verifyLink(db, context.identity.accountId, input)),
+      ),
+      end: api.family.verification.end.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => endLink(db, input)),
+      ),
+      schoolLinks: api.family.verification.schoolLinks.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => schoolLinks(db, input)),
+      ),
+    },
     access: {
       list: api.family.access.list.handler(({ context, signal }) =>
         asAccount(context, signal, (db) => listFamilyLinks(db, context.identity.accountId)),

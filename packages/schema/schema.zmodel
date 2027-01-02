@@ -2537,15 +2537,20 @@ model StudentGuardianRelationship {
   verification_status String   @default("pending")
   verified_by         String?
   verified_at         DateTime?
+  // An ended link is kept: revoked, with when and by whom (migration 20270102070000).
+  ended_at            DateTime?
+  ended_by            String?
 
   student           User     @relation("StudentGuardians", fields: [student_id], references: [id])
   guardian          User     @relation("GuardianStudents", fields: [guardian_id], references: [id])
 
-  @@unique([student_id, guardian_id])
+  // One open (pending or verified) link per pair is a partial unique index in the migration;
+  // ZModel can't say "where", so it is not repeated here.
   @@allow('read', auth().id == student_id || auth().id == guardian_id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
-  // A guardian may request a link, never self-verify it.
-  @@allow('create', auth().id == guardian_id && verification_status == 'pending' && verified_by == null)
-  @@allow('delete', auth().id == guardian_id)
+  // A guardian may claim, never self-verify; the student's principal confirms (guard trigger
+  // guardian_link_guard); nobody deletes.
+  @@allow('create', auth().id == guardian_id && verification_status == 'pending' && verified_by == null && ended_at == null)
+  @@allow('update', auth().id == guardian_id && verification_status != 'revoked')
   @@allow('all', auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
   @@map("student_guardian_relationships")
 }

@@ -4618,3 +4618,109 @@ describe(`journey.profile on PostgreSQL ${['me', 'card', 'update', 'links', 'set
     expect((await asAccount(studentSubject, 'select count(*)::int as n from public.user_social_links where user_id = $1', [elsewhere])).rows[0].n).toBe(0);
   });
 });
+
+describe(`family.verification on PostgreSQL ${['claim', 'verify', 'end', 'schoolLinks'].map((verb) => capabilityTag(`family.verification.${verb}`)).join(' ')}`, () => {
+  beforeAll(async () => {
+    await pool.query('delete from public.api_request_budgets where account_id = any($1::uuid[])', [
+      [teacher, stranger, student, principal],
+    ]);
+    // The live table, constraints, grants and policies (14 Dec schema dump; Supabase grants tables to
+    // authenticated). plan_bridge_viewer_id is live's alias of get_my_id for these policies.
+    await pool.query(`
+      create or replace function public.plan_bridge_viewer_id() returns uuid language sql stable as 'select public.get_my_id()';
+      create table public.student_guardian_relationships (id uuid primary key default gen_random_uuid(),
+        student_id uuid not null references public.users(id) on delete cascade,
+        guardian_id uuid not null references public.users(id) on delete cascade,
+        relationship_type text not null default 'parent', created_at timestamptz not null default now(),
+        verification_status text not null default 'pending', verified_by uuid references public.users(id) on delete set null,
+        verified_at timestamptz,
+        constraint student_guardian_relationships_student_id_guardian_id_key unique (student_id, guardian_id),
+        constraint student_guardian_relationships_relationship_type_check check (relationship_type = any (array['parent','legal_guardian','other'])),
+        constraint student_guardian_relationships_verification_check check (((verification_status = any (array['pending','verified','revoked']))
+          and ((verification_status <> 'verified') or ((verified_by is not null) and (verified_at is not null))))));
+      alter table public.student_guardian_relationships enable row level security;
+      grant select, insert, update, delete on public.student_guardian_relationships to authenticated;
+      create policy "sgr_read_own" on public.student_guardian_relationships for select to authenticated
+        using (((guardian_id = plan_bridge_viewer_id()) or (student_id = plan_bridge_viewer_id())));
+      create policy "sgr_request_link" on public.student_guardian_relationships for insert to authenticated
+        with check (((guardian_id = plan_bridge_viewer_id()) and (verification_status = 'pending'::text) and (verified_by is null) and (verified_at is null)));
+      create policy "sgr_withdraw_own" on public.student_guardian_relationships for delete to authenticated
+        using ((guardian_id = plan_bridge_viewer_id()));
+    `);
+    await pool.query(`update public.users set display_name = 'Nimal' where id = $1`, [student]);
+    const sql = await readFile(new URL('20270102070000_family_verification.sql', migrations), 'utf8');
+    await pool.query(sql);
+    // Safe to apply repeatedly.
+    await pool.query(sql);
+  });
+  afterAll(async () => {
+    await pool.query('drop table if exists public.student_guardian_relationships');
+    await pool.query(
+      'drop function if exists public.school_guardian_links(text), public.guardian_link_guard(), public.principal_of_student(uuid), public.plan_bridge_viewer_id()',
+    );
+  });
+
+  const fv = (who: Who) => client(who).family.verification;
+
+  /** Runs SQL as one account under RLS, as the app's own session would. */
+  async function asAccount(subject: string, sql: string, values: unknown[]) {
+    const db = await pool.connect();
+    try {
+      await db.query('begin');
+      await db.query(`select set_config('request.jwt.claims',$1,true)`, [JSON.stringify({ sub: subject, role: 'authenticated' })]);
+      await db.query('set local role authenticated');
+      return await db.query(sql, values);
+    } finally {
+      await db.query('rollback');
+      db.release();
+    }
+  }
+
+  it('lets a guardian claim a student and the principal confirm, turn down or end it, keeping what happened', async () => {
+    await expect(fv('teacher').claim({ studentId: teacher })).rejects.toMatchObject({ code: 'SELF' });
+    await expect(fv('teacher').claim({ studentId: randomUUID() })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    const claim = await fv('teacher').claim({ studentId: student, relationship: 'parent' });
+    expect(claim).toMatchObject({ guardianId: teacher, studentId: student, state: 'pending', relationship: 'parent', verifiedAt: null });
+    await expect(fv('teacher').claim({ studentId: student })).rejects.toMatchObject({ code: 'ALREADY_LINKED' });
+
+    // The school sees the claim with names; nobody else does.
+    const school = await fv('principal').schoolLinks({ state: 'pending' });
+    expect(school.items.map((l) => [l.id, l.studentName])).toEqual([[claim.id, 'Nimal']]);
+    expect((await fv('stranger').schoolLinks({})).items).toEqual([]);
+    // The guardian can't confirm themselves; a teacher at the school can't either.
+    await expect(fv('teacher').verify({ linkId: claim.id })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(fv('stranger').verify({ linkId: claim.id })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+
+    const confirmed = await fv('principal').verify({ linkId: claim.id });
+    expect(confirmed.state).toBe('verified');
+    expect(confirmed.verifiedAt).not.toBeNull();
+    expect((await client('student').family.access.list()).items.map((l) => [l.guardianId, l.verificationStatus])).toEqual([[teacher, 'verified']]);
+
+    const ended = await fv('teacher').end({ linkId: claim.id });
+    expect(ended).toMatchObject({ state: 'ended', verifiedAt: confirmed.verifiedAt });
+    await expect(fv('principal').verify({ linkId: claim.id })).rejects.toMatchObject({ code: 'ENDED' });
+    // A new claim may follow; the ended one stays.
+    const again = await fv('teacher').claim({ studentId: student });
+    expect(again.id).not.toBe(claim.id);
+    expect((await fv('principal').end({ linkId: again.id })).state).toBe('ended');
+    expect((await fv('principal').schoolLinks({ state: 'ended' })).items.map((l) => l.id).sort()).toEqual([claim.id, again.id].sort());
+
+    // The principal never confirms their own claim.
+    const own = await fv('principal').claim({ studentId: student, relationship: 'other' });
+    await expect(fv('principal').verify({ linkId: own.id })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  });
+
+  it('refuses any other change to a link, and keeps it rather than deleting it', async () => {
+    const link = (await pool.query(`select id from public.student_guardian_relationships where verification_status = 'pending' limit 1`)).rows[0].id;
+    await expect(
+      asAccount(principalSubject, `update public.student_guardian_relationships set verification_status = 'verified', verified_by = get_my_id(), verified_at = now() where id = $1`, [link]),
+    ).rejects.toThrow(/principal confirms/);
+    await expect(asAccount(principalSubject, 'update public.student_guardian_relationships set student_id = $2 where id = $1', [link, teacher])).rejects.toThrow(
+      /permission denied/,
+    );
+    await expect(asAccount(principalSubject, 'delete from public.student_guardian_relationships where id = $1', [link])).rejects.toThrow(/permission denied/);
+    await expect(
+      asAccount(teacherSubject, `insert into public.student_guardian_relationships (student_id, guardian_id, verification_status, verified_by, verified_at) values ($1, $2, 'verified', $2, now())`, [student, teacher]),
+    ).rejects.toThrow(/row-level security/);
+  });
+});

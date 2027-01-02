@@ -50,7 +50,7 @@ namespace that isn't admitted, or if a domain lacks its Cedar namespace in
 | | | Events and forms | `ops.events` | admitted ([card](ops/events.md)) |
 | | | Fees and accounting | `ops.finance` | skeleton |
 | | | Tutoring institutes | `ops.tutoring` | skeleton |
-| Family and guardianship | `family` | Guardian verification | `family.verification` | skeleton |
+| Family and guardianship | `family` | Guardian verification | `family.verification` | admitted ([card](family/verification.md)) |
 | | | Guardian access | `family.access` | admitted ([card](family/access.md)) |
 | Community and messaging | `community` | Groups | `community.groups` | admitted (`list`, `get`, `create`, `update`, `join`, `leave`, `members`, `decide`, `acceptAll`, `setRole`, `remove`; [card](community/groups.md)) |
 | | | Posts and reactions | `community.posts` | admitted (`feed`, `write`, `edit`, `remove`, `comments`, `comment`, `removeComment`, `react`, `unreact`, `vote`, `missions`, `startMission`, `endorse`, `unendorse`, `resonance`; [card](community/posts.md)) |

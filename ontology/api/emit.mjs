@@ -91,6 +91,10 @@ const AREAS = [
     out: 'packages/core/src/api/v1/generated/community.notices.ts',
   },
   {
+    spec: 'ontology/api/family/verification.tsp',
+    out: 'packages/core/src/api/v1/generated/family.verification.ts',
+  },
+  {
     spec: 'ontology/api/journey/profile.tsp',
     out: 'packages/core/src/api/v1/generated/journey.profile.ts',
   },
