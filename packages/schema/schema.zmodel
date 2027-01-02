@@ -73,6 +73,7 @@ model User {
   ai_messages AiMessage[]
   community_comments CommunityComment[] @relation("CommunityCommentAuthor")
   community_comment_upvotes CommunityCommentUpvote[] @relation("CommunityCommentUpvoteUser")
+  community_poll_votes CommunityPollVote[]
   direct_conversations_user1 DirectConversation[] @relation("DirectConversationUser1")
   direct_conversations_user2 DirectConversation[] @relation("DirectConversationUser2")
   direct_messages DirectMessage[] @relation("DirectMessageAuthor")
@@ -82,9 +83,11 @@ model User {
   blocked_by_users UserBlock[] @relation("UserBlocksReceived")
   mood_logs MoodLog[]
   journal_entries FireJournalEntry[]
+  journal_writings JournalEntry[]
   thought_records ThoughtRecord[]
   learning_reflections LearningReflection[]
   preferences UserPreferences?
+  workspace_layouts UserWorkspaceLayout[]
   joy_moments JoyMoment[]
   gratitude_glimmers GratitudeGlimmer[]
   sleep_logs SleepLog[]
@@ -240,7 +243,9 @@ model UserSocialLink {
 
   user          User     @relation(fields: [user_id], references: [id])
 
-  @@allow('read', auth() != null && (is_public == true || user_id == auth().id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
+  // Migration 20270102060000: a person reads and keeps their own; others see public ones only
+  // through profile_card_links, when they may see the person's card.
+  @@allow('read', auth() != null && (user_id == auth().id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
   @@allow('all', auth() != null && (user_id == auth().id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
 
   @@map("user_social_links")
@@ -265,6 +270,7 @@ model Classroom {
   deleted_at       DateTime?
   deleted_by       String?
   deletion_reason  String?
+  closed_at        DateTime? // when it was archived (closed); migration 20270101170000
   // #149 teaching group kind: homeroom | subject | cohort; null = not yet classified.
   kind             String?
 
@@ -326,6 +332,8 @@ model ClassroomStudent {
   status       String    @default("active") // active, left, suspended
   joined_at    DateTime  @default(now()) // legacy compatibility timestamp
   notes        String?
+  ended_at     DateTime? // when the place ended (status left); migration 20270101170000
+  ended_by     String?
 
   classroom    Classroom @relation(fields: [classroom_id], references: [id])
   student      User?     @relation("StudentEnrollments", fields: [student_id], references: [id])
@@ -342,6 +350,25 @@ model ClassroomStudent {
   @@map("classroom_students")
 }
 
+// A printable code for a place on a classroom's roll (migration 20261028030000); claimed through
+// claim_student_profile, the one claim (learning.classrooms.claim).
+model ClassroomDeskPass {
+  id                   String    @id @default(uuid())
+  classroom_id         String
+  classroom_student_id String?
+  pass_code            String    @unique
+  label                String?
+  roll_number          Int?
+  status               String    @default("active") // active, claimed, revoked, expired
+  claimed_by           String?
+  claimed_at           DateTime?
+  expires_at           DateTime?
+  created_at           DateTime  @default(now())
+
+  @@index([classroom_id, status])
+  @@map("classroom_desk_passes")
+}
+
 model Assignment {
   id           String   @id @default(uuid())
   title        String
@@ -350,6 +377,9 @@ model Assignment {
   lesson_id    String?
   due_date     DateTime?
   max_points   Int      @default(100)
+  // open, closed, ended (withdrawn); the lifecycle is in ontology/gurudevi.yaml.
+  state            String   @default("open")
+  state_changed_at DateTime @default(now())
   created_at   DateTime @default(now())
   updated_at   DateTime @updatedAt
 
@@ -372,8 +402,8 @@ model Grade {
   student_id    String
   graded_by     String
   marks         Float
-  grade         String
-  gpa           Float
+  grade         String? // worked out from the school's scale when read; new marks leave it empty
+  gpa           Float?
   feedback      String?
   publication_state String @default("draft") // draft, published
   published_at      DateTime?
@@ -381,6 +411,8 @@ model Grade {
   publication_action String?
   graded_at         DateTime @default(now())
   deleted_at        DateTime?
+  withdrawn_by      String?
+  withdrawal_reason String?
   idempotency_key   String? @unique
   created_at    DateTime @default(now())
   updated_at    DateTime @updatedAt
@@ -452,6 +484,8 @@ model AssignmentSubmission {
   content         String?
   photo_url       String?
   submitted_at    DateTime @default(now())
+  // When the student handed it in by their device; differs from submitted_at offline.
+  handed_in_at    DateTime?
   grade           Int?
   feedback        String?
   graded_at       DateTime?
@@ -491,10 +525,10 @@ model Notification {
   @@index([user_id, created_at])
   @@index([user_id, is_read])
 
+  // Migration 20270102010000: the recipient reads and marks read (is_read, read_at only, a
+  // column grant); only the system delivers, and nothing deletes.
   @@allow('read', user_id == auth().id)
-  @@allow('create', user_id == auth().id)
   @@allow('update', user_id == auth().id)
-  @@allow('delete', user_id == auth().id)
 
   @@map("notifications")
 }
@@ -556,7 +590,8 @@ model Group {
   // Permissions
   @@allow('read', is_public == true)
   @@allow('read', members?[user_id == auth().id])
-  @@allow('all', created_by == auth().id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
+  // Started and run by its creator; groups are kept, not deleted (migration 20270101290000).
+  @@allow('create,update', created_by == auth().id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
 
   @@map("community_groups")
   @@index([school_id, created_at])
@@ -566,9 +601,10 @@ model GroupMember {
   id       String @id @default(uuid())
   user_id  String
   group_id String
-  role     String @default("member") // owner, moderator, member
-  status   String @default("active") // active, pending, rejected
+  role     String @default("member") // admin, member; school provisioning writes owner (an admin)
+  status   String @default("active") // active, pending, rejected, left
   joined_at DateTime?
+  ended_at DateTime? // when they left or were declined (migration 20270101290000)
   
   user     User   @relation(fields: [user_id], references: [id])
   group    Group  @relation(fields: [group_id], references: [id])
@@ -577,7 +613,8 @@ model GroupMember {
   @@index([group_id, status])
 
   @@allow('read', group.is_public == true || group.members?[user_id == auth().id])
-  @@allow('all', auth() != null && user_id == auth().id)
+  // A person joins, leaves or asks again as a plain member; they never set their own role.
+  @@allow('create,update', auth() != null && user_id == auth().id && role == 'member')
   @@allow('all', group.created_by == auth().id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
 
   @@map("community_group_members")
@@ -602,12 +639,14 @@ model Post {
   author           User     @relation(fields: [author_id], references: [id])
   reactions        CommunityReaction[]
   comments         CommunityComment[]
+  poll_votes       CommunityPollVote[]
 
-  // Authors can manage their own posts
-  @@allow('all', auth() != null && author_id == auth().id)
-  
-  // Members of the group can read posts
-  @@allow('read', group.is_public == true || group.members?[user_id == auth().id])
+  // Rules as in migration 20270101300000 and community.posts: a group's active members read
+  // and write; the author changes their words; an admin may only take a post down (deleted_at);
+  // nothing is deleted outright.
+  @@allow('read', group.members?[user_id == auth().id && status == 'active'])
+  @@allow('create', auth() != null && author_id == auth().id && group.members?[user_id == auth().id && status == 'active'])
+  @@allow('update', auth() != null && deleted_at == null && (author_id == auth().id || group.created_by == auth().id || group.members?[user_id == auth().id && status == 'active' && role in ['admin', 'owner']]))
 
   @@map("community_posts")
   @@index([group_id, created_at])
@@ -627,8 +666,11 @@ model GroupMessage {
   group       Group    @relation(fields: [group_id], references: [id])
   author      User     @relation(fields: [author_id], references: [id])
 
-  @@allow('read', group.members?[user_id == auth().id])
-  @@allow('create', group.members?[user_id == auth().id])
+  // Read and written by the group's active members; taken back (deleted_at) by the author or a
+  // group admin, never deleted (migration 20270101310000).
+  @@allow('read', group.members?[user_id == auth().id && status == 'active'])
+  @@allow('create', author_id == auth().id && group.members?[user_id == auth().id && status == 'active'])
+  @@allow('update', deleted_at == null && (author_id == auth().id || group.created_by == auth().id || group.members?[user_id == auth().id && status == 'active' && role in ['admin', 'owner']]))
 
   @@map("group_messages")
   @@index([group_id, created_at])
@@ -668,8 +710,9 @@ model CommunityReaction {
   @@unique([post_id, user_id])
   @@index([user_id, created_at])
 
-  @@allow('read', post.group.is_public || post.group.members?[user_id == auth().id])
-  @@allow('all', user_id == auth().id)
+  // One reaction each per post, by the group's active members, changed or taken back by its giver.
+  @@allow('read', post.group.members?[user_id == auth().id && status == 'active'])
+  @@allow('all', user_id == auth().id && post.group.members?[user_id == auth().id && status == 'active'])
 
   @@map("community_reactions")
 }
@@ -679,6 +722,9 @@ model CommunityComment {
   post_id            String
   author_id          String?
   content            String
+  is_edited          Boolean? @default(false)
+  deleted_at         DateTime?
+  // Not in the live table (the before-pivot markOfficialAnswer and upvotes never worked).
   is_anonymous       Boolean  @default(false)
   is_official_answer Boolean  @default(false)
   upvote_count       Int      @default(0)
@@ -692,12 +738,31 @@ model CommunityComment {
   @@index([post_id, created_at])
   @@index([author_id, created_at])
 
-  @@allow('read', post.group.is_public || post.group.members?[user_id == auth().id])
-  @@allow('create', auth() != null)
-  @@allow('update', auth() != null && author_id == auth().id)
-  @@allow('delete', auth() != null && (author_id == auth().id || post.author_id == auth().id))
+  // Read with their post; members answer; the author edits; the author or an admin takes one
+  // down (deleted_at). No deletes.
+  @@allow('read', post.group.members?[user_id == auth().id && status == 'active'])
+  @@allow('create', auth() != null && author_id == auth().id && post.group.members?[user_id == auth().id && status == 'active'])
+  @@allow('update', auth() != null && deleted_at == null && (author_id == auth().id || post.group.created_by == auth().id || post.group.members?[user_id == auth().id && status == 'active' && role in ['admin', 'owner']]))
 
   @@map("community_comments")
+}
+
+model CommunityPollVote {
+  id         String    @id @default(uuid())
+  post_id    String?
+  user_id    String?
+  option_id  String
+  created_at DateTime? @default(now())
+
+  post       Post?     @relation(fields: [post_id], references: [id], onDelete: Cascade)
+  user       User?     @relation(fields: [user_id], references: [id])
+
+  @@unique([post_id, user_id])
+  // One vote each, as yourself, by the group's active members.
+  @@allow('read', post.group.members?[user_id == auth().id && status == 'active'])
+  @@allow('create,update', user_id == auth().id && post.group.members?[user_id == auth().id && status == 'active'])
+
+  @@map("community_poll_votes")
 }
 
 model CommunityCommentUpvote {
@@ -729,10 +794,12 @@ model DirectConversation {
   @@index([user1_id])
   @@index([user2_id])
 
+  // Rules as in migration 20270101310000 and community.conversations: read by its two people,
+  // opened by one of them; the pair's order, sharing a school and blocks are checked by the
+  // migration's policy and the API. Never changed or deleted by an account (the newest
+  // message's time is stamped by a definer trigger).
   @@allow('read', auth() != null && (user1_id == auth().id || user2_id == auth().id))
   @@allow('create', auth() != null && (user1_id == auth().id || user2_id == auth().id))
-  @@allow('update', auth() != null && (user1_id == auth().id || user2_id == auth().id))
-  @@allow('delete', auth() != null && (user1_id == auth().id || user2_id == auth().id))
 
   @@map("direct_conversations")
 }
@@ -743,6 +810,8 @@ model DirectMessage {
   author_id       String
   content         String
   created_at      DateTime @default(now())
+  updated_at      DateTime @default(now()) @updatedAt
+  deleted_at      DateTime?
 
   conversation    DirectConversation @relation(fields: [conversation_id], references: [id], onDelete: Cascade)
   author          User               @relation("DirectMessageAuthor", fields: [author_id], references: [id], onDelete: Cascade)
@@ -751,7 +820,8 @@ model DirectMessage {
 
   @@allow('read', auth() != null && (conversation.user1_id == auth().id || conversation.user2_id == auth().id))
   @@allow('create', auth() != null && author_id == auth().id && (conversation.user1_id == auth().id || conversation.user2_id == auth().id))
-  @@allow('delete', auth() != null && author_id == auth().id)
+  // Taken back (deleted_at) by its author, never deleted; the words stay as sent.
+  @@allow('update', auth() != null && author_id == auth().id && deleted_at == null)
 
   @@map("direct_messages")
 }
@@ -767,6 +837,10 @@ model PrincipalNote {
   context_teacher_id   String?
   context_classroom_id String?
   target_date          DateTime?
+  /// Migration 20270101240000: a correction names the entry it corrects; a withdrawn entry is kept.
+  corrects_note_id     String?
+  withdrawn_at         DateTime?
+  withdrawn_by         String?
   created_at           DateTime  @default(now())
   updated_at           DateTime  @default(now()) @updatedAt
 
@@ -807,6 +881,28 @@ model UserBlock {
   @@map("user_blocks")
 }
 
+// A report of a post, a group or a person (community.moderation). report_target is the live
+// enum report_target_type (teacher, principal, platform). Migration 20270101330000: the reporter
+// writes only what and why (one target, 10..1000 characters); status and handler are not theirs.
+model CommunityReport {
+  id                  String   @id @default(uuid())
+  reporter_id         String
+  post_id             String?
+  group_id            String?
+  target_user_id      String?
+  reason              String
+  report_target       String?  @default("platform")
+  assigned_handler_id String?
+  status              String?  @default("pending")
+  created_at          DateTime @default(now())
+
+  @@index([reporter_id, created_at])
+  @@allow('read', auth() != null && reporter_id == auth().id)
+  @@allow('create', auth() != null && reporter_id == auth().id)
+
+  @@map("community_reports")
+}
+
 model Lesson {
   id           String   @id @default(uuid())
   classroom_id String
@@ -814,6 +910,8 @@ model Lesson {
   content      String?
   order_index  Int      @default(0)
   published_at DateTime?
+  withdrawn_at DateTime? // when it was withdrawn; migration 20270101190000
+  withdrawn_by String?
   created_at   DateTime @default(now())
   updated_at   DateTime @updatedAt
 
@@ -839,6 +937,8 @@ model Material {
   is_pinned    Boolean  @default(false)
   created_at   DateTime @default(now())
   updated_at   DateTime @updatedAt
+  removed_at   DateTime? // when it was removed; migration 20270101190000
+  removed_by   String?
 
   classroom    Classroom @relation(fields: [classroom_id], references: [id])
   lesson       Lesson?   @relation(fields: [lesson_id], references: [id])
@@ -1075,10 +1175,9 @@ model InventoryItem {
   school         School    @relation(fields: [school_id], references: [id], onDelete: Cascade)
   classroom      Classroom? @relation(fields: [classroom_id], references: [id])
 
-  // Inventory is visible to members of the school; changes are restricted to
-  // school leadership, teachers, and platform administrators.
-  @@allow('read', auth() != null && (auth().bonds?[entity_id == this.school_id] || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
-  @@allow('all', auth() != null && (auth().bonds?[entity_id == this.school_id && (capacity == 'principal' || capacity == 'teacher')] || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
+  // The school's active teachers and principal keep the stock; nobody deletes (retired =
+  // valid_to). Migration 20270102090000 (ops.inventory).
+  @@allow('read,create,update', auth() != null && auth().bonds?[entity_id == this.school_id && status == 'active' && (capacity == 'principal' || capacity == 'teacher')])
 
   @@map("inventory_items")
 }
@@ -1094,10 +1193,15 @@ model InventoryRequest {
   status      String?  @default("pending")
   priority    String?  @default("normal")
   created_at  DateTime @default(now())
+  // Who decided it and when (migration 20270102090000); a withdrawn request is kept.
+  decided_by  String?
+  decided_at  DateTime?
 
-  @@allow('read', auth() != null && (auth().id == teacher_id || auth().bonds?[entity_id == this.school_id] || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
-  @@allow('create', auth() != null && (auth().id == teacher_id || auth().bonds?[entity_id == this.school_id && (capacity == 'principal' || capacity == 'teacher')] || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
-  @@allow('update,delete', auth() != null && (auth().bonds?[entity_id == this.school_id && (capacity == 'principal' || capacity == 'section_head')] || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
+  // A teacher asks and takes back a waiting request; the school's principal decides (guard
+  // trigger supply_request_guard); nobody deletes.
+  @@allow('read', auth() != null && (auth().id == teacher_id || auth().bonds?[entity_id == this.school_id && status == 'active' && capacity == 'principal']))
+  @@allow('create', auth() != null && auth().id == teacher_id && status == 'pending' && decided_by == null)
+  @@allow('update', auth() != null && (auth().id == teacher_id || auth().bonds?[entity_id == this.school_id && status == 'active' && capacity == 'principal']))
 
   @@map("inventory_requests")
 }
@@ -1131,8 +1235,36 @@ model FireJournalEntry {
   user            User     @relation(fields: [user_id], references: [id])
   @@index([user_id, created_at])
 
-  @@allow('all', auth() != null && (auth().id == user_id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
+  // Only the person (Neev's rule on personal notes); a burn keeps no words (wellbeing.journal.burn).
+  @@allow('all', auth() != null && auth().id == user_id)
   @@map("fire_journal")
+}
+
+// What a person writes for themselves; only they read it (wellbeing.journal).
+model JournalEntry {
+  id         String   @id @default(uuid())
+  user_id    String
+  content    String
+  created_at DateTime @default(now())
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  @@index([user_id, created_at])
+
+  @@allow('all', auth() != null && auth().id == user_id)
+  @@map("journal_entries")
+}
+
+// The day's thought for everyone, chosen by the platform (wellbeing.practice.today).
+model DailyContent {
+  id         String    @id @default(uuid())
+  type       String    // motivation | did_you_know
+  content    String
+  author     String?
+  date       DateTime  @db.Date
+  active     Boolean?  @default(true)
+  created_at DateTime? @default(now())
+
+  @@allow('read', auth() != null)
+  @@map("daily_content")
 }
 
 model ThoughtRecord {
@@ -1219,6 +1351,32 @@ model UserPreferences {
 
   @@allow('all', auth() != null && (auth().id == user_id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
   @@map("user_preferences")
+}
+
+// The arrangement a person saved for one of their floors (identity.preferences.*Layout). The
+// live trigger bumps revision on every save; migration 20270102120000 adds own-row writes.
+model UserWorkspaceLayout {
+  id                     String   @id @default(uuid())
+  user_id                String
+  workspace_id           String
+  order_json             Json     @default("[]")
+  hidden_json            Json     @default("[]")
+  pinned_json            Json     @default("[]")
+  zone_by_surface_jsonb  Json     @default("{}")
+  layout_version         Int      @default(1)
+  created_at             DateTime @default(now())
+  updated_at             DateTime @default(now())
+  layout_target          String   @default("shared")
+  is_default             Boolean  @default(true)
+  surface_metadata_jsonb Json     @default("{}")
+  revision               BigInt   @default(0)
+  last_operation_id      String?
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, workspace_id, layout_target])
+  @@allow('all', auth() != null && auth().id == user_id)
+  @@map("user_workspace_layouts")
 }
 
 // ============================================================================
@@ -1397,8 +1555,10 @@ model MappingTopology {
   created_at               DateTime @default(now())
   updated_at               DateTime @default(now())
 
-  @@allow('read', auth() != null && (is_public == true || owner_id == auth().id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
-  @@allow('all', auth() != null && (owner_id == auth().id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
+  // Migration 20270102050000: the maker's alone unless public; a share link is opened only
+  // through open_shared_map, never by reading the table.
+  @@allow('read', is_public == true || (auth() != null && owner_id == auth().id))
+  @@allow('all', auth() != null && owner_id == auth().id)
 
   @@map("mapping_topologies")
 }
@@ -1454,14 +1614,20 @@ model LibraryResource {
   is_ministry_official Boolean?
   media            Json?
   created_at       DateTime @default(now())
+  withdrawn_at     DateTime?
   updated_at       DateTime @updatedAt
   
   engagements      ResourceEngagement[]
   collection_nodes CollectionNode[]
   collection_node_events CollectionNodeEvent[]
 
-  @@allow('read', visibility == 'public' || auth().id == creator_id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
-  @@allow('all', auth().id == creator_id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
+  // Migration 20270102040000: the maker adds and changes their own, never its checks, marks or
+  // counts; withdrawn is kept and shown only to the maker; platform staff verify and mark links
+  // through definer functions; no one deletes.
+  @@allow('read', (withdrawn_at == null && (visibility == 'public' || verified == true)) || auth().id == creator_id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
+  @@allow('create', auth().id == creator_id && verified == false && verified_by == null && is_ministry_official != true && curriculum_aligned != true && views == 0 && withdrawn_at == null)
+  @@allow('update', auth().id == creator_id && withdrawn_at == null)
+  @@allow('all', auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
   @@map("nodes")
 }
 
@@ -1490,15 +1656,41 @@ model LibraryCollection {
   estimated_duration String?
   school_id      String?
   original_collection_id String?
+  withdrawn_at   DateTime?
   created_at     DateTime @default(now())
   updated_at     DateTime @updatedAt
   
   collection_nodes CollectionNode[]
   collection_node_events CollectionNodeEvent[]
 
-  @@allow('read', visibility == 'public' || auth().id == creator_id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
-  @@allow('all', auth().id == creator_id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
+  // Migration 20270102030000: the maker makes and changes their own, never its marks or counts;
+  // withdrawn is kept and shown only to the maker; no one deletes.
+  @@allow('read', (withdrawn_at == null && (visibility == 'public' || is_public == true || verified == true)) || auth().id == creator_id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
+  @@allow('create', auth().id == creator_id && verified != true && is_official == false && forks == 0 && used_by_count == 0 && endorsements == 0 && withdrawn_at == null)
+  @@allow('update', auth().id == creator_id && withdrawn_at == null)
+  @@allow('all', auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
   @@map("collections")
+}
+
+// A link between two library resources (prerequisite, related, leads_to, part_of, opposite,
+// example), drawn on the library map. Live column type is the enum node_relationship_type; read
+// here as text. Readable by everyone; written only by the service role (no write policy).
+model LibraryEdge {
+  id              String   @id @default(uuid())
+  from_node_id    String?
+  to_node_id      String?
+  relationship    String   @default("related")
+  weight          Float?   @default(1.0)
+  is_ai_generated Boolean? @default(false)
+  is_verified     Boolean? @default(false)
+  source_node_id  String?
+  target_node_id  String?
+  metadata        Json?
+  created_at      DateTime? @default(now())
+  updated_at      DateTime? @default(now())
+
+  @@allow('read', true)
+  @@map("edges")
 }
 
 // Ordered collection membership is the active source of truth. The array
@@ -1683,8 +1875,10 @@ model SanctuaryManifesto {
   school      School   @relation(fields: [school_id], references: [id])
   endorsements ManifestoEndorsement[]
 
-  @@allow('read', auth().bonds?[entity_id == this.school_id] || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
-  @@allow('create,update,delete', auth().bonds?[entity_id == this.school_id && (capacity == 'principal' || capacity == 'section_head')] || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
+  // Migration 20270102020000: read by anyone at the school, started by its principal, never
+  // changed or deleted through the API.
+  @@allow('read', auth().bonds?[entity_id == this.school_id && status == 'active'])
+  @@allow('create', creator_id == auth().id && auth().bonds?[entity_id == this.school_id && capacity == 'principal' && status == 'active'])
   @@map("sanctuary_manifestos")
 }
 
@@ -1699,8 +1893,10 @@ model ManifestoEndorsement {
   user           User               @relation(fields: [user_id], references: [id])
 
   @@unique([manifesto_id, user_id])
-  @@allow('read', auth() != null)
-  @@allow('create', auth() != null)
+  // Migration 20270102020000: each person's own; counts come through mission_endorsement_counts().
+  @@allow('read', user_id == auth().id)
+  @@allow('create', user_id == auth().id && auth().bonds?[entity_id == this.manifesto.school_id && status == 'active'])
+  @@allow('update,delete', user_id == auth().id)
   @@map("manifesto_endorsements")
 }
 
@@ -1976,7 +2172,8 @@ model GradeClassTeacherAssignment {
   // Had no rules (deny-all under the policy client). Teachers read their own
   // assignments; school leaders read and manage their school's.
   @@allow('read', auth() != null && auth().id == teacher_id)
-  @@allow('all', auth() != null && (auth().bonds?[entity_id == this.grade_class.school_id && (capacity == 'principal' || capacity == 'section_head' || capacity == 'grade_head')] || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
+  // Written by the school's leaders with an active bond (migration 20270101280000, ops.enrolment).
+  @@allow('all', auth() != null && (auth().bonds?[entity_id == this.grade_class.school_id && status == 'active' && (capacity == 'principal' || capacity == 'section_head' || capacity == 'grade_head')] || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
   @@map("grade_class_teacher_assignments")
 }
 
@@ -2002,7 +2199,8 @@ model StudentGradeClassEnrollment {
   @@index([student_id, effective_from])
   @@index([grade_class_id, status])
   @@allow('read', auth() != null && (auth().bonds?[entity_id == this.school_id] || auth().id == student_id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
-  @@allow('all', auth() != null && (auth().bonds?[entity_id == this.school_id && (capacity == 'principal' || capacity == 'section_head' || capacity == 'grade_head' || capacity == 'teacher')] || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
+  // Placed by the school's leaders with an active bond, not by teachers (migration 20270101280000, ops.enrolment).
+  @@allow('all', auth() != null && (auth().bonds?[entity_id == this.school_id && status == 'active' && (capacity == 'principal' || capacity == 'section_head' || capacity == 'grade_head')] || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
   @@map("student_grade_class_enrollments")
 }
 
@@ -2024,14 +2222,38 @@ model DailyAttendance {
   grade_class GradeClass @relation(fields: [grade_class_id], references: [id])
   student User @relation("DailyAttendanceStudent", fields: [student_id], references: [id])
   sessions AttendanceSession[]
+  changes  DailyAttendanceChange[]
 
   @@unique([student_id, grade_class_id, attendance_date])
   @@index([grade_class_id, attendance_date])
   // Verified guardians read their ward's attendance (pending/revoked links never count).
   @@allow('read', auth() != null && auth().student_guardian_links_as_guardian?[student_id == this.student_id && verification_status == 'verified'])
   @@allow('read', auth() != null && (auth().id == student_id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'] || auth().bonds?[entity_id == this.school_id && (capacity == 'principal' || capacity == 'section_head' || capacity == 'grade_head' || capacity == 'teacher')]))
-  @@allow('all', auth() != null && (auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'] || auth().bonds?[entity_id == this.school_id && (capacity == 'principal' || capacity == 'section_head' || capacity == 'grade_head' || capacity == 'teacher')] || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
+  // A mark is changed, never deleted; each change is kept in DailyAttendanceChange. The
+  // enforcing rules are the RLS policies of migration 20270101270000 (a teacher only for the
+  // grade classes they are assigned to; an ended bond never counts).
+  @@allow('create,update', auth() != null && (auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'] || auth().bonds?[entity_id == this.school_id && (capacity == 'principal' || capacity == 'section_head' || capacity == 'grade_head' || capacity == 'teacher')] || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
   @@map("daily_attendance")
+}
+
+/// A change to a mark already taken: what it was, what it became, who and why. Never changed.
+model DailyAttendanceChange {
+  id                  String   @id @default(uuid())
+  daily_attendance_id String
+  school_id           String
+  grade_class_id      String
+  from_status         String // present, absent, late, excused
+  to_status           String
+  reason              String?
+  changed_by          String
+  changed_at          DateTime @default(now())
+
+  daily_attendance DailyAttendance @relation(fields: [daily_attendance_id], references: [id])
+
+  @@index([daily_attendance_id, changed_at])
+  @@allow('read', auth() != null && (auth().id == daily_attendance.student_id || auth().bonds?[entity_id == this.school_id && (capacity == 'principal' || capacity == 'section_head' || capacity == 'grade_head' || capacity == 'teacher') && status == 'active']))
+  @@allow('create', auth() != null && auth().id == changed_by && auth().bonds?[entity_id == this.school_id && (capacity == 'principal' || capacity == 'section_head' || capacity == 'grade_head' || capacity == 'teacher') && status == 'active'])
+  @@map("daily_attendance_changes")
 }
 
 model AttendanceSession {
@@ -2181,6 +2403,25 @@ model SchoolGrade {
 // HR & STAFF DOMAIN
 // ============================================================================
 
+// One staff member's day at school (ops.staff presence). Migration 20270101260000 adds the one-day
+// index and the self-write and principal-read policies.
+model StaffAttendance {
+  id         String    @id @default(uuid())
+  user_id    String
+  school_id  String
+  check_in   DateTime? @default(now())
+  check_out  DateTime?
+  status     String?   @default("present")
+  notes      String?
+  created_at DateTime? @default(now())
+  date       DateTime  @default(now()) @db.Date
+
+  @@unique([school_id, user_id, date])
+  @@allow('create,update', auth() != null && auth().id == user_id)
+  @@allow('read', auth() != null && (auth().id == user_id || auth().bonds?[entity_id == this.school_id && capacity == 'principal']))
+  @@map("staff_attendance")
+}
+
 model StaffLeave {
   id           String   @id @default(uuid())
   school_id    String
@@ -2189,9 +2430,10 @@ model StaffLeave {
   start_date   DateTime
   end_date     DateTime
   reason       String?
-  status       String   @default("pending") // pending, approved, rejected
+  status       String   @default("pending") // pending, approved, rejected, withdrawn
   reviewed_by  String?
   reviewed_at  DateTime?
+  withdrawn_at DateTime?
   created_at   DateTime @default(now())
 
   school       School   @relation(fields: [school_id], references: [id])
@@ -2242,12 +2484,16 @@ model Announcement {
       (grade_class_id != null && auth().bonds?[entity_id == this.grade_class_id])
     ))
   ))
-  @@allow('create,update,delete', auth() != null && (
-    author_id == auth().id ||
-    auth().bonds?[entity_id == this.school_id && (capacity == 'principal' || capacity == 'admin')] ||
-    auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']
+  // Migration 20270101320000: leaders write for the school, a class's teachers for their class (the
+  // class check lives in the policy); only a waiting notice changes; a notice is never deleted.
+  @@allow('create', auth() != null && author_id == auth().id && (
+    auth().bonds?[entity_id == this.school_id && capacity == 'principal'] ||
+    (audience_scope == 'grade_class' && auth().bonds?[entity_id == this.school_id && capacity == 'teacher'])
   ))
-  @@allow('all', auth() != null && auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
+  @@allow('update', auth() != null && status == 'scheduled' && (
+    author_id == auth().id ||
+    auth().bonds?[entity_id == this.school_id && capacity == 'principal']
+  ))
   @@map("announcements")
 }
 
@@ -2275,7 +2521,8 @@ model SchoolModePolicy {
 
   @@unique([school_id, mode_key])
   @@allow('read', auth() != null && auth().bonds?[entity_id == this.school_id])
-  @@allow('all', auth() != null && auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
+  // Migration 20270101320000: the school's principal sets its quiet hours.
+  @@allow('create,update', auth() != null && auth().bonds?[entity_id == this.school_id && capacity == 'principal'])
   @@map("school_mode_policies")
 }
 
@@ -2325,6 +2572,10 @@ model CalendarEvent {
   grade_class_id   String?
   notice_lead_days Int?
   description      String?
+  // A cancelled event is kept (migration 20270102110000, ops.events).
+  cancelled_at     DateTime?
+  cancelled_by     String?
+  updated_at       DateTime @default(now())
 
   school       School   @relation(fields: [school_id], references: [id])
 
@@ -2332,7 +2583,9 @@ model CalendarEvent {
   // Postgres RLS (20261017210000) is the enforced rule; grade-class rows are
   // limited to class staff, enrolled students and verified guardians.
   @@allow('read', auth() != null && (auth().bonds?[entity_id == this.school_id] || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
-  @@allow('all', auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
+  // The principal plans for the school, a teacher for a grade class they are assigned to
+  // (may_plan_school_event in the migration); nobody deletes.
+  @@allow('create,update', auth() != null && auth().bonds?[entity_id == this.school_id && status == 'active' && (capacity == 'principal' || capacity == 'teacher')])
   @@map("calendar_events")
 }
 
@@ -2350,15 +2603,20 @@ model StudentGuardianRelationship {
   verification_status String   @default("pending")
   verified_by         String?
   verified_at         DateTime?
+  // An ended link is kept: revoked, with when and by whom (migration 20270102070000).
+  ended_at            DateTime?
+  ended_by            String?
 
   student           User     @relation("StudentGuardians", fields: [student_id], references: [id])
   guardian          User     @relation("GuardianStudents", fields: [guardian_id], references: [id])
 
-  @@unique([student_id, guardian_id])
+  // One open (pending or verified) link per pair is a partial unique index in the migration;
+  // ZModel can't say "where", so it is not repeated here.
   @@allow('read', auth().id == student_id || auth().id == guardian_id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
-  // A guardian may request a link, never self-verify it.
-  @@allow('create', auth().id == guardian_id && verification_status == 'pending' && verified_by == null)
-  @@allow('delete', auth().id == guardian_id)
+  // A guardian may claim, never self-verify; the student's principal confirms (guard trigger
+  // guardian_link_guard); nobody deletes.
+  @@allow('create', auth().id == guardian_id && verification_status == 'pending' && verified_by == null && ended_at == null)
+  @@allow('update', auth().id == guardian_id && verification_status != 'revoked')
   @@allow('all', auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
   @@map("student_guardian_relationships")
 }
@@ -2729,13 +2987,126 @@ model ClassroomNote {
   is_pinned    Boolean  @default(false)
   created_at   DateTime @default(now())
   updated_at   DateTime @updatedAt
+  corrects_note_id String? // the note this corrects; migration 20270101200000
+  withdrawn_at DateTime? // when its writer withdrew it
+  withdrawn_by String?
 
   classroom    Classroom @relation(fields: [classroom_id], references: [id])
   author       User      @relation(fields: [author_id], references: [id])
+  shares       ClassroomNoteShare[]
 
   @@allow('all', auth().id == author_id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
   @@allow('read', auth().school_id == classroom.school_id && visibility != 'private')
   @@map("classroom_notes")
+}
+
+/// What the school officially records about a student, openly and for a reason it needs: the
+/// student reads it, is told, and can answer. Never edited; a correction is a newer record
+/// naming it (corrects_record_id, at most once). Migration 20270101220000.
+model OfficialRecord {
+  id                 String   @id @default(uuid())
+  classroom_id       String
+  about_person_id    String
+  recorded_by        String
+  content            String
+  reason             String
+  made_from_note_id  String?
+  corrects_record_id String?  @unique
+  created_at         DateTime @default(now())
+
+  @@map("official_records")
+}
+
+/// A phone, tablet or computer Gurudevi runs on (live table; policies in the 14 Dec schema dump).
+model DeviceRegistry {
+  device_id    String    @id @default(uuid())
+  install_id   String
+  platform     String?
+  model_name   String?
+  os_version   String?
+  is_trusted   Boolean?  @default(true)
+  last_seen_at DateTime? @default(now())
+  created_at   DateTime? @default(now())
+  created_by   String?
+
+  @@map("device_registry")
+}
+
+/// Sign-in and device security events (live table, partitioned by month). event_source says who
+/// saw it: the app (client_report) or the server (server_observed, which no client may write).
+model SecurityAuditLog {
+  id              String   @id @default(uuid())
+  account_id      String?
+  device_id       String?
+  action          String
+  metadata        Json?    @default("{}")
+  created_at      DateTime @default(now())
+  idempotency_key String?
+  event_source    String   @default("client_report")
+
+  @@map("security_audit_logs")
+}
+
+/// That a person uses a device. Unlinking sets unlinked_at (migration 20270101230000) and keeps
+/// the row.
+model DeviceAccount {
+  id               String    @id @default(uuid())
+  device_id        String?
+  account_id       String?
+  last_accessed_at DateTime? @default(now())
+  unlinked_at      DateTime?
+
+  @@map("device_accounts")
+}
+
+/// What the student a record is about says back; it stays beside the record.
+model OfficialRecordResponse {
+  id         String   @id @default(uuid())
+  record_id  String
+  person_id  String
+  content    String
+  created_at DateTime @default(now())
+
+  @@map("official_record_responses")
+}
+
+/// What a teacher noticed about one student on a classroom place: a moment in their teaching
+/// relation, private to its writer until shown to the student (student_visible) or handed over
+/// to the student's teachers (handover_visible). Migrations 20260306120000 and 20270101210000.
+model StudentObservation {
+  id                           String    @id @default(uuid())
+  classroom_id                 String
+  classroom_student_id         String
+  student_id                   String?
+  author_id                    String
+  content                      String
+  observation_type             String    @default("neutral") // positive, growth, neutral, concern
+  visibility                   String    @default("private") // private, student_visible, handover_visible
+  is_finalized                 Boolean   @default(false)
+  honesty_declaration_accepted Boolean   @default(false)
+  idempotency_key              String?   @unique
+  created_at                   DateTime  @default(now())
+  updated_at                   DateTime  @updatedAt
+  withdrawn_at                 DateTime?
+  withdrawn_by                 String?
+
+  @@map("student_observations")
+}
+
+/// The writer's own choice to let an audience read one note (public: the classroom; internal: the
+/// school's staff). Only the writer gives or takes back a share. Migration 20270101200000.
+model ClassroomNoteShare {
+  id           String    @id @default(uuid())
+  note_id      String
+  audience     String // internal, public
+  shared_by    String
+  shared_at    DateTime  @default(now())
+  withdrawn_at DateTime?
+  withdrawn_by String?
+
+  note         ClassroomNote @relation(fields: [note_id], references: [id], onDelete: Cascade)
+
+  @@map("classroom_note_shares")
 }
 
 model StudentLongitudinalEvent {

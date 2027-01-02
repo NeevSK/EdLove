@@ -2,6 +2,32 @@ import { oc, type RouterContract, type RouterContractClient } from '@orpc/contra
 import { z } from 'zod';
 import { isEdloveAccountId } from '../../logic/schemas/edloveUuidV8';
 import { SchoolLevelSchema } from '../../logic/schemas/school.schema';
+import { devicesContract } from './generated/devices';
+import { notifyContract } from './generated/notify';
+import { identityPreferencesContract } from './generated/identity.preferences';
+import { opsAttendanceContract } from './generated/ops.attendance';
+import { opsEventsContract } from './generated/ops.events';
+import { opsInventoryContract } from './generated/ops.inventory';
+import { opsEnrolmentContract } from './generated/ops.enrolment';
+import { communityGroupsContract } from './generated/community.groups';
+import { communityConversationsContract } from './generated/community.conversations';
+import { communityModerationContract } from './generated/community.moderation';
+import { communityNoticesContract } from './generated/community.notices';
+import { communityPostsContract } from './generated/community.posts';
+import { familyVerificationContract } from './generated/family.verification';
+import { journeyProfileContract } from './generated/journey.profile';
+import { wellbeingJournalContract } from './generated/wellbeing.journal';
+import { wellbeingPracticeContract } from './generated/wellbeing.practice';
+import { libraryCollectionsContract } from './generated/library.collections';
+import { libraryResourcesContract } from './generated/library.resources';
+import { opsInstitutionsContract } from './generated/ops.institutions';
+import { opsStaffContract } from './generated/ops.staff';
+import { learningAssignmentsContract } from './generated/learning.assignments';
+import { learningClassroomsContract } from './generated/learning.classrooms';
+import { learningGradingContract } from './generated/learning.grading';
+import { learningLessonsContract } from './generated/learning.lessons';
+import { learningNotesContract } from './generated/learning.notes';
+import { learningRelationsContract } from './generated/learning.relations';
 
 const foundation = oc.errors({
   UNAUTHORIZED: {},
@@ -358,6 +384,8 @@ export const FamilyLinkSummarySchema = z.strictObject({
   relationshipType: z.string(),
   verificationStatus: z.string(),
   createdAt: z.string(),
+  /** The other person's shown name (the student for a guardian, the guardian for a student). */
+  otherName: z.string().nullable(),
 });
 export type FamilyLinkSummary = z.infer<typeof FamilyLinkSummarySchema>;
 
@@ -463,6 +491,8 @@ export const appContract = {
       request: foundation.input(z.undefined()).output(AccountDeletion),
       cancel: foundation.input(z.undefined()).output(AccountDeletion),
     },
+    // Generated from ontology/api/platform/preferences.tsp; change the spec, not this.
+    preferences: identityPreferencesContract,
   },
   authority: {
     // Issues the signed offline permission snapshot for one bond. The device stores it and
@@ -494,23 +524,55 @@ export const appContract = {
       createInviteCode: foundation.input(CreateInviteCodeInput).output(CreateInviteCodeResult),
       listInviteCodes: foundation.input(ListInviteCodesInput).output(ListInviteCodesResult),
       revokeInviteCode: foundation.input(RevokeInviteCodeInput).output(RevokeInviteCodeResult),
+      // The school's structure, generated from ontology/api/ops/institutions.tsp.
+      ...opsInstitutionsContract,
     },
     events: {
       list: foundation.input(SchoolEventListInput).output(SchoolEventListResult),
+      // Generated from ontology/api/ops/events.tsp; change the spec, not this.
+      ...opsEventsContract,
     },
+    // Generated from ontology/api/ops/staff.tsp; change the spec, not this.
+    staff: opsStaffContract,
+    // Generated from ontology/api/ops/attendance.tsp; change the spec, not this.
+    attendance: opsAttendanceContract,
+    // Generated from ontology/api/ops/inventory.tsp; change the spec, not this.
+    inventory: opsInventoryContract,
+    // Generated from ontology/api/ops/enrolment.tsp; change the spec, not this.
+    enrolment: opsEnrolmentContract,
   },
   wellbeing: {
     mood: {
       list: foundation.input(MoodListInput).output(MoodListResult),
       log: foundation.input(MoodLogInput).output(MoodLogItemSchema),
     },
+    // Generated from ontology/api/wellbeing/{journal,practice}.tsp; change the spec, not this.
+    journal: wellbeingJournalContract,
+    practice: wellbeingPracticeContract,
   },
   learning: {
     classrooms: {
       list: foundation.input(ClassroomListInput).output(ClassroomListResult),
+      // Generated from ontology/api/learning/classrooms.tsp; change the spec, not this.
+      ...learningClassroomsContract,
     },
+    // Generated from ontology/api/learning/assignments.tsp; change the spec, not this.
+    assignments: learningAssignmentsContract,
+    // Generated from ontology/api/learning/grading.tsp; change the spec, not this.
+    grading: learningGradingContract,
+    // Generated from ontology/api/learning/lessons.tsp; change the spec, not this.
+    lessons: learningLessonsContract,
+    // Generated from ontology/api/learning/notes.tsp; change the spec, not this.
+    notes: learningNotesContract,
+    // Generated from ontology/api/learning/relations.tsp; change the spec, not this.
+    relations: learningRelationsContract,
   },
+  // Generated from ontology/api/platform/devices.tsp; change the spec, not this.
+  devices: devicesContract,
+  // Generated from ontology/api/platform/notify.tsp; change the spec, not this.
+  notify: notifyContract,
   family: {
+    verification: familyVerificationContract,
     access: {
       list: foundation.input(z.undefined()).output(FamilyAccessListResult),
     },
@@ -518,9 +580,20 @@ export const appContract = {
   community: {
     groups: {
       list: foundation.input(CommunityGroupListInput).output(CommunityGroupListResult),
+      // A group and its members, generated from ontology/api/community/groups.tsp.
+      ...communityGroupsContract,
     },
+    // Generated from ontology/api/community/posts.tsp; change the spec, not this.
+    posts: communityPostsContract,
+    // Generated from ontology/api/community/conversations.tsp; change the spec, not this.
+    conversations: communityConversationsContract,
+    // Generated from ontology/api/community/notices.tsp; change the spec, not this.
+    notices: communityNoticesContract,
+    // Generated from ontology/api/community/moderation.tsp; change the spec, not this.
+    moderation: communityModerationContract,
   },
   journey: {
+    profile: journeyProfileContract,
     record: {
       read: foundation.input(z.undefined()).output(JourneyGrowthStateSchema.nullable()),
     },
@@ -544,6 +617,7 @@ export const appContract = {
         .input(LibraryBookmarkedListInput)
         .output(LibraryResourcesListResult),
       counts: libraryFoundation.input(z.undefined()).output(LibraryCountsResult),
+      ...libraryResourcesContract,
     },
     collections: {
       list: libraryFoundation.input(LibraryCollectionsListInput).output(LibraryCollectionsListResult),
@@ -551,6 +625,7 @@ export const appContract = {
       fork: libraryFoundation
         .input(LibraryCollectionForkInput)
         .output(LibraryCollectionForkResult),
+      ...libraryCollectionsContract,
     },
   },
 } satisfies RouterContract;

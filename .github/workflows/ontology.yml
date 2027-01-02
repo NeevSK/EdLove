@@ -16,6 +16,7 @@ on:
       - 'apps/sanctuary-api/src/**'
       - 'apps/gurudevi-mobile/supabase/migrations/**'
       - 'packages/core/src/api/**'
+      - 'packages/core/src/ontology/**'
       - 'packages/policies/src/**'
       - 'packages/*/src/constants/*Registry.ts'
       - 'docs/architecture/domains/**'
@@ -29,6 +30,7 @@ on:
       - 'apps/sanctuary-api/src/**'
       - 'apps/gurudevi-mobile/supabase/migrations/**'
       - 'packages/core/src/api/**'
+      - 'packages/core/src/ontology/**'
       - 'packages/policies/src/**'
       - 'packages/*/src/constants/*Registry.ts'
       - 'docs/architecture/domains/**'
@@ -59,6 +61,8 @@ jobs:
           node-version-file: .nvmrc
       - name: Install pinned ontology tools
         run: |
+          # Without pipefail, tee hides a failed install and the checks run without their tools.
+          set -o pipefail
           ONTOLOGY_TOOLS="$RUNNER_TEMP/ontology-tools" bash ontology/tools/install.sh | tee "$RUNNER_TEMP/tools.txt"
           {
             echo "$RUNNER_TEMP/ontology-tools/venv/bin"

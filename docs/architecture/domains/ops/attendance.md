@@ -1,11 +1,11 @@
 ---
 title: "Operations · Attendance"
-status: draft
+status: admitted
 owner: Naveen
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2027-01-01
 author: "Naveen"
-scribe: "Antigravity"
+scribe: "Antigravity, Claude"
 tags: [architecture, domains, ops, attendance, card]
 ---
 
@@ -63,7 +63,38 @@ Learning ownership open for owner confirmation).
 3. **Corrections keep provenance:** Changing a marked `status` updates with `recorded_by` and audit trail (`StudentLongitudinalEvent` / `audit`), never silent overwrite.
 4. **Zero private-wellbeing leakage:** Private `MoodLog`, `ThoughtRecord`, `FireJournalEntry`, and household financial hardship records never flow into `ops.attendance` tables.
 
+## What is built (1 January 2027)
+
+The daily roll is admitted. It brings back what the app called before the 6 November move
+(`attendance.getMyGradeClasses`, `getGradeClassRoster`, `getClassroomAttendanceSnapshot`,
+`batchRecord`, `upsertAttendanceRecord`, `getStudentHistory`, `getSchoolAttendancePulse`,
+`getAttendanceReport` and their aliases), on `daily_attendance` alone. Spec:
+`ontology/api/ops/attendance.tsp`; handlers: `apps/sanctuary-api/src/ops/attendance.ts`; policy:
+`packages/policies/src/modules/ops/attendance.cedar`; data: migration `20270101270000` (not yet
+applied anywhere).
+
+- **One roll, not two.** Before the pivot the old handlers upserted `public.attendance` by
+  classroom, while the client contract wrote `daily_attendance` by grade class and no server
+  answered it. Only `daily_attendance` is used here; `public.attendance` is left as it is.
+- **The day is the school's.** Every date is the school's date in its own time zone. A roll is
+  taken for today or the seven days before (`ROLL_TOO_OLD` beyond, `ROLL_IN_FUTURE` after), and
+  only inside the class's academic cycle (`OUTSIDE_CYCLE`).
+- **Offline roll call counts once.** `markRoll` carries an idempotency key; sent again with the
+  same key it returns the first result.
+- **A changed mark keeps what it was.** Retaking the roll or `correctMark` (any earlier day, with
+  a reason) writes a row in `daily_attendance_changes`: from, to, who, when, why. Nothing is
+  deleted.
+- **Who reads what.** The child reads their own marks (`mine`). A teacher reads and takes the
+  roll only for grade classes they are assigned to now (`NOT_YOUR_CLASS`); the principal for every
+  class. Live, any member of the school, students included, could read every child's marks, and
+  an ended bond still counted; the migration narrows both.
+- **Not a measure of the child.** The API counts marks and nothing else: no rate, streak or
+  flag is worked out.
+
 ## Lifecycle
+
+- `attendance.mark` (a teacher or the principal) records a mark. `attendance.correct` changes
+  one and keeps the change.
 
 | Fact | States | Who moves it |
 | --- | --- | --- |
@@ -87,22 +118,29 @@ Learning ownership open for owner confirmation).
 
 ## Commands
 
-- `ops.attendance.recordDaily`
-- `ops.attendance.recordSession`
-- `ops.attendance.correct`
-- `ops.attendance.declareDayContext`
+- `ops.attendance.markRoll`
+- `ops.attendance.correctMark`
 
 ## Queries
 
-- `ops.attendance.forGradeClassDate`
-- `ops.attendance.forStudentHistory`
-- `ops.attendance.daySummary`
+- `ops.attendance.myClasses`
+- `ops.attendance.roll`
+- `ops.attendance.history`
+- `ops.attendance.mine`
+- `ops.attendance.schoolDay`
+- `ops.attendance.report`
+
+## Designed next
+
+Not built yet, kept from the draft: session attendance (arrival, departure or one lesson,
+`attendance_sessions`), the non-personal school-day context (a flood, a strike, a closure), a
+guardian's view and excuse through `family`, and the events below. Nothing is published yet.
+
+- ops.attendance.recorded, ops.attendance.corrected, ops.attendance.dayContextDeclared
 
 ## Events it publishes
 
-- `ops.attendance.recorded`
-- `ops.attendance.corrected`
-- `ops.attendance.dayContextDeclared`
+None yet (see Designed next).
 
 ## What it reads from other subdomains
 
@@ -144,6 +182,11 @@ Checked against [`packages/schema/schema.zmodel`](../../../packages/schema/schem
 | `DailyAttendance` has only `status` + free-text `note` with no school-day disruption context | `blindStrata` (`planetary_biosphere` / `biological_ecological`) | Add non-personal `SchoolDayContext` reference; never add personal health/family surveillance columns. |
 
 ## Open questions
+
+- **Section and grade heads.** The live data lets a school's section and grade heads take the
+  roll; the ontology has no such capacity yet, so the API admits teachers and the principal only.
+  The migration keeps the heads' data rights, now only while their bond is active.
+- **The seven-day window.** A working default. A school may want a longer or shorter one.
 
 - **Subdomain home (`ops.attendance` vs `learning.attendance`):** Owner to confirm before admission (currently framed as `ops.attendance` in `catalog.ts`).
 - **Guardian excuse submission:** Should a verified guardian submit an `excused` reason directly through `family` or propose an excuse note for teacher acknowledgement? _Default:_ guardian proposes a short reason via `family`, teacher/school confirms `excused`.

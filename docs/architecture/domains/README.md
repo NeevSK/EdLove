@@ -30,39 +30,39 @@ namespace that isn't admitted, or if a domain lacks its Cedar namespace in
 | Domain | Namespace | Subdomain | Namespace | Status |
 | --- | --- | --- | --- | --- |
 | Wellbeing | `wellbeing` | Mood and energy | `wellbeing.mood` | admitted ([card](wellbeing/mood.md)) |
-| | | Journals and thought records | `wellbeing.journal` | skeleton |
+| | | Journals and thought records | `wellbeing.journal` | admitted ([card](wellbeing/journal.md)) |
 | | | Reflection | `wellbeing.reflection` | skeleton |
-| | | Practice and goals | `wellbeing.practice` | skeleton |
+| | | Practice and goals | `wellbeing.practice` | admitted ([card](wellbeing/practice.md)) |
 | Learning | `learning` | Classrooms | `learning.classrooms` | admitted ([card](learning/classrooms.md)) |
-| | | Teaching relations | `learning.relations` | card ([draft](learning/relations.md)) |
-| | | Lessons and materials | `learning.lessons` | skeleton |
-| | | Assignments and submissions | `learning.assignments` | skeleton |
+| | | Teaching relations | `learning.relations` | admitted, moments only ([card](learning/relations.md)) |
+| | | Lessons and materials | `learning.lessons` | admitted ([card](learning/lessons.md)) |
+| | | Assignments and submissions | `learning.assignments` | admitted ([card](learning/assignments.md)) |
 | | | Assessments and quizzes | `learning.assessments` | card ([draft](learning/assessments.md)) |
-| | | Grading | `learning.grading` | skeleton |
-| | | Classroom notes | `learning.notes` | skeleton |
-| Institution operations | `ops` | Schools and academic structure | `ops.institutions` | admitted (`provision`, `handleAvailable`, `update`, `createInviteCode`, `listInviteCodes`, `revokeInviteCode`; [card](ops/institutions.md)) |
-| | | Enrolment | `ops.enrolment` | skeleton |
+| | | Grading | `learning.grading` | admitted ([card](learning/grading.md)) |
+| | | Classroom notes | `learning.notes` | admitted ([card](learning/notes.md)) |
+| Institution operations | `ops` | Schools and academic structure | `ops.institutions` | admitted (`provision`, `handleAvailable`, `update`, `createInviteCode`, `listInviteCodes`, `revokeInviteCode`, `school`, `classrooms`, `everySchool`, `totals`, `structure`, `addSection`, `closeSection`, `addGrade`, `drawCycle`, `redrawCycle`, `openClass`, `closeClass`; [card](ops/institutions.md)) |
+| | | Enrolment | `ops.enrolment` | admitted (`classMembers`, `unplaced`, `place`, `move`, `endPlacement`, `assignTeacher`, `endAssignment`; [card](ops/enrolment.md)) |
 | | | Timetables | `ops.timetables` | skeleton |
-| | | Attendance | `ops.attendance` | card ([draft](ops/attendance.md); owner to confirm: Learning or Ops) |
-| | | Staff and workforce | `ops.staff` | skeleton |
+| | | Attendance | `ops.attendance` | admitted (`myClasses`, `roll`, `markRoll`, `correctMark`, `history`, `mine`, `schoolDay`, `report`; [card](ops/attendance.md)) |
+| | | Staff and workforce | `ops.staff` | admitted (`writeNote`, `pinNote`, `checkNote`, `withdrawNote`, `notes`, `checkIn`, `checkOut`, `myPresence`, `requestLeave`, `withdrawLeave`, `grantLeave`, `refuseLeave`, `myLeaves`, `schoolLeaves`, `today`; [card](ops/staff.md)) |
 | | | Welfare | `ops.welfare` | skeleton |
-| | | Inventory | `ops.inventory` | skeleton |
+| | | Inventory | `ops.inventory` | admitted ([card](ops/inventory.md)) |
 | | | Events and forms | `ops.events` | admitted ([card](ops/events.md)) |
 | | | Fees and accounting | `ops.finance` | skeleton |
 | | | Tutoring institutes | `ops.tutoring` | skeleton |
-| Family and guardianship | `family` | Guardian verification | `family.verification` | skeleton |
+| Family and guardianship | `family` | Guardian verification | `family.verification` | admitted ([card](family/verification.md)) |
 | | | Guardian access | `family.access` | admitted ([card](family/access.md)) |
-| Community and messaging | `community` | Groups | `community.groups` | admitted ([card](community/groups.md)) |
-| | | Posts and reactions | `community.posts` | skeleton |
-| | | Conversations | `community.conversations` | skeleton |
-| | | Notices | `community.notices` | skeleton |
-| | | Moderation and safety | `community.moderation` | skeleton |
+| Community and messaging | `community` | Groups | `community.groups` | admitted (`list`, `get`, `create`, `update`, `join`, `leave`, `members`, `decide`, `acceptAll`, `setRole`, `remove`; [card](community/groups.md)) |
+| | | Posts and reactions | `community.posts` | admitted (`feed`, `write`, `edit`, `remove`, `comments`, `comment`, `removeComment`, `react`, `unreact`, `vote`, `missions`, `startMission`, `endorse`, `unendorse`, `resonance`; [card](community/posts.md)) |
+| | | Conversations | `community.conversations` | admitted (`list`, `open`, `messages`, `send`, `unsend`, `groupMessages`, `sendToGroup`, `unsendInGroup`; [card](community/conversations.md)) |
+| | | Notices | `community.notices` | admitted (`classes`, `settings`, `preview`, `list`, `board`, `schedule`, `reschedule`, `cancel`, `setQuietHours`; [card](community/notices.md)) |
+| | | Moderation and safety | `community.moderation` | admitted (`block`, `unblock`, `blocked`, `blockStatus`, `report`, `reports`; [card](community/moderation.md)) |
 | Library and commons | `library` | Resources | `library.resources` | admitted ([card](library/resources.md)) |
 | | | Collections | `library.collections` | admitted ([card](library/collections.md)) |
 | | | Authoring and review | `library.editorial` | skeleton |
 | | | Media | `library.media` | skeleton |
 | | | Public commons | `library.commons` | skeleton |
-| Journey and profile | `journey` | Profile | `journey.profile` | skeleton |
+| Journey and profile | `journey` | Profile | `journey.profile` | admitted ([card](journey/profile.md)) |
 | | | Life record | `journey.record` | admitted ([card](journey/record.md)) |
 | | | Achievements and milestones | `journey.achievements` | skeleton |
 | | | Careers and portfolio | `journey.portfolio` | skeleton |
@@ -77,15 +77,15 @@ namespace that isn't admitted, or if a domain lacks its Cedar namespace in
 
 | Module | Namespace | Status |
 | --- | --- | --- |
-| Identity and accounts | `identity` | admitted (`session`, `scopes`, `entry`, `createInitialBond`, `syncGrant`, `deletion.status`, `deletion.request`, `deletion.cancel`; [card](platform/identity.md)) |
+| Identity and accounts | `identity` | admitted (`session`, `scopes`, `entry`, `createInitialBond`, `syncGrant`, `deletion.status`, `deletion.request`, `deletion.cancel`, `preferences.get`, `preferences.update`, `preferences.layout`, `preferences.saveLayout`, `preferences.resetLayout`; [card](platform/identity.md)) |
 | Bonds and authority | `authority` | admitted (`refreshSnapshot`; boundary in `security.ts`; domain namespaces permit nothing yet; [card](platform/authority.md)) |
 | Durable operations | `operations` | skeleton (store and dispatcher implemented internally) |
 | Request budgets | `budgets` | skeleton |
-| Devices and trust | `devices` | skeleton |
+| Devices and trust | `devices` | admitted (`list`, `register`, `unlink`, `sessions`, `signOut`, `signOutOthers`, `events`, `setPushAddress`, `stopPush`; [card](platform/devices.md)) |
 | Consent, privacy and minors | `consent` | skeleton |
 | Audit | `audit` | skeleton |
 | Records lifecycle | `records` | skeleton |
-| Notifications and delivery | `notify` | skeleton |
+| Notifications and delivery | `notify` | admitted (`list`, `unreadCount`, `markRead`, `markAllRead`, `settings`, `updateSettings`; [card](platform/notify.md)) |
 | Files and media | `files` | skeleton |
 | Search | `search` | skeleton |
 | Time and calendar | `calendar` | skeleton |

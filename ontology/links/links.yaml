@@ -176,6 +176,19 @@ classes:
           valid_to: {field: deleted_at, match: close, why: "Soft deletion keeps the row."}
           recorded_at: {match: missing}
 
+  GradeLevel:
+    stored_in:
+      - model: GradeLevel
+        match: exact
+        slots:
+          id: {field: id, match: exact}
+          institution: {field: school_id, match: exact}
+          section: {field: section_id, match: exact}
+          grade: {field: grade_number, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
+          valid_to: {match: missing, why: "Nothing removes a grade from a section yet; no end time is kept."}
+          recorded_at: {field: created_at, match: close, why: "Set once per row."}
+
   GradeClass:
     stored_in:
       - model: GradeClass
@@ -206,6 +219,213 @@ classes:
           valid_to: {match: missing}
           recorded_at: {match: missing}
 
+  Post:
+    stored_in:
+      - model: Post
+        match: close
+        why: >-
+          A picture and a poll ride on the post row (media_url, poll_data); a post taken down keeps
+          its words and gets deleted_at (migration 20270101300000, not applied yet).
+        slots:
+          id: {field: id, match: exact}
+          group: {field: group_id, match: exact}
+          author: {field: author_id, match: exact}
+          content: {field: content, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time."}
+          valid_to: {field: deleted_at, match: close, why: "Set when the author or an admin takes it down."}
+          recorded_at: {match: missing}
+
+  Comment:
+    stored_in:
+      - model: CommunityComment
+        match: close
+        why: The author may be emptied when their account goes (on delete set null).
+        slots:
+          id: {field: id, match: exact}
+          post: {field: post_id, match: exact}
+          author: {field: author_id, match: close, why: "Empty once the author's account is gone."}
+          content: {field: content, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time."}
+          valid_to: {field: deleted_at, match: close, why: "Set when it is taken down."}
+          recorded_at: {match: missing}
+
+  Reaction:
+    stored_in:
+      - model: CommunityReaction
+        match: close
+        why: One row a person per post (unique index in 20270101300000); taking it back deletes the row.
+        slots:
+          id: {field: id, match: exact}
+          post: {field: post_id, match: exact}
+          person: {field: user_id, match: exact}
+          emoji: {field: emoji, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time."}
+          valid_to: {match: missing, why: "A reaction taken back is deleted, not ended."}
+          recorded_at: {match: missing}
+
+  PollVote:
+    stored_in:
+      - model: CommunityPollVote
+        match: close
+        why: One row a person per poll; a changed vote overwrites option_id.
+        slots:
+          id: {field: id, match: exact}
+          post: {field: post_id, match: exact}
+          person: {field: user_id, match: exact}
+          choice: {field: option_id, match: exact}
+          valid_from: {field: created_at, match: close, why: "First vote's time; a change keeps it."}
+          valid_to: {match: missing}
+          recorded_at: {match: missing}
+
+  Conversation:
+    stored_in:
+      - model: DirectConversation
+        match: close
+        why: The two people are two columns, stored in order (user1_id < user2_id), one row a pair.
+        slots:
+          id: {field: id, match: exact}
+          participants: {field: user1_id, match: close, why: "With user2_id: the pair, in order."}
+          valid_from: {field: created_at, match: close, why: "Row creation time."}
+          valid_to: {match: missing, why: "A conversation is not ended; it lapses when unused."}
+          recorded_at: {match: missing}
+
+  DirectMessage:
+    stored_in:
+      - model: DirectMessage
+        match: close
+        why: Taken back sets deleted_at (migration 20270101310000, not applied yet); the words stay.
+        slots:
+          id: {field: id, match: exact}
+          conversation: {field: conversation_id, match: exact}
+          author: {field: author_id, match: exact}
+          content: {field: content, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time."}
+          valid_to: {field: deleted_at, match: close, why: "Set when its author takes it back."}
+          recorded_at: {match: missing}
+
+  GroupMessage:
+    stored_in:
+      - model: GroupMessage
+        match: close
+        why: Taken back sets deleted_at; the words stay.
+        slots:
+          id: {field: id, match: exact}
+          group: {field: group_id, match: exact}
+          author: {field: author_id, match: exact}
+          content: {field: content, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time."}
+          valid_to: {field: deleted_at, match: close, why: "Set when its author or an admin takes it back."}
+          recorded_at: {match: missing}
+
+  Notice:
+    stored_in:
+      - model: Announcement
+        match: close
+        why: >-
+          announcements rows are notices; a school-wide one has audience_scope 'school', a class one
+          the grade class. Status draft and cancelled fold into the notice's states (cancelled = ended).
+        slots:
+          id: {field: id, match: exact}
+          institution: {field: school_id, match: exact}
+          grade_class: {field: grade_class_id, match: exact}
+          author: {field: author_id, match: exact}
+          title: {field: title, match: exact}
+          content: {field: content, match: exact}
+          notice_state: {field: status, match: close, why: "cancelled is stored for ended; draft is never written by the API."}
+          valid_from: {field: send_at, match: close, why: "When the notice is to go out."}
+          valid_to: {match: missing}
+          recorded_at: {field: created_at, match: close, why: "Row creation time."}
+
+  QuietHours:
+    stored_in:
+      - model: SchoolModePolicy
+        match: close
+        why: One row per school and mode (good_night, rest_day); a missing row means the provisional defaults.
+        slots:
+          id: {field: id, match: exact}
+          drawn_by: {field: school_id, match: exact}
+          valid_from: {field: updated_at, match: close, why: "The current rule holds from its last change; earlier versions are not kept."}
+          recorded_at: {field: updated_at, match: close, why: "Stamped on each change."}
+          valid_to: {match: missing, why: "A rule is changed in place, never ended."}
+
+  Block:
+    stored_in:
+      - model: UserBlock
+        match: close
+        why: A row stands while the block holds; lifting it deletes the row, so an ended block is forgotten.
+        slots:
+          id: {field: id, match: exact}
+          blocker: {field: blocker_id, match: exact}
+          blocked: {field: blocked_id, match: exact}
+          state: {match: missing, why: "Held while the row exists; there is no ended row."}
+          valid_from: {field: created_at, match: exact}
+          valid_to: {match: missing, why: "Lifting forgets the block."}
+          recorded_at: {field: created_at, match: close, why: "Row creation time."}
+
+  Report:
+    stored_in:
+      - model: CommunityReport
+        match: close
+        why: >-
+          community_reports, the table with the live insert policy; the older group_reports is not
+          written. Status and handler belong to whoever handles it, which nothing does yet.
+        slots:
+          id: {field: id, match: exact}
+          author: {field: reporter_id, match: exact}
+          reported_post: {field: post_id, match: exact}
+          reported_group: {field: group_id, match: exact}
+          reported_person: {field: target_user_id, match: exact}
+          concern: {field: reason, match: exact}
+          report_target: {field: report_target, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time."}
+          valid_to: {match: missing}
+          recorded_at: {field: created_at, match: close, why: "Row creation time."}
+
+  Notification:
+    stored_in:
+      - model: Notification
+        match: close
+        why: The row also keeps its read mark (is_read, read_at), the only thing its recipient changes.
+        slots:
+          id: {field: id, match: exact}
+          recipient: {field: user_id, match: exact}
+          title: {field: title, match: exact}
+          content: {field: body, match: exact}
+          valid_from: {field: created_at, match: close, why: "When it was delivered."}
+          valid_to: {match: missing}
+          recorded_at: {field: created_at, match: close, why: "Row creation time."}
+
+  Mission:
+    stored_in:
+      - model: SanctuaryManifesto
+        match: close
+        why: >-
+          sanctuary_manifestos ("sacred missions"); it also keeps a vibe, a target date and a status
+          (active, archived, fulfilled) that nothing changes through the API yet.
+        slots:
+          id: {field: id, match: exact}
+          institution: {field: school_id, match: exact}
+          author: {field: creator_id, match: exact}
+          title: {field: title, match: exact}
+          content: {field: content, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time."}
+          valid_to: {match: missing}
+          recorded_at: {field: created_at, match: close, why: "Row creation time."}
+
+  MissionEndorsement:
+    stored_in:
+      - model: ManifestoEndorsement
+        match: close
+        why: One a person; endorsing again overwrites the words and taking it back deletes the row.
+        slots:
+          id: {field: id, match: exact}
+          mission: {field: manifesto_id, match: exact}
+          person: {field: user_id, match: exact}
+          commitment: {field: commitment_text, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time."}
+          valid_to: {match: missing}
+          recorded_at: {field: created_at, match: close, why: "Row creation time."}
+
   AcademicCycle:
     stored_in:
       - model: AcademicCycle
@@ -230,6 +450,551 @@ classes:
           state: {field: is_active, match: close, why: "A true/false flag: true is open, false is ended."}
           valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
           valid_to: {match: missing, why: "No time is kept for when a code was withdrawn."}
+          recorded_at: {match: missing}
+
+  # Learning (31 Dec 2026). Two stores exist for marks (student_grades on a classroom,
+  # grade_marks on a grade class, term and subject) and the ontology keeps one class for both.
+  Classroom:
+    stored_in:
+      - model: Classroom
+        match: close
+        why: A classroom row names its one teacher in teacher_id instead of a teacher bond.
+        slots:
+          id: {field: id, match: exact}
+          name: {field: name, match: exact}
+          institution: {field: school_id, match: exact}
+          subject: {field: subject, match: differs, why: "Free text, not a Subject row."}
+          academic_cycle: {field: academic_year, match: differs, why: "A year string, not an AcademicCycle row."}
+          grade_classes: {match: missing, why: "Kept in its own table, classroom_grade_classes (ClassroomGradeClass)."}
+          state: {field: is_archived, match: close, why: "A true/false flag: true is ended."}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
+          valid_to: {field: closed_at, match: close, why: "When it closed (is_archived), from migration 20270101170000, not applied yet; deleted_at is soft deletion."}
+          recorded_at: {match: missing}
+    also_in: [PersonalClassroom, ClassroomStudent, ClassroomDeskPass, ClassroomJoinRequest, ClassroomGradingSettings, ClassroomGradeClass, ClassroomLegacyRecord]
+
+  Subject:
+    stored_in:
+      - model: Subject
+        match: exact
+        slots:
+          id: {field: id, match: exact}
+          name: {field: name, match: exact}
+          institution: {field: school_id, match: exact}
+          state: {field: is_active, match: close, why: "A true/false flag: false is ended."}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
+          valid_to: {match: missing, why: "No time is kept for when a subject stopped."}
+          recorded_at: {match: missing}
+    also_in: [GradeClassSubject]
+
+  Term:
+    stored_in:
+      - model: Term
+        match: exact
+        slots:
+          id: {field: id, match: exact}
+          name: {field: name, match: exact}
+          academic_cycle: {field: academic_cycle_id, match: exact}
+          drawn_by: {match: missing, why: "Drawn by the school of its academic cycle; no column of its own."}
+          valid_from: {field: starts_at, match: exact}
+          valid_to: {field: ends_at, match: exact}
+          recorded_at: {field: created_at, match: close, why: "Set once per row."}
+
+  Lesson:
+    stored_in:
+      - model: Lesson
+        match: close
+        why: Its state is two times (published_at, withdrawn_at from migration 20270101190000, not applied yet), not one column.
+        slots:
+          id: {field: id, match: exact}
+          title: {field: title, match: exact}
+          classroom: {field: classroom_id, match: exact}
+          content: {field: content, match: exact}
+          state: {field: published_at, match: close, why: "Empty is draft, set is published; withdrawn_at set is ended."}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
+          valid_to: {field: withdrawn_at, match: close, why: "When it was withdrawn."}
+          recorded_at: {match: missing}
+    also_in: [Material]
+
+  Assignment:
+    stored_in:
+      - model: Assignment
+        match: close
+        why: Dates are stored without the school's time zone, and the maximum is whole points.
+        slots:
+          id: {field: id, match: exact}
+          classroom: {field: classroom_id, match: exact}
+          lesson: {field: lesson_id, match: exact}
+          title: {field: title, match: exact}
+          due_at: {field: due_date, match: close, why: "Stored without the school's time zone."}
+          max_score: {field: max_points, match: differs, why: "A whole number, not an exact decimal."}
+          state: {field: state, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
+          valid_to: {match: missing}
+          recorded_at: {match: missing}
+
+  Submission:
+    stored_in:
+      - model: AssignmentSubmission
+        match: close
+        why: The row also holds a grade and feedback, which belong to GradeMark.
+        slots:
+          id: {field: id, match: exact}
+          assignment: {field: assignment_id, match: exact}
+          person: {field: student_id, match: exact}
+          content: {field: content, match: exact}
+          valid_from: {field: handed_in_at, match: close, why: "Older rows have none; submitted_at stands in."}
+          valid_to: {match: missing, why: "Fixed once handed in; nothing ends it."}
+          recorded_at: {field: submitted_at, match: exact}
+
+  GradeMark:
+    stored_in:
+      - model: Grade
+        match: close
+        why: Marks on a classroom, with letter grade and GPA worked out and stored beside them.
+        slots:
+          id: {field: id, match: exact}
+          person: {field: student_id, match: exact}
+          classroom: {field: classroom_id, match: exact}
+          assignment: {field: assignment_id, match: exact}
+          submission: {match: missing}
+          subject: {match: missing}
+          term: {match: missing}
+          marks_earned: {field: marks, match: differs, why: "Floating point, not an exact decimal."}
+          max_score: {match: missing, why: "Read from the assignment."}
+          graded_by: {field: graded_by, match: exact}
+          state: {field: publication_state, match: close, why: "draft and published; deleted_at stands in for ended."}
+          valid_from: {field: graded_at, match: exact}
+          valid_to: {field: deleted_at, match: close, why: "Soft deletion keeps the row."}
+          recorded_at: {field: created_at, match: close, why: "Set once per row."}
+      - model: GradeMark
+        match: close
+        why: Marks on a grade class, term and subject; no classroom.
+        slots:
+          id: {field: id, match: exact}
+          person: {field: student_id, match: exact}
+          classroom: {field: grade_class_id, match: differs, why: "A grade class, not a classroom."}
+          assignment: {field: assignment_id, match: exact}
+          submission: {field: submission_id, match: exact}
+          subject: {field: subject_id, match: exact}
+          term: {field: term_id, match: exact}
+          marks_earned: {field: marks_earned, match: differs, why: "Floating point, not an exact decimal."}
+          max_score: {field: max_points, match: differs, why: "Floating point, not an exact decimal."}
+          graded_by: {field: graded_by, match: exact}
+          state: {field: publication_state, match: close, why: "draft and published; no ended."}
+          valid_from: {field: graded_at, match: exact}
+          valid_to: {match: missing}
+          recorded_at: {field: created_at, match: close, why: "Set once per row."}
+
+  ClassroomNote:
+    stored_in:
+      - model: ClassroomNote
+        match: close
+        why: >-
+          A note is fixed once written; withdrawn_at (migration 20270101200000, not applied yet)
+          only takes it out of sight. The old policies still let its writer rewrite it, which
+          the API doesn't.
+        slots:
+          id: {field: id, match: exact}
+          classroom: {field: classroom_id, match: exact}
+          author: {field: author_id, match: exact}
+          content: {field: content, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
+          valid_to: {match: missing, why: "A note is fixed once written; withdrawn_at only hides it."}
+          recorded_at: {match: missing}
+
+  NoteShare:
+    stored_in:
+      - model: ClassroomNoteShare
+        match: close
+        why: >-
+          Recorded on its own from migration 20270101200000 (not applied yet); its state is a
+          time, and it offers two of the three audiences (a classroom has one teacher).
+        slots:
+          id: {field: id, match: exact}
+          note: {field: note_id, match: exact}
+          visibility: {field: audience, match: close, why: "internal and public; no teacher."}
+          state: {field: withdrawn_at, match: close, why: "Empty is held, set is ended."}
+          valid_from: {field: shared_at, match: exact}
+          valid_to: {field: withdrawn_at, match: exact}
+          recorded_at: {match: missing}
+
+  Observation:
+    stored_in:
+      - model: StudentObservation
+        match: close
+        why: >-
+          Kept on the classroom place (classroom_student_id), with the student's account beside
+          it while the place is claimed; withdrawn_at (migration 20270101210000, not applied yet)
+          only takes it out of sight.
+        slots:
+          id: {field: id, match: exact}
+          classroom: {field: classroom_id, match: exact}
+          person: {field: student_id, match: close, why: "Empty while the place is unclaimed."}
+          author: {field: author_id, match: exact}
+          content: {field: content, match: exact}
+          observation_kind: {field: observation_type, match: exact}
+          observation_visibility: {field: visibility, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not when it was noticed."}
+          valid_to: {match: missing, why: "Fixed once noted; withdrawn_at only hides it."}
+          recorded_at: {match: missing}
+
+  PrincipalNote:
+    stored_in:
+      - model: PrincipalNote
+        match: close
+        why: >-
+          principal_notes, with corrects_note_id and withdrawn_at from migration 20270101240000
+          (not applied yet). The writer is author_id; the school is school_id.
+        slots:
+          id: {field: id, match: exact}
+          institution: {field: school_id, match: exact}
+          author: {field: author_id, match: exact}
+          content: {field: content, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
+          valid_to: {field: withdrawn_at, match: close, why: "Withdrawn, not ended in the world."}
+          recorded_at: {field: created_at, match: exact}
+  StaffPresence:
+    stored_in:
+      - model: StaffAttendance
+        match: close
+        why: >-
+          staff_attendance, one row per person, school and date (index from migration
+          20270101260000, not applied yet). status and notes are kept but not read.
+        slots:
+          id: {field: id, match: exact}
+          person: {field: user_id, match: exact}
+          institution: {field: school_id, match: exact}
+          on_date: {field: date, match: exact}
+          arrived_at: {field: check_in, match: close, why: "Nullable in the table; written on every check-in."}
+          left_at: {field: check_out, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time."}
+          valid_to: {match: missing, why: "A day is not ended; it is only left."}
+          recorded_at: {field: created_at, match: exact}
+  StaffLeave:
+    stored_in:
+      - model: StaffLeave
+        match: close
+        why: >-
+          staff_leaves; requested, granted and ended are stored as pending, approved, and
+          rejected or withdrawn. withdrawn_at is from migration 20270101260000 (not applied yet).
+        slots:
+          id: {field: id, match: exact}
+          person: {field: user_id, match: exact}
+          institution: {field: school_id, match: exact}
+          starts_on: {field: start_date, match: exact}
+          ends_on: {field: end_date, match: exact}
+          reason: {field: reason, match: exact}
+          reviewed_by: {field: reviewed_by, match: exact}
+          state: {field: status, match: close, why: "Stored words differ; ended is rejected or withdrawn."}
+          valid_from: {field: created_at, match: close, why: "Row creation time."}
+          valid_to: {match: missing, why: "The days are the leave; the request is not ended in time."}
+          recorded_at: {field: created_at, match: exact}
+  AttendanceMark:
+    stored_in:
+      - model: DailyAttendance
+        match: close
+        why: >-
+          daily_attendance, one mark per student, grade class and school day (unique live).
+          recorded_by is whoever set the mark last; earlier marks are in daily_attendance_changes
+          (migration 20270101270000, not applied yet).
+        slots:
+          id: {field: id, match: exact}
+          student: {field: student_id, match: exact}
+          grade_class: {field: grade_class_id, match: exact}
+          on_date: {field: attendance_date, match: exact}
+          mark: {field: status, match: exact}
+          remark: {field: note, match: exact}
+          recorded_by: {field: recorded_by, match: close, why: "Who set it last, not who first took it."}
+          valid_from: {field: updated_at, match: close, why: "When the mark was last set."}
+          valid_to: {match: missing, why: "A mark is changed, never ended."}
+          recorded_at: {field: created_at, match: exact}
+  AttendanceCorrection:
+    stored_in:
+      - model: DailyAttendanceChange
+        match: exact
+        why: daily_attendance_changes (migration 20270101270000, not applied yet); rows are never changed.
+        slots:
+          id: {field: id, match: exact}
+          attendance: {field: daily_attendance_id, match: exact}
+          from_mark: {field: from_status, match: exact}
+          mark: {field: to_status, match: exact}
+          reason: {field: reason, match: exact}
+          recorded_by: {field: changed_by, match: exact}
+          valid_from: {field: changed_at, match: exact}
+          valid_to: {match: missing, why: "A change is never ended."}
+          recorded_at: {field: changed_at, match: exact}
+  Device:
+    stored_in:
+      - model: DeviceRegistry
+        match: close
+        why: >-
+          The live device_registry. It keeps what the device said it was; it has no valid time
+          of its own, only when it was first and last seen.
+        slots:
+          id: {field: device_id, match: exact}
+          valid_from: {field: created_at, match: close, why: "First seen, not valid time."}
+          valid_to: {match: missing, why: "A device is never ended; only links to it end."}
+          recorded_at: {field: created_at, match: exact}
+  DeviceLink:
+    stored_in:
+      - model: DeviceAccount
+        match: close
+        why: >-
+          The live device_accounts, with unlinked_at from migration 20270101230000 (not applied
+          yet); its state is worked out from whether unlinked_at is set.
+        slots:
+          id: {field: id, match: exact}
+          person: {field: account_id, match: exact}
+          device: {field: device_id, match: exact}
+          state: {match: close, field: unlinked_at, why: "Ended once unlinked_at is set."}
+          valid_from: {match: missing, why: "The link keeps no start; last_accessed_at moves."}
+          valid_to: {field: unlinked_at, match: exact}
+          recorded_at: {match: missing, why: "No creation time is kept."}
+  OfficialRecord:
+    stored_in:
+      - model: OfficialRecord
+        match: close
+        why: >-
+          From migration 20270101220000 (not applied yet). Kept in the classroom it was written
+          in; its state is worked out from whether a newer record corrects it.
+        slots:
+          id: {field: id, match: exact}
+          person: {field: about_person_id, match: exact}
+          recorded_by: {field: recorded_by, match: exact}
+          content: {field: content, match: exact}
+          reason: {field: reason, match: exact}
+          made_from: {field: made_from_note_id, match: exact}
+          corrects: {field: corrects_record_id, match: exact}
+          state: {match: close, field: corrects_record_id, why: "Corrected when a newer record names it."}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
+          valid_to: {match: missing, why: "A record stands; a correction only marks it."}
+          recorded_at: {field: created_at, match: exact}
+
+  RecordResponse:
+    stored_in:
+      - model: OfficialRecordResponse
+        match: exact
+        slots:
+          id: {field: id, match: exact}
+          record: {field: record_id, match: exact}
+          person: {field: person_id, match: exact}
+          content: {field: content, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
+          valid_to: {match: missing, why: "An answer is never removed."}
+          recorded_at: {field: created_at, match: exact}
+
+  # Records a principal writes about a teacher (principal_observations) stay with Institution
+  # operations; that table is created by migrations but is not in the model.
+
+  # Things the capabilities added after PR #159 read or write (31 Dec 2026).
+  MoodLog:
+    stored_in:
+      - model: MoodLog
+        match: close
+        why: "The schema lets a platform-admin bond read it too; the ontology says only the person (working default from the surveillance review, not Neev's decision)."
+        slots:
+          id: {field: id, match: exact}
+          person: {field: user_id, match: exact}
+          mood_score: {field: mood_score, match: exact}
+          content: {field: note, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not when the person felt it."}
+          valid_to: {match: missing, why: "Fixed once noted; nothing ends it."}
+          recorded_at: {match: missing}
+
+  InventoryItem:
+    stored_in:
+      - model: InventoryItem
+        match: close
+        why: The row also holds category, unit, condition, place, classroom and when it was last counted.
+        slots:
+          id: {field: id, match: exact}
+          institution: {field: school_id, match: exact}
+          title: {field: name, match: exact}
+          quantity: {field: quantity, match: exact}
+          state: {field: valid_to, match: close, why: "Retired when valid_to is set; no state column."}
+          valid_from: {field: valid_from, match: exact}
+          valid_to: {field: valid_to, match: exact}
+          recorded_at: {field: created_at, match: close}
+
+  SupplyRequest:
+    stored_in:
+      - model: InventoryRequest
+        match: close
+        why: quantity is stored as text (older requests say "2 boxes"); priority and classroom ride along.
+        slots:
+          id: {field: id, match: exact}
+          person: {field: teacher_id, match: exact}
+          institution: {field: school_id, match: exact}
+          title: {field: item_name, match: exact}
+          quantity: {field: quantity, match: close, why: "Text; the API reads a whole number when there is one."}
+          reason: {field: reason, match: exact}
+          reviewed_by: {field: decided_by, match: exact}
+          state: {field: status, match: close, why: "asked = pending; ended = rejected or withdrawn."}
+          valid_from: {field: created_at, match: close, why: "Row creation time."}
+          valid_to: {field: decided_at, match: close, why: "When it was decided or taken back."}
+          recorded_at: {match: missing}
+
+  JournalEntry:
+    stored_in:
+      - model: JournalEntry
+        match: exact
+        slots:
+          id: {field: id, match: exact}
+          person: {field: user_id, match: exact}
+          content: {field: content, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not when it was written offline."}
+          valid_to: {match: missing, why: "Fixed once written."}
+          recorded_at: {match: missing}
+
+  DecisionEntry:
+    stored_in:
+      - model: DecisionJournal
+        match: close
+        why: The row also holds is_reviewed and an idempotency key; the words may be rewritten directly by the owner (the API never does).
+        slots:
+          id: {field: id, match: exact}
+          person: {field: user_id, match: exact}
+          content: {field: decision_text, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time."}
+          valid_to: {match: missing, why: "Fixed once noted."}
+          recorded_at: {match: missing}
+
+  LetGo:
+    stored_in:
+      - model: FireJournalEntry
+        match: close
+        why: Rows burned before 2 Jan 2027 keep a 50-character content_preview; new burns keep none, and no reply returns it.
+        slots:
+          id: {field: id, match: exact}
+          person: {field: user_id, match: exact}
+          valid_from: {field: burned_at, match: close, why: "When it was burned, recorded by the server."}
+          valid_to: {match: missing, why: "Fixed once burned."}
+          recorded_at: {field: created_at, match: close}
+
+  DailyThought:
+    stored_in:
+      - model: DailyContent
+        match: close
+        why: The row also holds its kind, author, date and whether it is active.
+        slots:
+          id: {field: id, match: exact}
+          content: {field: content, match: exact}
+          valid_from: {field: date, match: close, why: "The day it is for, not a time."}
+          valid_to: {match: missing}
+          recorded_at: {field: created_at, match: close}
+
+  LibraryResource:
+    stored_in:
+      - model: LibraryResource
+        match: close
+        why: The row also holds counters (views, uses, endorsements, bookmarks) worked out from engagements.
+        slots:
+          id: {field: id, match: exact}
+          title: {field: title, match: exact}
+          author: {field: creator_id, match: exact}
+          institution: {field: school_id, match: exact}
+          state: {field: withdrawn_at, match: close, why: "Withdrawn when withdrawn_at is set (migration 20270102040000); link_status says whether a link still works."}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
+          valid_to: {field: withdrawn_at, match: close, why: "Set when withdrawn; recorded time, not valid time."}
+          recorded_at: {match: missing}
+    also_in: [LibraryEdge]
+
+  LibraryCollection:
+    stored_in:
+      - model: LibraryCollection
+        match: close
+        why: The resources are kept twice, in resource_ids and in collection_nodes.
+        slots:
+          id: {field: id, match: exact}
+          name: {field: name, match: exact}
+          author: {field: creator_id, match: exact}
+          institution: {field: school_id, match: exact}
+          forked_from: {field: original_collection_id, match: exact}
+          state: {field: withdrawn_at, match: close, why: "Withdrawn when withdrawn_at is set (migration 20270102030000); published otherwise."}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
+          valid_to: {field: withdrawn_at, match: close, why: "Set when withdrawn; recorded time, not valid time."}
+          recorded_at: {match: missing}
+    also_in: [CollectionNode]
+
+  ProfileLink:
+    stored_in:
+      - model: UserSocialLink
+        match: close
+        why: user_social_links also keeps the platform, whether it is shown (is_public and a privacy_level that says the same) and its place in order.
+        slots:
+          id: {field: id, match: exact}
+          owner: {field: user_id, match: exact}
+          link_url: {field: url, match: exact}
+          state: {match: missing, why: "Taking a link off deletes the row (forgotten), so every stored row is published."}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
+          valid_to: {match: missing}
+          recorded_at: {field: updated_at, match: close, why: "Last change, not each change."}
+
+  KnowledgeMap:
+    stored_in:
+      - model: MappingTopology
+        match: close
+        why: mapping_topologies also keeps the drawing itself (nodes, links, perspectives, context), whether it is public, and its share link.
+        slots:
+          id: {field: id, match: exact}
+          author: {field: owner_id, match: exact}
+          title: {field: name, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
+          valid_to: {match: missing}
+          recorded_at: {field: updated_at, match: close, why: "Last change, not each change."}
+
+  ResourceEngagement:
+    stored_in:
+      - model: ResourceEngagement
+        match: exact
+        slots:
+          id: {field: id, match: exact}
+          person: {field: user_id, match: exact}
+          resource: {field: resource_id, match: exact}
+          engagement_type: {field: engagement_type, match: close, why: "Free text, not a closed set."}
+          classroom: {field: classroom_id, match: exact}
+          valid_from: {field: created_at, match: exact}
+          valid_to: {match: missing, why: "Fixed once it happened."}
+          recorded_at: {match: missing}
+
+  SchoolEvent:
+    stored_in:
+      - model: CalendarEvent
+        match: close
+        why: The Plan & Bridge calendar; school_events (model SchoolEvent) exists in no live database. The row also holds the grade class, kind, notice lead days and cancellation.
+        slots:
+          id: {field: id, match: exact}
+          institution: {field: school_id, match: exact}
+          title: {field: title, match: exact}
+          valid_from: {field: start_date, match: close, why: "When the event starts, not when it was planned."}
+          valid_to: {field: end_date, match: close, why: "When it ends; a cancelled event keeps cancelled_at instead."}
+          recorded_at: {field: created_at, match: exact}
+
+  GuardianLink:
+    stored_in:
+      - model: StudentGuardianRelationship
+        match: close
+        why: An ended link is kept as revoked with ended_at and ended_by (migration 20270102070000).
+        slots:
+          id: {field: id, match: exact}
+          guardian: {field: guardian_id, match: exact}
+          student: {field: student_id, match: exact}
+          state: {field: verification_status, match: close, why: "pending, verified; ended is stored as revoked."}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
+          valid_to: {field: ended_at, match: close, why: "When it ended; recorded time, not valid time."}
+          recorded_at: {match: missing}
+
+  AiMessage:
+    stored_in:
+      - model: AiMessage
+        match: close
+        why: privacy_mode and expires_at say how long it is kept; the ontology keeps that choice with the person.
+        slots:
+          id: {field: id, match: exact}
+          person: {field: user_id, match: exact}
+          content: {field: content, match: exact}
+          valid_from: {field: created_at, match: exact}
+          valid_to: {field: expires_at, match: close, why: "When a temporary message stops being kept."}
           recorded_at: {match: missing}
 
 # Each API capability in apps/sanctuary-api/src/modules/catalog.ts, anchored to the ontology.
@@ -284,6 +1049,679 @@ capabilities:
   ops.institutions.revokeInviteCode:
     transition: invite.withdraw
     match: exact
+  learning.classrooms.list:
+    reads: [Classroom, Bond]
+  learning.classrooms.get:
+    reads: [Classroom, Bond]
+  learning.classrooms.roll:
+    reads: [Classroom, Bond]
+  learning.classrooms.create:
+    transition: classroom.create
+    match: close
+    why: >-
+      The classroom names its one teacher in teacher_id rather than forming a teacher bond, and
+      its subject and year are free text.
+  learning.classrooms.update:
+    edits: [Classroom]
+  learning.classrooms.close:
+    transition: classroom.close
+    match: exact
+  learning.classrooms.place:
+    transition: enrollment.start
+    match: close
+    why: >-
+      A place on the roll (classroom_students) stands for both the enrollment and the bond it
+      ends in; no separate enrollment row is kept for a classroom.
+  learning.classrooms.updatePlace:
+    edits: [Bond]
+  learning.classrooms.endPlace:
+    transition: bond.end
+    match: close
+    why: The place's status becomes 'left' (the ontology's ended) and its row is kept.
+  learning.classrooms.claim:
+    transition: enrollment.complete
+    match: close
+    why: >-
+      Claiming fills the place's account (student_id) through claim_student_profile; the place
+      is the bond, so no bond row is formed.
+  learning.notes.write:
+    transition: note.write
+    match: exact
+  learning.notes.pin:
+    edits: [ClassroomNote]
+  learning.notes.withdraw:
+    edits: [ClassroomNote]
+  learning.notes.share:
+    transition: note.share
+    match: exact
+  learning.notes.unshare:
+    transition: note.unshare
+    match: exact
+  learning.notes.list:
+    reads: [ClassroomNote, NoteShare, Classroom]
+  learning.relations.noteMoment:
+    transition: observation.note
+    match: exact
+  learning.relations.reveal:
+    edits: [Observation]
+  learning.relations.withdraw:
+    edits: [Observation]
+  learning.relations.moments:
+    reads: [Observation, Classroom]
+  learning.notes.writeRecord:
+    transition: record.write
+    match: exact
+  learning.notes.makeOfficial:
+    transition: record.make_official
+    match: exact
+  learning.notes.correctRecord:
+    transition: record.correct
+    match: exact
+  learning.notes.respond:
+    transition: record.respond
+    match: exact
+  learning.notes.records:
+    reads: [OfficialRecord, RecordResponse, Classroom]
+  learning.lessons.write:
+    transition: lesson.write
+    match: exact
+  learning.lessons.update:
+    edits: [Lesson]
+  learning.lessons.publish:
+    transition: lesson.publish
+    match: exact
+  learning.lessons.withdraw:
+    transition: lesson.withdraw
+    match: exact
+  learning.lessons.list:
+    reads: [Lesson, Classroom]
+  learning.lessons.get:
+    reads: [Lesson, Classroom]
+  learning.lessons.materials:
+    reads: [Lesson, Classroom]
+  learning.lessons.addMaterial:
+    edits: [Lesson]
+  learning.lessons.updateMaterial:
+    edits: [Lesson]
+  learning.lessons.removeMaterial:
+    edits: [Lesson]
+  learning.assignments.create:
+    transition: assignment.create
+    match: close
+    why: >-
+      max_points holds whole points while the step's maxScore is a Decimal. The state column
+      comes with migration 20261231100000, not applied yet.
+  learning.assignments.update:
+    edits: [Assignment]
+  learning.assignments.close:
+    transition: assignment.close
+    match: exact
+  learning.assignments.reopen:
+    transition: assignment.reopen
+    match: exact
+  learning.assignments.withdraw:
+    transition: assignment.withdraw
+    match: exact
+  learning.assignments.submit:
+    transition: submission.hand_in
+    match: close
+    why: >-
+      The device's hand-in time is clamped to the server's clock, and a hand-in is judged
+      against state_changed_at rather than a full history of the assignment's states.
+  learning.assignments.list:
+    reads: [Assignment, Submission, Classroom]
+  learning.assignments.get:
+    reads: [Assignment, Submission, Classroom]
+  learning.assignments.upcoming:
+    reads: [Assignment, Submission, Classroom]
+  learning.assignments.handedIn:
+    reads: [Submission, Assignment, Classroom]
+  learning.assignments.submissions:
+    reads: [Assignment, Submission, Classroom]
+  learning.grading.give:
+    transition: mark.give
+    match: close
+    why: >-
+      Marks only on a classroom's assignments for now, one standing mark per student per
+      assignment. givenAt is clamped to the server's clock, and the bond is checked as it is now.
+  learning.grading.publish:
+    transition: mark.publish
+    match: exact
+  learning.grading.withdraw:
+    transition: mark.withdraw
+    match: close
+    why: >-
+      Ended is stored as deleted_at beside publication_state, with who withdrew it and why.
+  learning.grading.gradebook:
+    reads: [GradeMark, Classroom, Assignment]
+  learning.grading.mine:
+    reads: [GradeMark, Classroom, Assignment]
+  community.groups.list:
+    reads: [Group, Bond]
+  community.groups.get:
+    reads: [Group, Bond]
+  community.groups.create:
+    transition: [group.create, enrollment.start, enrollment.complete, bond.form]
+    match: close
+    why: The maker's own membership (role admin, active) is made in the same step.
+  community.groups.update:
+    edits: [Group, EnrollmentPolicy]
+    match: close
+    why: The join policy is the group's enrollment policy, stored as a column on the group.
+  community.groups.join:
+    transition: [enrollment.start, enrollment.complete, bond.form]
+    match: close
+    why: >-
+      An open group completes the enrollment at once; any other group keeps it started (status
+      pending) until an admin decides. The membership row stands for both.
+  community.groups.leave:
+    transition: bond.end
+    match: close
+    why: Status left with an end time; a request taken back ends the same way. The row is kept.
+  community.groups.members:
+    reads: [Group, Bond]
+  community.groups.decide:
+    transition: [enrollment.complete, enrollment.decline, bond.form]
+    match: close
+    why: Accepting sets status active (the bond); declining sets rejected with an end time.
+  community.groups.acceptAll:
+    transition: [enrollment.complete, bond.form]
+    match: close
+  community.groups.setRole:
+    edits: [Bond]
+  community.groups.remove:
+    transition: bond.end
+    match: close
+    why: An admin ends another member's bond; status left with an end time, the row kept.
+  community.posts.feed:
+    reads: [Post, Comment, Reaction, PollVote, Group, Bond]
+  community.posts.write:
+    transition: post.write
+    match: exact
+  community.posts.edit:
+    edits: [Post]
+  community.posts.remove:
+    edits: [Post]
+    match: close
+    why: Taking a post down sets deleted_at; the row and its words are kept, shown to no one.
+  community.posts.comments:
+    reads: [Comment, Post, Bond]
+  community.posts.comment:
+    transition: comment.write
+    match: exact
+  community.posts.removeComment:
+    edits: [Comment]
+    match: close
+    why: Sets deleted_at; the row and its words are kept.
+  community.posts.react:
+    transition: reaction.give
+    match: close
+    why: A second reaction replaces the first (one row a person per post).
+  community.posts.unreact:
+    edits: [Reaction]
+    match: close
+    why: Taking a reaction back deletes its row.
+  community.posts.vote:
+    transition: poll.vote
+    match: close
+    why: A changed vote overwrites the earlier one (one row a person per poll).
+  community.conversations.list:
+    reads: [Conversation, DirectMessage, Bond]
+  community.conversations.open:
+    transition: conversation.open
+    match: close
+    why: Opening again finds the conversation already open (one row a pair).
+  community.conversations.messages:
+    reads: [DirectMessage, Conversation, Bond]
+  community.conversations.send:
+    transition: message.send
+    match: exact
+  community.conversations.unsend:
+    edits: [DirectMessage]
+    match: close
+    why: Sets deleted_at; the row and its words are kept.
+  community.conversations.groupMessages:
+    reads: [GroupMessage, Group, Bond]
+  community.conversations.sendToGroup:
+    transition: group_message.send
+    match: exact
+  community.conversations.unsendInGroup:
+    edits: [GroupMessage]
+    match: close
+    why: Sets deleted_at; the row and its words are kept.
+  community.moderation.block:
+    transition: block.set
+    match: exact
+  community.moderation.unblock:
+    transition: block.lift
+    match: close
+    why: Lifting deletes the row, so the block is forgotten rather than kept as ended.
+  community.moderation.blocked:
+    reads: [Block]
+  community.moderation.blockStatus:
+    reads: [Block]
+  community.moderation.report:
+    transition: report.make
+    match: exact
+  community.moderation.reports:
+    reads: [Report]
+  community.posts.missions:
+    reads: [Mission, MissionEndorsement]
+  community.posts.startMission:
+    transition: mission.start
+    match: exact
+  community.posts.endorse:
+    transition: mission.endorse
+    match: exact
+  community.posts.unendorse:
+    edits: [MissionEndorsement]
+    match: close
+    why: Deletes the person's own endorsement row.
+  community.posts.resonance:
+    reads: [Post, Reaction, Comment]
+  community.notices.classes:
+    reads: [GradeClass, Bond]
+  community.notices.settings:
+    reads: [QuietHours]
+  community.notices.preview:
+    reads: [QuietHours, GradeClass, Bond]
+  community.notices.list:
+    reads: [Notice]
+  community.notices.board:
+    reads: [Notice, Bond]
+  community.notices.schedule:
+    transition: notice.schedule
+    match: exact
+  community.notices.reschedule:
+    transition: notice.reschedule
+    match: exact
+  community.notices.cancel:
+    transition: notice.cancel
+    match: exact
+  community.notices.setQuietHours:
+    transition: quiet_hours.set
+    match: exact
+  family.access.list:
+    reads: [GuardianLink, Authority]
+  ops.events.list:
+    reads: [SchoolEvent]
+  ops.events.calendar:
+    reads: [SchoolEvent]
+  ops.events.plan:
+    transition: event.plan
+    match: exact
+  ops.events.change:
+    edits: [SchoolEvent]
+    match: exact
+  ops.events.cancel:
+    edits: [SchoolEvent]
+    match: close
+    why: Sets cancelled_at and cancelled_by; the event is kept.
+  ops.inventory.items:
+    reads: [InventoryItem]
+  ops.inventory.addItem:
+    transition: item.add
+    match: exact
+  ops.inventory.updateItem:
+    edits: [InventoryItem]
+    match: exact
+  ops.inventory.retireItem:
+    transition: item.retire
+    match: exact
+  ops.inventory.ask:
+    transition: supply.ask
+    match: exact
+  ops.inventory.withdrawRequest:
+    transition: supply.withdraw
+    match: close
+    why: Stored as withdrawn; both read as ended.
+  ops.inventory.approve:
+    transition: supply.approve
+    match: exact
+  ops.inventory.refuse:
+    transition: supply.refuse
+    match: close
+    why: Stored as rejected; both read as ended.
+  ops.inventory.deliver:
+    transition: supply.deliver
+    match: exact
+  ops.inventory.myRequests:
+    reads: [SupplyRequest]
+  ops.inventory.schoolRequests:
+    reads: [SupplyRequest, Person]
+  wellbeing.journal.write:
+    transition: journal.write
+    match: exact
+  wellbeing.journal.entries:
+    reads: [JournalEntry]
+  wellbeing.journal.noteDecision:
+    transition: decision.note
+    match: exact
+  wellbeing.journal.decisions:
+    reads: [DecisionEntry]
+  wellbeing.journal.review:
+    edits: [DecisionEntry]
+    match: close
+    why: Sets is_reviewed; the words stay as written.
+  wellbeing.journal.burn:
+    transition: journal.burn
+    match: exact
+  wellbeing.journal.burned:
+    reads: [LetGo]
+  wellbeing.practice.today:
+    reads: [DailyThought]
+  wellbeing.mood.list:
+    reads: [MoodLog]
+  wellbeing.mood.log:
+    transition: mood.log
+    match: exact
+  library.resources.list:
+    reads: [LibraryResource]
+  library.resources.get:
+    reads: [LibraryResource]
+  library.resources.counts:
+    reads: [LibraryResource, LibraryCollection]
+  library.resources.bookmarked:
+    reads: [ResourceEngagement, LibraryResource]
+  library.resources.engage:
+    transition: resource.engage
+    match: close
+    why: It also raises the resource's stored counters, which the ontology works out from engagements.
+  library.resources.add:
+    transition: resource.add
+    match: exact
+  library.resources.update:
+    edits: [LibraryResource]
+    match: exact
+  library.resources.withdraw:
+    transition: resource.withdraw
+    match: exact
+  library.resources.verify:
+    edits: [LibraryResource]
+    match: close
+    why: Platform staff's check (verified, verified_by), kept on the row; the ontology has no verification yet.
+  library.resources.reportBrokenLink:
+    edits: [LibraryResource]
+    match: close
+    why: Platform staff's mark on the link (link_status, fail_count), kept on the row; the ontology does not model links.
+  library.resources.search:
+    reads: [LibraryResource]
+  library.resources.map:
+    reads: [LibraryResource, LibraryCollection]
+  library.resources.related:
+    reads: [LibraryResource]
+  library.collections.list:
+    reads: [LibraryCollection]
+  library.collections.get:
+    reads: [LibraryCollection, LibraryResource]
+  library.collections.fork:
+    transition: collection.fork
+    match: exact
+  library.collections.make:
+    transition: collection.make
+    match: close
+    why: A new collection is private until its maker shares it; the ontology calls it published from the start, since who sees it is not a state.
+  library.collections.update:
+    edits: [LibraryCollection]
+    match: exact
+  library.collections.add:
+    edits: [LibraryCollection]
+    match: close
+    why: Changes its list of resources (collection_nodes, with resource_ids kept in step).
+  library.collections.remove:
+    edits: [LibraryCollection]
+    match: close
+    why: Changes its list of resources (collection_nodes, with resource_ids kept in step).
+  library.collections.withdraw:
+    transition: collection.withdraw
+    match: exact
+  family.verification.claim:
+    transition: guardian_link.claim
+    match: exact
+  family.verification.verify:
+    transition: guardian_link.verify
+    match: exact
+  family.verification.end:
+    transition: guardian_link.end
+    match: close
+    why: Stored as verification_status revoked, with ended_at and ended_by.
+  family.verification.schoolLinks:
+    reads: [GuardianLink, Person]
+  journey.profile.me:
+    reads: [Person]
+  journey.profile.card:
+    reads: [Person, ProfileLink]
+  journey.profile.update:
+    edits: [Person]
+    match: close
+    why: Changes the profile fields on the users row (name, username, avatar, bio, subjects...); the ontology's Person names only the display name.
+  journey.profile.links:
+    reads: [ProfileLink]
+  journey.profile.setLink:
+    transition: profile_link.add
+    match: close
+    why: Setting a link for a platform that already has one changes it (one per platform), as before 6 Nov.
+  journey.profile.removeLink:
+    transition: profile_link.remove
+    match: close
+    why: The row is deleted (forgotten), not kept as ended.
+  library.collections.maps:
+    reads: [KnowledgeMap]
+  library.collections.openMap:
+    reads: [KnowledgeMap]
+  library.collections.saveMap:
+    transition: map.make
+    match: close
+    why: It also saves changes to the caller's own map (the old upsert), so a map drawn offline keeps one id.
+  library.collections.shareMap:
+    edits: [KnowledgeMap]
+    match: close
+    why: Sets the share link and when it stops (share_token, share_token_expires_at), kept on the row.
+  library.collections.stopSharingMap:
+    edits: [KnowledgeMap]
+    match: close
+    why: Clears the share link, kept on the row.
+  agents.memory.list:
+    reads: [AiMessage]
+  ops.staff.writeNote:
+    transition: logbook.write
+    match: exact
+  ops.staff.pinNote:
+    edits: [PrincipalNote]
+  ops.staff.checkNote:
+    edits: [PrincipalNote]
+  ops.staff.withdrawNote:
+    edits: [PrincipalNote]
+  ops.staff.notes:
+    reads: [PrincipalNote]
+  ops.staff.checkIn:
+    transition: presence.arrive
+    match: exact
+  ops.staff.checkOut:
+    edits: [StaffPresence]
+  ops.staff.myPresence:
+    reads: [StaffPresence]
+  ops.staff.requestLeave:
+    transition: leave.request
+    match: exact
+  ops.staff.withdrawLeave:
+    transition: leave.withdraw
+    match: exact
+  ops.staff.grantLeave:
+    transition: leave.grant
+    match: exact
+  ops.staff.refuseLeave:
+    transition: leave.refuse
+    match: exact
+  ops.staff.myLeaves:
+    reads: [StaffLeave]
+  ops.staff.schoolLeaves:
+    reads: [StaffLeave]
+  ops.staff.today:
+    reads: [StaffPresence, StaffLeave]
+  ops.attendance.myClasses:
+    reads: [GradeClass]
+  ops.attendance.roll:
+    reads: [AttendanceMark, GradeClass]
+  ops.attendance.markRoll:
+    transition: attendance.mark
+    match: exact
+  ops.attendance.correctMark:
+    transition: attendance.correct
+    match: exact
+  ops.attendance.history:
+    reads: [AttendanceMark, AttendanceCorrection]
+  ops.attendance.mine:
+    reads: [AttendanceMark, AttendanceCorrection]
+  ops.attendance.schoolDay:
+    reads: [AttendanceMark, GradeClass]
+  ops.attendance.report:
+    reads: [AttendanceMark]
+  ops.institutions.structure:
+    reads: [Section, GradeClass, AcademicCycle]
+  ops.institutions.school:
+    reads: [Institution]
+  ops.institutions.everySchool:
+    reads: [Institution]
+  ops.institutions.totals:
+    reads: [Institution, Classroom, Bond]
+  ops.institutions.classrooms:
+    reads: [Classroom]
+  ops.institutions.addSection:
+    transition: section.create
+    match: exact
+  ops.institutions.closeSection:
+    transition: section.close
+    match: close
+    why: Soft deletion (deleted_at); refused while the section has classes open in a running or coming cycle.
+  ops.institutions.addGrade:
+    transition: grade.add
+    match: exact
+  ops.institutions.drawCycle:
+    transition: academic_cycle.draw
+    match: exact
+  ops.institutions.redrawCycle:
+    edits: [AcademicCycle]
+  ops.institutions.openClass:
+    transition: grade_class.create
+    match: exact
+  ops.institutions.closeClass:
+    transition: grade_class.close
+    match: close
+    why: Stored as status archived; no end time is kept.
+  ops.enrolment.classMembers:
+    reads: [GradeClass, Bond]
+  ops.enrolment.unplaced:
+    reads: [AcademicCycle, Bond]
+  ops.enrolment.place:
+    transition: [enrollment.start, enrollment.complete, bond.form]
+    match: close
+    why: >-
+      The school places the student (enrollment way placed), which completes at once; the place
+      in student_grade_class_enrollments stands for both the enrollment and the bond it forms.
+  ops.enrolment.move:
+    transition: [bond.end, enrollment.start, enrollment.complete, bond.form]
+    match: close
+    why: The old place ends (status withdrawn) as a new one starts in another class of the same cycle.
+  ops.enrolment.endPlacement:
+    transition: bond.end
+    match: close
+    why: The place's status becomes withdrawn with an end time; the row is kept.
+  ops.enrolment.assignTeacher:
+    transition: [enrollment.start, enrollment.complete, bond.form]
+    match: close
+    why: >-
+      The school assigns the teacher; the row in grade_class_teacher_assignments is the bond, with
+      the teacher's role in the class and, for a subject teacher, the subject.
+  ops.enrolment.endAssignment:
+    transition: bond.end
+    match: close
+    why: The assignment's status becomes ended with an end time; the row is kept.
+  notify.list:
+    reads: [Notification]
+  notify.unreadCount:
+    reads: [Notification]
+  notify.markRead:
+    edits: [Notification]
+    match: close
+    why: Sets the read mark (is_read, read_at); what was sent stays.
+  notify.markAllRead:
+    edits: [Notification]
+    match: close
+    why: Sets the read mark on every unread notification of the caller.
+  identity.preferences.get:
+    outside: Reads the caller's own settings for how the app arranges itself.
+  identity.preferences.update:
+    outside: Changes the caller's own settings for how the app arranges itself.
+  identity.preferences.layout:
+    outside: Reads the caller's own saved arrangement of a floor.
+  identity.preferences.saveLayout:
+    outside: Saves the caller's own arrangement of a floor.
+  identity.preferences.resetLayout:
+    outside: Forgets the caller's own saved arrangement of a floor.
+  notify.settings:
+    outside: Reads the caller's own delivery settings.
+  notify.updateSettings:
+    outside: Changes the caller's own delivery settings.
+  devices.list:
+    reads: [DeviceLink, Device]
+  devices.register:
+    transition: device.link
+    match: exact
+  devices.unlink:
+    transition: device.unlink
+    match: exact
+  devices.sessions:
+    outside: Reads the caller's sign-in sessions, which are the identity provider's (auth.sessions).
+  devices.signOut:
+    outside: Ends a sign-in session, which is the identity provider's row, not a thing in the model.
+  devices.signOutOthers:
+    outside: Ends the caller's other sign-in sessions, which are the identity provider's rows.
+  devices.setPushAddress:
+    outside: Keeps the address the delivery service (Expo or the browser) gave for a linked device.
+  devices.stopPush:
+    outside: Forgets a device's push address, the delivery service's, not a thing in the model.
+  devices.events:
+    outside: >-
+      Reads the caller's sign-in events in security_audit_logs, a security log the server and
+      the app write, not a record of the world.
+  journey.record.read:
+    outside: >-
+      Reads user_growth_state, per-person counts worked out from a person's activity. It
+      records nothing that happened, so it has no class.
+  rewards.ledger.balance:
+    outside: >-
+      Reads user_energy_balances, a balance worked out from earning and spending. It records
+      nothing that happened, so it has no class.
+
+# Platform plumbing: tables the API writes that record how a request was handled, not
+# anything that happened in the world, so no class is stored in them. Each is named
+# with its reason; links.py refuses a name without one. A write to a table listed here
+# is not counted as CAPABILITY_TOUCHES_UNMODELLED. Default chosen 31 Dec 2026, not by
+# Neev; easy to reverse by deleting the line.
+platform_tables:
+  operation_receipts: >-
+    The completed-request record (account, idempotency key, operation id) that makes a
+    repeated command safe; outside effects go to external_effect_intents. It describes the API's own handling of a request, not a
+    fact about people, circles or learning. Note: it is created by a migration but is
+    still missing from schema.zmodel, so TABLE_NOT_IN_SCHEMA still reports it.
+  security_audit_logs: >-
+    The sign-in and device security log: what the app reported and what the server saw about a
+    person's sessions. It is security plumbing read back only by the person it is about
+    (devices.events), not a fact about people, circles or learning.
+  user_preferences: >-
+    A person's own settings for how the app arranges itself and how notifications reach them
+    (identity.preferences, notify.settings): presentation choices, not a fact about people,
+    circles or learning.
+  user_workspace_layouts: >-
+    The arrangement a person saved for one of their floors (order, hidden, pinned, zones, with
+    a revision): presentation, kept and forgotten by the person (identity.preferences.*Layout),
+    not a fact about people, circles or learning.
+  user_push_tokens: >-
+    The address the delivery service (Expo or the browser) gave for a person's device, one per
+    device and account; the send-push function reads it and forgets dead ones. Delivery plumbing
+    kept and forgotten by the person (devices.setPushAddress, devices.stopPush), not a fact
+    about people, circles or learning.
 
 # Ontology values and where the code spells the same set. links.py compares every source
 # with the ontology enum, and names words spelt more than one way.

@@ -1,3 +1,80 @@
-// The ops domain's Cedar namespace. It permits nothing until a subdomain card
-// is admitted; see docs/architecture/module-structure.md#cedar-as-modules-too.
-namespace Ops {}
+// The ops domain's Cedar namespace. An action is declared here only when its subdomain card
+// admits the capability; see docs/architecture/module-structure.md#cedar-as-modules-too.
+namespace Ops {
+  // A school as a request sees it. schoolId is the school's id, read by the command.
+  entity School {
+    schoolId: String,
+  };
+
+  // ops.staff, the principal's school logbook (docs/architecture/domains/ops/staff.md).
+  // Decided on the bond's school; that only the writer reads or changes an entry is kept by
+  // the data.
+  action "staff.writeNote", "staff.pinNote", "staff.checkNote", "staff.withdrawNote",
+    "staff.notes" appliesTo {
+    principal: [Platform::Account],
+    resource: [School],
+    context: { bond: Platform::Bond },
+  };
+
+  // ops.staff presence and leave. Staff act through their own school bond; the principal
+  // decides leave and reads the school's day.
+  action "staff.checkIn", "staff.checkOut", "staff.myPresence", "staff.requestLeave",
+    "staff.withdrawLeave", "staff.myLeaves", "staff.grantLeave", "staff.refuseLeave",
+    "staff.schoolLeaves", "staff.today" appliesTo {
+    principal: [Platform::Account],
+    resource: [School],
+    context: { bond: Platform::Bond },
+  };
+
+  // ops.attendance, the daily roll (docs/architecture/domains/ops/attendance.md). Decided on
+  // the bond's school; that a teacher takes the roll only for a grade class they are assigned
+  // to is checked by the command (NOT_YOUR_CLASS) and kept by the data.
+  action "attendance.myClasses", "attendance.roll", "attendance.markRoll",
+    "attendance.correctMark", "attendance.history", "attendance.report",
+    "attendance.schoolDay", "attendance.mine" appliesTo {
+    principal: [Platform::Account],
+    resource: [School],
+    context: { bond: Platform::Bond },
+  };
+
+  // ops.enrolment, who is in which grade class (docs/architecture/domains/ops/enrolment.md).
+  // Decided on the bond's school; that the student or teacher holds a bond there is checked by
+  // the command (NOT_A_STUDENT, NOT_A_TEACHER).
+  action "enrolment.classMembers", "enrolment.unplaced", "enrolment.place", "enrolment.move",
+    "enrolment.endPlacement", "enrolment.assignTeacher", "enrolment.endAssignment" appliesTo {
+    principal: [Platform::Account],
+    resource: [School],
+    context: { bond: Platform::Bond },
+  };
+
+  // ops.institutions, the school's structure (docs/architecture/domains/ops/institutions.md).
+  // Any member of the school reads it; its principal changes it.
+  action "institutions.structure", "institutions.school", "institutions.classrooms", "institutions.addSection", "institutions.closeSection",
+    "institutions.addGrade", "institutions.drawCycle", "institutions.redrawCycle",
+    "institutions.openClass", "institutions.closeClass" appliesTo {
+    principal: [Platform::Account],
+    resource: [School],
+    context: { bond: Platform::Bond },
+  };
+
+  // ops.inventory, a school's stock and its teachers' requests
+  // (docs/architecture/domains/ops/inventory.md). Staff keep the stock; teachers ask; the
+  // principal decides. That a teacher withdraws only their own request is checked by the command
+  // and kept by the data.
+  action "inventory.items", "inventory.addItem", "inventory.updateItem", "inventory.retireItem",
+    "inventory.ask", "inventory.withdrawRequest", "inventory.approve", "inventory.refuse",
+    "inventory.deliver", "inventory.myRequests", "inventory.schoolRequests" appliesTo {
+    principal: [Platform::Account],
+    resource: [School],
+    context: { bond: Platform::Bond },
+  };
+
+  // ops.events, the school's calendar (docs/architecture/domains/ops/events.md). Members read it;
+  // that a teacher plans only for a class they are assigned to is checked by the command
+  // (NOT_YOUR_CLASS) and kept by the data.
+  action "events.calendar", "events.plan", "events.change", "events.cancel" appliesTo {
+    principal: [Platform::Account],
+    resource: [School],
+    context: { bond: Platform::Bond },
+  };
+}

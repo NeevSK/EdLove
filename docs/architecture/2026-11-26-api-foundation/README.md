@@ -19,10 +19,11 @@ The live Claude Docs stay the originals; these files are Markdown exports (diagr
 | 1 | [01-api-contract-and-backend-direction.md](01-api-contract-and-backend-direction.md) | superseded by 6 | TypeScript stays; Rust only as Wasm on a trigger; why the API is slow (cross-region DB, ~12 round trips) |
 | 2 | [02-production-gaps-and-spec-layer.md](02-production-gaps-and-spec-layer.md) | superseded by 6 | Production gaps; first TypeSpec proposal |
 | 3 | [03-typespec-evaluation-rounds-1-2.md](03-typespec-evaluation-rounds-1-2.md) | evidence | TypeSpec→OpenAPI→Hey API→oRPC vs oRPC-first vs Sovereign: all correct; cost is scattering across files, not spec language; Hey API stalled |
-| 4 | [04-api-from-zero-top-down.md](04-api-from-zero-top-down.md) | draft, open questions for Neev | Users → areas → capabilities → rules → TypeSpec; Level 0 ontology |
+| 4 | [04-api-from-zero-top-down.md](04-api-from-zero-top-down.md) | draft; working defaults for its open questions in the live doc (2026-12-31) | Users → areas → capabilities → rules → TypeSpec; Level 0 ontology |
 | 5 | [05-ontology-tools-tested-on-one-case.md](05-ontology-tools-tested-on-one-case.md) | evidence | LinkML, SHACL, OWL/ROBOT, OntoUML, Alloy 6, TLA+, XState, CUE, KCL, Pkl, Nickel, Dhall on one case |
 | 6 | [../../decisions/2026-11-26-gurudevi-tool-selection.md](../../decisions/2026-11-26-gurudevi-tool-selection.md) | decision | One tool per layer, what is left out, missing layers, build order |
 | 7 | [06-cold-start-notes-step-1.md](06-cold-start-notes-step-1.md) | notes | Where the docs were enough, and unclear, for a fresh agent building step 1 |
+| 8 | [07-learning-area-cards.md](07-learning-area-cards.md) | draft, on working defaults | Learning designed top down: 5 subdomain cards, 8 ontology classes, links to tables (2026-12-31) |
 
 ## Build progress
 

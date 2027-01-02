@@ -1,6 +1,6 @@
 ---
 title: "Learning · Teaching relations"
-status: draft
+status: admitted
 owner: Naveen
 created: 2026-11-11
 scribe: "Claude"
@@ -114,7 +114,58 @@ items that person authored from the other party's view. The other party keeps th
 items. The horizon for minors' data is set with the data-protection review in Gate 7 of
 [the road to v1](../../road-to-v1.md).
 
+## Built so far: moments about a student (2027-01-01)
+
+Teachers' observations about a student, which worked before 6 November, are built first, on
+the table they already live in (`student_observations`, one row per observation on a
+classroom place). They are the card's *moment* items, private to their writer. Working
+default (1 Jan 2027, the coordinator's call, not Neev's): they stay on the classroom place
+until relations themselves are built, then move under the relation.
+
 ## Commands
+
+- `learning.relations.noteMoment`
+- `learning.relations.reveal`
+- `learning.relations.withdraw`
+
+| Command | Takes → gives | Errors beyond the shared ones | Offline | Ontology step |
+| --- | --- | --- | --- | --- |
+| `learning.relations.noteMoment` | classroomId, placeId, content, kind? (positive, growth, neutral, concern), honestyDeclared? → the moment, readable by its writer only | `NOT_FOUND` (no active place), `CLASSROOM_CLOSED` | yes | `observation.note` |
+| `learning.relations.reveal` | observationId, visibility (`private`, `student_visible`, `handover_visible`) → the moment | `NOT_FOUND`, `NOT_THE_WRITER`, `OBSERVATION_FIXED` | yes | edits `Observation` |
+| `learning.relations.withdraw` | observationId → the moment, withdrawn; its row is kept | `NOT_FOUND`, `NOT_THE_WRITER` | yes | edits `Observation` |
+
+The spec is [`ontology/api/learning/relations.tsp`](../../../../ontology/api/learning/relations.tsp);
+the handlers are in `apps/sanctuary-api/src/learning/relations.ts`; who may ask is decided in
+`packages/policies/src/modules/learning/relations.cedar`, and who reads each moment by its
+visibility in the database.
+
+### Working defaults (2027-01-01, changeable)
+
+- **`handover_visible`** means the student's teachers now and next: any teacher with the
+  student on an active place reads it. The student doesn't, unless it is also shown to them;
+  a moment has one visibility at a time.
+- **No principal reads moments.** What the school officially needs is asked for.
+- **Withdrawing** takes the place of deleting, which the app could do before.
+- A finalised moment (`is_finalized`, set only by old clients) takes no more changes.
+
+### Before this is deployed
+
+- Migration `20270101210000_observations_stay_with_their_writer.sql`, not applied anywhere
+  yet, must be applied after `20270101200000`. The live policies let any teacher who had the
+  student in any classroom read every observation about them, private ones too, and let the
+  school's principal read them all. It drops both, and lets teachers read only what was
+  handed over and students only what was shown to them.
+
+## Queries
+
+- `learning.relations.moments`
+
+| Query | Takes → gives | Errors beyond the shared ones |
+| --- | --- | --- |
+| `learning.relations.moments` | classroomId, placeId?, withWithdrawn? (the caller's own), cursor?, limit (1 to 100, default 50) → for a teacher, their own moments in the classroom and those handed over about students on its roll; for a student, what was shown to them there | `BAD_CURSOR` |
+
+## Commands designed next
+
 
 | Command                          | What it does                                                                       |
 | -------------------------------- | ---------------------------------------------------------------------------------- |
@@ -129,7 +180,12 @@ items. The horizon for minors' data is set with the data-protection review in Ga
 | `learning.relations.withdraw`    | Withdraws an item.                                                                 |
 | `learning.relations.correctItem` | Adds a corrected version of an item.                                               |
 
-## Queries
+Student echoes (a student's feedback to a teacher, `echo.*` and `teacherFeedback.*` in the app
+before 6 November) come here as `ask` items once built. No server answered those calls and no
+table held them, so they never worked; left out on 1 Jan 2027 (the coordinator's call, not
+Neev's) until asked for.
+
+## Queries designed next
 
 | Query                          | What it returns                                                                                          |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------- |

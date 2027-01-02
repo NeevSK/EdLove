@@ -201,11 +201,10 @@ describe('isolated PostgreSQL credential and scope authority', () => {
       const modularPolicies = createModularPolicySet({
         schemas: [
           loadModularPolicySet().schema.replace(
-            'namespace Learning {}',
+            'namespace Learning {',
             `namespace Learning {
           entity Assignment { schoolId: String };
-          action "submit" appliesTo { principal: [Platform::Account], resource: [Assignment], context: { bond: Platform::Bond } };
-        }`,
+          action "submit" appliesTo { principal: [Platform::Account], resource: [Assignment], context: { bond: Platform::Bond } };`,
           ),
         ],
         policies: [

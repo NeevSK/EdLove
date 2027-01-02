@@ -69,11 +69,8 @@ describe('admitted v1 domain slices', () => {
           school_id: SCHOOL_ID,
           title: 'Science Fair',
           description: null,
-          date: '2027-01-15T09:00:00.000Z',
-          time: '09:00',
-          location: 'Hall',
+          start_date: '2027-01-15T09:00:00.000Z',
           type: 'general',
-          requires_rsvp: true,
         },
       ],
     });
@@ -81,7 +78,10 @@ describe('admitted v1 domain slices', () => {
       schoolId: SCHOOL_ID,
       limit: 10,
     });
-    expect(res.items[0]?.requiresRsvp).toBe(true);
+    expect(res.items[0]).toMatchObject({ title: 'Science Fair', date: '2027-01-15T09:00:00.000Z', requiresRsvp: false });
+    expect(String(query.mock.calls[0]?.[0])).toContain('public.calendar_events');
+    // No school, no events: platform-wide events are kept nowhere.
+    expect((await listSchoolEvents({ query } as unknown as DbClient, ACCOUNT_ID, { limit: 10 })).items).toEqual([]);
   });
 
   it(`lists family guardian relationships for caller ${capabilityTag('family.access.list')}`, async () => {
@@ -94,6 +94,7 @@ describe('admitted v1 domain slices', () => {
           relationship_type: 'parent',
           verification_status: 'verified',
           created_at: '2026-12-01T00:00:00.000Z',
+          other_name: 'Nimal',
         },
       ],
     });

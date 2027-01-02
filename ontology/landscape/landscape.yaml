@@ -18,7 +18,7 @@ domains:
       wellbeing.journal:
         title: Journals and thought records
         concepts: [JournalEntry, ThoughtRecord, DecisionEntry, JoyMoment, GratitudeGlimmer]
-        models: [FireJournalEntry, ThoughtRecord, DecisionJournal, JoyMoment, GratitudeGlimmer, WhisperedMoment]
+        models: [FireJournalEntry, JournalEntry, ThoughtRecord, DecisionJournal, JoyMoment, GratitudeGlimmer, WhisperedMoment]
       wellbeing.reflection:
         title: Reflection
         concepts: [Reflection]
@@ -26,7 +26,7 @@ domains:
       wellbeing.practice:
         title: Practice and goals
         concepts: [Practice, Goal, Todo, Reminder]
-        models: [TodoList, Todo, PersonalReminder, DailyPrepItem]
+        models: [TodoList, Todo, PersonalReminder, DailyPrepItem, DailyContent]
         note: To-dos and reminders placed here as personal planning; could be their own subdomain.
   learning:
     title: Learning
@@ -38,8 +38,8 @@ domains:
         models: [Classroom, PersonalClassroom, ClassroomGradeClass, ClassroomJoinRequest, ClassroomLegacyRecord]
       learning.relations:
         title: Teaching relations
-        concepts: [ClassroomMembership, TeachingAssignment]
-        models: [ClassroomStudent, GradeClassTeacherAssignment]
+        concepts: [ClassroomMembership, TeachingAssignment, Observation]
+        models: [ClassroomStudent, ClassroomDeskPass, StudentObservation]
         note: Both are bonds in the ontology's sense (person joins a classroom or grade class in a capacity).
       learning.lessons:
         title: Lessons and materials
@@ -59,8 +59,8 @@ domains:
         models: [Grade, GradeMark, SchoolGrade, ClassroomGradingSettings]
       learning.notes:
         title: Classroom notes
-        concepts: [ClassroomNote]
-        models: [ClassroomNote, PrincipalNote]
+        concepts: [ClassroomNote, OfficialRecord]
+        models: [ClassroomNote, ClassroomNoteShare, OfficialRecord, OfficialRecordResponse]
   ops:
     title: Institution operations
     kind: business
@@ -73,21 +73,22 @@ domains:
                  AcademicCycleLeadershipAssignment, SchoolModePolicy, SchoolModeUsageDaily]
       ops.enrolment:
         title: Enrolment
-        concepts: [Enrollment]
-        models: [StudentGradeClassEnrollment]
+        concepts: [Enrollment, Bond]
+        models: [StudentGradeClassEnrollment, GradeClassTeacherAssignment]
+        note: Students' places in grade classes and teachers' assignments to them, both bonds whose circle is the grade class.
       ops.timetables:
         title: Timetables
         concepts: [Timetable, TimetablePeriod]
         models: [TimetablePeriod]
       ops.attendance:
         title: Attendance
-        concepts: [AttendanceMark, AttendanceSession]
-        models: [AttendanceRecord, DailyAttendance, AttendanceSession, TeacherDailyAttendance, TeacherAttendanceSession]
+        concepts: [AttendanceMark, AttendanceCorrection, AttendanceSession]
+        models: [AttendanceRecord, DailyAttendance, DailyAttendanceChange, AttendanceSession, TeacherDailyAttendance, TeacherAttendanceSession]
         note: Owner still open (Learning or Ops). Two student shapes and two teacher shapes exist.
       ops.staff:
         title: Staff and workforce
-        concepts: [StaffLeave]
-        models: [StaffLeave]
+        concepts: [StaffLeave, StaffPresence, PrincipalNote]
+        models: [StaffLeave, StaffAttendance, PrincipalNote]
       ops.welfare:
         title: Welfare
         concepts: [HouseholdWelfare]
@@ -129,23 +130,23 @@ domains:
       community.groups:
         title: Groups
         concepts: [Group, GroupMembership]
-        models: [Group, GroupMember, GroupMessage]
+        models: [Group, GroupMember]
       community.posts:
         title: Posts and reactions
-        concepts: [Post, Comment, Reaction]
-        models: [Post, CommunityComment, CommunityReaction, CommunityCommentUpvote, SanctuaryManifesto, ManifestoEndorsement]
+        concepts: [Post, Comment, Reaction, PollVote, Mission, MissionEndorsement]
+        models: [Post, CommunityComment, CommunityReaction, CommunityPollVote, CommunityCommentUpvote, SanctuaryManifesto, ManifestoEndorsement]
       community.conversations:
         title: Conversations
-        concepts: [Conversation, Message]
-        models: [DirectConversation, DirectMessage]
+        concepts: [Conversation, DirectMessage, GroupMessage]
+        models: [DirectConversation, DirectMessage, GroupMessage]
       community.notices:
         title: Notices
-        concepts: [Notice]
+        concepts: [Notice, QuietHours]
         models: [Announcement, SchoolNoticeEvent]
       community.moderation:
         title: Moderation and safety
         concepts: [Block, Report]
-        models: [UserBlock]
+        models: [UserBlock, CommunityReport]
   library:
     title: Library and commons
     kind: business
@@ -153,11 +154,11 @@ domains:
       library.resources:
         title: Resources
         concepts: [Resource]
-        models: [LibraryResource, ResourceEngagement]
+        models: [LibraryResource, ResourceEngagement, LibraryEdge]
       library.collections:
         title: Collections
         concepts: [Collection, CollectionNode]
-        models: [LibraryCollection, CollectionNode, CollectionNodeEvent]
+        models: [LibraryCollection, CollectionNode, CollectionNodeEvent, MappingTopology]
       library.editorial:
         title: Authoring and review
         concepts: [EditorialSubmission]
@@ -231,7 +232,7 @@ domains:
       identity:
         title: Identity and accounts
         concepts: [Person, Session]
-        models: [User, UserPreferences]
+        models: [User, UserPreferences, UserWorkspaceLayout]
       authority:
         title: Bonds and authority
         concepts: [Bond, Enrollment, Authority, Capacity, Citizenship]
@@ -278,8 +279,8 @@ domains:
         models: []
       devices:
         title: Devices and trust
-        concepts: [Device]
-        models: []
+        concepts: [Device, DeviceLink]
+        models: [DeviceRegistry, DeviceAccount, SecurityAuditLog]
 unplaced:
   MappingTopology: A saved visualisation layout; client state, not a domain fact.
   FeatureFlag: Runtime switch; belongs to runtime, not the ontology.

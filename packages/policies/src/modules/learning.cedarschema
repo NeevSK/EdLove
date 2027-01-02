@@ -1,3 +1,87 @@
-// The learning domain's Cedar namespace. It permits nothing until a subdomain card
-// is admitted; see docs/architecture/module-structure.md#cedar-as-modules-too.
-namespace Learning {}
+// The learning domain's Cedar namespace. An action is declared here only when its
+// subdomain card admits the capability; see docs/architecture/module-structure.md#cedar-as-modules-too.
+// Action ids are the capability's name inside the domain: learning.assignments.create is
+// Learning::Action::"assignments.create".
+namespace Learning {
+  // A classroom as a request sees it, read under lock by the command. schoolId is "" for a
+  // classroom outside a school. taughtByActor: the acting account is its teacher.
+  // enrolledActor: the acting account is an active student on its roll.
+  entity Classroom {
+    schoolId: String,
+    taughtByActor: Bool,
+    enrolledActor: Bool,
+  };
+
+  // The classrooms a bond reaches, for a read across them: the bond's school, or, for a
+  // personal bond, the classrooms outside any school (schoolId "").
+  entity Circle {
+    schoolId: String,
+  };
+
+  // learning.classrooms (docs/architecture/domains/learning/classrooms.md). create is decided
+  // on the classroom it would make (in the bond's school, or the actor's own); claim on the
+  // classroom the code belongs to; the rest on the classroom named or the place's classroom.
+  action "classrooms.get", "classrooms.roll", "classrooms.create", "classrooms.update",
+    "classrooms.close", "classrooms.place", "classrooms.updatePlace", "classrooms.endPlace",
+    "classrooms.claim" appliesTo {
+    principal: [Platform::Account],
+    resource: [Classroom],
+    context: { bond: Platform::Bond },
+  };
+
+  // learning.lessons (docs/architecture/domains/learning/lessons.md). Decided on the lesson's
+  // or material's classroom.
+  action "lessons.write", "lessons.update", "lessons.publish", "lessons.withdraw", "lessons.list",
+    "lessons.get", "lessons.materials", "lessons.addMaterial", "lessons.updateMaterial",
+    "lessons.removeMaterial" appliesTo {
+    principal: [Platform::Account],
+    resource: [Classroom],
+    context: { bond: Platform::Bond },
+  };
+
+  // learning.relations, the moments built so far (docs/architecture/domains/learning/relations.md).
+  // Decided on the moment's classroom; who reads each one is kept by the data.
+  action "relations.noteMoment", "relations.reveal", "relations.withdraw",
+    "relations.moments" appliesTo {
+    principal: [Platform::Account],
+    resource: [Classroom],
+    context: { bond: Platform::Bond },
+  };
+
+  // learning.notes (docs/architecture/domains/learning/notes.md). Decided on the note's
+  // classroom; that only the writer reads, shares or withdraws a note is kept by the data.
+  action "notes.write", "notes.pin", "notes.withdraw", "notes.share", "notes.unshare",
+    "notes.list", "notes.writeRecord", "notes.makeOfficial", "notes.correctRecord",
+    "notes.respond", "notes.records" appliesTo {
+    principal: [Platform::Account],
+    resource: [Classroom],
+    context: { bond: Platform::Bond },
+  };
+
+  // learning.assignments (docs/architecture/domains/learning/assignments.md). Every action
+  // is decided on the assignment's classroom.
+  action "assignments.create", "assignments.update", "assignments.close", "assignments.reopen",
+    "assignments.withdraw", "assignments.submit", "assignments.list", "assignments.get",
+    "assignments.submissions" appliesTo {
+    principal: [Platform::Account],
+    resource: [Classroom],
+    context: { bond: Platform::Bond },
+  };
+
+  // A student's reads across their classrooms, decided on the bond's circle; which classrooms
+  // count (the ones the student is active on the roll of) is kept by the data.
+  action "assignments.upcoming", "assignments.handedIn" appliesTo {
+    principal: [Platform::Account],
+    resource: [Circle],
+    context: { bond: Platform::Bond },
+  };
+
+  // learning.grading (docs/architecture/domains/learning/grading.md). Marks on a classroom's
+  // assignments, decided on that classroom.
+  action "grading.give", "grading.publish", "grading.withdraw", "grading.gradebook",
+    "grading.mine" appliesTo {
+    principal: [Platform::Account],
+    resource: [Classroom],
+    context: { bond: Platform::Bond },
+  };
+}

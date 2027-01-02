@@ -37,7 +37,10 @@ describe('domain Cedar namespaces', () => {
 
   it.each(fragments)('$domain declares its own namespace and parses', ({ domain, text }) => {
     expect(text).toMatch(new RegExp(`^namespace ${namespaceOf(domain)} \\{`, 'm'));
-    expect(cedar.checkParseSchema(text).type).toBe('success');
+    // A domain's actions take the platform's Account and Bond, so it parses beside them.
+    const platform = fragments.find((f) => f.domain === 'platform')?.text ?? '';
+    const withPlatform = domain === 'platform' ? text : `${platform}\n${text}`;
+    expect(cedar.checkParseSchema(withPlatform).type).toBe('success');
   });
 
   it('fragments assemble into one schema', () => {

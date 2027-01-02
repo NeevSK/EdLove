@@ -109,12 +109,43 @@ A pack is the files of one version, with a manifest (`gurudevi-pack.json`) listi
 - **Who reviews official content.** Is it per institution or national? _Default:_ per institution, with a separate ministry mark.
 - **Teachers' copies.** Does editing someone else's published work make a fork (a new work) or a suggestion? _Default:_ a fork that credits the original, as `LibraryCollection.original_collection_id` does today.
 
+## Writes on today's flat rows (built 2 Jan 2027)
+
+The work and version model above is still Neev's to encode. Until it lands, the writes that
+worked before 6 Nov (`library.createResource`, `updateResource`, `deleteResource`,
+`verifyResource`, `reportBrokenLink`, `searchLibrary`) act on today's flat `nodes` rows, from
+the spec `ontology/api/library/resources.tsp`. When works arrive, these become `createWork`,
+`draftVersion` and `withdraw` on the same names' meaning.
+
+- A person adds, changes and withdraws only their own resources, as their own account under
+  RLS; anyone else's reads as not there. Verified, ministry-official, aligned and every count
+  are never theirs to set (migration `20270102040000_library_resource_writes.sql`, not applied
+  yet).
+- Withdrawn, not deleted: `withdrawn_at` is set, the row is kept, nothing in it changes after,
+  and it is shown to no one but its maker. Collections and engagements that name it stay.
+- Platform staff (an active platform admin bond) verify resources and mark broken links through
+  two security-definer functions; anyone else is FORBIDDEN.
+- Links must be http or https (BAD_LINK otherwise).
+- Search matches title or description, among resources the caller can see.
+- The library map (`getMapTopology` before 6 Nov) draws public resources, the topics they share,
+  the links in `edges`, and the steps of official collections; private and withdrawn resources
+  are never on it. Related resources (`getResonantKnowledge`, which the screen built from a
+  search) are those sharing a subject, topic or tag with one the caller can see.
+
 ## Commands
 
 - `library.resources.engage`
+- `library.resources.add`
+- `library.resources.update`
+- `library.resources.withdraw`
+- `library.resources.verify`
+- `library.resources.reportBrokenLink`
 
 ## Queries
 
+- `library.resources.search`
+- `library.resources.map`
+- `library.resources.related`
 - `library.resources.list`
 - `library.resources.get`
 - `library.resources.bookmarked`

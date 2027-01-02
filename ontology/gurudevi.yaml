@@ -14,7 +14,8 @@
 #
 # Scope: build step 1 = the shared case from
 # docs/architecture/2026-11-26-api-foundation/05-ontology-tools-tested-on-one-case.md
-# (Person, Institution, Bond, Enrollment, Authority).
+# (Person, Institution, Bond, Enrollment, Authority), then joining and school structure, then
+# the Learning area (31 Dec 2026).
 
 id: https://gurudevi.lk/ontology
 name: gurudevi
@@ -121,6 +122,43 @@ annotations:
         class: Authority
         at: valid_from
         evidence: docs/architecture/2026-11-26-api-foundation/evidence/ontolab/tla/OfflineMarks.tla
+
+      # Learning (31 Dec 2026)
+      - id: assignment-within-classroom
+        says: An assignment is only open while its classroom is.
+        kind: within_interval
+        class: Assignment
+        via: classroom
+
+      - id: one-submission-per-student
+        says: A student hands in at most one piece of work for each assignment.
+        kind: unique_while
+        class: Submission
+        keys: [assignment, person]
+        when: {}
+
+      - id: submission-at-hand-in-time
+        says: >-
+          Work is checked against the assignment as it was when the student handed it in
+          (its valid time), not when it reached the server. Work handed in offline while the
+          assignment was open is kept, even if it arrives after the assignment closed.
+        kind: checked_at
+        class: Submission
+        at: valid_from
+
+      - id: share-within-note
+        says: A note is shared only while it exists, and only by its writer.
+        kind: within_interval
+        class: NoteShare
+        via: note
+
+      - id: mark-at-act-time
+        says: >-
+          Marks given offline are checked against the teacher's bond and the mark power as
+          they were when the marks were given.
+        kind: checked_at
+        class: GradeMark
+        at: valid_from
 
 classes:
   # -------------------------------------------------------------------------------------
@@ -310,8 +348,10 @@ classes:
             - id: bond.end
               from: active
               to: ended
-              who: [person, principal]
-              why: Either side ends the bond.
+              who: [person, principal, teacher]
+              why: >-
+                Either side ends the bond. A teacher ends a student's place on their own
+                classroom's roll (working default, 1 January 2027).
               ends:
                 - class: Authority
                   via: granted_by
@@ -376,10 +416,12 @@ classes:
           start: started
           create:
             id: enrollment.start
-            who: [person, principal, founder]
+            who: [person, principal, founder, teacher]
             why: >-
               Someone starts joining: the circle invites, a person uses a code or asks, a
-              person joins on their own, or the school places a student.
+              person joins on their own, or the school places a student. A teacher starts one
+              for their own classroom by putting a student on its roll, with a code to claim
+              the place (working default, 1 January 2027).
           transitions:
             - id: enrollment.complete
               from: started
@@ -598,6 +640,27 @@ classes:
               who: [principal]
               why: The section stops; its history and its classes' history are kept.
 
+  GradeLevel:
+    description: >-
+      One grade a school holds (1 to 13), in one of its sections. Each grade is held once in a
+      school; a grade class is a class of one grade in one academic cycle.
+    mixins:
+      - Structure
+      - Bitemporal
+    slots:
+      - id
+      - institution
+      - section
+      - grade
+    annotations:
+      ufo: kind
+      lifecycle:
+        value:
+          create:
+            id: grade.add
+            who: [principal]
+            why: A section of the school takes on a grade.
+
   GradeClass:
     is_a: Circle
     description: One class of one grade in one academic cycle (for example 7B in 2026), within a school.
@@ -697,6 +760,13 @@ classes:
       ufo: kind
       # A context is drawn, not lived through: its valid time is the span it frames, and
       # whether it is planned, running or over follows from that time and today's date.
+      # It ends by being redrawn, so it has a drawing step and no states.
+      lifecycle:
+        value:
+          create:
+            id: academic_cycle.draw
+            who: [principal]
+            why: A school draws the span of its school year.
 
   InviteCode:
     description: >-
@@ -742,6 +812,1535 @@ classes:
               who: [principal, founder]
               why: The institution takes the code back; bonds already made with it go on.
 
+  # -------------------------------------------------------------------------------------
+  # Learning (area chosen first, working default 31 Dec 2026; Neev can change it). Names are
+  # the existing code's: Classroom, Subject, Term, Lesson, Assignment, Submission, GradeMark,
+  # ClassroomNote. Capability cards: docs/architecture/domains/learning/ (overview in
+  # docs/architecture/2026-11-26-api-foundation/07-learning-area-cards.md). Attendance and
+  # timetables belong to Institution operations (working default 2a) and are not here.
+  # -------------------------------------------------------------------------------------
+  Classroom:
+    is_a: Circle
+    description: >-
+      A teaching circle: one teacher's class of students for a subject, inside a school (and
+      then usually linked to grade classes) or on its own, as a tutor's class.
+    mixins:
+      - Holon
+      - Bitemporal
+    slots:
+      - id
+      - name
+      - institution
+      - subject
+      - academic_cycle
+      - grade_classes
+      - state
+    slot_usage:
+      state:
+        range: HolonState
+      institution:
+        required: false
+        description: The school the classroom is part of; empty for a tutor's own classroom.
+      subject:
+        required: false
+      academic_cycle:
+        required: false
+    rules:
+      - description: A closed classroom must say when it closed.
+        preconditions:
+          slot_conditions:
+            state:
+              equals_string: ended
+        postconditions:
+          slot_conditions:
+            valid_to:
+              required: true
+    annotations:
+      ufo: kind
+      # Teachers and students belong to a classroom through bonds (capacity teacher or
+      # student); joining it is an Enrollment like any circle (code, request, or placed by
+      # the school from a grade class).
+      lifecycle:
+        value:
+          state: state
+          start: active
+          create:
+            id: classroom.create
+            who: [person, principal]
+            why: >-
+              A teacher opens a classroom and holds it as its teacher, or a school opens one
+              for a subject and grade classes.
+          transitions:
+            - id: classroom.close
+              from: active
+              to: ended
+              who: [teacher, principal]
+              why: The classroom stops at the end of its year or earlier; its work and marks are kept.
+
+  Subject:
+    description: A subject a school teaches (for example Mathematics), with its own code.
+    mixins:
+      - Structure
+      - Bitemporal
+    slots:
+      - id
+      - name
+      - institution
+      - state
+    slot_usage:
+      state:
+        range: HolonState
+    annotations:
+      ufo: kind
+      lifecycle:
+        value:
+          state: state
+          within: institution
+          start: active
+          create:
+            id: subject.add
+            who: [principal]
+            why: A school starts teaching a subject.
+          transitions:
+            - id: subject.retire
+              from: active
+              to: ended
+              who: [principal]
+              why: The school stops teaching a subject; marks given in it are kept.
+
+  Term:
+    description: A part of an academic cycle that marks are given in (a term or a semester).
+    mixins:
+      - Context
+      - Bitemporal
+    slots:
+      - id
+      - name
+      - academic_cycle
+      - drawn_by
+    annotations:
+      ufo: kind
+
+  Lesson:
+    description: What a teacher prepares for a classroom to learn from, with its materials.
+    mixins:
+      - Structure
+      - Bitemporal
+    slots:
+      - id
+      - title
+      - classroom
+      - content
+      - state
+    slot_usage:
+      state:
+        range: PublicationState
+      content:
+        required: false
+    annotations:
+      ufo: kind
+      lifecycle:
+        value:
+          state: state
+          within: classroom
+          start: draft
+          create:
+            id: lesson.write
+            who: [teacher]
+            why: A teacher prepares a lesson; only they see it until it is published.
+          transitions:
+            - id: lesson.publish
+              from: draft
+              to: published
+              who: [teacher]
+              why: The classroom's students can now see the lesson.
+            - id: lesson.withdraw
+              from: published
+              to: ended
+              who: [teacher]
+              why: The teacher takes a lesson back; its history is kept.
+            - id: lesson.withdraw
+              from: draft
+              to: ended
+              who: [teacher]
+              why: The teacher drops a lesson before publishing it.
+
+  Assignment:
+    description: >-
+      Work a teacher sets a classroom: what to hand in, by when (or with no due time), and
+      out of how many marks.
+    mixins:
+      - Norm
+      - Bitemporal
+    slots:
+      - id
+      - classroom
+      - lesson
+      - title
+      - due_at
+      - max_score
+      - state
+    slot_usage:
+      state:
+        range: AssignmentState
+      lesson:
+        required: false
+      due_at:
+        required: false
+    rules:
+      - description: A withdrawn assignment must say when it was withdrawn.
+        preconditions:
+          slot_conditions:
+            state:
+              equals_string: ended
+        postconditions:
+          slot_conditions:
+            valid_to:
+              required: true
+    annotations:
+      ufo: mode
+      lifecycle:
+        value:
+          state: state
+          within: classroom
+          start: open
+          create:
+            id: assignment.create
+            who: [teacher]
+            why: A teacher sets work for their classroom; event assignment published.
+          transitions:
+            - id: assignment.close
+              from: open
+              to: closed
+              who: [teacher]
+              why: No more work is taken; work already handed in stays.
+            - id: assignment.reopen
+              from: closed
+              to: open
+              who: [teacher]
+              why: The teacher takes work again, for example for a late student.
+            - id: assignment.withdraw
+              from: open
+              to: ended
+              who: [teacher]
+              why: The teacher takes the assignment back; work handed in is kept.
+            - id: assignment.withdraw
+              from: closed
+              to: ended
+              who: [teacher]
+              why: >-
+                The same step from a closed assignment, so a teacher needn't reopen it first
+                (working default, 2026-12-31).
+
+  Submission:
+    description: >-
+      Work a student hands in for an assignment, once. Fixed once handed in; the student is
+      its author.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - assignment
+      - person
+      - content
+    slot_usage:
+      person:
+        description: The student who handed the work in.
+      content:
+        required: false
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: submission.hand_in
+            who: [student]
+            why: A student hands in work, often from a phone without a connection; event work submitted.
+
+  GradeMark:
+    description: >-
+      The marks a teacher gives a student, for an assignment or a term's work in a subject.
+      It counts because the teacher recognises the work; students and guardians see it once
+      published.
+    mixins:
+      - Recognition
+      - Bitemporal
+    slots:
+      - id
+      - person
+      - classroom
+      - assignment
+      - submission
+      - subject
+      - term
+      - marks_earned
+      - max_score
+      - graded_by
+      - state
+    slot_usage:
+      person:
+        description: The student the marks are for.
+      assignment:
+        required: false
+      submission:
+        required: false
+      subject:
+        required: false
+      term:
+        required: false
+      state:
+        range: PublicationState
+    rules:
+      - description: A withdrawn mark must say when it was withdrawn.
+        preconditions:
+          slot_conditions:
+            state:
+              equals_string: ended
+        postconditions:
+          slot_conditions:
+            valid_to:
+              required: true
+    annotations:
+      ufo: relator
+      lifecycle:
+        value:
+          state: state
+          within: classroom
+          start: draft
+          create:
+            id: mark.give
+            who: [teacher]
+            needs: mark
+            why: A teacher gives marks; only teachers see them while they are a draft.
+          transitions:
+            - id: mark.publish
+              from: draft
+              to: published
+              who: [teacher]
+              needs: mark
+              why: The student, and guardians as consent allows, can now see the marks; event marks published.
+            - id: mark.withdraw
+              from: draft
+              to: ended
+              who: [teacher]
+              why: The teacher drops a draft mark.
+            - id: mark.withdraw
+              from: published
+              to: ended
+              who: [teacher, principal]
+              why: A published mark is taken back, for example to correct it; its history is kept.
+
+  ClassroomNote:
+    description: >-
+      A note a teacher writes in a classroom. It is personal: only its writer reads it until
+      they share it (Neev, 31 Dec 2026: a personal note by a student, teacher or principal is
+      readable only by its writer unless they explicitly share it; anything the school
+      officially needs is asked for, never read from notes). What a teacher notices about
+      one student is a moment in their teaching relation
+      (docs/architecture/domains/learning/relations.md), private to the teacher in the same way.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - classroom
+      - author
+      - content
+    annotations:
+      ufo: event
+      # A correction is a new note that says which note it corrects; a note is never rewritten.
+      lifecycle:
+        value:
+          create:
+            id: note.write
+            who: [teacher]
+            why: A teacher writes down what they noticed, for themselves.
+
+  Post:
+    description: >-
+      Something a member says to a group: words, and perhaps a picture or a poll. Its author may
+      change or take it down; a post taken down is kept, ended, and no one sees it any more.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - group
+      - author
+      - content
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: post.write
+            who: [person]
+            why: A member of a group says something to it.
+
+  Comment:
+    description: >-
+      A reply to a post, by someone who can see the post. Its author may take it down; it is
+      kept, ended.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - post
+      - author
+      - content
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: comment.write
+            who: [person]
+            why: Someone who can see a post answers it.
+
+  Reaction:
+    description: A person's small sign on a post (an emoji), which they can take back.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - post
+      - person
+      - emoji
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: reaction.give
+            who: [person]
+            why: Someone who can see a post shows how it landed.
+
+  PollVote:
+    description: A person's one choice in a post's poll, which they may change.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - post
+      - person
+      - choice
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: poll.vote
+            who: [person]
+            why: A member picks one answer in a group's poll.
+
+  Conversation:
+    description: >-
+      Two people writing to each other directly. Either may open it while they share a school and
+      neither has blocked the other; it lasts while they use it, and what was said stays.
+    mixins:
+      - Structure
+      - Bitemporal
+    slots:
+      - id
+      - participants
+    annotations:
+      ufo: object
+      lifecycle:
+        value:
+          create:
+            id: conversation.open
+            who: [person]
+            why: Someone starts writing to another person at their school.
+
+  DirectMessage:
+    description: >-
+      What one person says to the other in their conversation. Its author may take it back; it
+      is kept, ended, and no one sees its words any more.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - conversation
+      - author
+      - content
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: message.send
+            who: [person]
+            why: One person writes to the other.
+
+  GroupMessage:
+    description: >-
+      A line in a group's chat, said by one of its active members. Its author, or an admin, may
+      take it back; it is kept, ended.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - group
+      - author
+      - content
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: group_message.send
+            who: [person]
+            why: A member says something in the group's chat.
+
+  Notice:
+    description: >-
+      Something a school tells its families: words, addressed to the whole school or one grade
+      class, sent at a time chosen with the school's quiet hours in mind. A school leader, or a
+      teacher for a class they teach, writes it; it waits, scheduled, until it goes out, and may
+      be moved or called off before then. Once sent it stays as it was.
+    mixins:
+      - Structure
+      - Bitemporal
+    slots:
+      - id
+      - institution
+      - grade_class
+      - author
+      - title
+      - content
+      - notice_state
+    slot_usage:
+      grade_class:
+        required: false
+        description: The grade class it is for; empty for the whole school.
+    annotations:
+      ufo: object
+      lifecycle:
+        value:
+          state: notice_state
+          within: institution
+          start: scheduled
+          create:
+            id: notice.schedule
+            who: [teacher, principal]
+            why: >-
+              A leader, or a teacher for a class they teach, writes to the families and picks
+              when it goes; quiet hours may move it later unless the sender may override.
+          transitions:
+            - id: notice.reschedule
+              from: scheduled
+              to: scheduled
+              who: [teacher, principal]
+              why: Its author or a leader changes its words or its time before it goes.
+            - id: notice.cancel
+              from: scheduled
+              to: ended
+              who: [teacher, principal]
+              why: Its author or a leader calls it off before it goes; it is kept.
+            - id: notice.release
+              from: scheduled
+              to: sent
+              who: [system]
+              why: At its time the school's sweep sends it to the families it addresses.
+            - id: notice.fail
+              from: scheduled
+              to: failed
+              who: [system]
+              why: It could not be sent.
+
+  QuietHours:
+    description: >-
+      When a school does not send notices: its quiet hours on school nights and its rest days,
+      as a weekly schedule in the school's time zone, with who may send anyway and how often.
+      A school without its own uses the provisional defaults, and says so.
+    mixins:
+      - Context
+      - Bitemporal
+    slots:
+      - id
+      - drawn_by
+    slot_usage:
+      drawn_by:
+        description: The school whose quiet hours these are; its principal sets them.
+    annotations:
+      ufo: mode
+      lifecycle:
+        value:
+          create:
+            id: quiet_hours.set
+            who: [principal]
+            why: The principal sets when the school stays quiet, or changes it.
+
+  Block:
+    description: >-
+      One person's wall against another: while it holds, neither reaches the other (no
+      conversation, no message, no post seen between them). Only its maker sets or lifts it, and
+      no one else learns of it beyond the two. Lifting it forgets it.
+    mixins:
+      - Structure
+      - Bitemporal
+    slots:
+      - id
+      - blocker
+      - blocked
+      - state
+    slot_usage:
+      state:
+        range: AuthorityState
+    annotations:
+      ufo: object
+      lifecycle:
+        value:
+          state: state
+          start: held
+          create:
+            id: block.set
+            who: [person]
+            why: Someone stops another person reaching them.
+          transitions:
+            - id: block.lift
+              from: held
+              to: ended
+              who: [person]
+              why: Its maker lets the other person reach them again; the wall is forgotten.
+
+  Report:
+    description: >-
+      Someone telling the people who keep a school safe about a post, a group or a person, in
+      their own words, and whom they want to see it (a teacher, the principal, or the platform).
+      Made once; the reporter sees what became of it.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - author
+      - reported_post
+      - reported_group
+      - reported_person
+      - concern
+      - report_target
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: report.make
+            who: [person]
+            why: Someone raises a worry about what they saw, or who they met.
+
+  Notification:
+    description: >-
+      Word sent to one person that something happened for them: a notice from their child's
+      school, a message, a mark. Delivered once; the person marks it read, and nobody else sees it.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - recipient
+      - title
+      - content
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: notification.deliver
+            who: [system]
+            why: Something the person should know happened; the system tells them once.
+
+  Mission:
+    description: >-
+      A school's shared intention, put to everyone there by its principal (a "sacred mission"):
+      what the school means to do together, in its own words. People at the school stand behind
+      it by endorsing it.
+    mixins:
+      - Structure
+      - Bitemporal
+    slots:
+      - id
+      - institution
+      - author
+      - title
+      - content
+    annotations:
+      ufo: object
+      lifecycle:
+        value:
+          create:
+            id: mission.start
+            who: [principal]
+            why: The principal puts a shared intention to the whole school.
+
+  MissionEndorsement:
+    description: >-
+      One person standing behind their school's mission, with what they will do, in their own
+      words if they like. They may change the words, or take their endorsement back.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - mission
+      - person
+      - commitment
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: mission.endorse
+            who: [person]
+            why: Someone at the school says they stand behind its mission.
+
+  KnowledgeMap:
+    description: >-
+      A map someone draws of what they know or are learning: points and the lines between them,
+      saved as their own. It is theirs alone unless they make it public or give someone a link
+      that stops working after some days.
+    mixins:
+      - Structure
+      - Bitemporal
+    slots:
+      - id
+      - author
+      - title
+    slot_usage:
+      author:
+        description: The person who drew it.
+    annotations:
+      ufo: object
+      lifecycle:
+        value:
+          create:
+            id: map.make
+            who: [person]
+            why: Someone starts a map of what they know, often offline, and keeps changing it.
+
+  ProfileLink:
+    description: >-
+      A link a person puts on their profile (a website, a channel, a portfolio). It is theirs;
+      others see it only if the person shows it and may see their profile. Taking it off forgets
+      it.
+    mixins:
+      - Structure
+      - Bitemporal
+    slots:
+      - id
+      - owner
+      - link_url
+      - state
+    slot_usage:
+      state:
+        range: ListingState
+    annotations:
+      ufo: object
+      lifecycle:
+        value:
+          state: state
+          start: published
+          create:
+            id: profile_link.add
+            who: [person]
+            why: Someone puts a link on their profile.
+          transitions:
+            - id: profile_link.remove
+              from: published
+              to: ended
+              who: [person]
+              why: Its owner takes the link off; it is forgotten.
+
+  JournalEntry:
+    description: >-
+      Something a person wrote for themselves in their journal. Readable only by them: no school,
+      platform or admin reader, and it never enters any record or count (Neev's rule on personal
+      notes, 31 Dec 2026). Fixed once written.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - person
+      - content
+    slot_usage:
+      person:
+        description: The person who wrote it.
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: journal.write
+            who: [person]
+            why: A person writes in their own journal.
+
+  DecisionEntry:
+    description: >-
+      A decision a person noted for themselves, with why, to look back on later. Only they read it.
+      Looking back marks it reviewed; the words stay as written.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - person
+      - content
+    slot_usage:
+      content:
+        description: The decision, in their words.
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: decision.note
+            who: [person]
+            why: A person notes a decision to look back on.
+
+  LetGo:
+    description: >-
+      That a person wrote something down and burned it. The words are never stored (working default,
+      2 Jan 2027; before 6 Nov the first 50 characters were kept); only that it happened, and when.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - person
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: journal.burn
+            who: [person]
+            why: A person writes something down to let it go, and burns it.
+
+  DailyThought:
+    description: >-
+      The day's short thought for everyone (a motivation or a did-you-know), chosen by the platform
+      for a date.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - content
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: daily_thought.choose
+            who: [system]
+            why: The platform chooses the day's thought ahead of time.
+
+  InventoryItem:
+    description: >-
+      Something a school keeps and counts (desks, a projector, chalk boxes), how many, in what
+      condition and where. Its staff keep the count; a retired item is kept, ended.
+    mixins:
+      - Structure
+      - Bitemporal
+    slots:
+      - id
+      - institution
+      - title
+      - quantity
+      - state
+    slot_usage:
+      state:
+        range: ListingState
+    annotations:
+      ufo: object
+      lifecycle:
+        value:
+          state: state
+          within: institution
+          start: published
+          create:
+            id: item.add
+            who: [teacher, principal]
+            why: A teacher or the principal puts something the school keeps on its list.
+          transitions:
+            - id: item.retire
+              from: published
+              to: ended
+              who: [teacher, principal]
+              why: It is gone or no longer counted. The record is kept.
+
+  SupplyRequest:
+    description: >-
+      A teacher asks the school for something their class needs. The school's principal approves
+      or refuses it and marks it delivered; the teacher can take it back while it waits. Every
+      request is kept.
+    mixins:
+      - Recognition
+      - Bitemporal
+    slots:
+      - id
+      - person
+      - institution
+      - title
+      - quantity
+      - reason
+      - reviewed_by
+      - state
+    slot_usage:
+      state:
+        range: SupplyState
+      reason:
+        required: false
+      reviewed_by:
+        required: false
+    annotations:
+      ufo: relator
+      lifecycle:
+        value:
+          state: state
+          within: institution
+          start: asked
+          create:
+            id: supply.ask
+            who: [teacher]
+            why: A teacher asks for something their class needs.
+          transitions:
+            - id: supply.approve
+              from: asked
+              to: approved
+              who: [principal]
+              why: The principal agrees to get it.
+            - id: supply.refuse
+              from: asked
+              to: ended
+              who: [principal]
+              why: The principal says no. The request is kept.
+            - id: supply.withdraw
+              from: asked
+              to: ended
+              who: [teacher]
+              why: The teacher takes it back before it is decided.
+            - id: supply.deliver
+              from: approved
+              to: delivered
+              who: [principal]
+              why: It has reached the class.
+
+  StaffPresence:
+    description: >-
+      One staff member's day at their school: when they came and when they left, as they said it
+      (check in, check out). It is the school's working record, read by the person and the
+      school's principal, never a measure of the person.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - person
+      - institution
+      - on_date
+      - arrived_at
+      - left_at
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: presence.arrive
+            who: [teacher, principal]
+            why: A staff member says they have arrived at school today.
+
+  StaffLeave:
+    description: >-
+      Time away a staff member asks for, which counts as leave once the school's principal
+      grants it. The asker can take it back while it waits; a refused or taken-back request is
+      kept, ended.
+    mixins:
+      - Recognition
+      - Bitemporal
+    slots:
+      - id
+      - person
+      - institution
+      - starts_on
+      - ends_on
+      - reason
+      - reviewed_by
+      - state
+    slot_usage:
+      state:
+        range: LeaveState
+      reason:
+        required: false
+      reviewed_by:
+        required: false
+    # That it ends on or after the day it starts is checked by the API (LEAVE_DATES).
+    annotations:
+      ufo: relator
+      lifecycle:
+        value:
+          state: state
+          within: institution
+          start: requested
+          create:
+            id: leave.request
+            who: [teacher, principal]
+            why: A staff member asks for days away.
+          transitions:
+            - id: leave.grant
+              from: requested
+              to: granted
+              who: [principal]
+              why: The school's principal grants it; the days count as leave.
+            - id: leave.refuse
+              from: requested
+              to: ended
+              who: [principal]
+              why: The principal says no. The request is kept.
+            - id: leave.withdraw
+              from: requested
+              to: ended
+              who: [teacher, principal]
+              why: The asker takes it back before it is decided.
+
+  AttendanceMark:
+    description: >-
+      A teacher's mark for one student in one grade class on one school day: present, absent,
+      late or excused. It is the school's roll, read by the student, the class's teachers and
+      the school's principal, never a measure of the child. A changed mark keeps what it was as
+      an AttendanceCorrection.
+    mixins:
+      - Recognition
+      - Bitemporal
+    slots:
+      - id
+      - student
+      - grade_class
+      - on_date
+      - mark
+      - remark
+      - recorded_by
+    slot_usage:
+      student:
+        description: The student marked.
+      recorded_by:
+        description: The teacher or principal who took the roll.
+    annotations:
+      ufo: relator
+      lifecycle:
+        value:
+          create:
+            id: attendance.mark
+            who: [teacher, principal]
+            why: A teacher takes the roll for their grade class on a school day.
+
+  AttendanceCorrection:
+    description: >-
+      A change to a mark already taken: what it was, what it became, who changed it and why.
+      A mark is never silently overwritten; each change is kept.
+    mixins:
+      - Recognition
+      - Bitemporal
+    slots:
+      - id
+      - attendance
+      - from_mark
+      - mark
+      - reason
+      - recorded_by
+    slot_usage:
+      reason:
+        required: false
+        description: Why the mark changed. Required when an older day is corrected.
+      recorded_by:
+        description: Who changed the mark.
+    annotations:
+      ufo: relator
+      lifecycle:
+        value:
+          create:
+            id: attendance.correct
+            who: [teacher, principal]
+            why: A mark taken was wrong and is changed, with the reason kept.
+
+  PrincipalNote:
+    description: >-
+      An entry a principal writes in their school logbook: a to-do, something they observed, a
+      decision, a reminder or a plain note, perhaps about one teacher or classroom. It is
+      personal: only its writer reads it (Neev, 31 Dec 2026), and there is no share. A to-do is
+      checked off and kept; a correction is a new entry that says which one it corrects.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - institution
+      - author
+      - content
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: logbook.write
+            who: [principal]
+            why: A principal writes down what they need to remember about their school.
+
+  NoteShare:
+    description: >-
+      The writer's own choice to let others read one of their notes: the classroom's other
+      teachers, the school's staff, or the classroom. Only the writer gives it, and they can
+      take it back. Nothing else widens who reads a note.
+    mixins:
+      - Norm
+      - Bitemporal
+    slots:
+      - id
+      - note
+      - visibility
+      - state
+    slot_usage:
+      state:
+        range: AuthorityState
+    rules:
+      - description: A withdrawn share must say when it was withdrawn.
+        preconditions:
+          slot_conditions:
+            state:
+              equals_string: ended
+        postconditions:
+          slot_conditions:
+            valid_to:
+              required: true
+    annotations:
+      ufo: mode
+      lifecycle:
+        value:
+          state: state
+          start: held
+          create:
+            id: note.share
+            who: [person]
+            why: The note's writer lets others read it.
+          transitions:
+            - id: note.unshare
+              from: held
+              to: ended
+              who: [person]
+              why: The writer takes the share back; the note is theirs alone again.
+
+  Observation:
+    description: >-
+      What a teacher noticed about one student on their roll: a moment in their teaching
+      relation. Private to its writer (Neev, 31 Dec 2026: a personal note is readable only by
+      its writer unless they explicitly share it) until they show it to the student or hand
+      it over to the student's next teachers. Working default (1 Jan 2027, the coordinator's
+      call): kept on the classroom place for now, and moves under the teaching relation
+      (docs/architecture/domains/learning/relations.md) once that is built.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - classroom
+      - person
+      - author
+      - content
+      - observation_kind
+      - observation_visibility
+    slot_usage:
+      person:
+        description: The student it is about.
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: observation.note
+            who: [teacher]
+            why: A teacher notes what they noticed about one student, for themselves.
+
+  OfficialRecord:
+    description: >-
+      Something the school officially records about a person, written openly and for a reason
+      the school needs: a teacher's concern about a student, a principal's walkthrough or
+      praise of a teacher. The person it is about can always read it, is told when one is
+      written, and can answer it. It is never edited, only corrected. A personal note becomes
+      one only when its writer makes it official (decision record
+      docs/decisions/2026-12-31-personal-notes-stay-personal.md, the split). Working default
+      from that record, not a decision of Neev's.
+    mixins:
+      - Recognition
+      - Bitemporal
+    slots:
+      - id
+      - person
+      - recorded_by
+      - content
+      - reason
+      - made_from
+      - corrects
+      - state
+    slot_usage:
+      person:
+        description: The person the record is about; they can always read it.
+      state:
+        range: RecordState
+    annotations:
+      ufo: relator
+      lifecycle:
+        value:
+          state: state
+          start: written
+          create:
+            - id: record.write
+              who: [teacher, principal]
+              why: >-
+                Written openly about a person, with the reason the school needs it. Event
+                record written; the person it is about is told.
+            - id: record.make_official
+              who: [person]
+              why: >-
+                The writer of a personal note makes it official. The note stays theirs; the
+                record is a copy the person it is about can see, and is told about.
+          transitions:
+            - id: record.correct
+              from: written
+              to: corrected
+              who: [person]
+              why: >-
+                Only its writer corrects it, by writing a new record that names this one.
+                This one stays readable, marked corrected, with the person's answers beside it.
+
+  RecordResponse:
+    description: >-
+      What the person an official record is about says back. It stays beside the record, and
+      the school cannot remove or edit it.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - record
+      - person
+      - content
+    slot_usage:
+      person:
+        description: The person the record is about, who answers it.
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: record.respond
+            who: [person]
+            why: The person a record is about adds their side. Event record answered; the writer is told.
+
+  # -------------------------------------------------------------------------------------
+  # The things the v1 capabilities added after PR #159 already read or write (31 Dec 2026):
+  # Wellbeing, Library, Family, Institution operations events and the companion's
+  # messages. Names are the existing code's models. Summaries worked out from other facts
+  # (growth state, energy balance) are not classes; links.yaml says why.
+  # -------------------------------------------------------------------------------------
+  Device:
+    description: >-
+      A phone, tablet or computer Gurudevi runs on: one installation, with what it said it
+      was (platform, model, system version). It belongs to no one; people link to it.
+    mixins:
+      - Thing
+      - Bitemporal
+    slots:
+      - id
+    annotations:
+      ufo: object
+
+  DeviceLink:
+    description: >-
+      That a person uses a device: it forms when they sign in on it and ends when they unlink
+      it, keeping its history. Only the person sees their links. A sign-in session itself is the
+      identity provider's, not a thing in this model (docs/architecture/domains/platform/devices.md).
+    mixins:
+      - Coupling
+      - Bitemporal
+    slots:
+      - id
+      - person
+      - device
+      - state
+    slot_usage:
+      state:
+        range: HolonState
+    rules:
+      - description: An ended link must say when it ended.
+        preconditions:
+          slot_conditions:
+            state:
+              equals_string: ended
+        postconditions:
+          slot_conditions:
+            valid_to:
+              required: true
+    annotations:
+      ufo: relator
+      lifecycle:
+        value:
+          state: state
+          start: active
+          create:
+            id: device.link
+            who: [person]
+            internal: true
+            why: The app links the device when the person signs in on it.
+          transitions:
+            - id: device.unlink
+              from: active
+              to: ended
+              who: [person]
+              why: The person stops the device being linked to their account; its history stays.
+
+  MoodLog:
+    description: >-
+      How a person said they felt at one moment, with an optional note. Readable only by the
+      person: no school, platform or admin reader, and it never enters an institution's
+      records or any count across people. This is a working default (31 Dec 2026) taken from
+      the surveillance review, not Neev's decision; Neev can change it.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - person
+      - mood_score
+      - content
+    slot_usage:
+      person:
+        description: The person whose mood it is.
+      content:
+        description: The person's own note.
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: mood.log
+            who: [person]
+            why: A person notes how they feel, often offline.
+
+  LibraryResource:
+    description: >-
+      Something in the library to learn from: a document, a video, a link, an activity.
+      Its author or institution owns it; anyone it is visible to may use it.
+    mixins:
+      - Structure
+      - Bitemporal
+    slots:
+      - id
+      - title
+      - author
+      - institution
+      - state
+    slot_usage:
+      author:
+        required: false
+        description: The person who added it; empty for resources brought in from outside.
+      institution:
+        required: false
+        description: The school it belongs to; empty for the public commons.
+      state:
+        range: ListingState
+    annotations:
+      ufo: kind
+      lifecycle:
+        value:
+          state: state
+          start: published
+          create:
+            id: resource.add
+            who: [person, teacher, principal]
+            why: Someone adds a resource to the library.
+          transitions:
+            - id: resource.withdraw
+              from: published
+              to: ended
+              who: [person, principal]
+              why: The author or the school takes a resource back; uses already made of it stay.
+
+  LibraryCollection:
+    description: >-
+      An ordered set of library resources someone puts together (a course, a reading list).
+      A collection may be forked: copied into a new one that names the one it came from.
+    mixins:
+      - Structure
+      - Bitemporal
+    slots:
+      - id
+      - name
+      - author
+      - institution
+      - forked_from
+      - state
+    slot_usage:
+      author:
+        required: false
+        description: The person who made it.
+      institution:
+        required: false
+        description: The school it belongs to; empty for the public commons.
+      state:
+        range: ListingState
+    annotations:
+      ufo: kind
+      lifecycle:
+        value:
+          state: state
+          start: published
+          create:
+            - id: collection.make
+              who: [person, teacher, principal]
+              why: Someone puts resources together into a collection.
+            - id: collection.fork
+              who: [person, teacher]
+              why: Someone copies a collection to make it their own; the copy names its source.
+          transitions:
+            - id: collection.withdraw
+              from: published
+              to: ended
+              who: [person, principal]
+              why: The maker takes a collection back; forks made from it stay.
+
+  ResourceEngagement:
+    description: >-
+      One use of a library resource by a person: they viewed it, used it, endorsed it or
+      bookmarked it.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - person
+      - resource
+      - engagement_type
+      - classroom
+    slot_usage:
+      person:
+        description: The person who used the resource.
+      classroom:
+        required: false
+        description: The classroom it was used in, if any.
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: resource.engage
+            who: [person]
+            why: A person uses a resource; the library counts it.
+
+  SchoolEvent:
+    description: Something a school plans for a day (a sports meet, a parents' meeting, an exam).
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - institution
+      - title
+    slot_usage:
+      institution:
+        required: false
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: event.plan
+            who: [principal, teacher]
+            why: A school puts an event on its calendar; families hear of it at a calm hour.
+
+  GuardianLink:
+    description: >-
+      That a person looks after a student (a parent or other guardian). The school verifies
+      it before the guardian may see anything about the student (Family, working default 2c).
+    mixins:
+      - Coupling
+      - Bitemporal
+    slots:
+      - id
+      - guardian
+      - student
+      - state
+    slot_usage:
+      state:
+        range: GuardianLinkState
+    rules:
+      - description: An ended guardian link must say when it ended.
+        preconditions:
+          slot_conditions:
+            state:
+              equals_string: ended
+        postconditions:
+          slot_conditions:
+            valid_to:
+              required: true
+    annotations:
+      ufo: relator
+      lifecycle:
+        value:
+          state: state
+          start: pending
+          create:
+            id: guardian_link.claim
+            who: [person]
+            why: A guardian says they look after a student; nothing is shown until it is verified.
+          transitions:
+            - id: guardian_link.verify
+              from: pending
+              to: verified
+              who: [principal]
+              why: The school confirms the guardian.
+            - id: guardian_link.end
+              from: pending
+              to: ended
+              who: [principal, person]
+              why: The claim is turned down or taken back.
+            - id: guardian_link.end
+              from: verified
+              to: ended
+              who: [principal, person]
+              why: The link ends; what the guardian saw before stays in the audit.
+
+  AiMessage:
+    description: >-
+      One message in a person's conversation with the companion, theirs or the companion's.
+      Readable only by the person. They choose whether it is kept, kept for a while, or not
+      kept at all. Owner-only with no admin reader is a working default (31 Dec 2026) taken
+      from the surveillance review, not Neev's decision; Neev can change it.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - person
+      - content
+    slot_usage:
+      person:
+        description: The person whose conversation it is.
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: ai_message.send
+            who: [person, system]
+            why: The person or the companion says something in their conversation.
+
 slots:
   id:
     identifier: true
@@ -752,7 +2351,7 @@ slots:
     description: The name a person chooses to be shown by.
   name:
     required: true
-    description: The institution's name.
+    description: The name it is known by.
   person:
     range: Person
     required: true
@@ -830,12 +2429,252 @@ slots:
     description: The institution that draws this span of time.
     annotations:
       reality: drawn_by
+  section:
+    range: Section
+    required: true
+    description: The section this belongs to.
   grade:
     range: integer
     minimum_value: 1
     maximum_value: 13
     required: true
     description: School grade, 1 to 13.
+  classroom:
+    range: Classroom
+    required: true
+    description: The classroom this belongs to.
+  grade_class:
+    range: GradeClass
+    required: true
+    description: The grade class this belongs to.
+  mark:
+    range: AttendanceStatus
+    required: true
+    description: Whether the student was there.
+  from_mark:
+    range: AttendanceStatus
+    required: true
+    description: The mark before the change.
+  remark:
+    required: false
+    description: A short word from the teacher about the mark (for example why a child was excused).
+  attendance:
+    range: AttendanceMark
+    required: true
+    description: The mark this changes.
+  grade_classes:
+    range: GradeClass
+    multivalued: true
+    required: false
+    description: The grade classes a school classroom teaches.
+  subject:
+    range: Subject
+    required: true
+    description: The subject this is in.
+  term:
+    range: Term
+    required: true
+    description: The term this belongs to.
+  lesson:
+    range: Lesson
+    description: The lesson this goes with.
+  assignment:
+    range: Assignment
+    required: true
+    description: The assignment this is for.
+  submission:
+    range: Submission
+    required: false
+    description: The handed-in work this is about.
+  title:
+    required: true
+    description: A short title.
+  content:
+    description: The written text.
+  due_at:
+    range: datetime
+    description: When work is due, with its time zone. Empty means no due time.
+  max_score:
+    range: decimal
+    required: true
+    description: The most marks possible.
+  marks_earned:
+    range: decimal
+    required: true
+    description: The marks given, never more than max_score.
+  on_date:
+    range: date
+    required: true
+    description: The school day, in the school's own time zone.
+  arrived_at:
+    range: datetime
+    required: true
+    description: When the person said they arrived.
+  left_at:
+    range: datetime
+    description: When the person said they left. Empty while they are still there.
+  starts_on:
+    range: date
+    required: true
+    description: The first day.
+  ends_on:
+    range: date
+    required: true
+    description: The last day.
+  reviewed_by:
+    range: Person
+    description: Who decided it.
+    annotations:
+      reality: recognised_by
+  graded_by:
+    range: Person
+    required: true
+    description: The teacher who gave the marks.
+    annotations:
+      reality: recognised_by
+  author:
+    range: Person
+    required: true
+    description: The person who wrote it.
+  recorded_by:
+    range: Person
+    required: true
+    description: The person who wrote an official record, and so recognises it.
+    annotations:
+      reality: recognised_by
+  reason:
+    required: true
+    description: Why the school needs this recorded.
+  made_from:
+    range: ClassroomNote
+    description: The personal note it was made official from, if any. Only that note's writer can do this.
+  corrects:
+    range: OfficialRecord
+    description: The record this one corrects, if any.
+  record:
+    range: OfficialRecord
+    required: true
+    description: The official record this answers.
+  device:
+    range: Device
+    required: true
+    description: The device this is about.
+    annotations:
+      ufo: mediation
+  observation_kind:
+    range: ObservationKind
+    required: true
+    description: What the observation is, in the teacher's words of kind.
+  observation_visibility:
+    range: ObservationVisibility
+    required: true
+    description: Who an observation's writer has shown it to.
+  visibility:
+    range: NoteVisibility
+    required: true
+    description: Who a note's writer has shared it with.
+  note:
+    range: ClassroomNote
+    required: true
+    description: The note this is about.
+  group:
+    range: Group
+    required: true
+    description: The group this was said in.
+  post:
+    range: Post
+    required: true
+    description: The post this answers or marks.
+  emoji:
+    required: true
+    description: The sign given, as one emoji.
+  choice:
+    required: true
+    description: The poll answer chosen, by its id in the poll.
+  conversation:
+    range: Conversation
+    required: true
+    description: The conversation this was said in.
+  participants:
+    range: Person
+    multivalued: true
+    required: true
+    description: The two people in a conversation.
+  notice_state:
+    range: NoticeState
+    required: true
+    description: Where a notice is, from scheduled to sent or called off.
+  blocker:
+    range: Person
+    required: true
+    description: The person who set the block.
+  blocked:
+    range: Person
+    required: true
+    description: The person kept away.
+  reported_post:
+    range: Post
+    description: The post reported, if a post.
+  reported_group:
+    range: Group
+    description: The group reported, if a group.
+  reported_person:
+    range: Person
+    description: The person reported, if a person.
+  concern:
+    required: true
+    description: What worries the reporter, in their own words.
+  report_target:
+    range: ReportTarget
+    required: true
+    description: Whom the reporter wants to see it.
+  recipient:
+    range: Person
+    required: true
+    description: The person it is for.
+  mission:
+    range: Mission
+    required: true
+    description: The school mission this stands behind.
+  commitment:
+    description: What the person will do for it, in their own words.
+  owner:
+    range: Person
+    required: true
+    description: The person it belongs to.
+  link_url:
+    description: A web address (http or https).
+  quantity:
+    range: integer
+    description: How many.
+  mood_score:
+    range: integer
+    required: true
+    description: How the person rated their mood.
+  resource:
+    range: LibraryResource
+    required: true
+    description: The library resource this is about.
+  engagement_type:
+    range: EngagementType
+    required: true
+    description: What the person did with the resource.
+  forked_from:
+    range: LibraryCollection
+    required: false
+    description: The collection this one was copied from.
+  guardian:
+    range: Person
+    required: true
+    description: The person who looks after the student.
+    annotations:
+      ufo: mediation
+  student:
+    range: Person
+    required: true
+    description: The student a guardian looks after.
+    annotations:
+      ufo: mediation
 
 enums:
   Capacity:
@@ -887,6 +2726,26 @@ enums:
     permissible_values:
       open: {}
       ended: {}
+  AttendanceStatus:
+    description: A mark on the roll.
+    permissible_values:
+      present: {}
+      absent: {}
+      late: {}
+      excused: {}
+  SupplyState:
+    description: Lifecycle of a request for supplies.
+    permissible_values:
+      asked: {}
+      approved: {}
+      delivered: {}
+      ended: {}
+  LeaveState:
+    description: Lifecycle of a leave request.
+    permissible_values:
+      requested: {}
+      granted: {}
+      ended: {}
   AuthorityState:
     description: Lifecycle of an authority.
     permissible_values:
@@ -899,3 +2758,70 @@ enums:
       enrol: {}
       invite: {}
       view_reports: {}
+  RecordState:
+    description: Whether an official record stands as written or has been corrected by a newer one.
+    permissible_values:
+      written: {}
+      corrected: {}
+  ListingState:
+    description: Whether something in the library is out for people to use, or withdrawn. It has no draft.
+    permissible_values:
+      published: {}
+      ended: {}
+  PublicationState:
+    description: Whether something a teacher made is only theirs yet, out for others to see, or withdrawn.
+    permissible_values:
+      draft: {}
+      published: {}
+      ended: {}
+  ReportTarget:
+    description: Whom a report goes to (the live report_target_type).
+    permissible_values:
+      teacher: {}
+      principal: {}
+      platform: {}
+  NoticeState:
+    description: Lifecycle of a school notice (the live announcements.status values).
+    permissible_values:
+      scheduled: {description: Waits for its time.}
+      sent: {description: Gone out to the families it addresses.}
+      ended: {description: Called off before it went (stored as cancelled).}
+      failed: {description: Could not be sent.}
+  AssignmentState:
+    description: Lifecycle of an assignment.
+    permissible_values:
+      open: {description: Work is taken.}
+      closed: {description: No more work is taken.}
+      ended: {description: Withdrawn; work already handed in is kept.}
+  ObservationKind:
+    description: What an observation is (the code's values).
+    permissible_values:
+      positive: {}
+      growth: {}
+      neutral: {}
+      concern: {}
+  ObservationVisibility:
+    description: Who an observation's writer has shown it to (the code's values).
+    permissible_values:
+      private: {description: Its writer only.}
+      student_visible: {description: The student it is about.}
+      handover_visible: {description: "The student's teachers, now and next."}
+  NoteVisibility:
+    description: Who a note's writer shares it with (the code's values; without a share, only the writer reads it).
+    permissible_values:
+      teacher: {description: "The classroom's other teachers."}
+      internal: {description: The school's staff.}
+      public: {description: The classroom's teachers and students.}
+  EngagementType:
+    description: What a person did with a library resource (the code's values).
+    permissible_values:
+      view: {}
+      use: {}
+      endorse: {}
+      bookmark: {}
+  GuardianLinkState:
+    description: Lifecycle of a guardian link.
+    permissible_values:
+      pending: {description: "Claimed, not yet verified by the school."}
+      verified: {}
+      ended: {}

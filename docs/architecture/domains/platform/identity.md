@@ -19,6 +19,18 @@ records what the module does, not a new rule. The owner confirms it before `stat
 
 - The canonical account, `public.users.id` (UUIDv8), with `display_name` and the onboarding state.
 - Credential bindings in `auth_identities` (see the [authority model](../../authority-model.md#the-parts)).
+- The person's own preferences (`user_preferences`): favourite and hidden features, the times
+  of day the app checks in, contextual prompts, usage tracking, tab orders, Community's mode
+  order. Added 2 Jan 2027 as `identity.preferences.*` (spec `ontology/api/platform/preferences.tsp`,
+  handler `apps/sanctuary-api/src/preferences/preferences.ts`); before 6 Nov
+  `self.updatePreferences` went to a route no server served.
+- The arrangement the person saved for each floor (`user_workspace_layouts`, one per floor and
+  screen kind: shared, web or mobile): feature order, hidden, pinned, zones, and a revision the
+  live trigger bumps. A save names the revision it replaces, so two devices never overwrite each
+  other unseen (STALE_LAYOUT); reset forgets the row. Live let a person read their row but never
+  write it; migration 20270102120000 (not applied) adds own-row writes, with the revision,
+  owner and key not writable. Which features a floor holds stays the catalog's (AppCatalog);
+  this keeps only the person's own arrangement of it.
 
 ## Invariants (what must always be true)
 
@@ -50,6 +62,9 @@ records what the module does, not a new rule. The owner confirms it before `stat
 - `identity.createInitialBond`
 - `identity.deletion.request`
 - `identity.deletion.cancel`
+- `identity.preferences.update`: only the fields given change
+- `identity.preferences.saveLayout`: saves a floor's arrangement over the revision named, else STALE_LAYOUT (before 6 Nov `workspaceLayout.upsertWorkspaceLayout`, never served)
+- `identity.preferences.resetLayout`: back to the floor's default; the saved one is forgotten
 
 ## Queries
 
@@ -60,6 +75,8 @@ records what the module does, not a new rule. The owner confirms it before `stat
   `canonical_account_id` = the account, audience = the PowerSync origin, at most 5 minutes and never
   past the session). Stores nothing. Added 2026-11-08 for the device sync connector.
 - `identity.deletion.status`
+- `identity.preferences.get`
+- `identity.preferences.layout`: a floor's saved arrangement for these screens, or null (before 6 Nov `workspaceLayout.getWorkspaceLayout`)
 
 ## Events it publishes
 

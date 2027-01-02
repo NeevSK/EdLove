@@ -1,3 +1,130 @@
-// The community domain's Cedar namespace. It permits nothing until a subdomain card
-// is admitted; see docs/architecture/module-structure.md#cedar-as-modules-too.
-namespace Community {}
+// The community domain's Cedar namespace. An action is declared here only when its subdomain
+// card admits the capability; see docs/architecture/module-structure.md#cedar-as-modules-too.
+namespace Community {
+  // A group as a request sees it, read by the command as the service: its school, whether the
+  // actor is an active member or admin, and whether the actor may see it at all (a public
+  // group, or one they are in or started).
+  entity Group {
+    schoolId: String,
+    memberActor: Bool,
+    adminActor: Bool,
+    visibleToActor: Bool,
+  };
+
+  // A post, or a comment on one, as a request sees it: its group's school, whether the actor
+  // is an active member or admin of that group, and whether the actor wrote it.
+  entity Post {
+    schoolId: String,
+    memberActor: Bool,
+    adminActor: Bool,
+    authorActor: Bool,
+  };
+
+  // A direct conversation as a request sees it: the school whose bond carries the request,
+  // whether the actor is one of its two people, and whether the other person holds an active
+  // bond with that school too. One about to be opened names the person it would be with.
+  entity Conversation {
+    schoolId: String,
+    participantActor: Bool,
+    otherInSchool: Bool,
+  };
+
+  // A message as a request sees it: its school, whether the actor may read where it was said
+  // (one of the conversation's two people, or an active member of the group), whether the
+  // actor wrote it, and whether the actor is an admin of its group.
+  entity Message {
+    schoolId: String,
+    readerActor: Bool,
+    authorActor: Bool,
+    adminActor: Bool,
+  };
+
+  // A notice, or the audience of one about to be written, as a request sees it: its school,
+  // whether it is for the whole school, whether the actor teaches its grade class now, and
+  // whether the actor wrote it.
+  entity Notice {
+    schoolId: String,
+    schoolWide: Bool,
+    teachesClass: Bool,
+    authorActor: Bool,
+  };
+
+  // A person's own safety in a school: their blocks and their reports. Decided on the bond's
+  // school; what the caller may see of a reported thing is checked under RLS after.
+  // A school as a whole, for what belongs to everyone there.
+  entity School {
+    schoolId: String,
+  };
+
+  entity Safety {
+    schoolId: String,
+  };
+
+  // community.moderation (docs/architecture/domains/community/moderation.md).
+  action "moderation.block", "moderation.unblock", "moderation.blocked", "moderation.blockStatus",
+    "moderation.report", "moderation.reports" appliesTo {
+    principal: [Platform::Account],
+    resource: [Safety],
+    context: { bond: Platform::Bond },
+  };
+
+  // community.notices (docs/architecture/domains/community/notices.md).
+  action "notices.classes", "notices.settings", "notices.preview", "notices.list", "notices.board",
+    "notices.schedule", "notices.reschedule", "notices.cancel", "notices.setQuietHours" appliesTo {
+    principal: [Platform::Account],
+    resource: [Notice],
+    context: { bond: Platform::Bond },
+  };
+
+  // community.conversations (docs/architecture/domains/community/conversations.md). Direct
+  // conversations are decided on the conversation; a group's chat on the group; taking a
+  // message back on the message.
+  action "conversations.list", "conversations.open", "conversations.messages",
+    "conversations.send" appliesTo {
+    principal: [Platform::Account],
+    resource: [Conversation],
+    context: { bond: Platform::Bond },
+  };
+  action "conversations.groupMessages", "conversations.sendToGroup" appliesTo {
+    principal: [Platform::Account],
+    resource: [Group],
+    context: { bond: Platform::Bond },
+  };
+  action "conversations.unsend", "conversations.unsendInGroup" appliesTo {
+    principal: [Platform::Account],
+    resource: [Message],
+    context: { bond: Platform::Bond },
+  };
+
+  // community.posts (docs/architecture/domains/community/posts.md). A group's feed and new
+  // posts are decided on the group; everything about one post or comment on the post.
+  action "posts.feed", "posts.write" appliesTo {
+    principal: [Platform::Account],
+    resource: [Group],
+    context: { bond: Platform::Bond },
+  };
+  action "posts.edit", "posts.remove", "posts.comments", "posts.comment", "posts.removeComment",
+    "posts.react", "posts.unreact", "posts.vote" appliesTo {
+    principal: [Platform::Account],
+    resource: [Post],
+    context: { bond: Platform::Bond },
+  };
+  // The school's missions, and the caller's own resonance, are decided on the school as a whole
+  // (a mission of another school reads as no school at all).
+  action "posts.missions", "posts.startMission", "posts.endorse", "posts.unendorse",
+    "posts.resonance" appliesTo {
+    principal: [Platform::Account],
+    resource: [School],
+    context: { bond: Platform::Bond },
+  };
+
+  // community.groups (docs/architecture/domains/community/groups.md). Decided through the
+  // actor's own school bond; requests waiting and the last admin are checked by the command.
+  action "groups.get", "groups.create", "groups.update", "groups.join", "groups.leave",
+    "groups.members", "groups.decide", "groups.acceptAll", "groups.setRole",
+    "groups.remove" appliesTo {
+    principal: [Platform::Account],
+    resource: [Group],
+    context: { bond: Platform::Bond },
+  };
+}

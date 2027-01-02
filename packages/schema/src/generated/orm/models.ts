@@ -14,6 +14,7 @@ export type UserSocialLink = $ModelResult<$Schema, "UserSocialLink">;
 export type Classroom = $ModelResult<$Schema, "Classroom">;
 export type PersonalClassroom = $ModelResult<$Schema, "PersonalClassroom">;
 export type ClassroomStudent = $ModelResult<$Schema, "ClassroomStudent">;
+export type ClassroomDeskPass = $ModelResult<$Schema, "ClassroomDeskPass">;
 export type Assignment = $ModelResult<$Schema, "Assignment">;
 export type Grade = $ModelResult<$Schema, "Grade">;
 export type ClassroomJoinRequest = $ModelResult<$Schema, "ClassroomJoinRequest">;
@@ -29,11 +30,13 @@ export type GroupMessage = $ModelResult<$Schema, "GroupMessage">;
 export type AiMessage = $ModelResult<$Schema, "AiMessage">;
 export type CommunityReaction = $ModelResult<$Schema, "CommunityReaction">;
 export type CommunityComment = $ModelResult<$Schema, "CommunityComment">;
+export type CommunityPollVote = $ModelResult<$Schema, "CommunityPollVote">;
 export type CommunityCommentUpvote = $ModelResult<$Schema, "CommunityCommentUpvote">;
 export type DirectConversation = $ModelResult<$Schema, "DirectConversation">;
 export type DirectMessage = $ModelResult<$Schema, "DirectMessage">;
 export type PrincipalNote = $ModelResult<$Schema, "PrincipalNote">;
 export type UserBlock = $ModelResult<$Schema, "UserBlock">;
+export type CommunityReport = $ModelResult<$Schema, "CommunityReport">;
 export type Lesson = $ModelResult<$Schema, "Lesson">;
 export type Material = $ModelResult<$Schema, "Material">;
 export type AttendanceRecord = $ModelResult<$Schema, "AttendanceRecord">;
@@ -46,10 +49,13 @@ export type InventoryItem = $ModelResult<$Schema, "InventoryItem">;
 export type InventoryRequest = $ModelResult<$Schema, "InventoryRequest">;
 export type MoodLog = $ModelResult<$Schema, "MoodLog">;
 export type FireJournalEntry = $ModelResult<$Schema, "FireJournalEntry">;
+export type JournalEntry = $ModelResult<$Schema, "JournalEntry">;
+export type DailyContent = $ModelResult<$Schema, "DailyContent">;
 export type ThoughtRecord = $ModelResult<$Schema, "ThoughtRecord">;
 export type LearningReflection = $ModelResult<$Schema, "LearningReflection">;
 export type DecisionJournal = $ModelResult<$Schema, "DecisionJournal">;
 export type UserPreferences = $ModelResult<$Schema, "UserPreferences">;
+export type UserWorkspaceLayout = $ModelResult<$Schema, "UserWorkspaceLayout">;
 export type JoyMoment = $ModelResult<$Schema, "JoyMoment">;
 export type GratitudeGlimmer = $ModelResult<$Schema, "GratitudeGlimmer">;
 export type SleepLog = $ModelResult<$Schema, "SleepLog">;
@@ -61,6 +67,7 @@ export type Todo = $ModelResult<$Schema, "Todo">;
 export type MappingTopology = $ModelResult<$Schema, "MappingTopology">;
 export type LibraryResource = $ModelResult<$Schema, "LibraryResource">;
 export type LibraryCollection = $ModelResult<$Schema, "LibraryCollection">;
+export type LibraryEdge = $ModelResult<$Schema, "LibraryEdge">;
 export type CollectionNode = $ModelResult<$Schema, "CollectionNode">;
 export type CollectionNodeEvent = $ModelResult<$Schema, "CollectionNodeEvent">;
 export type ResourceEngagement = $ModelResult<$Schema, "ResourceEngagement">;
@@ -88,11 +95,16 @@ export type GradeClassSubject = $ModelResult<$Schema, "GradeClassSubject">;
 export type GradeClassTeacherAssignment = $ModelResult<$Schema, "GradeClassTeacherAssignment">;
 export type StudentGradeClassEnrollment = $ModelResult<$Schema, "StudentGradeClassEnrollment">;
 export type DailyAttendance = $ModelResult<$Schema, "DailyAttendance">;
+/**
+ * A change to a mark already taken: what it was, what it became, who and why. Never changed.
+ */
+export type DailyAttendanceChange = $ModelResult<$Schema, "DailyAttendanceChange">;
 export type AttendanceSession = $ModelResult<$Schema, "AttendanceSession">;
 export type TeacherDailyAttendance = $ModelResult<$Schema, "TeacherDailyAttendance">;
 export type TeacherAttendanceSession = $ModelResult<$Schema, "TeacherAttendanceSession">;
 export type GradeMark = $ModelResult<$Schema, "GradeMark">;
 export type SchoolGrade = $ModelResult<$Schema, "SchoolGrade">;
+export type StaffAttendance = $ModelResult<$Schema, "StaffAttendance">;
 export type StaffLeave = $ModelResult<$Schema, "StaffLeave">;
 export type Announcement = $ModelResult<$Schema, "Announcement">;
 export type SchoolModePolicy = $ModelResult<$Schema, "SchoolModePolicy">;
@@ -120,6 +132,41 @@ export type PaymentIntent = $ModelResult<$Schema, "PaymentIntent">;
 export type Invoice = $ModelResult<$Schema, "Invoice">;
 export type Receipt = $ModelResult<$Schema, "Receipt">;
 export type ClassroomNote = $ModelResult<$Schema, "ClassroomNote">;
+/**
+ * What the school officially records about a student, openly and for a reason it needs: the
+ * student reads it, is told, and can answer. Never edited; a correction is a newer record
+ * naming it (corrects_record_id, at most once). Migration 20270101220000.
+ */
+export type OfficialRecord = $ModelResult<$Schema, "OfficialRecord">;
+/**
+ * A phone, tablet or computer Gurudevi runs on (live table; policies in the 14 Dec schema dump).
+ */
+export type DeviceRegistry = $ModelResult<$Schema, "DeviceRegistry">;
+/**
+ * Sign-in and device security events (live table, partitioned by month). event_source says who
+ * saw it: the app (client_report) or the server (server_observed, which no client may write).
+ */
+export type SecurityAuditLog = $ModelResult<$Schema, "SecurityAuditLog">;
+/**
+ * That a person uses a device. Unlinking sets unlinked_at (migration 20270101230000) and keeps
+ * the row.
+ */
+export type DeviceAccount = $ModelResult<$Schema, "DeviceAccount">;
+/**
+ * What the student a record is about says back; it stays beside the record.
+ */
+export type OfficialRecordResponse = $ModelResult<$Schema, "OfficialRecordResponse">;
+/**
+ * What a teacher noticed about one student on a classroom place: a moment in their teaching
+ * relation, private to its writer until shown to the student (student_visible) or handed over
+ * to the student's teachers (handover_visible). Migrations 20260306120000 and 20270101210000.
+ */
+export type StudentObservation = $ModelResult<$Schema, "StudentObservation">;
+/**
+ * The writer's own choice to let an audience read one note (public: the classroom; internal: the
+ * school's staff). Only the writer gives or takes back a share. Migration 20270101200000.
+ */
+export type ClassroomNoteShare = $ModelResult<$Schema, "ClassroomNoteShare">;
 export type StudentLongitudinalEvent = $ModelResult<$Schema, "StudentLongitudinalEvent">;
 export type SentinelAuditLog = $ModelResult<$Schema, "SentinelAuditLog">;
 export type FeatureFlag = $ModelResult<$Schema, "FeatureFlag">;

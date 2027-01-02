@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The ontology checks that exist at build step 1. Later steps add the generator, its drift
-# check and the CUE, Alloy, OntoUML, TLC and TypeSpec runs here.
+# The ontology checks: lint, examples, reality forms, the generator and contract emitter (drift
+# checks), and the links graph. Later steps add the CUE, Alloy, OntoUML and TLC runs here.
 #   ontology/check.sh        (tools on PATH, see ontology/tools/install.sh)
 set -euo pipefail
 dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -13,6 +13,12 @@ python -I "$dir/scripts/check-examples.py" "$dir"
 
 echo "== reality forms"
 python -I "$dir/scripts/check-reality.py" "$dir"
+
+echo "== generator: ontogeny checks, then generated files up to date"
+(cd "$(cd "$dir/.." && pwd)" && python -I ontology/scripts/generate.py --check)
+
+echo "== TypeSpec operations and the contract emitter"
+(cd "$(cd "$dir/.." && pwd)" && node ontology/api/emit.mjs --check)
 
 echo "== links: reality to screen"
 # Builds ontology/links/out from every layer's own files, fails on a broken link or on a gap
