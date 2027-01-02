@@ -69,6 +69,20 @@ export const Sessions = z.strictObject({
 });
 export type Sessions = z.infer<typeof Sessions>;
 
+export const DevicesSetPushAddressInput = z.strictObject({
+  deviceId: z.uuid(),
+  address: z.string().trim().min(1).max(4000),
+  platform: z.union([z.literal("web"), z.literal("ios"), z.literal("android")]),
+});
+export type DevicesSetPushAddressInput = z.infer<typeof DevicesSetPushAddressInput>;
+
+export const PushTarget = z.strictObject({
+  deviceId: z.uuid(),
+  platform: z.string(),
+  updatedAt: z.iso.datetime({ offset: true }),
+});
+export type PushTarget = z.infer<typeof PushTarget>;
+
 export const DevicesSignOutInput = z.strictObject({
   sessionId: z.uuid(),
 });
@@ -78,6 +92,11 @@ export const DevicesSignOutOthersInput = z.strictObject({
 
 });
 export type DevicesSignOutOthersInput = z.infer<typeof DevicesSignOutOthersInput>;
+
+export const DevicesStopPushInput = z.strictObject({
+  deviceId: z.uuid(),
+});
+export type DevicesStopPushInput = z.infer<typeof DevicesStopPushInput>;
 
 export const DevicesUnlinkInput = z.strictObject({
   deviceId: z.uuid(),
@@ -102,6 +121,10 @@ export const devicesContract = {
     .errors({ UNAUTHORIZED: {}, FORBIDDEN: {}, SERVICE_UNAVAILABLE: {}, TOO_MANY_REQUESTS: {} })
     .input(DevicesSessionsInput)
     .output(Sessions),
+  setPushAddress: oc
+    .errors({ UNAUTHORIZED: {}, FORBIDDEN: {}, SERVICE_UNAVAILABLE: {}, TOO_MANY_REQUESTS: {} })
+    .input(DevicesSetPushAddressInput)
+    .output(PushTarget),
   signOut: oc
     .errors({ UNAUTHORIZED: {}, FORBIDDEN: {}, SERVICE_UNAVAILABLE: {}, TOO_MANY_REQUESTS: {} })
     .input(DevicesSignOutInput)
@@ -110,6 +133,10 @@ export const devicesContract = {
     .errors({ UNAUTHORIZED: {}, FORBIDDEN: {}, SERVICE_UNAVAILABLE: {}, TOO_MANY_REQUESTS: {} })
     .input(DevicesSignOutOthersInput)
     .output(Sessions),
+  stopPush: oc
+    .errors({ UNAUTHORIZED: {}, FORBIDDEN: {}, SERVICE_UNAVAILABLE: {}, TOO_MANY_REQUESTS: {} })
+    .input(DevicesStopPushInput)
+    .output(DeviceList),
   unlink: oc
     .errors({ UNAUTHORIZED: {}, FORBIDDEN: {}, SERVICE_UNAVAILABLE: {}, TOO_MANY_REQUESTS: {} })
     .input(DevicesUnlinkInput)
@@ -171,6 +198,19 @@ export const devicesManifest = [
     errors: [],
   },
   {
+    name: 'devices.setPushAddress',
+    kind: 'command',
+    step: null,
+    edits: null,
+    outside: 'A push address belongs to the delivery service (Expo or the browser), not to the model.',
+    requiresBond: null,
+    delegable: null,
+    offline: false,
+    idempotent: false,
+    rate: 'write',
+    errors: [],
+  },
+  {
     name: 'devices.signOut',
     kind: 'command',
     step: null,
@@ -189,6 +229,19 @@ export const devicesManifest = [
     step: null,
     edits: null,
     outside: 'The sign-in session is the identity provider\'s (auth.sessions), not a thing in the model.',
+    requiresBond: null,
+    delegable: null,
+    offline: false,
+    idempotent: false,
+    rate: 'write',
+    errors: [],
+  },
+  {
+    name: 'devices.stopPush',
+    kind: 'command',
+    step: null,
+    edits: null,
+    outside: 'A push address belongs to the delivery service (Expo or the browser), not to the model.',
     requiresBond: null,
     delegable: null,
     offline: false,

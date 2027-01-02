@@ -29,6 +29,8 @@ Migration: `apps/gurudevi-mobile/supabase/migrations/20270101230000_devices_and_
 - The sign-in session is Supabase Auth's row in `auth.sessions`. This module reads and ends the
   caller's own sessions only through `list_my_sessions()` and `sign_out_my_sessions()`.
 - Sign-in events are `security_audit_logs`, read through the live `list_my_auth_events()`.
+- A push address (`user_push_tokens`, one per device and account) is the delivery service's:
+  this module keeps and forgets the caller's own; the `send-push` function reads it.
 
 ## Invariants (what must always be true)
 
@@ -66,6 +68,8 @@ Migration: `apps/gurudevi-mobile/supabase/migrations/20270101230000_devices_and_
 - `devices.unlink`
 - `devices.signOut`
 - `devices.signOutOthers`
+- `devices.setPushAddress`: the app gives where push messages reach it, for a linked device (internal; before 6 Nov `notifications.registerToken`, which no server served)
+- `devices.stopPush`: the device's push address is forgotten; unlinking the device does the same
 
 ## Queries
 

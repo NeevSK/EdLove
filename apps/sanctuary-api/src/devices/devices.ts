@@ -8,10 +8,14 @@ import {
   DeviceList,
   type DevicesEventsInput,
   type DevicesRegisterInput,
+  type DevicesSetPushAddressInput,
   type DevicesSignOutInput,
+  type DevicesStopPushInput,
   type DevicesUnlinkInput,
+  PushTarget,
   Sessions,
 } from '@repo/core/api/v1/generated/devices';
+import { ORPCError } from '@orpc/server';
 import type { DbClient } from '../core/dbPort';
 import type { AuthenticatedIdentity } from '../security/security';
 
@@ -76,6 +80,44 @@ export async function unlinkDevice(db: DbClient, input: DevicesUnlinkInput): Pro
   await db.query(
     `update public.device_accounts set unlinked_at = now()
       where device_id = $1::uuid and account_id = public.get_my_id() and unlinked_at is null`,
+    [input.deviceId],
+  );
+  // An unlinked device gets no more push messages for this account.
+  await db.query(
+    `delete from public.user_push_tokens where user_id = public.get_my_id() and device_id = $1`,
+    [input.deviceId],
+  );
+  return listDevices(db);
+}
+
+/**
+ * devices.setPushAddress: where push messages reach the caller on a device linked to them (the
+ * send-push function reads it). One address per device and account; giving it again replaces it.
+ */
+export async function setPushAddress(db: DbClient, input: DevicesSetPushAddressInput): Promise<PushTarget> {
+  const linked = await db.query(
+    `select 1 from public.device_accounts
+      where device_id = $1::uuid and account_id = public.get_my_id() and unlinked_at is null`,
+    [input.deviceId],
+  );
+  if (!linked.rowCount) throw new ORPCError('NOT_FOUND', { message: 'Device not linked to you.' });
+  const row = await db.query<{ device_id: string; platform: string; last_seen_at: Date }>(
+    `insert into public.user_push_tokens (user_id, device_id, push_token, platform, last_seen_at)
+     values (public.get_my_id(), $1, $2, $3, now())
+     on conflict (user_id, device_id)
+       do update set push_token = excluded.push_token, platform = excluded.platform, last_seen_at = now()
+     returning device_id, platform, last_seen_at`,
+    [input.deviceId, input.address, input.platform],
+  );
+  const r = row.rows[0];
+  if (!r) throw new Error('The push address was not kept');
+  return PushTarget.parse({ deviceId: r.device_id, platform: r.platform, updatedAt: r.last_seen_at.toISOString() });
+}
+
+/** devices.stopPush: the device's push address is forgotten; stopping again changes nothing. */
+export async function stopPush(db: DbClient, input: DevicesStopPushInput): Promise<DeviceList> {
+  await db.query(
+    `delete from public.user_push_tokens where user_id = public.get_my_id() and device_id = $1`,
     [input.deviceId],
   );
   return listDevices(db);

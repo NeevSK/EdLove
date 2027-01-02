@@ -61,6 +61,12 @@ beforeAll(async () => {
     alter table public.device_accounts enable row level security;
     grant select, insert, update, delete on public.device_registry, public.device_accounts
       to authenticated;
+    create table public.user_push_tokens (id uuid primary key default gen_random_uuid(),
+      user_id uuid not null references public.users(id) on delete cascade, push_token text not null,
+      device_id text not null, platform text not null, last_seen_at timestamptz default now(),
+      created_at timestamptz not null default now(), constraint user_push_tokens_user_device_key unique (user_id, device_id));
+    alter table public.user_push_tokens enable row level security;
+    grant select, insert, update, delete on public.user_push_tokens to authenticated;
     create table public.security_audit_logs (id uuid primary key default gen_random_uuid(),
       account_id uuid, device_id uuid, action text not null, metadata jsonb default '{}'::jsonb,
       created_at timestamptz not null default now());
@@ -81,6 +87,8 @@ beforeAll(async () => {
       using ((account_id = get_my_id())) with check ((account_id = get_my_id()));
     create policy "Users can view their own device links" on public.device_accounts for select
       using ((account_id = get_my_id()));
+    create policy "Users can manage their own push tokens" on public.user_push_tokens for all
+      to authenticated using ((get_my_id() = user_id)) with check ((get_my_id() = user_id));
   `);
   // The live register_my_device, as the dump has it (no migration in the repo makes it).
   const dump = await readFile(
@@ -176,7 +184,7 @@ afterAll(async () => {
     await platform?.close();
     if (provisioned) {
       await pool.query(
-        'drop table public.security_audit_logs, public.device_accounts, public.device_registry cascade',
+        'drop table public.user_push_tokens, public.security_audit_logs, public.device_accounts, public.device_registry cascade',
       );
       await pool.query('drop function if exists public.list_my_sessions(), public.sign_out_my_sessions(uuid, uuid)');
       await pool.query('delete from public.api_request_budgets where account_id = any($1::uuid[])', [
@@ -326,5 +334,30 @@ describe(`devices.signOutOthers on PostgreSQL ${capabilityTag('devices.signOutOt
     });
     await expect(client('phone').identity.session()).resolves.toBeTruthy();
     await expect(client('theirPhone').identity.session()).resolves.toBeTruthy();
+  });
+});
+
+describe(`devices.setPushAddress and devices.stopPush on PostgreSQL ${capabilityTag('devices.setPushAddress')} ${capabilityTag('devices.stopPush')}`, () => {
+  it('keeps one push address per linked device, forgets it on stop or unlink, never for another’s device', async () => {
+    const set = await client('phone').devices.setPushAddress({ deviceId: myDevice, address: 'ExponentPushToken[a]', platform: 'android' });
+    expect(set).toMatchObject({ deviceId: myDevice, platform: 'android' });
+    await client('phone').devices.setPushAddress({ deviceId: myDevice, address: 'ExponentPushToken[b]', platform: 'android' });
+    const rows = await pool.query('select push_token from public.user_push_tokens where user_id = $1', [me]);
+    expect(rows.rows.map((r) => r.push_token)).toEqual(['ExponentPushToken[b]']);
+
+    await expect(
+      client('phone').devices.setPushAddress({ deviceId: theirDevice, address: 'x', platform: 'android' }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+
+    await client('phone').devices.stopPush({ deviceId: myDevice });
+    await client('phone').devices.stopPush({ deviceId: myDevice });
+    expect((await pool.query('select 1 from public.user_push_tokens where user_id = $1', [me])).rowCount).toBe(0);
+
+    await client('phone').devices.setPushAddress({ deviceId: mySecondDevice, address: 'ExponentPushToken[c]', platform: 'ios' });
+    await client('phone').devices.unlink({ deviceId: mySecondDevice });
+    expect((await pool.query('select 1 from public.user_push_tokens where user_id = $1', [me])).rowCount).toBe(0);
+    await expect(
+      client('phone').devices.setPushAddress({ deviceId: mySecondDevice, address: 'y', platform: 'ios' }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });
 });

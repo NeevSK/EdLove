@@ -125,3 +125,41 @@ op signOutOthers(): Sessions;
 @query
 @rate("read")
 op events(@minValue(1) @maxValue(100) limit?: int32): AuthEvents;
+
+/** Where push messages reach the caller on one of their devices. */
+model PushTarget {
+  deviceId: Id;
+
+  /** `web` for a browser subscription, `ios` or `android` for the app. */
+  platform: string;
+
+  /** When the device last gave its address. */
+  updatedAt: offsetDateTime;
+}
+
+/**
+ * The app gives the address push messages reach it at, for a device linked to the caller (else
+ * NOT_FOUND). Giving it again replaces the address. No screen offers it.
+ */
+@capability("devices.setPushAddress")
+@outside("A push address belongs to the delivery service (Expo or the browser), not to the model.")
+@command
+@rate("write")
+op setPushAddress(
+  deviceId: Id,
+
+  /** The Expo push token, or the browser's subscription as JSON. */
+  @minLength(1) @maxLength(4000) address: string,
+
+  platform: "web" | "ios" | "android",
+): PushTarget;
+
+/**
+ * The caller stops push messages to one device; the address is forgotten. Unlinking the device
+ * does the same. Stopping them again changes nothing.
+ */
+@capability("devices.stopPush")
+@outside("A push address belongs to the delivery service (Expo or the browser), not to the model.")
+@command
+@rate("write")
+op stopPush(deviceId: Id): DeviceList;
