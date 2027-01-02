@@ -16,6 +16,25 @@ ALTER TABLE public.student_guardian_relationships
 
 -- One open claim or link per guardian and student; after one ends, a new claim may be made and
 -- the ended one is kept. (Live held one row per pair for ever, so an ended link blocked any new claim.)
+-- guardian_assessment_permissions pointed at the pair key as well as the row; it now points at the
+-- row and its pair together (id, student_id, guardian_id), which still pins the permission's pair
+-- to its link, so the pair key can go.
+DO $f$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'student_guardian_relationships_id_pair_key') THEN
+    ALTER TABLE public.student_guardian_relationships
+      ADD CONSTRAINT student_guardian_relationships_id_pair_key UNIQUE (id, student_id, guardian_id);
+  END IF;
+  IF to_regclass('public.guardian_assessment_permissions') IS NOT NULL THEN
+    ALTER TABLE public.guardian_assessment_permissions
+      DROP CONSTRAINT IF EXISTS guardian_assessment_permissions_relationship_key;
+    ALTER TABLE public.guardian_assessment_permissions
+      ADD CONSTRAINT guardian_assessment_permissions_relationship_key
+      FOREIGN KEY (relationship_id, student_id, guardian_id)
+      REFERENCES public.student_guardian_relationships (id, student_id, guardian_id) ON DELETE CASCADE;
+  END IF;
+END;
+$f$;
 ALTER TABLE public.student_guardian_relationships
   DROP CONSTRAINT IF EXISTS student_guardian_relationships_student_id_guardian_id_key;
 CREATE UNIQUE INDEX IF NOT EXISTS student_guardian_relationships_one_open
@@ -115,3 +134,22 @@ AS $f$
 $f$;
 REVOKE ALL ON FUNCTION public.school_guardian_links(text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.school_guardian_links(text) TO authenticated;
+
+-- When a link ends, what it let the guardian read ends with it (revoked_at, kept).
+CREATE OR REPLACE FUNCTION public.guardian_link_ended()
+RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public
+AS $f$
+BEGIN
+  IF NEW.verification_status = 'revoked' AND OLD.verification_status <> 'revoked'
+     AND to_regclass('public.guardian_assessment_permissions') IS NOT NULL THEN
+    EXECUTE 'UPDATE public.guardian_assessment_permissions SET revoked_at = greatest(now(), granted_at)
+              WHERE relationship_id = $1 AND revoked_at IS NULL' USING NEW.id;
+  END IF;
+  RETURN NULL;
+END;
+$f$;
+REVOKE ALL ON FUNCTION public.guardian_link_ended() FROM PUBLIC, anon, authenticated;
+DROP TRIGGER IF EXISTS guardian_link_ended ON public.student_guardian_relationships;
+CREATE TRIGGER guardian_link_ended AFTER UPDATE OF verification_status ON public.student_guardian_relationships
+  FOR EACH ROW EXECUTE FUNCTION public.guardian_link_ended();

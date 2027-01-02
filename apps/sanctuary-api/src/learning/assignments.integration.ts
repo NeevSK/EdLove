@@ -4646,6 +4646,14 @@ describe(`family.verification on PostgreSQL ${['claim', 'verify', 'end', 'school
         with check (((guardian_id = plan_bridge_viewer_id()) and (verification_status = 'pending'::text) and (verified_by is null) and (verified_at is null)));
       create policy "sgr_withdraw_own" on public.student_guardian_relationships for delete to authenticated
         using ((guardian_id = plan_bridge_viewer_id()));
+      create table public.guardian_assessment_permissions (id uuid primary key default gen_random_uuid(),
+        relationship_id uuid not null references public.student_guardian_relationships(id) on delete cascade,
+        guardian_id uuid not null references public.users(id) on delete cascade,
+        student_id uuid not null references public.users(id) on delete cascade,
+        permission_key text not null default 'assessment_results', access_level text not null default 'read',
+        granted_at timestamptz not null default now(), revoked_at timestamptz,
+        constraint guardian_assessment_permissions_relationship_key foreign key (student_id, guardian_id)
+          references public.student_guardian_relationships(student_id, guardian_id) on delete cascade);
     `);
     await pool.query(`update public.users set display_name = 'Nimal' where id = $1`, [student]);
     const sql = await readFile(new URL('20270102070000_family_verification.sql', migrations), 'utf8');
@@ -4654,9 +4662,9 @@ describe(`family.verification on PostgreSQL ${['claim', 'verify', 'end', 'school
     await pool.query(sql);
   });
   afterAll(async () => {
-    await pool.query('drop table if exists public.student_guardian_relationships');
+    await pool.query('drop table if exists public.guardian_assessment_permissions, public.student_guardian_relationships');
     await pool.query(
-      'drop function if exists public.school_guardian_links(text), public.guardian_link_guard(), public.principal_of_student(uuid), public.plan_bridge_viewer_id()',
+      'drop function if exists public.school_guardian_links(text), public.guardian_link_guard(), public.guardian_link_ended(), public.principal_of_student(uuid), public.plan_bridge_viewer_id()',
     );
   });
 
@@ -4696,7 +4704,14 @@ describe(`family.verification on PostgreSQL ${['claim', 'verify', 'end', 'school
     expect(confirmed.verifiedAt).not.toBeNull();
     expect((await client('student').family.access.list()).items.map((l) => [l.guardianId, l.verificationStatus])).toEqual([[teacher, 'verified']]);
 
+    await pool.query('insert into public.guardian_assessment_permissions (relationship_id, guardian_id, student_id) values ($1, $2, $3)', [
+      claim.id,
+      teacher,
+      student,
+    ]);
     const ended = await fv('teacher').end({ linkId: claim.id });
+    // What the link let the guardian read ends with it.
+    expect((await pool.query('select revoked_at from public.guardian_assessment_permissions where relationship_id = $1', [claim.id])).rows[0].revoked_at).not.toBeNull();
     expect(ended).toMatchObject({ state: 'ended', verifiedAt: confirmed.verifiedAt });
     await expect(fv('principal').verify({ linkId: claim.id })).rejects.toMatchObject({ code: 'ENDED' });
     // A new claim may follow; the ended one stays.

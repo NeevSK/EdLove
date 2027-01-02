@@ -34,6 +34,8 @@ Spec: `ontology/api/family/verification.tsp`. Before 6 Nov the screens called
 2. **Ended is kept.** The guardian may take back their claim or link; the principal may turn a
    claim down or end a link. The row stays, with who ended it and when; nothing changes in it
    after. A new claim may follow (one open claim or link per guardian and student).
+   When a link ends, the reading permissions it carried (`guardian_assessment_permissions`) end
+   with it (`revoked_at`, kept).
 3. **No probing.** A guardian reads only their own links; a student reads the links naming them.
    The school sees claims for its students through `school_guardian_links`, with names.
 
