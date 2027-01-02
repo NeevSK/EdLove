@@ -4850,3 +4850,55 @@ describe(`wellbeing.journal and wellbeing.practice on PostgreSQL ${[
     expect(await client('teacher').wellbeing.practice.today({ date: '2027-01-03' })).toEqual({ motivation: null, didYouKnow: null });
   });
 });
+
+describe('Thuthimal gifts stay closed until they are designed (migration 20270102080000)', () => {
+  beforeAll(async () => {
+    // The live table, policies and function (14 Dec schema dump; Supabase grants functions to PUBLIC).
+    await pool.query(`
+      create table public.thuthimal_gifts (id uuid primary key default gen_random_uuid(),
+        gift_token uuid not null default gen_random_uuid(), gifter_id uuid not null, gifter_name text not null,
+        recipient_role text not null, recipient_id uuid, claimed boolean not null default false,
+        claimed_at timestamptz, expires_at timestamptz, created_at timestamptz not null default now(),
+        deleted_at timestamptz, gift_message text);
+      alter table public.thuthimal_gifts enable row level security;
+      grant select, insert, update, delete on public.thuthimal_gifts to authenticated;
+      create policy "anyone_reads_unclaimed" on public.thuthimal_gifts for select to authenticated using ((claimed = false));
+      create policy "gifter_creates_gift" on public.thuthimal_gifts for insert to authenticated with check ((gifter_id = get_my_id()));
+      create policy "gifter_reads_own_gifts" on public.thuthimal_gifts for select to authenticated using ((gifter_id = get_my_id()));
+      create function public.claim_thuthimal_gift(p_token uuid, p_recipient uuid) returns jsonb
+        language plpgsql security definer set search_path to 'public' as $f$
+        begin update thuthimal_gifts set claimed = true, claimed_at = now(), recipient_id = p_recipient where gift_token = p_token;
+        return jsonb_build_object('success', true); end; $f$;
+    `);
+    await pool.query(`insert into public.thuthimal_gifts (gifter_id, gifter_name, recipient_role) values ($1, 'An old student', 'teacher')`, [principal]);
+    const sql = await readFile(new URL('20270102080000_thuthimal_gift_holes.sql', migrations), 'utf8');
+    await pool.query(sql);
+    await pool.query(sql);
+  });
+  afterAll(async () => {
+    await pool.query('drop table if exists public.thuthimal_gifts');
+    await pool.query('drop function if exists public.claim_thuthimal_gift(uuid, uuid)');
+  });
+
+  async function asAccount(subject: string, sql: string, values: unknown[] = []) {
+    const db = await pool.connect();
+    try {
+      await db.query('begin');
+      await db.query(`select set_config('request.jwt.claims',$1,true)`, [JSON.stringify({ sub: subject, role: 'authenticated' })]);
+      await db.query('set local role authenticated');
+      return await db.query(sql, values);
+    } finally {
+      await db.query('rollback');
+      db.release();
+    }
+  }
+
+  it("hides others' unclaimed gift tokens, stops self-made gifts, and closes the old claim", async () => {
+    expect((await asAccount(teacherSubject, 'select gift_token from public.thuthimal_gifts')).rows).toEqual([]);
+    expect((await asAccount(principalSubject, 'select gifter_name from public.thuthimal_gifts')).rows).toEqual([{ gifter_name: 'An old student' }]);
+    await expect(
+      asAccount(teacherSubject, `insert into public.thuthimal_gifts (gifter_id, gifter_name, recipient_role) values (get_my_id(), 'Me', 'teacher')`),
+    ).rejects.toThrow(/row-level security/);
+    await expect(asAccount(teacherSubject, 'select public.claim_thuthimal_gift(gen_random_uuid(), get_my_id())')).rejects.toThrow(/permission denied/);
+  });
+});
