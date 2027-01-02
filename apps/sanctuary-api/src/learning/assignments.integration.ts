@@ -5034,3 +5034,51 @@ describe(`ops.inventory on PostgreSQL ${[
     }
   });
 });
+
+describe("A principal's governance history stays theirs (migration 20270102100000)", () => {
+  beforeAll(async () => {
+    await pool.query(`
+      create or replace function public.get_my_active_school_id() returns uuid language sql stable as
+        'select (select entity_id::uuid from public.bonds where user_id = public.get_my_id() and entity_type = ''SCHOOL'' and status = ''active'' limit 1)';
+      create table public.principal_governance_events (id uuid primary key default gen_random_uuid(), school_id uuid not null,
+        principal_id uuid not null references public.users(id) on delete cascade, entity_type text not null, entity_id text not null,
+        event_type text not null, snapshot jsonb not null, occurred_at timestamptz not null, recorded_at timestamptz not null default now(),
+        effective_from timestamptz, effective_to timestamptz, recorded_by uuid);
+      alter table public.principal_governance_events enable row level security;
+      grant select, insert, update, delete on public.principal_governance_events to authenticated;
+      create policy "Principal governance same-school read" on public.principal_governance_events for select to authenticated
+        using ((get_my_active_school_id() = school_id));
+    `);
+    await pool.query(
+      `insert into public.principal_governance_events (school_id, principal_id, entity_type, entity_id, event_type, snapshot, occurred_at)
+       values ($1, $2, 'principal_observation', 'x', 'create', '{"content":"Mr Perera seemed tired"}', now())`,
+      [school, principal],
+    );
+    const sql = await readFile(new URL('20270102100000_principal_governance_private.sql', migrations), 'utf8');
+    await pool.query(sql);
+    await pool.query(sql);
+  });
+  afterAll(async () => {
+    await pool.query('drop table if exists public.principal_governance_events');
+    await pool.query('drop function if exists public.get_my_active_school_id()');
+  });
+
+  async function readAs(subject: string) {
+    const db = await pool.connect();
+    try {
+      await db.query('begin');
+      await db.query(`select set_config('request.jwt.claims',$1,true)`, [JSON.stringify({ sub: subject, role: 'authenticated' })]);
+      await db.query('set local role authenticated');
+      return (await db.query('select snapshot from public.principal_governance_events')).rows;
+    } finally {
+      await db.query('rollback');
+      db.release();
+    }
+  }
+
+  it('shows the snapshot to the principal alone, not to a student or teacher at the school', async () => {
+    expect(await readAs(principalSubject)).toHaveLength(1);
+    expect(await readAs(studentSubject)).toEqual([]);
+    expect(await readAs(teacherSubject)).toEqual([]);
+  });
+});

@@ -23,6 +23,14 @@ Spec: `ontology/api/ops/staff.tsp`. Handlers: `apps/sanctuary-api/src/ops/staff.
 `apps/gurudevi-mobile/supabase/migrations/20270101240000_principal_logbook.sql` and
 `20270101260000_staff_presence_and_leave.sql` (written, not applied anywhere).
 
+Before 6 Nov the principal's workspace also wrote observations (walkthrough, note, concern,
+praise) to `principal_observations` and snapshots of them to `principal_governance_events`; those
+are the same notes, so `principalWorkspace.createObservation`, `listRecentObservations` and
+`listObservationsByDate` are this logbook, and a follow-up is a new entry that names the one it
+follows. The snapshots' read policy let everyone at the school read them (nothing could write the
+table as an account, so it is empty); migration `20270102100000_principal_governance_private.sql`
+(not applied) keeps any row to its principal.
+
 Placed here, not in `learning.notes`, because the [notes card](../learning/notes.md) says what a
 principal writes about a teacher belongs to Institution operations.
 
