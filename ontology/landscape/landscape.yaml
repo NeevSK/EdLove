@@ -232,7 +232,7 @@ domains:
       identity:
         title: Identity and accounts
         concepts: [Person, Session]
-        models: [User, UserPreferences]
+        models: [User, UserPreferences, UserWorkspaceLayout]
       authority:
         title: Bonds and authority
         concepts: [Bond, Enrollment, Authority, Capacity, Citizenship]

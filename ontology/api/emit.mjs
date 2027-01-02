@@ -55,6 +55,10 @@ const AREAS = [
     out: 'packages/core/src/api/v1/generated/devices.ts',
   },
   {
+    spec: 'ontology/api/platform/preferences.tsp',
+    out: 'packages/core/src/api/v1/generated/identity.preferences.ts',
+  },
+  {
     spec: 'ontology/api/platform/notify.tsp',
     out: 'packages/core/src/api/v1/generated/notify.ts',
   },
@@ -236,6 +240,8 @@ for (const area of AREAS) {
           if (maxI !== undefined && maxI !== false) z += `.max(${maxI})`;
           return z;
         }
+        // A map keyed by text (Record<string>): the floor's zone for each feature id.
+        if (t.indexer && t.name === 'Record') return `z.record(z.string(), ${zodOf(t.indexer.value)})`;
         const body = objectOf(t);
         if (!t.name) return body;
         // A template instance gets a name of its own: Page<AssignmentView> is AssignmentViewPage.

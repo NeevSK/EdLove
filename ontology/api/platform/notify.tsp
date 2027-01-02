@@ -63,3 +63,51 @@ op markRead(notificationId: Id): NotificationView | NotFound;
 @command
 @rate("write")
 op markAllRead(): UnreadCount;
+
+/** Whether one kind of notification reaches the caller by push and by email. */
+model CategoryChoice {
+  push: boolean;
+  email: boolean;
+}
+
+/** Hours in which nothing is pushed to the caller, in their own clock (HH:MM). */
+model QuietHours {
+  enabled: boolean;
+  @pattern("^([01][0-9]|2[0-3]):[0-5][0-9]$") start: string;
+  @pattern("^([01][0-9]|2[0-3]):[0-5][0-9]$") end: string;
+}
+
+/** How notifications reach the caller: channels, kinds and quiet hours. */
+model NotificationSettings {
+  push: boolean;
+  email: boolean;
+  inApp: boolean;
+  academic: CategoryChoice;
+  security: CategoryChoice;
+  community: CategoryChoice;
+  directMessages: CategoryChoice;
+  quietHours: QuietHours;
+}
+
+/** How notifications reach the caller; the defaults until they change them. */
+@capability("notify.settings")
+@outside("A person's own delivery settings, not a fact about people, circles or learning.")
+@query
+@rate("read")
+op settings(): NotificationSettings;
+
+/** The caller changes how notifications reach them; what they leave out stays as it was. */
+@capability("notify.updateSettings")
+@outside("A person's own delivery settings, not a fact about people, circles or learning.")
+@command
+@rate("write")
+op updateSettings(
+  push?: boolean,
+  email?: boolean,
+  inApp?: boolean,
+  academic?: CategoryChoice,
+  security?: CategoryChoice,
+  community?: CategoryChoice,
+  directMessages?: CategoryChoice,
+  quietHours?: QuietHours,
+): NotificationSettings;

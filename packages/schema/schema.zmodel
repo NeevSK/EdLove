@@ -87,6 +87,7 @@ model User {
   thought_records ThoughtRecord[]
   learning_reflections LearningReflection[]
   preferences UserPreferences?
+  workspace_layouts UserWorkspaceLayout[]
   joy_moments JoyMoment[]
   gratitude_glimmers GratitudeGlimmer[]
   sleep_logs SleepLog[]
@@ -1350,6 +1351,32 @@ model UserPreferences {
 
   @@allow('all', auth() != null && (auth().id == user_id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
   @@map("user_preferences")
+}
+
+// The arrangement a person saved for one of their floors (identity.preferences.*Layout). The
+// live trigger bumps revision on every save; migration 20270102120000 adds own-row writes.
+model UserWorkspaceLayout {
+  id                     String   @id @default(uuid())
+  user_id                String
+  workspace_id           String
+  order_json             Json     @default("[]")
+  hidden_json            Json     @default("[]")
+  pinned_json            Json     @default("[]")
+  zone_by_surface_jsonb  Json     @default("{}")
+  layout_version         Int      @default(1)
+  created_at             DateTime @default(now())
+  updated_at             DateTime @default(now())
+  layout_target          String   @default("shared")
+  is_default             Boolean  @default(true)
+  surface_metadata_jsonb Json     @default("{}")
+  revision               BigInt   @default(0)
+  last_operation_id      String?
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, workspace_id, layout_target])
+  @@allow('all', auth() != null && auth().id == user_id)
+  @@map("user_workspace_layouts")
 }
 
 // ============================================================================

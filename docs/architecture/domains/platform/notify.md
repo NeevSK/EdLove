@@ -69,11 +69,13 @@ policy allowed anyway, so the old client `createNotification` was already refuse
 
 - `notify.markRead`
 - `notify.markAllRead`
+- `notify.updateSettings`: how notifications reach the caller (channels, kinds, quiet hours); what they leave out stays. Kept in `user_preferences.notification_settings`
 
 ## Queries
 
 - `notify.list`
 - `notify.unreadCount`
+- `notify.settings`: the caller's delivery settings, the defaults until changed
 
 ## Events it publishes
 

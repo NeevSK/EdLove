@@ -5262,3 +5262,119 @@ describe(`ops.institutions.school and classrooms on PostgreSQL ${capabilityTag('
     await expect(client('student').ops.institutions.classrooms({ bondId: studentBond })).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
 });
+
+describe(`identity.preferences and notify.settings on PostgreSQL ${[
+  ...['get', 'update', 'layout', 'saveLayout', 'resetLayout'].map((verb) => `identity.preferences.${verb}`),
+  'notify.settings',
+  'notify.updateSettings',
+]
+  .map((name) => capabilityTag(name))
+  .join(' ')}`, () => {
+  beforeAll(async () => {
+    await pool.query('delete from public.api_request_budgets where account_id = any($1::uuid[])', [
+      [teacher, stranger, student, principal],
+    ]);
+    // The live tables, checks, trigger and policies (14 Dec schema dump), then the migration.
+    await pool.query(`
+      create table public.user_preferences (id uuid primary key default gen_random_uuid(),
+        user_id uuid not null unique references public.users(id) on delete cascade,
+        favorite_features text[] not null default array['mood','fire','rhythm'],
+        hidden_features text[] not null default array[]::text[],
+        morning_check_time time default '08:00', afternoon_check_time time default '14:47',
+        evening_wind_down_time time default '17:00', enable_contextual_prompts boolean not null default true,
+        enable_usage_tracking boolean not null default false, updated_at timestamptz not null default now(),
+        created_at timestamptz not null default now(),
+        notification_settings jsonb default '{"channels": {"push": true, "email": false, "in_app": true}, "categories": {"academic": {"push": true, "email": true}, "security": {"push": true, "email": true}, "community": {"push": true, "email": false}, "direct_messages": {"push": true, "email": false}}, "quiet_hours": {"end": "07:00", "start": "22:00", "enabled": false}}'::jsonb,
+        tab_order text[] default array['profile','community','self','workspace','library'], tab_order_mobile text[],
+        tab_order_web text[], last_community_mode text default 'feed', last_community_filter text default 'all',
+        community_mode_order text[] default array['feed','circles','messages','announcements'],
+        active_bond_id uuid unique, deleted_at timestamptz,
+        constraint chk_user_preferences_tab_order_values check (tab_order is null or tab_order <@ array['self','workspace','community','library','profile','notifications','settings']));
+      alter table public.user_preferences enable row level security;
+      grant select, insert, update, delete on public.user_preferences to authenticated;
+      create policy "Users can manage their own preferences" on public.user_preferences for all to authenticated using ((get_my_id() = user_id));
+      create table public.user_workspace_layouts (id uuid primary key default gen_random_uuid(),
+        user_id uuid not null references public.users(id) on delete cascade, workspace_id text not null,
+        order_json jsonb not null default '[]', hidden_json jsonb not null default '[]', pinned_json jsonb not null default '[]',
+        zone_by_surface_jsonb jsonb not null default '{}', layout_version integer not null default 1 check (layout_version in (1, 2)),
+        created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
+        layout_target text not null default 'shared' check (layout_target in ('shared', 'web', 'mobile')),
+        is_default boolean not null default true, surface_metadata_jsonb jsonb not null default '{}',
+        revision bigint not null default 0, last_operation_id uuid,
+        constraint uq_user_workspace_layout unique (user_id, workspace_id, layout_target));
+      create or replace function public.bump_user_workspace_layout_revision() returns trigger language plpgsql as $f$
+      begin
+        if tg_op = 'UPDATE' then new.revision := old.revision + 1; else new.revision := 1; end if;
+        return new;
+      end; $f$;
+      create trigger trg_bump_user_workspace_layout_revision before insert or update on public.user_workspace_layouts
+        for each row execute function public.bump_user_workspace_layout_revision();
+      alter table public.user_workspace_layouts enable row level security;
+      create policy "Users can read own workspace layouts" on public.user_workspace_layouts for select to authenticated using ((user_id = get_my_id()));
+    `);
+    const sql = await readFile(new URL('20270102120000_preferences_layouts.sql', migrations), 'utf8');
+    await pool.query(sql);
+    await pool.query(sql);
+  });
+  afterAll(async () => {
+    await pool.query('drop table if exists public.user_workspace_layouts, public.user_preferences');
+    await pool.query('drop function if exists public.bump_user_workspace_layout_revision()');
+  });
+
+  it('keeps each person’s preferences and delivery settings their own, changing only what is given', async () => {
+    const mine = await client('teacher').identity.preferences.get({});
+    expect(mine).toMatchObject({ morningCheckAt: '08:00', contextualPrompts: true, tabOrder: ['profile', 'community', 'self', 'workspace', 'library'] });
+    const changed = await client('teacher').identity.preferences.update({ morningCheckAt: '06:30', tabOrderMobile: ['self', 'workspace'], eveningWindDownAt: null });
+    expect(changed).toMatchObject({ morningCheckAt: '06:30', afternoonCheckAt: '14:47', eveningWindDownAt: null, tabOrderMobile: ['self', 'workspace'] });
+    expect((await client('student').identity.preferences.get({})).morningCheckAt).toBe('08:00');
+    await expect(client('teacher').identity.preferences.update({ morningCheckAt: '25:00' })).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+
+    const settings = await client('teacher').notify.settings({});
+    expect(settings).toMatchObject({ push: true, email: false, academic: { push: true, email: true }, quietHours: { enabled: false, start: '22:00' } });
+    const quiet = await client('teacher').notify.updateSettings({ quietHours: { enabled: true, start: '21:00', end: '06:00' }, community: { push: false, email: false } });
+    expect(quiet).toMatchObject({ push: true, community: { push: false }, quietHours: { enabled: true, start: '21:00' } });
+    expect((await client('teacher').notify.settings({})).quietHours.start).toBe('21:00');
+    const stored = await pool.query(`select notification_settings from public.user_preferences where user_id = $1`, [teacher]);
+    expect(stored.rows[0].notification_settings.quiet_hours).toEqual({ enabled: true, start: '21:00', end: '06:00' });
+    expect((await client('student').notify.settings({})).quietHours.enabled).toBe(false);
+  });
+
+  it('saves a floor’s arrangement over the revision it replaces, never over another device’s save', async () => {
+    const floor = 'workspace:teacher';
+    expect((await client('teacher').identity.preferences.layout({ floorId: floor })).layout).toBeNull();
+    const first = await client('teacher').identity.preferences.saveLayout({ floorId: floor, order: ['roll', 'notes'], zones: { roll: 'today' }, revision: 0 });
+    expect(first).toMatchObject({ revision: 1, order: ['roll', 'notes'], target: 'shared', zones: { roll: 'today' } });
+    await expect(client('teacher').identity.preferences.saveLayout({ floorId: floor, order: ['x'], revision: 0 })).rejects.toMatchObject({ code: 'STALE_LAYOUT' });
+    const second = await client('teacher').identity.preferences.saveLayout({ floorId: floor, order: ['notes', 'roll'], hidden: ['marks'], revision: 1 });
+    expect(second.revision).toBe(2);
+    await expect(client('teacher').identity.preferences.saveLayout({ floorId: floor, order: ['roll'], revision: 1 })).rejects.toMatchObject({ code: 'STALE_LAYOUT' });
+    expect((await client('teacher').identity.preferences.layout({ floorId: floor })).layout).toMatchObject({ order: ['notes', 'roll'], hidden: ['marks'], revision: 2 });
+    expect((await client('teacher').identity.preferences.layout({ floorId: floor, target: 'mobile' })).layout).toBeNull();
+    expect((await client('student').identity.preferences.layout({ floorId: floor })).layout).toBeNull();
+    expect((await client('teacher').identity.preferences.resetLayout({ floorId: floor })).layout).toBeNull();
+    expect((await client('teacher').identity.preferences.layout({ floorId: floor })).layout).toBeNull();
+  });
+
+  it('lets nobody set a layout’s revision or owner straight on the data', async () => {
+    await pool.query(`insert into public.user_workspace_layouts (user_id, workspace_id) values ($1, 'f')`, [teacher]);
+    const db = await pool.connect();
+    const asTeacher = async (sql: string, values: unknown[]) => {
+      await db.query('begin');
+      try {
+        await db.query(`select set_config('request.jwt.claims',$1,true)`, [JSON.stringify({ sub: teacherSubject, role: 'authenticated' })]);
+        await db.query('set local role authenticated');
+        return await db.query(sql, values);
+      } finally {
+        await db.query('rollback');
+      }
+    };
+    try {
+      await expect(asTeacher(`update public.user_workspace_layouts set revision = 99 where user_id = $1`, [teacher])).rejects.toThrow(/permission denied/);
+      await expect(asTeacher(`update public.user_workspace_layouts set user_id = $2 where user_id = $1`, [teacher, student])).rejects.toThrow(/permission denied/);
+      const mine = await asTeacher(`update public.user_workspace_layouts set order_json = '["a"]' where user_id = $1 returning revision`, [teacher]);
+      expect(mine.rows[0].revision).toBe('2');
+    } finally {
+      db.release();
+    }
+  });
+});

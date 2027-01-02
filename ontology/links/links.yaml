@@ -1645,6 +1645,20 @@ capabilities:
     edits: [Notification]
     match: close
     why: Sets the read mark on every unread notification of the caller.
+  identity.preferences.get:
+    outside: Reads the caller's own settings for how the app arranges itself.
+  identity.preferences.update:
+    outside: Changes the caller's own settings for how the app arranges itself.
+  identity.preferences.layout:
+    outside: Reads the caller's own saved arrangement of a floor.
+  identity.preferences.saveLayout:
+    outside: Saves the caller's own arrangement of a floor.
+  identity.preferences.resetLayout:
+    outside: Forgets the caller's own saved arrangement of a floor.
+  notify.settings:
+    outside: Reads the caller's own delivery settings.
+  notify.updateSettings:
+    outside: Changes the caller's own delivery settings.
   devices.list:
     reads: [DeviceLink, Device]
   devices.register:
@@ -1691,6 +1705,14 @@ platform_tables:
     The sign-in and device security log: what the app reported and what the server saw about a
     person's sessions. It is security plumbing read back only by the person it is about
     (devices.events), not a fact about people, circles or learning.
+  user_preferences: >-
+    A person's own settings for how the app arranges itself and how notifications reach them
+    (identity.preferences, notify.settings): presentation choices, not a fact about people,
+    circles or learning.
+  user_workspace_layouts: >-
+    The arrangement a person saved for one of their floors (order, hidden, pinned, zones, with
+    a revision): presentation, kept and forgotten by the person (identity.preferences.*Layout),
+    not a fact about people, circles or learning.
   user_push_tokens: >-
     The address the delivery service (Expo or the browser) gave for a person's device, one per
     device and account; the send-push function reads it and forgets dead ones. Delivery plumbing

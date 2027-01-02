@@ -77,7 +77,7 @@ namespace that isn't admitted, or if a domain lacks its Cedar namespace in
 
 | Module | Namespace | Status |
 | --- | --- | --- |
-| Identity and accounts | `identity` | admitted (`session`, `scopes`, `entry`, `createInitialBond`, `syncGrant`, `deletion.status`, `deletion.request`, `deletion.cancel`; [card](platform/identity.md)) |
+| Identity and accounts | `identity` | admitted (`session`, `scopes`, `entry`, `createInitialBond`, `syncGrant`, `deletion.status`, `deletion.request`, `deletion.cancel`, `preferences.get`, `preferences.update`, `preferences.layout`, `preferences.saveLayout`, `preferences.resetLayout`; [card](platform/identity.md)) |
 | Bonds and authority | `authority` | admitted (`refreshSnapshot`; boundary in `security.ts`; domain namespaces permit nothing yet; [card](platform/authority.md)) |
 | Durable operations | `operations` | skeleton (store and dispatcher implemented internally) |
 | Request budgets | `budgets` | skeleton |
@@ -85,7 +85,7 @@ namespace that isn't admitted, or if a domain lacks its Cedar namespace in
 | Consent, privacy and minors | `consent` | skeleton |
 | Audit | `audit` | skeleton |
 | Records lifecycle | `records` | skeleton |
-| Notifications and delivery | `notify` | admitted (`list`, `unreadCount`, `markRead`, `markAllRead`; [card](platform/notify.md)) |
+| Notifications and delivery | `notify` | admitted (`list`, `unreadCount`, `markRead`, `markAllRead`, `settings`, `updateSettings`; [card](platform/notify.md)) |
 | Files and media | `files` | skeleton |
 | Search | `search` | skeleton |
 | Time and calendar | `calendar` | skeleton |

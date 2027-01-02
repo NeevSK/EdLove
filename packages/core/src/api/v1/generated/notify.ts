@@ -43,10 +43,52 @@ export const NotifyMarkReadInput = z.strictObject({
 });
 export type NotifyMarkReadInput = z.infer<typeof NotifyMarkReadInput>;
 
+export const NotifySettingsInput = z.strictObject({
+
+});
+export type NotifySettingsInput = z.infer<typeof NotifySettingsInput>;
+
+export const CategoryChoice = z.strictObject({
+  push: z.boolean(),
+  email: z.boolean(),
+});
+export type CategoryChoice = z.infer<typeof CategoryChoice>;
+
+export const QuietHours = z.strictObject({
+  enabled: z.boolean(),
+  start: z.string().regex(new RegExp("^([01][0-9]|2[0-3]):[0-5][0-9]$")),
+  end: z.string().regex(new RegExp("^([01][0-9]|2[0-3]):[0-5][0-9]$")),
+});
+export type QuietHours = z.infer<typeof QuietHours>;
+
+export const NotificationSettings = z.strictObject({
+  push: z.boolean(),
+  email: z.boolean(),
+  inApp: z.boolean(),
+  academic: CategoryChoice,
+  security: CategoryChoice,
+  community: CategoryChoice,
+  directMessages: CategoryChoice,
+  quietHours: QuietHours,
+});
+export type NotificationSettings = z.infer<typeof NotificationSettings>;
+
 export const NotifyUnreadCountInput = z.strictObject({
 
 });
 export type NotifyUnreadCountInput = z.infer<typeof NotifyUnreadCountInput>;
+
+export const NotifyUpdateSettingsInput = z.strictObject({
+  push: z.boolean().optional(),
+  email: z.boolean().optional(),
+  inApp: z.boolean().optional(),
+  academic: CategoryChoice.optional(),
+  security: CategoryChoice.optional(),
+  community: CategoryChoice.optional(),
+  directMessages: CategoryChoice.optional(),
+  quietHours: QuietHours.optional(),
+});
+export type NotifyUpdateSettingsInput = z.infer<typeof NotifyUpdateSettingsInput>;
 
 /** notify: the procedures, for the v1 contract. */
 export const notifyContract = {
@@ -74,10 +116,18 @@ export const notifyContract = {
     })
     .input(NotifyMarkReadInput)
     .output(NotificationView),
+  settings: oc
+    .errors({ UNAUTHORIZED: {}, FORBIDDEN: {}, SERVICE_UNAVAILABLE: {}, TOO_MANY_REQUESTS: {} })
+    .input(NotifySettingsInput)
+    .output(NotificationSettings),
   unreadCount: oc
     .errors({ UNAUTHORIZED: {}, FORBIDDEN: {}, SERVICE_UNAVAILABLE: {}, TOO_MANY_REQUESTS: {} })
     .input(NotifyUnreadCountInput)
     .output(UnreadCount),
+  updateSettings: oc
+    .errors({ UNAUTHORIZED: {}, FORBIDDEN: {}, SERVICE_UNAVAILABLE: {}, TOO_MANY_REQUESTS: {} })
+    .input(NotifyUpdateSettingsInput)
+    .output(NotificationSettings),
 };
 
 /** notify: what each capability declares, for the catalog and the conformance audit. */
@@ -122,6 +172,19 @@ export const notifyManifest = [
     errors: ['NOT_FOUND'],
   },
   {
+    name: 'notify.settings',
+    kind: 'query',
+    step: null,
+    edits: null,
+    outside: 'A person\'s own delivery settings, not a fact about people, circles or learning.',
+    requiresBond: null,
+    delegable: null,
+    offline: false,
+    idempotent: false,
+    rate: 'read',
+    errors: [],
+  },
+  {
     name: 'notify.unreadCount',
     kind: 'query',
     step: null,
@@ -132,6 +195,19 @@ export const notifyManifest = [
     offline: false,
     idempotent: false,
     rate: 'read',
+    errors: [],
+  },
+  {
+    name: 'notify.updateSettings',
+    kind: 'command',
+    step: null,
+    edits: null,
+    outside: 'A person\'s own delivery settings, not a fact about people, circles or learning.',
+    requiresBond: null,
+    delegable: null,
+    offline: false,
+    idempotent: false,
+    rate: 'write',
     errors: [],
   },
 ] as const;

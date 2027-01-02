@@ -4,6 +4,7 @@ import { isEdloveAccountId } from '../../logic/schemas/edloveUuidV8';
 import { SchoolLevelSchema } from '../../logic/schemas/school.schema';
 import { devicesContract } from './generated/devices';
 import { notifyContract } from './generated/notify';
+import { identityPreferencesContract } from './generated/identity.preferences';
 import { opsAttendanceContract } from './generated/ops.attendance';
 import { opsEventsContract } from './generated/ops.events';
 import { opsInventoryContract } from './generated/ops.inventory';
@@ -490,6 +491,8 @@ export const appContract = {
       request: foundation.input(z.undefined()).output(AccountDeletion),
       cancel: foundation.input(z.undefined()).output(AccountDeletion),
     },
+    // Generated from ontology/api/platform/preferences.tsp; change the spec, not this.
+    preferences: identityPreferencesContract,
   },
   authority: {
     // Issues the signed offline permission snapshot for one bond. The device stores it and

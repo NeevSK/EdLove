@@ -22,6 +22,15 @@ import {
   stopPush,
 } from '../devices/devices';
 import { listNotifications, markAllRead, markRead, unreadCount } from '../notify/notify';
+import {
+  getPreferences,
+  notificationSettings,
+  readLayout,
+  resetLayout,
+  saveLayout,
+  updateNotificationSettings,
+  updatePreferences,
+} from '../preferences/preferences';
 import { listCommunityGroups } from '../community/community';
 import { listSchoolEvents } from '../events/events';
 import { listFamilyLinks } from '../family/family';
@@ -231,6 +240,23 @@ export const router = api.router({
       ),
       cancel: api.identity.deletion.cancel.handler(({ context, signal }) =>
         asAccount(context, signal, cancelAccountDeletion),
+      ),
+    },
+    preferences: {
+      get: api.identity.preferences.get.handler(({ context, signal }) =>
+        asAccount(context, signal, getPreferences),
+      ),
+      update: api.identity.preferences.update.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => updatePreferences(db, input)),
+      ),
+      layout: api.identity.preferences.layout.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => readLayout(db, input)),
+      ),
+      saveLayout: api.identity.preferences.saveLayout.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => saveLayout(db, input)),
+      ),
+      resetLayout: api.identity.preferences.resetLayout.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => resetLayout(db, input)),
       ),
     },
   },
@@ -690,6 +716,12 @@ export const router = api.router({
     ),
   },
   notify: {
+    settings: api.notify.settings.handler(({ context, signal }) =>
+      asAccount(context, signal, notificationSettings),
+    ),
+    updateSettings: api.notify.updateSettings.handler(({ input, context, signal }) =>
+      asAccount(context, signal, (db) => updateNotificationSettings(db, input)),
+    ),
     list: api.notify.list.handler(({ input, context, signal }) =>
       asAccount(context, signal, (db) => listNotifications(db, input)),
     ),

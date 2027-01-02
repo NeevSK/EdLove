@@ -55,6 +55,7 @@ export type ThoughtRecord = $ModelResult<$Schema, "ThoughtRecord">;
 export type LearningReflection = $ModelResult<$Schema, "LearningReflection">;
 export type DecisionJournal = $ModelResult<$Schema, "DecisionJournal">;
 export type UserPreferences = $ModelResult<$Schema, "UserPreferences">;
+export type UserWorkspaceLayout = $ModelResult<$Schema, "UserWorkspaceLayout">;
 export type JoyMoment = $ModelResult<$Schema, "JoyMoment">;
 export type GratitudeGlimmer = $ModelResult<$Schema, "GratitudeGlimmer">;
 export type SleepLog = $ModelResult<$Schema, "SleepLog">;
