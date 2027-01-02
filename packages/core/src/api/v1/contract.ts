@@ -379,6 +379,8 @@ export const FamilyLinkSummarySchema = z.strictObject({
   relationshipType: z.string(),
   verificationStatus: z.string(),
   createdAt: z.string(),
+  /** The other person's shown name (the student for a guardian, the guardian for a student). */
+  otherName: z.string().nullable(),
 });
 export type FamilyLinkSummary = z.infer<typeof FamilyLinkSummarySchema>;
 

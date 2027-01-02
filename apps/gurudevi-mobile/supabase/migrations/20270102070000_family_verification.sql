@@ -153,3 +153,19 @@ REVOKE ALL ON FUNCTION public.guardian_link_ended() FROM PUBLIC, anon, authentic
 DROP TRIGGER IF EXISTS guardian_link_ended ON public.student_guardian_relationships;
 CREATE TRIGGER guardian_link_ended AFTER UPDATE OF verification_status ON public.student_guardian_relationships
   FOR EACH ROW EXECUTE FUNCTION public.guardian_link_ended();
+
+-- The caller's own links (as guardian or as student), with the other person's shown name, which
+-- the caller can't read from users directly. Nothing else of theirs.
+CREATE OR REPLACE FUNCTION public.my_family_links()
+RETURNS TABLE (id uuid, student_id uuid, guardian_id uuid, relationship_type text, verification_status text,
+               created_at timestamptz, other_name text)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public
+AS $f$
+  SELECT g.id, g.student_id, g.guardian_id, g.relationship_type, g.verification_status, g.created_at,
+         coalesce(o.display_name, o.full_name)
+    FROM public.student_guardian_relationships g
+    LEFT JOIN public.users o ON o.id = CASE WHEN g.guardian_id = public.get_my_id() THEN g.student_id ELSE g.guardian_id END
+   WHERE g.guardian_id = public.get_my_id() OR g.student_id = public.get_my_id();
+$f$;
+REVOKE ALL ON FUNCTION public.my_family_links() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.my_family_links() TO authenticated;

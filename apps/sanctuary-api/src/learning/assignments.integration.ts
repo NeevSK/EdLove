@@ -4664,7 +4664,7 @@ describe(`family.verification on PostgreSQL ${['claim', 'verify', 'end', 'school
   afterAll(async () => {
     await pool.query('drop table if exists public.guardian_assessment_permissions, public.student_guardian_relationships');
     await pool.query(
-      'drop function if exists public.school_guardian_links(text), public.guardian_link_guard(), public.guardian_link_ended(), public.principal_of_student(uuid), public.plan_bridge_viewer_id()',
+      'drop function if exists public.my_family_links(), public.school_guardian_links(text), public.guardian_link_guard(), public.guardian_link_ended(), public.principal_of_student(uuid), public.plan_bridge_viewer_id()',
     );
   });
 
@@ -4703,6 +4703,9 @@ describe(`family.verification on PostgreSQL ${['claim', 'verify', 'end', 'school
     expect(confirmed.state).toBe('verified');
     expect(confirmed.verifiedAt).not.toBeNull();
     expect((await client('student').family.access.list()).items.map((l) => [l.guardianId, l.verificationStatus])).toEqual([[teacher, 'verified']]);
+    // Each side sees the other's name, and only their own links.
+    expect((await client('teacher').family.access.list()).items.map((l) => l.otherName)).toEqual(['Nimal']);
+    expect((await client('stranger').family.access.list()).items).toEqual([]);
 
     await pool.query('insert into public.guardian_assessment_permissions (relationship_id, guardian_id, student_id) values ($1, $2, $3)', [
       claim.id,
