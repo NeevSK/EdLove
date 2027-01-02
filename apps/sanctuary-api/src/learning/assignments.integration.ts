@@ -5378,3 +5378,49 @@ describe(`identity.preferences and notify.settings on PostgreSQL ${[
     }
   });
 });
+
+describe('growth_events kept private (migration 20270102130000)', () => {
+  beforeAll(async () => {
+    // The live partitioned table (14 Dec schema dump), with one month and one dimension.
+    await pool.query(`
+      create table public.growth_events (id uuid not null default gen_random_uuid(), user_id uuid not null,
+        dimension text not null, event_type text not null, event_metadata jsonb default '{}'::jsonb,
+        created_at timestamptz not null default now(), primary key (id, created_at, dimension))
+        partition by range (created_at);
+      create table public.growth_events_now partition of public.growth_events
+        for values from ('2000-01-01') to ('2100-01-01') partition by list (dimension);
+      create table public.growth_events_now_fire partition of public.growth_events_now for values in ('fire');
+      grant select, insert, update, delete on public.growth_events, public.growth_events_now_fire to authenticated;
+    `);
+    const sql = await readFile(new URL('20270102130000_growth_events_private.sql', migrations), 'utf8');
+    await pool.query(sql);
+    await pool.query(sql);
+    await pool.query(`insert into public.growth_events (user_id, dimension, event_type) values ($1, 'fire', 'burn'), ($2, 'fire', 'burn')`, [teacher, student]);
+  });
+  afterAll(async () => {
+    await pool.query('drop table if exists public.growth_events cascade');
+  });
+
+  it('shows and takes only the person’s own events, never through a partition', async () => {
+    const db = await pool.connect();
+    const asTeacher = async (sql: string, values: unknown[] = []) => {
+      await db.query('begin');
+      try {
+        await db.query(`select set_config('request.jwt.claims',$1,true)`, [JSON.stringify({ sub: teacherSubject, role: 'authenticated' })]);
+        await db.query('set local role authenticated');
+        return await db.query(sql, values);
+      } finally {
+        await db.query('rollback');
+      }
+    };
+    try {
+      expect((await asTeacher('select user_id::text from public.growth_events')).rows).toEqual([{ user_id: teacher }]);
+      await expect(asTeacher(`insert into public.growth_events (user_id, dimension, event_type) values ($1, 'fire', 'x')`, [student])).rejects.toThrow(/row-level security/);
+      await expect(asTeacher(`insert into public.growth_events (user_id, dimension, event_type) values ($1, 'fire', 'x')`, [teacher])).resolves.toBeTruthy();
+      await expect(asTeacher('update public.growth_events set event_type = $1', ['y'])).rejects.toThrow(/permission denied/);
+      await expect(asTeacher('select * from public.growth_events_now_fire')).rejects.toThrow(/permission denied/);
+    } finally {
+      db.release();
+    }
+  });
+});
