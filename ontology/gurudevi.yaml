@@ -1642,6 +1642,97 @@ classes:
             who: [system]
             why: The platform chooses the day's thought ahead of time.
 
+  InventoryItem:
+    description: >-
+      Something a school keeps and counts (desks, a projector, chalk boxes), how many, in what
+      condition and where. Its staff keep the count; a retired item is kept, ended.
+    mixins:
+      - Structure
+      - Bitemporal
+    slots:
+      - id
+      - institution
+      - title
+      - quantity
+      - state
+    slot_usage:
+      state:
+        range: ListingState
+    annotations:
+      ufo: object
+      lifecycle:
+        value:
+          state: state
+          within: institution
+          start: published
+          create:
+            id: item.add
+            who: [teacher, principal]
+            why: A teacher or the principal puts something the school keeps on its list.
+          transitions:
+            - id: item.retire
+              from: published
+              to: ended
+              who: [teacher, principal]
+              why: It is gone or no longer counted. The record is kept.
+
+  SupplyRequest:
+    description: >-
+      A teacher asks the school for something their class needs. The school's principal approves
+      or refuses it and marks it delivered; the teacher can take it back while it waits. Every
+      request is kept.
+    mixins:
+      - Recognition
+      - Bitemporal
+    slots:
+      - id
+      - person
+      - institution
+      - title
+      - quantity
+      - reason
+      - reviewed_by
+      - state
+    slot_usage:
+      state:
+        range: SupplyState
+      reason:
+        required: false
+      reviewed_by:
+        required: false
+    annotations:
+      ufo: relator
+      lifecycle:
+        value:
+          state: state
+          within: institution
+          start: asked
+          create:
+            id: supply.ask
+            who: [teacher]
+            why: A teacher asks for something their class needs.
+          transitions:
+            - id: supply.approve
+              from: asked
+              to: approved
+              who: [principal]
+              why: The principal agrees to get it.
+            - id: supply.refuse
+              from: asked
+              to: ended
+              who: [principal]
+              why: The principal says no. The request is kept.
+            - id: supply.withdraw
+              from: asked
+              to: ended
+              who: [teacher]
+              why: The teacher takes it back before it is decided.
+            - id: supply.deliver
+              from: approved
+              to: delivered
+              who: [principal]
+              why: It has reached the class.
+
   StaffPresence:
     description: >-
       One staff member's day at their school: when they came and when they left, as they said it
@@ -2553,6 +2644,9 @@ slots:
     description: The person it belongs to.
   link_url:
     description: A web address (http or https).
+  quantity:
+    range: integer
+    description: How many.
   mood_score:
     range: integer
     required: true
@@ -2639,6 +2733,13 @@ enums:
       absent: {}
       late: {}
       excused: {}
+  SupplyState:
+    description: Lifecycle of a request for supplies.
+    permissible_values:
+      asked: {}
+      approved: {}
+      delivered: {}
+      ended: {}
   LeaveState:
     description: Lifecycle of a leave request.
     permissible_values:

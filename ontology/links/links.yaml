@@ -801,6 +801,39 @@ classes:
           valid_to: {match: missing, why: "Fixed once noted; nothing ends it."}
           recorded_at: {match: missing}
 
+  InventoryItem:
+    stored_in:
+      - model: InventoryItem
+        match: close
+        why: The row also holds category, unit, condition, place, classroom and when it was last counted.
+        slots:
+          id: {field: id, match: exact}
+          institution: {field: school_id, match: exact}
+          title: {field: name, match: exact}
+          quantity: {field: quantity, match: exact}
+          state: {field: valid_to, match: close, why: "Retired when valid_to is set; no state column."}
+          valid_from: {field: valid_from, match: exact}
+          valid_to: {field: valid_to, match: exact}
+          recorded_at: {field: created_at, match: close}
+
+  SupplyRequest:
+    stored_in:
+      - model: InventoryRequest
+        match: close
+        why: quantity is stored as text (older requests say "2 boxes"); priority and classroom ride along.
+        slots:
+          id: {field: id, match: exact}
+          person: {field: teacher_id, match: exact}
+          institution: {field: school_id, match: exact}
+          title: {field: item_name, match: exact}
+          quantity: {field: quantity, match: close, why: "Text; the API reads a whole number when there is one."}
+          reason: {field: reason, match: exact}
+          reviewed_by: {field: decided_by, match: exact}
+          state: {field: status, match: close, why: "asked = pending; ended = rejected or withdrawn."}
+          valid_from: {field: created_at, match: close, why: "Row creation time."}
+          valid_to: {field: decided_at, match: close, why: "When it was decided or taken back."}
+          recorded_at: {match: missing}
+
   JournalEntry:
     stored_in:
       - model: JournalEntry
@@ -1312,6 +1345,38 @@ capabilities:
     reads: [GuardianLink, Authority]
   ops.events.list:
     reads: [SchoolEvent]
+  ops.inventory.items:
+    reads: [InventoryItem]
+  ops.inventory.addItem:
+    transition: item.add
+    match: exact
+  ops.inventory.updateItem:
+    edits: [InventoryItem]
+    match: exact
+  ops.inventory.retireItem:
+    transition: item.retire
+    match: exact
+  ops.inventory.ask:
+    transition: supply.ask
+    match: exact
+  ops.inventory.withdrawRequest:
+    transition: supply.withdraw
+    match: close
+    why: Stored as withdrawn; both read as ended.
+  ops.inventory.approve:
+    transition: supply.approve
+    match: exact
+  ops.inventory.refuse:
+    transition: supply.refuse
+    match: close
+    why: Stored as rejected; both read as ended.
+  ops.inventory.deliver:
+    transition: supply.deliver
+    match: exact
+  ops.inventory.myRequests:
+    reads: [SupplyRequest]
+  ops.inventory.schoolRequests:
+    reads: [SupplyRequest, Person]
   wellbeing.journal.write:
     transition: journal.write
     match: exact

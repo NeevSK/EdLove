@@ -125,6 +125,11 @@ stateDiagram-v2
   [*] --> active: institution.register (founder)
   active --> ended: institution.close (founder, principal)
 
+%% InventoryItem
+stateDiagram-v2
+  [*] --> published: item.add (principal, teacher)
+  published --> ended: item.retire (principal, teacher)
+
 %% InviteCode
 stateDiagram-v2
   [*] --> open: invite.create (founder, principal)
@@ -273,6 +278,14 @@ stateDiagram-v2
 %% Submission
 stateDiagram-v2
   [*] --> Submission: submission.hand_in (student)
+
+%% SupplyRequest
+stateDiagram-v2
+  [*] --> asked: supply.ask (teacher)
+  asked --> approved: supply.approve (principal)
+  asked --> ended: supply.refuse (principal)
+  asked --> ended: supply.withdraw (teacher)
+  approved --> delivered: supply.deliver (principal)
 
 %% TuitionBatch
 stateDiagram-v2

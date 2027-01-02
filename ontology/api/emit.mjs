@@ -118,6 +118,10 @@ const AREAS = [
     spec: 'ontology/api/wellbeing/practice.tsp',
     out: 'packages/core/src/api/v1/generated/wellbeing.practice.ts',
   },
+  {
+    spec: 'ontology/api/ops/inventory.tsp',
+    out: 'packages/core/src/api/v1/generated/ops.inventory.ts',
+  },
 ];
 const FOUNDATION_ERRORS = ['UNAUTHORIZED', 'FORBIDDEN', 'SERVICE_UNAVAILABLE', 'TOO_MANY_REQUESTS'];
 

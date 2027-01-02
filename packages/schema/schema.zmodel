@@ -1174,10 +1174,9 @@ model InventoryItem {
   school         School    @relation(fields: [school_id], references: [id], onDelete: Cascade)
   classroom      Classroom? @relation(fields: [classroom_id], references: [id])
 
-  // Inventory is visible to members of the school; changes are restricted to
-  // school leadership, teachers, and platform administrators.
-  @@allow('read', auth() != null && (auth().bonds?[entity_id == this.school_id] || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
-  @@allow('all', auth() != null && (auth().bonds?[entity_id == this.school_id && (capacity == 'principal' || capacity == 'teacher')] || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
+  // The school's active teachers and principal keep the stock; nobody deletes (retired =
+  // valid_to). Migration 20270102090000 (ops.inventory).
+  @@allow('read,create,update', auth() != null && auth().bonds?[entity_id == this.school_id && status == 'active' && (capacity == 'principal' || capacity == 'teacher')])
 
   @@map("inventory_items")
 }
@@ -1193,10 +1192,15 @@ model InventoryRequest {
   status      String?  @default("pending")
   priority    String?  @default("normal")
   created_at  DateTime @default(now())
+  // Who decided it and when (migration 20270102090000); a withdrawn request is kept.
+  decided_by  String?
+  decided_at  DateTime?
 
-  @@allow('read', auth() != null && (auth().id == teacher_id || auth().bonds?[entity_id == this.school_id] || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
-  @@allow('create', auth() != null && (auth().id == teacher_id || auth().bonds?[entity_id == this.school_id && (capacity == 'principal' || capacity == 'teacher')] || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
-  @@allow('update,delete', auth() != null && (auth().bonds?[entity_id == this.school_id && (capacity == 'principal' || capacity == 'section_head')] || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
+  // A teacher asks and takes back a waiting request; the school's principal decides (guard
+  // trigger supply_request_guard); nobody deletes.
+  @@allow('read', auth() != null && (auth().id == teacher_id || auth().bonds?[entity_id == this.school_id && status == 'active' && capacity == 'principal']))
+  @@allow('create', auth() != null && auth().id == teacher_id && status == 'pending' && decided_by == null)
+  @@allow('update', auth() != null && (auth().id == teacher_id || auth().bonds?[entity_id == this.school_id && status == 'active' && capacity == 'principal']))
 
   @@map("inventory_requests")
 }

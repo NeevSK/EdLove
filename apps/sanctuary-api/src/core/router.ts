@@ -54,6 +54,7 @@ import {
   withdrawLeave,
 } from '../ops/presence';
 import * as attendance from '../ops/attendance';
+import * as inventory from '../ops/inventory';
 import * as enrolment from '../ops/enrolment';
 import * as groups from '../community/groups';
 import * as conversations from '../community/conversations';
@@ -345,6 +346,41 @@ export const router = api.router({
       ),
       today: api.ops.staff.today.handler(({ input, context, signal }) =>
         schoolToday(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+    },
+    inventory: {
+      items: api.ops.inventory.items.handler(({ input, context, signal }) =>
+        inventory.items(context, input, signal),
+      ),
+      addItem: api.ops.inventory.addItem.handler(({ input, context, signal }) =>
+        inventory.addItem(context, input, signal),
+      ),
+      updateItem: api.ops.inventory.updateItem.handler(({ input, context, signal }) =>
+        inventory.updateItem(context, input, signal),
+      ),
+      retireItem: api.ops.inventory.retireItem.handler(({ input, context, signal }) =>
+        inventory.retireItem(context, input, signal),
+      ),
+      ask: api.ops.inventory.ask.handler(({ input, context, signal }) =>
+        inventory.ask(context, input, signal),
+      ),
+      withdrawRequest: api.ops.inventory.withdrawRequest.handler(({ input, context, signal }) =>
+        inventory.withdrawRequest(context, input, signal),
+      ),
+      approve: api.ops.inventory.approve.handler(({ input, context, signal }) =>
+        inventory.approve(context, input, signal),
+      ),
+      refuse: api.ops.inventory.refuse.handler(({ input, context, signal }) =>
+        inventory.refuse(context, input, signal),
+      ),
+      deliver: api.ops.inventory.deliver.handler(({ input, context, signal }) =>
+        inventory.deliver(context, input, signal),
+      ),
+      myRequests: api.ops.inventory.myRequests.handler(({ input, context, signal }) =>
+        inventory.myRequests(context, input, signal),
+      ),
+      schoolRequests: api.ops.inventory.schoolRequests.handler(({ input, context, signal }) =>
+        inventory.schoolRequests(context, input, signal),
       ),
     },
     attendance: {

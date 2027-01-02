@@ -56,4 +56,16 @@ namespace Ops {
     resource: [School],
     context: { bond: Platform::Bond },
   };
+
+  // ops.inventory, a school's stock and its teachers' requests
+  // (docs/architecture/domains/ops/inventory.md). Staff keep the stock; teachers ask; the
+  // principal decides. That a teacher withdraws only their own request is checked by the command
+  // and kept by the data.
+  action "inventory.items", "inventory.addItem", "inventory.updateItem", "inventory.retireItem",
+    "inventory.ask", "inventory.withdrawRequest", "inventory.approve", "inventory.refuse",
+    "inventory.deliver", "inventory.myRequests", "inventory.schoolRequests" appliesTo {
+    principal: [Platform::Account],
+    resource: [School],
+    context: { bond: Platform::Bond },
+  };
 }

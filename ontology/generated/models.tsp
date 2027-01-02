@@ -73,6 +73,9 @@ enum RecordState { written, corrected }
 /** Whom a report goes to (the live report_target_type). */
 enum ReportTarget { teacher, principal, platform }
 
+/** Lifecycle of a request for supplies. */
+enum SupplyState { asked, approved, delivered, ended }
+
 /** The span of time a school draws for a school year (for example 2026). */
 model AcademicCycle {
   id: Id;
@@ -322,6 +325,16 @@ model Institution {
   id: Id;
   name: string;
   state: HolonState;
+  validFrom: offsetDateTime;
+}
+
+/** Something a school keeps and counts (desks, a projector, chalk boxes), how many, in what condition and where. Its staff keep the count; a retired item is kept, ended. */
+model InventoryItem {
+  id: Id;
+  institutionId: Id;
+  title: string;
+  quantity: int32 | null;
+  state: ListingState;
   validFrom: offsetDateTime;
 }
 
@@ -628,6 +641,19 @@ model Submission {
   assignmentId: Id;
   personId: Id;
   content: string | null;
+  validFrom: offsetDateTime;
+}
+
+/** A teacher asks the school for something their class needs. The school's principal approves or refuses it and marks it delivered; the teacher can take it back while it waits. Every request is kept. */
+model SupplyRequest {
+  id: Id;
+  personId: Id;
+  institutionId: Id;
+  title: string;
+  quantity: int32 | null;
+  reason: string | null;
+  reviewedById: Id | null;
+  state: SupplyState;
   validFrom: offsetDateTime;
 }
 

@@ -242,6 +242,16 @@ export const lifecycles = {
       { id: 'institution.close', from: 'active', to: 'ended', who: ['founder', 'principal'] },
     ],
   },
+  InventoryItem: {
+    field: 'state',
+    start: 'published',
+    within: 'institution',
+    states: ['published', 'ended'],
+    create: [{ id: 'item.add', who: ['principal', 'teacher'] }],
+    transitions: [
+      { id: 'item.retire', from: 'published', to: 'ended', who: ['principal', 'teacher'] },
+    ],
+  },
   InviteCode: {
     field: 'state',
     start: 'open',
@@ -527,6 +537,19 @@ export const lifecycles = {
     states: [],
     create: [{ id: 'submission.hand_in', who: ['student'] }],
     transitions: [],
+  },
+  SupplyRequest: {
+    field: 'state',
+    start: 'asked',
+    within: 'institution',
+    states: ['asked', 'approved', 'delivered', 'ended'],
+    create: [{ id: 'supply.ask', who: ['teacher'] }],
+    transitions: [
+      { id: 'supply.approve', from: 'asked', to: 'approved', who: ['principal'] },
+      { id: 'supply.refuse', from: 'asked', to: 'ended', who: ['principal'] },
+      { id: 'supply.withdraw', from: 'asked', to: 'ended', who: ['teacher'] },
+      { id: 'supply.deliver', from: 'approved', to: 'delivered', who: ['principal'] },
+    ],
   },
   TuitionBatch: {
     field: 'state',

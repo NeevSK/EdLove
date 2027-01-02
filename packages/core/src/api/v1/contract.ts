@@ -5,6 +5,7 @@ import { SchoolLevelSchema } from '../../logic/schemas/school.schema';
 import { devicesContract } from './generated/devices';
 import { notifyContract } from './generated/notify';
 import { opsAttendanceContract } from './generated/ops.attendance';
+import { opsInventoryContract } from './generated/ops.inventory';
 import { opsEnrolmentContract } from './generated/ops.enrolment';
 import { communityGroupsContract } from './generated/community.groups';
 import { communityConversationsContract } from './generated/community.conversations';
@@ -529,6 +530,8 @@ export const appContract = {
     staff: opsStaffContract,
     // Generated from ontology/api/ops/attendance.tsp; change the spec, not this.
     attendance: opsAttendanceContract,
+    // Generated from ontology/api/ops/inventory.tsp; change the spec, not this.
+    inventory: opsInventoryContract,
     // Generated from ontology/api/ops/enrolment.tsp; change the spec, not this.
     enrolment: opsEnrolmentContract,
   },

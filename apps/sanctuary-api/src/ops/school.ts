@@ -15,7 +15,7 @@ export type Context = {
 };
 
 /** An ops subdomain whose operations act on the bond's school. */
-export type OpsArea = 'staff' | 'attendance' | 'institutions' | 'enrolment';
+export type OpsArea = 'staff' | 'attendance' | 'institutions' | 'enrolment' | 'inventory';
 
 const capabilityName = (area: OpsArea, verb: string) => `Ops::${area}.${verb}` as const;
 

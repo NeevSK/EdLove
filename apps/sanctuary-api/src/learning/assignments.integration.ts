@@ -4902,3 +4902,135 @@ describe('Thuthimal gifts stay closed until they are designed (migration 2027010
     await expect(asAccount(teacherSubject, 'select public.claim_thuthimal_gift(gen_random_uuid(), get_my_id())')).rejects.toThrow(/permission denied/);
   });
 });
+
+describe(`ops.inventory on PostgreSQL ${[
+  'items',
+  'addItem',
+  'updateItem',
+  'retireItem',
+  'ask',
+  'withdrawRequest',
+  'approve',
+  'refuse',
+  'deliver',
+  'myRequests',
+  'schoolRequests',
+]
+  .map((verb) => capabilityTag(`ops.inventory.${verb}`))
+  .join(' ')}`, () => {
+  beforeAll(async () => {
+    await pool.query('delete from public.api_request_budgets where account_id = any($1::uuid[])', [
+      [teacher, stranger, student, principal],
+    ]);
+    // The live tables and policies (14 Dec schema dump; Supabase grants tables to authenticated).
+    await pool.query(`
+      create table public.inventory_items (id uuid primary key default gen_random_uuid(), school_id uuid not null,
+        name text not null, category text not null, quantity integer not null default 1, unit text default 'pcs',
+        condition text not null default 'good', location text, last_audit_at timestamptz default now(),
+        created_at timestamptz not null default now(), local_sync_id uuid unique, is_pending_sync boolean default false,
+        valid_from timestamptz default now(), valid_to timestamptz,
+        classroom_id uuid references public.classrooms(id) on delete cascade, updated_at timestamptz not null default now());
+      alter table public.inventory_items enable row level security;
+      create policy "inventory_items_school_manage" on public.inventory_items for all to authenticated
+        using ((exists (select 1 from bonds b where b.user_id = get_my_id() and b.entity_type = 'SCHOOL'
+          and b.entity_id = (inventory_items.school_id)::text and b.capacity = any (array['principal'::text, 'teacher'::text]))))
+        with check ((exists (select 1 from bonds b where b.user_id = get_my_id() and b.entity_type = 'SCHOOL'
+          and b.entity_id = (inventory_items.school_id)::text and b.capacity = any (array['principal'::text, 'teacher'::text]))));
+      create policy "inventory_items_school_read" on public.inventory_items for select to authenticated
+        using ((exists (select 1 from bonds b where b.user_id = get_my_id() and b.entity_type = 'SCHOOL'
+          and b.entity_id = (inventory_items.school_id)::text)));
+      create table public.inventory_requests (id uuid primary key default gen_random_uuid(), school_id uuid,
+        classroom_id uuid references public.classrooms(id) on delete cascade, teacher_id uuid references public.users(id),
+        item_name text not null, quantity text not null, reason text, status text default 'pending',
+        priority text default 'normal', created_at timestamptz not null default timezone('utc'::text, now()),
+        constraint inventory_requests_status_check check ((status = any (array['pending'::text, 'approved'::text, 'delivered'::text, 'rejected'::text]))));
+      alter table public.inventory_requests enable row level security;
+      create policy "Teachers can manage their own requests" on public.inventory_requests for all to authenticated
+        using ((get_my_id() = teacher_id));
+      grant select, insert, update, delete on public.inventory_items, public.inventory_requests to authenticated;
+    `);
+    await pool.query(`update public.users set display_name = 'Mr Perera' where id = $1`, [teacher]);
+    const sql = await readFile(new URL('20270102090000_ops_inventory.sql', migrations), 'utf8');
+    await pool.query(sql);
+    await pool.query(sql);
+  });
+  afterAll(async () => {
+    await pool.query('drop table if exists public.inventory_items, public.inventory_requests');
+    await pool.query(
+      `drop function if exists public.school_supply_requests(uuid), public.supply_request_guard(),
+         public.classroom_in_school(uuid, uuid), public.is_staff_of_school(uuid), public.is_principal_of_school(uuid)`,
+    );
+  });
+
+  const inv = (who: Who) => client(who).ops.inventory;
+  const key = () => randomUUID();
+
+  it('lets staff keep the stock, retire items and keep them, and nobody else', async () => {
+    const chalk = await inv('teacher').addItem({ bondId: teacherBond, idempotencyKey: key(), name: 'Chalk', category: 'stationery', quantity: 12, unit: 'boxes', classroomId: classroom });
+    expect(chalk).toMatchObject({ title: 'Chalk', quantity: 12, unit: 'boxes', condition: 'good', state: 'published', classroomId: classroom, institutionId: school });
+    const desk = await inv('principal').addItem({ bondId: principalBond, idempotencyKey: key(), name: 'Desk', category: 'furniture', quantity: 40 });
+    await expect(inv('student').items({ bondId: studentBond })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(
+      inv('teacher').addItem({ bondId: teacherBond, idempotencyKey: key(), name: 'X', category: 'y', quantity: 1, classroomId: randomUUID() }),
+    ).rejects.toMatchObject({ code: 'NOT_IN_SCHOOL' });
+
+    const counted = await inv('stranger').updateItem({ bondId: strangerBond, idempotencyKey: key(), itemId: chalk.id, quantity: 9, condition: 'fair' });
+    expect(counted).toMatchObject({ quantity: 9, condition: 'fair' });
+    expect(counted.countedAt).not.toBeNull();
+    const page = await inv('teacher').items({ bondId: teacherBond, limit: 1 });
+    expect(page.items.map((i) => i.title)).toEqual(['Chalk']);
+    expect((await inv('teacher').items({ bondId: teacherBond, cursor: page.nextCursor ?? undefined })).items.map((i) => i.title)).toEqual(['Desk']);
+
+    const retired = await inv('principal').retireItem({ bondId: principalBond, idempotencyKey: key(), itemId: desk.id });
+    expect(retired.state).toBe('ended');
+    await expect(inv('principal').updateItem({ bondId: principalBond, idempotencyKey: key(), itemId: desk.id, quantity: 1 })).rejects.toMatchObject({ code: 'ITEM_RETIRED' });
+    expect((await inv('teacher').items({ bondId: teacherBond })).items.map((i) => i.title)).toEqual(['Chalk']);
+    expect((await inv('teacher').items({ bondId: teacherBond, includeRetired: true })).items).toHaveLength(2);
+  });
+
+  it('lets a teacher ask and the principal decide and deliver, keeping every request', async () => {
+    const asked = await inv('teacher').ask({ bondId: teacherBond, idempotencyKey: key(), item: 'Chart paper', quantity: 20, reason: 'Science fair', priority: 'high', classroomId: classroom });
+    expect(asked).toMatchObject({ state: 'asked', quantity: 20, priority: 'high', askerName: 'Mr Perera', personId: teacher });
+    await expect(inv('principal').ask({ bondId: principalBond, idempotencyKey: key(), item: 'x', quantity: 1 })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(inv('teacher').approve({ bondId: teacherBond, idempotencyKey: key(), requestId: asked.id })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(inv('stranger').withdrawRequest({ bondId: strangerBond, idempotencyKey: key(), requestId: asked.id })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    expect((await inv('stranger').myRequests({ bondId: strangerBond })).items).toEqual([]);
+
+    await expect(inv('principal').deliver({ bondId: principalBond, idempotencyKey: key(), requestId: asked.id })).rejects.toMatchObject({ code: 'REQUEST_DECIDED' });
+    const approved = await inv('principal').approve({ bondId: principalBond, idempotencyKey: key(), requestId: asked.id });
+    expect(approved).toMatchObject({ state: 'approved', reviewedById: principal });
+    await expect(inv('teacher').withdrawRequest({ bondId: teacherBond, idempotencyKey: key(), requestId: asked.id })).rejects.toMatchObject({ code: 'REQUEST_DECIDED' });
+    expect((await inv('principal').deliver({ bondId: principalBond, idempotencyKey: key(), requestId: asked.id })).state).toBe('delivered');
+
+    const second = await inv('teacher').ask({ bondId: teacherBond, idempotencyKey: key(), item: 'Markers', quantity: 5 });
+    expect((await inv('teacher').withdrawRequest({ bondId: teacherBond, idempotencyKey: key(), requestId: second.id })).state).toBe('ended');
+    const third = await inv('stranger').ask({ bondId: strangerBond, idempotencyKey: key(), item: 'Globe', quantity: 1 });
+    expect((await inv('principal').refuse({ bondId: principalBond, idempotencyKey: key(), requestId: third.id })).state).toBe('ended');
+
+    expect((await inv('principal').schoolRequests({ bondId: principalBond })).items.map((r) => r.title)).toEqual(['Globe', 'Markers', 'Chart paper']);
+    expect((await inv('principal').schoolRequests({ bondId: principalBond, state: 'ended' })).items).toHaveLength(2);
+    expect((await inv('teacher').myRequests({ bondId: teacherBond, state: 'delivered' })).items.map((r) => r.id)).toEqual([asked.id]);
+  });
+
+  it('keeps a teacher from deciding their own request or deleting anything, straight on the data', async () => {
+    const mine = (await pool.query(`insert into public.inventory_requests (school_id, teacher_id, item_name, quantity) values ($1, $2, 'Ruler', '3') returning id`, [school, teacher])).rows[0].id;
+    const db = await pool.connect();
+    const asTeacher = async (sql: string, values: unknown[]) => {
+      await db.query('begin');
+      try {
+        await db.query(`select set_config('request.jwt.claims',$1,true)`, [JSON.stringify({ sub: teacherSubject, role: 'authenticated' })]);
+        await db.query('set local role authenticated');
+        return await db.query(sql, values);
+      } finally {
+        await db.query('rollback');
+      }
+    };
+    try {
+      await expect(asTeacher(`update public.inventory_requests set status = 'approved', decided_by = get_my_id(), decided_at = now() where id = $1`, [mine])).rejects.toThrow(/decided by the school/);
+      await expect(asTeacher('delete from public.inventory_requests where id = $1', [mine])).rejects.toThrow(/permission denied/);
+      await expect(asTeacher('delete from public.inventory_items where school_id = $1', [school])).rejects.toThrow(/permission denied/);
+    } finally {
+      db.release();
+    }
+  });
+});

@@ -28,6 +28,7 @@ namespace Gurudevi {
   entity GroupMessage;
   entity GuardianLink;
   entity Institution;
+  entity InventoryItem;
   entity InviteCode;
   entity JournalEntry;
   entity KnowledgeMap;
@@ -60,6 +61,7 @@ namespace Gurudevi {
   entity StaffPresence;
   entity Subject;
   entity Submission;
+  entity SupplyRequest;
   entity Term;
   entity TuitionBatch;
   action "academic_cycle.draw" appliesTo { principal: [Person], resource: [AcademicCycle] };
@@ -109,6 +111,8 @@ namespace Gurudevi {
   action "institution.register" appliesTo { principal: [Person], resource: [Institution] };
   action "invite.create" appliesTo { principal: [Person], resource: [InviteCode] };
   action "invite.withdraw" appliesTo { principal: [Person], resource: [InviteCode] };
+  action "item.add" appliesTo { principal: [Person], resource: [InventoryItem] };
+  action "item.retire" appliesTo { principal: [Person], resource: [InventoryItem] };
   action "journal.burn" appliesTo { principal: [Person], resource: [LetGo] };
   action "journal.write" appliesTo { principal: [Person], resource: [JournalEntry] };
   action "leave.grant" appliesTo { principal: [Person], resource: [StaffLeave] };
@@ -162,4 +166,9 @@ namespace Gurudevi {
   action "subject.add" appliesTo { principal: [Person], resource: [Subject] };
   action "subject.retire" appliesTo { principal: [Person], resource: [Subject] };
   action "submission.hand_in" appliesTo { principal: [Person], resource: [Submission] };
+  action "supply.approve" appliesTo { principal: [Person], resource: [SupplyRequest] };
+  action "supply.ask" appliesTo { principal: [Person], resource: [SupplyRequest] };
+  action "supply.deliver" appliesTo { principal: [Person], resource: [SupplyRequest] };
+  action "supply.refuse" appliesTo { principal: [Person], resource: [SupplyRequest] };
+  action "supply.withdraw" appliesTo { principal: [Person], resource: [SupplyRequest] };
 }
