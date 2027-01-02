@@ -446,6 +446,28 @@ describe('domain-namespaced Cedar engine', () => {
     });
   });
 
+  describe('community.posts missions and resonance', () => {
+    const ask = (verb: string, capacity: string, schoolId = 'school-1') =>
+      decideCapability(set, {
+        ...request,
+        capability: `Community::posts.${verb}`,
+        bond: { ...request.bond, capacity },
+        resource: { type: 'School', id: schoolId, attributes: { schoolId } },
+      });
+
+    it('lets everyone at the school read and endorse missions, and only the principal start one', () => {
+      for (const verb of ['missions', 'endorse', 'unendorse', 'resonance']) {
+        for (const capacity of ['student', 'teacher', 'principal'])
+          expect(ask(verb, capacity).policies, verb).toEqual(['community/posts.cedar#4']);
+        expect(ask(verb, 'student', 'school-2').permitted, verb).toBe(false);
+      }
+      expect(ask('startMission', 'principal').policies).toEqual(['community/posts.cedar#5']);
+      expect(ask('startMission', 'teacher').permitted).toBe(false);
+      expect(ask('startMission', 'student').permitted).toBe(false);
+      expect(ask('startMission', 'principal', 'school-2').permitted).toBe(false);
+    });
+  });
+
   describe('community.moderation', () => {
     const ask = (verb: string, capacity: string, schoolId = 'school-1', citizenship = 'FIRST_CLASS') =>
       decideCapability(set, {

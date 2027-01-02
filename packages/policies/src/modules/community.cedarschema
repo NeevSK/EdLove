@@ -51,6 +51,11 @@ namespace Community {
 
   // A person's own safety in a school: their blocks and their reports. Decided on the bond's
   // school; what the caller may see of a reported thing is checked under RLS after.
+  // A school as a whole, for what belongs to everyone there.
+  entity School {
+    schoolId: String,
+  };
+
   entity Safety {
     schoolId: String,
   };
@@ -102,6 +107,14 @@ namespace Community {
     "posts.react", "posts.unreact", "posts.vote" appliesTo {
     principal: [Platform::Account],
     resource: [Post],
+    context: { bond: Platform::Bond },
+  };
+  // The school's missions, and the caller's own resonance, are decided on the school as a whole
+  // (a mission of another school reads as no school at all).
+  action "posts.missions", "posts.startMission", "posts.endorse", "posts.unendorse",
+    "posts.resonance" appliesTo {
+    principal: [Platform::Account],
+    resource: [School],
     context: { bond: Platform::Bond },
   };
 

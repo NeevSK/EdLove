@@ -395,6 +395,37 @@ classes:
           valid_to: {match: missing}
           recorded_at: {field: created_at, match: close, why: "Row creation time."}
 
+  Mission:
+    stored_in:
+      - model: SanctuaryManifesto
+        match: close
+        why: >-
+          sanctuary_manifestos ("sacred missions"); it also keeps a vibe, a target date and a status
+          (active, archived, fulfilled) that nothing changes through the API yet.
+        slots:
+          id: {field: id, match: exact}
+          institution: {field: school_id, match: exact}
+          author: {field: creator_id, match: exact}
+          title: {field: title, match: exact}
+          content: {field: content, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time."}
+          valid_to: {match: missing}
+          recorded_at: {field: created_at, match: close, why: "Row creation time."}
+
+  MissionEndorsement:
+    stored_in:
+      - model: ManifestoEndorsement
+        match: close
+        why: One a person; endorsing again overwrites the words and taking it back deletes the row.
+        slots:
+          id: {field: id, match: exact}
+          mission: {field: manifesto_id, match: exact}
+          person: {field: user_id, match: exact}
+          commitment: {field: commitment_text, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time."}
+          valid_to: {match: missing}
+          recorded_at: {field: created_at, match: close, why: "Row creation time."}
+
   AcademicCycle:
     stored_in:
       - model: AcademicCycle
@@ -1164,6 +1195,20 @@ capabilities:
     match: exact
   community.moderation.reports:
     reads: [Report]
+  community.posts.missions:
+    reads: [Mission, MissionEndorsement]
+  community.posts.startMission:
+    transition: mission.start
+    match: exact
+  community.posts.endorse:
+    transition: mission.endorse
+    match: exact
+  community.posts.unendorse:
+    edits: [MissionEndorsement]
+    match: close
+    why: Deletes the person's own endorsement row.
+  community.posts.resonance:
+    reads: [Post, Reaction, Comment]
   community.notices.classes:
     reads: [GradeClass, Bond]
   community.notices.settings:

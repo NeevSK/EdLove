@@ -60,3 +60,35 @@ when {
   resource.memberActor &&
   (resource.authorActor || resource.adminActor)
 };
+
+// Everyone at the school reads its missions, stands behind them, and sees how people answered
+// their own posts.
+permit (
+  principal,
+  action in [
+    Community::Action::"posts.missions",
+    Community::Action::"posts.endorse",
+    Community::Action::"posts.unendorse",
+    Community::Action::"posts.resonance"
+  ],
+  resource is Community::School
+)
+when {
+  context.bond.entityType == "SCHOOL" &&
+  context.bond.citizenship == "FIRST_CLASS" &&
+  ["student", "teacher", "principal"].contains(context.bond.capacity) &&
+  resource.schoolId == context.bond.entityId
+};
+
+// The principal puts a mission to the school.
+permit (
+  principal,
+  action == Community::Action::"posts.startMission",
+  resource is Community::School
+)
+when {
+  context.bond.entityType == "SCHOOL" &&
+  context.bond.citizenship == "FIRST_CLASS" &&
+  context.bond.capacity == "principal" &&
+  resource.schoolId == context.bond.entityId
+};

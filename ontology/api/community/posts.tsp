@@ -212,3 +212,89 @@ op unreact(postId: Id): PostView | Removed | NoReaction;
 @requiresBond("SCHOOL", #["student", "teacher", "principal"])
 @rate("write")
 op vote(postId: Id, @minLength(1) @maxLength(40) choice: string): PostView | Removed | NotAPoll | PollClosed | BadChoice;
+
+/** The feel a mission is put with (the live vibe values). */
+enum Vibe {
+  visionary,
+  supportive,
+  academic,
+  wellbeing,
+}
+
+/** A school mission as someone at the school sees it: the ontology's Mission. */
+model MissionView {
+  ...Mission;
+  vibe: Vibe;
+
+  /** When the school hopes to have done it, or null. */
+  targetDate: offsetDateTime | null;
+
+  /** How many stand behind it. */
+  endorsements: int32;
+
+  /** Whether the caller stands behind it, and their words if they gave any. */
+  endorsed: boolean;
+
+  myCommitment: string | null;
+}
+
+/** The school's missions, newest first. */
+model Missions {
+  items: MissionView[];
+}
+
+/** How people answered the caller's own posts: signs and replies on posts not taken down. */
+model Resonance {
+  posts: int32;
+  reactions: int32;
+  comments: int32;
+}
+
+/** The missions of the caller's school, newest first. */
+@capability("community.posts.missions")
+@query
+@requiresBond("SCHOOL", #["student", "teacher", "principal"])
+@delegable("run")
+@offline
+@rate("read")
+op missions(): Missions;
+
+/** The principal puts a shared intention to the whole school. */
+@capability("community.posts.startMission")
+@step("mission.start")
+@command
+@idempotent
+@requiresBond("SCHOOL", #["principal"])
+@rate("write")
+op startMission(
+  @minLength(3) @maxLength(120) title: string,
+  @minLength(1) @maxLength(4000) content: string,
+  vibe?: Vibe,
+  targetDate?: offsetDateTime,
+): MissionView;
+
+/** Someone at the school stands behind a mission, or changes their words. */
+@capability("community.posts.endorse")
+@step("mission.endorse")
+@command
+@idempotent
+@requiresBond("SCHOOL", #["student", "teacher", "principal"])
+@rate("write")
+op endorse(missionId: Id, @maxLength(500) commitment?: string): MissionView;
+
+/** Someone takes back their endorsement. Taking back one that isn't there changes nothing. */
+@capability("community.posts.unendorse")
+@edits("MissionEndorsement")
+@command
+@idempotent
+@requiresBond("SCHOOL", #["student", "teacher", "principal"])
+@rate("write")
+op unendorse(missionId: Id): MissionView;
+
+/** How people answered the caller's own posts in the school. */
+@capability("community.posts.resonance")
+@query
+@requiresBond("SCHOOL", #["student", "teacher", "principal"])
+@delegable("run")
+@rate("read")
+op resonance(): Resonance;

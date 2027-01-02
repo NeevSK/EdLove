@@ -30,6 +30,8 @@ namespace Gurudevi {
   entity Lesson;
   entity LibraryCollection;
   entity LibraryResource;
+  entity Mission;
+  entity MissionEndorsement;
   entity MoodLog;
   entity NoteShare;
   entity Notice;
@@ -111,6 +113,8 @@ namespace Gurudevi {
   action "mark.publish" appliesTo { principal: [Person], resource: [GradeMark] };
   action "mark.withdraw" appliesTo { principal: [Person], resource: [GradeMark] };
   action "message.send" appliesTo { principal: [Person], resource: [DirectMessage] };
+  action "mission.endorse" appliesTo { principal: [Person], resource: [MissionEndorsement] };
+  action "mission.start" appliesTo { principal: [Person], resource: [Mission] };
   action "mood.log" appliesTo { principal: [Person], resource: [MoodLog] };
   action "note.share" appliesTo { principal: [Person], resource: [NoteShare] };
   action "note.unshare" appliesTo { principal: [Person], resource: [NoteShare] };

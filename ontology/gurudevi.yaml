@@ -1456,6 +1456,50 @@ classes:
             who: [system]
             why: Something the person should know happened; the system tells them once.
 
+  Mission:
+    description: >-
+      A school's shared intention, put to everyone there by its principal (a "sacred mission"):
+      what the school means to do together, in its own words. People at the school stand behind
+      it by endorsing it.
+    mixins:
+      - Structure
+      - Bitemporal
+    slots:
+      - id
+      - institution
+      - author
+      - title
+      - content
+    annotations:
+      ufo: object
+      lifecycle:
+        value:
+          create:
+            id: mission.start
+            who: [principal]
+            why: The principal puts a shared intention to the whole school.
+
+  MissionEndorsement:
+    description: >-
+      One person standing behind their school's mission, with what they will do, in their own
+      words if they like. They may change the words, or take their endorsement back.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - mission
+      - person
+      - commitment
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: mission.endorse
+            who: [person]
+            why: Someone at the school says they stand behind its mission.
+
   StaffPresence:
     description: >-
       One staff member's day at their school: when they came and when they left, as they said it
@@ -2355,6 +2399,12 @@ slots:
     range: Person
     required: true
     description: The person it is for.
+  mission:
+    range: Mission
+    required: true
+    description: The school mission this stands behind.
+  commitment:
+    description: What the person will do for it, in their own words.
   mood_score:
     range: integer
     required: true

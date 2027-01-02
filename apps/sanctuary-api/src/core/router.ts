@@ -49,6 +49,7 @@ import * as groups from '../community/groups';
 import * as conversations from '../community/conversations';
 import * as moderation from '../community/moderation';
 import * as notices from '../community/notices';
+import * as missions from '../community/missions';
 import * as posts from '../community/posts';
 import * as structure from '../institutions/structure';
 import {
@@ -653,6 +654,21 @@ export const router = api.router({
       ),
       vote: api.community.posts.vote.handler(({ input, context, signal }) =>
         posts.vote(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      missions: api.community.posts.missions.handler(({ input, context, signal }) =>
+        missions.missions(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      startMission: api.community.posts.startMission.handler(({ input, context, signal }) =>
+        missions.startMission(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      endorse: api.community.posts.endorse.handler(({ input, context, signal }) =>
+        missions.endorse(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      unendorse: api.community.posts.unendorse.handler(({ input, context, signal }) =>
+        missions.unendorse(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      resonance: api.community.posts.resonance.handler(({ input, context, signal }) =>
+        missions.resonance(context, input, signal ?? AbortSignal.timeout(5000)),
       ),
     },
     conversations: {

@@ -1779,8 +1779,10 @@ model SanctuaryManifesto {
   school      School   @relation(fields: [school_id], references: [id])
   endorsements ManifestoEndorsement[]
 
-  @@allow('read', auth().bonds?[entity_id == this.school_id] || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
-  @@allow('create,update,delete', auth().bonds?[entity_id == this.school_id && (capacity == 'principal' || capacity == 'section_head')] || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
+  // Migration 20270102020000: read by anyone at the school, started by its principal, never
+  // changed or deleted through the API.
+  @@allow('read', auth().bonds?[entity_id == this.school_id && status == 'active'])
+  @@allow('create', creator_id == auth().id && auth().bonds?[entity_id == this.school_id && capacity == 'principal' && status == 'active'])
   @@map("sanctuary_manifestos")
 }
 
@@ -1795,8 +1797,10 @@ model ManifestoEndorsement {
   user           User               @relation(fields: [user_id], references: [id])
 
   @@unique([manifesto_id, user_id])
-  @@allow('read', auth() != null)
-  @@allow('create', auth() != null)
+  // Migration 20270102020000: each person's own; counts come through mission_endorsement_counts().
+  @@allow('read', user_id == auth().id)
+  @@allow('create', user_id == auth().id && auth().bonds?[entity_id == this.manifesto.school_id && status == 'active'])
+  @@allow('update,delete', user_id == auth().id)
   @@map("manifesto_endorsements")
 }
 

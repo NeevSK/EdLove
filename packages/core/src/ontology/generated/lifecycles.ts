@@ -271,6 +271,22 @@ export const lifecycles = {
       { id: 'resource.withdraw', from: 'published', to: 'ended', who: ['person', 'principal'] },
     ],
   },
+  Mission: {
+    field: null,
+    start: null,
+    within: null,
+    states: [],
+    create: [{ id: 'mission.start', who: ['principal'] }],
+    transitions: [],
+  },
+  MissionEndorsement: {
+    field: null,
+    start: null,
+    within: null,
+    states: [],
+    create: [{ id: 'mission.endorse', who: ['person'] }],
+    transitions: [],
+  },
   MoodLog: {
     field: null,
     start: null,

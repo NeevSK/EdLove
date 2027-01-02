@@ -60,6 +60,25 @@ a post down), freezes what was taken down, and removes deletes.
 G2: three scenarios in `apps/sanctuary-api/src/learning/assignments.integration.ts` on
 PostgreSQL 16 with the live columns and policies, the migration on top.
 
+## School missions and resonance (2 January 2027)
+
+A school's missions ("sacred missions", `public.sanctuary_manifestos`) are shared intentions the
+principal puts to everyone at the school. People there stand behind one by endorsing it
+(`public.manifesto_endorsements`), with their own words if they like. They can change the words or
+take the endorsement back, which deletes it. The counts come through
+`mission_endorsement_counts()`, so nobody reads another person's words. Resonance counts the signs
+and replies on the caller's own posts in the school. Built in
+`apps/sanctuary-api/src/community/missions.ts`.
+
+Working default (changeable): only the principal starts a mission. The schema model also named
+section heads, and the old server let anyone do it.
+
+Migration `20270102020000_community_missions.sql` (not applied anywhere) closes what the live
+policies left open. The endorsement policy was FOR ALL with no WITH CHECK, so anyone could endorse
+as anyone, and rewrite or delete anyone's endorsement. Students saw no missions at all, because the
+read policies knew only teacher and principal profiles. Everyone's commitment words were readable
+by the whole school. Nothing let anyone start a mission.
+
 ## Commands
 
 - `community.posts.write`
@@ -70,11 +89,16 @@ PostgreSQL 16 with the live columns and policies, the migration on top.
 - `community.posts.react`
 - `community.posts.unreact`
 - `community.posts.vote`
+- `community.posts.startMission`
+- `community.posts.endorse`
+- `community.posts.unendorse`
 
 ## Queries
 
 - `community.posts.feed`
 - `community.posts.comments`
+- `community.posts.missions`
+- `community.posts.resonance`
 
 ## Designed next
 

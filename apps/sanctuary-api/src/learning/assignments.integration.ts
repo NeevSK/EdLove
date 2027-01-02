@@ -2905,7 +2905,7 @@ describe(`ops.enrolment on PostgreSQL ${['classMembers', 'unplaced', 'place', 'm
   });
 });
 
-describe(`community groups, posts, conversations and moderation on PostgreSQL ${[...['get', 'create', 'update', 'join', 'leave', 'members', 'decide', 'acceptAll', 'setRole', 'remove'].map((verb) => capabilityTag(`community.groups.${verb}`)), ...['feed', 'write', 'edit', 'remove', 'comments', 'comment', 'removeComment', 'react', 'unreact', 'vote'].map((verb) => capabilityTag(`community.posts.${verb}`)), ...['list', 'open', 'messages', 'send', 'unsend', 'groupMessages', 'sendToGroup', 'unsendInGroup'].map((verb) => capabilityTag(`community.conversations.${verb}`)), ...['block', 'unblock', 'blocked', 'blockStatus', 'report', 'reports'].map((verb) => capabilityTag(`community.moderation.${verb}`))].join(' ')}`, () => {
+describe(`community groups, posts, conversations and moderation on PostgreSQL ${[...['get', 'create', 'update', 'join', 'leave', 'members', 'decide', 'acceptAll', 'setRole', 'remove'].map((verb) => capabilityTag(`community.groups.${verb}`)), ...['feed', 'write', 'edit', 'remove', 'comments', 'comment', 'removeComment', 'react', 'unreact', 'vote'].map((verb) => capabilityTag(`community.posts.${verb}`)), ...['list', 'open', 'messages', 'send', 'unsend', 'groupMessages', 'sendToGroup', 'unsendInGroup'].map((verb) => capabilityTag(`community.conversations.${verb}`)), ...['block', 'unblock', 'blocked', 'blockStatus', 'report', 'reports'].map((verb) => capabilityTag(`community.moderation.${verb}`)), ...['missions', 'startMission', 'endorse', 'unendorse', 'resonance'].map((verb) => capabilityTag(`community.posts.${verb}`))].join(' ')}`, () => {
   const otherSchool = randomUUID();
   const elsewhere = randomUUID();
   let made: string[] = [];
@@ -3121,6 +3121,31 @@ describe(`community groups, posts, conversations and moderation on PostgreSQL ${
         with check ((get_my_id() = reporter_id));
       create policy "community_reports_read_own" on public.community_reports for select to authenticated
         using ((get_my_id() = reporter_id));
+      -- School missions as live. Live get_my_active_school_id() reads teacher and principal
+      -- profiles; the fixture has bonds, so this stand-in reads the same two capacities there.
+      create function public.get_my_active_school_id() returns uuid language sql stable security definer
+        set search_path to 'public' as $f$
+        select entity_id::uuid from public.bonds where user_id = public.get_my_id() and entity_type = 'SCHOOL'
+          and capacity in ('teacher', 'principal') and status = 'active' limit 1; $f$;
+      create table public.sanctuary_manifestos (id uuid primary key default gen_random_uuid(), school_id uuid not null,
+        creator_id uuid not null, title text not null, content text not null, vibe text default 'visionary'::text,
+        status text default 'active'::text, target_date timestamptz, metadata jsonb default '{}'::jsonb,
+        created_at timestamptz default now(), updated_at timestamptz default now(),
+        endorsement_count integer default 0 not null);
+      create table public.manifesto_endorsements (id uuid primary key default gen_random_uuid(),
+        manifesto_id uuid not null references public.sanctuary_manifestos(id) on delete cascade, user_id uuid not null,
+        commitment_text text, created_at timestamptz default now(), unique (manifesto_id, user_id));
+      alter table public.sanctuary_manifestos enable row level security;
+      alter table public.manifesto_endorsements enable row level security;
+      grant select, insert, update, delete on public.sanctuary_manifestos, public.manifesto_endorsements to authenticated;
+      create policy "Users can endorse manifestos in their school" on public.manifesto_endorsements for all to authenticated
+        using ((exists (select 1 from sanctuary_manifestos m
+          where ((m.id = manifesto_endorsements.manifesto_id) and (m.school_id = get_my_active_school_id())))));
+      create policy "Users can view endorsements in their school" on public.manifesto_endorsements for select to authenticated
+        using ((exists (select 1 from sanctuary_manifestos m
+          where ((m.id = manifesto_endorsements.manifesto_id) and (m.school_id = get_my_active_school_id())))));
+      create policy "Users can view manifestos in their school" on public.sanctuary_manifestos for select to authenticated
+        using ((get_my_active_school_id() = school_id));
     `);
     await pool.query(
       `insert into public.community_groups(id, school_id, name, created_by, is_public) values ($1, $2, 'Elsewhere', $3, true)`,
@@ -3131,7 +3156,14 @@ describe(`community groups, posts, conversations and moderation on PostgreSQL ${
       '20270101300000_community_posts.sql',
       '20270101310000_community_conversations.sql',
       '20270101330000_community_moderation.sql',
+      '20270102020000_community_missions.sql',
     ]) {
+      // The principal check the missions rely on comes with the notices migration.
+      if (file.includes('missions')) {
+        const notices = await readFile(new URL('20270101320000_community_notices.sql', migrations), 'utf8');
+        const from = notices.indexOf('CREATE OR REPLACE FUNCTION public.is_school_principal');
+        await pool.query(notices.slice(from, notices.indexOf('GRANT INSERT, UPDATE ON TABLE public.school_mode_policies', from)));
+      }
       const sql = await readFile(new URL(file, migrations), 'utf8');
       await pool.query(sql);
       // Safe to apply repeatedly.
@@ -3140,6 +3172,9 @@ describe(`community groups, posts, conversations and moderation on PostgreSQL ${
   });
   afterAll(async () => {
     await pool.query(`
+      drop table if exists public.manifesto_endorsements, public.sanctuary_manifestos;
+      drop function if exists public.mission_endorsement_counts(uuid), public.get_my_active_school_id(),
+        public.is_school_principal(uuid);
       drop table if exists public.community_reports;
       drop type if exists public.report_target_type;
       drop function if exists public.my_blocked_people();
@@ -3543,6 +3578,57 @@ describe(`community groups, posts, conversations and moderation on PostgreSQL ${
     await expect(
       asAccount(studentSubject, 'insert into public.user_blocks (blocker_id, blocked_id) values ($1, $2)', [teacher, stranger]),
     ).rejects.toThrow(/row-level security/);
+  });
+
+  const mp = (who: Who) => client(who).community.posts;
+  let mission = '';
+
+  it("lets the principal put a mission to the school, and everyone there stand behind it", async () => {
+    const words = { title: 'Plant a tree each', content: 'Every class plants and looks after one tree this year.' };
+    await expect(mp('teacher').startMission({ ...as('teacher'), ...words })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(mp('student').startMission({ ...as('student'), ...words })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    const made = await mp('principal').startMission({ ...as('principal'), ...words, vibe: 'wellbeing' });
+    expect(made).toMatchObject({ institutionId: school, authorId: principal, vibe: 'wellbeing', endorsements: 0, endorsed: false, myCommitment: null });
+    mission = made.id;
+
+    // The student saw no missions before (live read policy knew only staff profiles).
+    const mine = await mp('student').endorse({ ...as('student'), missionId: mission, commitment: 'I will water ours' });
+    expect(mine).toMatchObject({ endorsements: 1, endorsed: true, myCommitment: 'I will water ours' });
+    expect((await mp('student').endorse({ ...as('student'), missionId: mission, commitment: 'I will water it daily' })).myCommitment).toBe('I will water it daily');
+    const theirs = await mp('teacher').endorse({ ...as('teacher'), missionId: mission });
+    // The teacher sees the count, never the student's words.
+    expect(theirs).toMatchObject({ endorsements: 2, endorsed: true, myCommitment: null });
+    expect((await mp('student').missions(bond('student'))).items).toEqual([expect.objectContaining({ id: mission, endorsements: 2, endorsed: true })]);
+
+    expect(await mp('student').unendorse({ ...as('student'), missionId: mission })).toMatchObject({ endorsements: 1, endorsed: false, myCommitment: null });
+    expect((await mp('student').unendorse({ ...as('student'), missionId: mission })).endorsements).toBe(1);
+    // A mission of another school reads as no school at all.
+    await expect(mp('student').endorse({ ...as('student'), missionId: randomUUID() })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+
+    const echo = await mp('student').resonance(bond('student'));
+    expect(echo.posts).toBeGreaterThanOrEqual(0);
+    const teacherEcho = await mp('teacher').resonance(bond('teacher'));
+    expect(teacherEcho.posts).toBeGreaterThan(0);
+  });
+
+  it('closes the live ways to endorse as someone else, rewrite their words, or start a mission', async () => {
+    await expect(
+      asAccount(teacherSubject, 'insert into public.manifesto_endorsements (manifesto_id, user_id) values ($1, $2)', [mission, student]),
+    ).rejects.toThrow(/row-level security/);
+    expect(
+      (await asAccount(teacherSubject, `update public.manifesto_endorsements set commitment_text = 'nothing' where manifesto_id = $1`, [mission])).rowCount,
+    ).toBe(1);
+    // Only the teacher's own row was touched; nobody sees another person's words.
+    expect((await asAccount(teacherSubject, 'select user_id::text from public.manifesto_endorsements where manifesto_id = $1', [mission])).rows).toEqual([
+      { user_id: teacher },
+    ]);
+    expect((await asAccount(principalSubject, 'delete from public.manifesto_endorsements where manifesto_id = $1', [mission])).rowCount).toBe(0);
+    await expect(
+      asAccount(teacherSubject, `insert into public.sanctuary_manifestos (school_id, creator_id, title, content) values ($1, $2, 'Mine', 'Mine')`, [school, teacher]),
+    ).rejects.toThrow(/row-level security/);
+    await expect(asAccount(principalSubject, `update public.sanctuary_manifestos set title = 'Changed' where id = $1`, [mission])).rejects.toThrow(
+      /permission denied/,
+    );
   });
 });
 

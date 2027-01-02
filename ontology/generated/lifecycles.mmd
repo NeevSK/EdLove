@@ -140,6 +140,14 @@ stateDiagram-v2
   [*] --> published: resource.add (person, principal, teacher)
   published --> ended: resource.withdraw (person, principal)
 
+%% Mission
+stateDiagram-v2
+  [*] --> Mission: mission.start (principal)
+
+%% MissionEndorsement
+stateDiagram-v2
+  [*] --> MissionEndorsement: mission.endorse (person)
+
 %% MoodLog
 stateDiagram-v2
   [*] --> MoodLog: mood.log (person)

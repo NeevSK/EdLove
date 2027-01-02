@@ -81,6 +81,32 @@ export const PostView = z.strictObject({
 });
 export type PostView = z.infer<typeof PostView>;
 
+export const PostsEndorseInput = z.strictObject({
+  missionId: z.uuid(),
+  commitment: z.string().trim().max(500).optional(),
+  bondId: z.uuid(),
+  idempotencyKey: z.uuid(),
+});
+export type PostsEndorseInput = z.infer<typeof PostsEndorseInput>;
+
+export const Vibe = z.enum(['visionary', 'supportive', 'academic', 'wellbeing']);
+export type Vibe = z.infer<typeof Vibe>;
+
+export const MissionView = z.strictObject({
+  id: z.uuid(),
+  institutionId: z.uuid(),
+  authorId: z.uuid(),
+  title: z.string(),
+  content: z.string().nullable(),
+  validFrom: z.iso.datetime({ offset: true }),
+  vibe: Vibe,
+  targetDate: z.iso.datetime({ offset: true }).nullable(),
+  endorsements: z.number().int(),
+  endorsed: z.boolean(),
+  myCommitment: z.string().nullable(),
+});
+export type MissionView = z.infer<typeof MissionView>;
+
 export const PostsFeedInput = z.strictObject({
   groupId: z.uuid(),
   cursor: z.string().trim().optional(),
@@ -94,6 +120,16 @@ export const Feed = z.strictObject({
   nextCursor: z.string().nullable(),
 });
 export type Feed = z.infer<typeof Feed>;
+
+export const PostsMissionsInput = z.strictObject({
+  bondId: z.uuid(),
+});
+export type PostsMissionsInput = z.infer<typeof PostsMissionsInput>;
+
+export const Missions = z.strictObject({
+  items: z.array(MissionView),
+});
+export type Missions = z.infer<typeof Missions>;
 
 export const PostsReactInput = z.strictObject({
   postId: z.uuid(),
@@ -116,6 +152,35 @@ export const PostsRemoveCommentInput = z.strictObject({
   idempotencyKey: z.uuid(),
 });
 export type PostsRemoveCommentInput = z.infer<typeof PostsRemoveCommentInput>;
+
+export const PostsResonanceInput = z.strictObject({
+  bondId: z.uuid(),
+});
+export type PostsResonanceInput = z.infer<typeof PostsResonanceInput>;
+
+export const Resonance = z.strictObject({
+  posts: z.number().int(),
+  reactions: z.number().int(),
+  comments: z.number().int(),
+});
+export type Resonance = z.infer<typeof Resonance>;
+
+export const PostsStartMissionInput = z.strictObject({
+  title: z.string().trim().min(3).max(120),
+  content: z.string().trim().min(1).max(4000),
+  vibe: Vibe.optional(),
+  targetDate: z.iso.datetime({ offset: true }).optional(),
+  bondId: z.uuid(),
+  idempotencyKey: z.uuid(),
+});
+export type PostsStartMissionInput = z.infer<typeof PostsStartMissionInput>;
+
+export const PostsUnendorseInput = z.strictObject({
+  missionId: z.uuid(),
+  bondId: z.uuid(),
+  idempotencyKey: z.uuid(),
+});
+export type PostsUnendorseInput = z.infer<typeof PostsUnendorseInput>;
 
 export const PostsUnreactInput = z.strictObject({
   postId: z.uuid(),
@@ -182,6 +247,16 @@ export const communityPostsContract = {
     })
     .input(PostsEditInput)
     .output(PostView),
+  endorse: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      CONFLICT: {},
+    })
+    .input(PostsEndorseInput)
+    .output(MissionView),
   feed: oc
     .errors({
       UNAUTHORIZED: {},
@@ -192,6 +267,10 @@ export const communityPostsContract = {
     })
     .input(PostsFeedInput)
     .output(Feed),
+  missions: oc
+    .errors({ UNAUTHORIZED: {}, FORBIDDEN: {}, SERVICE_UNAVAILABLE: {}, TOO_MANY_REQUESTS: {} })
+    .input(PostsMissionsInput)
+    .output(Missions),
   react: oc
     .errors({
       UNAUTHORIZED: {},
@@ -225,6 +304,30 @@ export const communityPostsContract = {
     })
     .input(PostsRemoveCommentInput)
     .output(CommentView),
+  resonance: oc
+    .errors({ UNAUTHORIZED: {}, FORBIDDEN: {}, SERVICE_UNAVAILABLE: {}, TOO_MANY_REQUESTS: {} })
+    .input(PostsResonanceInput)
+    .output(Resonance),
+  startMission: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      CONFLICT: {},
+    })
+    .input(PostsStartMissionInput)
+    .output(MissionView),
+  unendorse: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      CONFLICT: {},
+    })
+    .input(PostsUnendorseInput)
+    .output(MissionView),
   unreact: oc
     .errors({
       UNAUTHORIZED: {},
@@ -315,6 +418,22 @@ export const communityPostsManifest = [
     errors: ['REMOVED'],
   },
   {
+    name: 'community.posts.endorse',
+    kind: 'command',
+    step: 'mission.endorse',
+    edits: null,
+    outside: null,
+    requiresBond: {
+      entity: 'SCHOOL',
+      capacities: ['student', 'teacher', 'principal'],
+    },
+    delegable: null,
+    offline: false,
+    idempotent: true,
+    rate: 'write',
+    errors: [],
+  },
+  {
     name: 'community.posts.feed',
     kind: 'query',
     step: null,
@@ -329,6 +448,22 @@ export const communityPostsManifest = [
     idempotent: false,
     rate: 'read',
     errors: ['BAD_CURSOR'],
+  },
+  {
+    name: 'community.posts.missions',
+    kind: 'query',
+    step: null,
+    edits: null,
+    outside: null,
+    requiresBond: {
+      entity: 'SCHOOL',
+      capacities: ['student', 'teacher', 'principal'],
+    },
+    delegable: 'run',
+    offline: true,
+    idempotent: false,
+    rate: 'read',
+    errors: [],
   },
   {
     name: 'community.posts.react',
@@ -377,6 +512,54 @@ export const communityPostsManifest = [
     idempotent: true,
     rate: 'write',
     errors: ['REMOVED'],
+  },
+  {
+    name: 'community.posts.resonance',
+    kind: 'query',
+    step: null,
+    edits: null,
+    outside: null,
+    requiresBond: {
+      entity: 'SCHOOL',
+      capacities: ['student', 'teacher', 'principal'],
+    },
+    delegable: 'run',
+    offline: false,
+    idempotent: false,
+    rate: 'read',
+    errors: [],
+  },
+  {
+    name: 'community.posts.startMission',
+    kind: 'command',
+    step: 'mission.start',
+    edits: null,
+    outside: null,
+    requiresBond: {
+      entity: 'SCHOOL',
+      capacities: ['principal'],
+    },
+    delegable: null,
+    offline: false,
+    idempotent: true,
+    rate: 'write',
+    errors: [],
+  },
+  {
+    name: 'community.posts.unendorse',
+    kind: 'command',
+    step: null,
+    edits: 'MissionEndorsement',
+    outside: null,
+    requiresBond: {
+      entity: 'SCHOOL',
+      capacities: ['student', 'teacher', 'principal'],
+    },
+    delegable: null,
+    offline: false,
+    idempotent: true,
+    rate: 'write',
+    errors: [],
   },
   {
     name: 'community.posts.unreact',

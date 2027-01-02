@@ -350,6 +350,25 @@ model LibraryResource {
   validFrom: offsetDateTime;
 }
 
+/** A school's shared intention, put to everyone there by its principal (a "sacred mission"): what the school means to do together, in its own words. People at the school stand behind it by endorsing it. */
+model Mission {
+  id: Id;
+  institutionId: Id;
+  authorId: Id;
+  title: string;
+  content: string | null;
+  validFrom: offsetDateTime;
+}
+
+/** One person standing behind their school's mission, with what they will do, in their own words if they like. They may change the words, or take their endorsement back. */
+model MissionEndorsement {
+  id: Id;
+  missionId: Id;
+  personId: Id;
+  commitment: string | null;
+  validFrom: offsetDateTime;
+}
+
 /** How a person said they felt at one moment, with an optional note. Readable only by the person: no school, platform or admin reader, and it never enters an institution's records or any count across people. This is a working default (31 Dec 2026) taken from the surveillance review, not Neev's decision; Neev can change it. */
 model MoodLog {
   id: Id;
