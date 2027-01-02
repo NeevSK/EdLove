@@ -102,7 +102,7 @@ export const domainModules: readonly DomainManifest[] = (
           subdomain === 'attendance' ||
           subdomain === 'enrolment')) ||
       (domain === 'library' && (subdomain === 'resources' || subdomain === 'collections')) ||
-      (domain === 'wellbeing' && subdomain === 'mood') ||
+      (domain === 'wellbeing' && (subdomain === 'mood' || subdomain === 'journal' || subdomain === 'practice')) ||
       (domain === 'learning' &&
         (subdomain === 'classrooms' ||
           subdomain === 'assignments' ||
@@ -639,6 +639,78 @@ export const capabilities: readonly CapabilityManifest[] = [
   {
     name: 'ops.events.list',
     module: 'ops.events',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'wellbeing.journal.write',
+    module: 'wellbeing.journal',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'wellbeing.journal.entries',
+    module: 'wellbeing.journal',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'wellbeing.journal.noteDecision',
+    module: 'wellbeing.journal',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'wellbeing.journal.decisions',
+    module: 'wellbeing.journal',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'wellbeing.journal.review',
+    module: 'wellbeing.journal',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'wellbeing.journal.burn',
+    module: 'wellbeing.journal',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'wellbeing.journal.burned',
+    module: 'wellbeing.journal',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'wellbeing.practice.today',
+    module: 'wellbeing.practice',
     kind: 'query',
     channels: ['app'],
     assurance: 'session',

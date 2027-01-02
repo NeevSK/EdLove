@@ -14,6 +14,8 @@ namespace Gurudevi {
   entity ClassroomNote;
   entity Comment;
   entity Conversation;
+  entity DailyThought;
+  entity DecisionEntry;
   entity Device;
   entity DeviceLink;
   entity DirectMessage;
@@ -27,8 +29,10 @@ namespace Gurudevi {
   entity GuardianLink;
   entity Institution;
   entity InviteCode;
+  entity JournalEntry;
   entity KnowledgeMap;
   entity Lesson;
+  entity LetGo;
   entity LibraryCollection;
   entity LibraryResource;
   entity Mission;
@@ -83,6 +87,8 @@ namespace Gurudevi {
   action "collection.withdraw" appliesTo { principal: [Person], resource: [LibraryCollection] };
   action "comment.write" appliesTo { principal: [Person], resource: [Comment] };
   action "conversation.open" appliesTo { principal: [Person], resource: [Conversation] };
+  action "daily_thought.choose" appliesTo { principal: [Person], resource: [DailyThought] };
+  action "decision.note" appliesTo { principal: [Person], resource: [DecisionEntry] };
   action "device.link" appliesTo { principal: [Person], resource: [DeviceLink] };
   action "device.unlink" appliesTo { principal: [Person], resource: [DeviceLink] };
   action "enrollment.complete" appliesTo { principal: [Person], resource: [Enrollment] };
@@ -103,6 +109,8 @@ namespace Gurudevi {
   action "institution.register" appliesTo { principal: [Person], resource: [Institution] };
   action "invite.create" appliesTo { principal: [Person], resource: [InviteCode] };
   action "invite.withdraw" appliesTo { principal: [Person], resource: [InviteCode] };
+  action "journal.burn" appliesTo { principal: [Person], resource: [LetGo] };
+  action "journal.write" appliesTo { principal: [Person], resource: [JournalEntry] };
   action "leave.grant" appliesTo { principal: [Person], resource: [StaffLeave] };
   action "leave.refuse" appliesTo { principal: [Person], resource: [StaffLeave] };
   action "leave.request" appliesTo { principal: [Person], resource: [StaffLeave] };

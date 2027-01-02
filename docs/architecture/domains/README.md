@@ -30,9 +30,9 @@ namespace that isn't admitted, or if a domain lacks its Cedar namespace in
 | Domain | Namespace | Subdomain | Namespace | Status |
 | --- | --- | --- | --- | --- |
 | Wellbeing | `wellbeing` | Mood and energy | `wellbeing.mood` | admitted ([card](wellbeing/mood.md)) |
-| | | Journals and thought records | `wellbeing.journal` | skeleton |
+| | | Journals and thought records | `wellbeing.journal` | admitted ([card](wellbeing/journal.md)) |
 | | | Reflection | `wellbeing.reflection` | skeleton |
-| | | Practice and goals | `wellbeing.practice` | skeleton |
+| | | Practice and goals | `wellbeing.practice` | admitted ([card](wellbeing/practice.md)) |
 | Learning | `learning` | Classrooms | `learning.classrooms` | admitted ([card](learning/classrooms.md)) |
 | | | Teaching relations | `learning.relations` | admitted, moments only ([card](learning/relations.md)) |
 | | | Lessons and materials | `learning.lessons` | admitted ([card](learning/lessons.md)) |

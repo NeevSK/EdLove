@@ -189,6 +189,21 @@ model Conversation {
   validFrom: offsetDateTime;
 }
 
+/** The day's short thought for everyone (a motivation or a did-you-know), chosen by the platform for a date. */
+model DailyThought {
+  id: Id;
+  content: string | null;
+  validFrom: offsetDateTime;
+}
+
+/** A decision a person noted for themselves, with why, to look back on later. Only they read it. Looking back marks it reviewed; the words stay as written. */
+model DecisionEntry {
+  id: Id;
+  personId: Id;
+  content: string | null;
+  validFrom: offsetDateTime;
+}
+
 /** A phone, tablet or computer Gurudevi runs on: one installation, with what it said it was (platform, model, system version). It belongs to no one; people link to it. */
 model Device {
   id: Id;
@@ -319,6 +334,14 @@ model InviteCode {
   validFrom: offsetDateTime;
 }
 
+/** Something a person wrote for themselves in their journal. Readable only by them: no school, platform or admin reader, and it never enters any record or count (Neev's rule on personal notes, 31 Dec 2026). Fixed once written. */
+model JournalEntry {
+  id: Id;
+  personId: Id;
+  content: string | null;
+  validFrom: offsetDateTime;
+}
+
 /** A map someone draws of what they know or are learning: points and the lines between them, saved as their own. It is theirs alone unless they make it public or give someone a link that stops working after some days. */
 model KnowledgeMap {
   id: Id;
@@ -334,6 +357,13 @@ model Lesson {
   classroomId: Id;
   content: string | null;
   state: PublicationState;
+  validFrom: offsetDateTime;
+}
+
+/** That a person wrote something down and burned it. The words are never stored (working default, 2 Jan 2027; before 6 Nov the first 50 characters were kept); only that it happened, and when. */
+model LetGo {
+  id: Id;
+  personId: Id;
   validFrom: offsetDateTime;
 }
 

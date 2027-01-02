@@ -110,6 +110,14 @@ const AREAS = [
     spec: 'ontology/api/community/moderation.tsp',
     out: 'packages/core/src/api/v1/generated/community.moderation.ts',
   },
+  {
+    spec: 'ontology/api/wellbeing/journal.tsp',
+    out: 'packages/core/src/api/v1/generated/wellbeing.journal.ts',
+  },
+  {
+    spec: 'ontology/api/wellbeing/practice.tsp',
+    out: 'packages/core/src/api/v1/generated/wellbeing.practice.ts',
+  },
 ];
 const FOUNDATION_ERRORS = ['UNAUTHORIZED', 'FORBIDDEN', 'SERVICE_UNAVAILABLE', 'TOO_MANY_REQUESTS'];
 

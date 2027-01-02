@@ -25,6 +25,7 @@ import { listSchoolEvents } from '../events/events';
 import { listFamilyLinks } from '../family/family';
 import { claimStudent, endLink, schoolLinks, verifyLink } from '../family/verification';
 import { readJourneyRecord } from '../journey/journey';
+import * as journal from '../wellbeing/journal';
 import {
   listLinks,
   myProfile,
@@ -403,6 +404,34 @@ export const router = api.router({
       ),
       log: api.wellbeing.mood.log.handler(({ input, context, signal }) =>
         asAccount(context, signal, (db) => logMood(db, context.identity.accountId, input)),
+      ),
+    },
+    journal: {
+      write: api.wellbeing.journal.write.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => journal.writeEntry(db, context.identity.accountId, input)),
+      ),
+      entries: api.wellbeing.journal.entries.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => journal.listEntries(db, context.identity.accountId, input)),
+      ),
+      noteDecision: api.wellbeing.journal.noteDecision.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => journal.noteDecision(db, context.identity.accountId, input)),
+      ),
+      decisions: api.wellbeing.journal.decisions.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => journal.listDecisions(db, context.identity.accountId, input)),
+      ),
+      review: api.wellbeing.journal.review.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => journal.reviewDecision(db, context.identity.accountId, input)),
+      ),
+      burn: api.wellbeing.journal.burn.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => journal.burn(db, context.identity.accountId, input)),
+      ),
+      burned: api.wellbeing.journal.burned.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => journal.listBurned(db, context.identity.accountId, input)),
+      ),
+    },
+    practice: {
+      today: api.wellbeing.practice.today.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => journal.todaysThoughts(db, input)),
       ),
     },
   },

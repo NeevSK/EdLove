@@ -83,6 +83,7 @@ model User {
   blocked_by_users UserBlock[] @relation("UserBlocksReceived")
   mood_logs MoodLog[]
   journal_entries FireJournalEntry[]
+  journal_writings JournalEntry[]
   thought_records ThoughtRecord[]
   learning_reflections LearningReflection[]
   preferences UserPreferences?
@@ -1229,8 +1230,36 @@ model FireJournalEntry {
   user            User     @relation(fields: [user_id], references: [id])
   @@index([user_id, created_at])
 
-  @@allow('all', auth() != null && (auth().id == user_id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
+  // Only the person (Neev's rule on personal notes); a burn keeps no words (wellbeing.journal.burn).
+  @@allow('all', auth() != null && auth().id == user_id)
   @@map("fire_journal")
+}
+
+// What a person writes for themselves; only they read it (wellbeing.journal).
+model JournalEntry {
+  id         String   @id @default(uuid())
+  user_id    String
+  content    String
+  created_at DateTime @default(now())
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  @@index([user_id, created_at])
+
+  @@allow('all', auth() != null && auth().id == user_id)
+  @@map("journal_entries")
+}
+
+// The day's thought for everyone, chosen by the platform (wellbeing.practice.today).
+model DailyContent {
+  id         String    @id @default(uuid())
+  type       String    // motivation | did_you_know
+  content    String
+  author     String?
+  date       DateTime  @db.Date
+  active     Boolean?  @default(true)
+  created_at DateTime? @default(now())
+
+  @@allow('read', auth() != null)
+  @@map("daily_content")
 }
 
 model ThoughtRecord {

@@ -59,6 +59,14 @@ stateDiagram-v2
 stateDiagram-v2
   [*] --> Conversation: conversation.open (person)
 
+%% DailyThought
+stateDiagram-v2
+  [*] --> DailyThought: daily_thought.choose (system)
+
+%% DecisionEntry
+stateDiagram-v2
+  [*] --> DecisionEntry: decision.note (person)
+
 %% DeviceLink
 stateDiagram-v2
   [*] --> active: device.link (person)
@@ -122,6 +130,10 @@ stateDiagram-v2
   [*] --> open: invite.create (founder, principal)
   open --> ended: invite.withdraw (founder, principal)
 
+%% JournalEntry
+stateDiagram-v2
+  [*] --> JournalEntry: journal.write (person)
+
 %% KnowledgeMap
 stateDiagram-v2
   [*] --> KnowledgeMap: map.make (person)
@@ -132,6 +144,10 @@ stateDiagram-v2
   draft --> published: lesson.publish (teacher)
   published --> ended: lesson.withdraw (teacher)
   draft --> ended: lesson.withdraw (teacher)
+
+%% LetGo
+stateDiagram-v2
+  [*] --> LetGo: journal.burn (person)
 
 %% LibraryCollection
 stateDiagram-v2

@@ -18,7 +18,7 @@ domains:
       wellbeing.journal:
         title: Journals and thought records
         concepts: [JournalEntry, ThoughtRecord, DecisionEntry, JoyMoment, GratitudeGlimmer]
-        models: [FireJournalEntry, ThoughtRecord, DecisionJournal, JoyMoment, GratitudeGlimmer, WhisperedMoment]
+        models: [FireJournalEntry, JournalEntry, ThoughtRecord, DecisionJournal, JoyMoment, GratitudeGlimmer, WhisperedMoment]
       wellbeing.reflection:
         title: Reflection
         concepts: [Reflection]
@@ -26,7 +26,7 @@ domains:
       wellbeing.practice:
         title: Practice and goals
         concepts: [Practice, Goal, Todo, Reminder]
-        models: [TodoList, Todo, PersonalReminder, DailyPrepItem]
+        models: [TodoList, Todo, PersonalReminder, DailyPrepItem, DailyContent]
         note: To-dos and reminders placed here as personal planning; could be their own subdomain.
   learning:
     title: Learning

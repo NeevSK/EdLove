@@ -1557,6 +1557,91 @@ classes:
               who: [person]
               why: Its owner takes the link off; it is forgotten.
 
+  JournalEntry:
+    description: >-
+      Something a person wrote for themselves in their journal. Readable only by them: no school,
+      platform or admin reader, and it never enters any record or count (Neev's rule on personal
+      notes, 31 Dec 2026). Fixed once written.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - person
+      - content
+    slot_usage:
+      person:
+        description: The person who wrote it.
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: journal.write
+            who: [person]
+            why: A person writes in their own journal.
+
+  DecisionEntry:
+    description: >-
+      A decision a person noted for themselves, with why, to look back on later. Only they read it.
+      Looking back marks it reviewed; the words stay as written.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - person
+      - content
+    slot_usage:
+      content:
+        description: The decision, in their words.
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: decision.note
+            who: [person]
+            why: A person notes a decision to look back on.
+
+  LetGo:
+    description: >-
+      That a person wrote something down and burned it. The words are never stored (working default,
+      2 Jan 2027; before 6 Nov the first 50 characters were kept); only that it happened, and when.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - person
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: journal.burn
+            who: [person]
+            why: A person writes something down to let it go, and burns it.
+
+  DailyThought:
+    description: >-
+      The day's short thought for everyone (a motivation or a did-you-know), chosen by the platform
+      for a date.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - content
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: daily_thought.choose
+            who: [system]
+            why: The platform chooses the day's thought ahead of time.
+
   StaffPresence:
     description: >-
       One staff member's day at their school: when they came and when they left, as they said it

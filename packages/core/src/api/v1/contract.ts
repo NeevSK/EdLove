@@ -13,6 +13,8 @@ import { communityNoticesContract } from './generated/community.notices';
 import { communityPostsContract } from './generated/community.posts';
 import { familyVerificationContract } from './generated/family.verification';
 import { journeyProfileContract } from './generated/journey.profile';
+import { wellbeingJournalContract } from './generated/wellbeing.journal';
+import { wellbeingPracticeContract } from './generated/wellbeing.practice';
 import { libraryCollectionsContract } from './generated/library.collections';
 import { libraryResourcesContract } from './generated/library.resources';
 import { opsInstitutionsContract } from './generated/ops.institutions';
@@ -535,6 +537,9 @@ export const appContract = {
       list: foundation.input(MoodListInput).output(MoodListResult),
       log: foundation.input(MoodLogInput).output(MoodLogItemSchema),
     },
+    // Generated from ontology/api/wellbeing/{journal,practice}.tsp; change the spec, not this.
+    journal: wellbeingJournalContract,
+    practice: wellbeingPracticeContract,
   },
   learning: {
     classrooms: {

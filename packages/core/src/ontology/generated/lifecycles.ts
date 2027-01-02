@@ -112,6 +112,22 @@ export const lifecycles = {
     create: [{ id: 'conversation.open', who: ['person'] }],
     transitions: [],
   },
+  DailyThought: {
+    field: null,
+    start: null,
+    within: null,
+    states: [],
+    create: [{ id: 'daily_thought.choose', who: ['system'] }],
+    transitions: [],
+  },
+  DecisionEntry: {
+    field: null,
+    start: null,
+    within: null,
+    states: [],
+    create: [{ id: 'decision.note', who: ['person'] }],
+    transitions: [],
+  },
   DeviceLink: {
     field: 'state',
     start: 'active',
@@ -236,6 +252,14 @@ export const lifecycles = {
       { id: 'invite.withdraw', from: 'open', to: 'ended', who: ['founder', 'principal'] },
     ],
   },
+  JournalEntry: {
+    field: null,
+    start: null,
+    within: null,
+    states: [],
+    create: [{ id: 'journal.write', who: ['person'] }],
+    transitions: [],
+  },
   KnowledgeMap: {
     field: null,
     start: null,
@@ -255,6 +279,14 @@ export const lifecycles = {
       { id: 'lesson.withdraw', from: 'published', to: 'ended', who: ['teacher'] },
       { id: 'lesson.withdraw', from: 'draft', to: 'ended', who: ['teacher'] },
     ],
+  },
+  LetGo: {
+    field: null,
+    start: null,
+    within: null,
+    states: [],
+    create: [{ id: 'journal.burn', who: ['person'] }],
+    transitions: [],
   },
   LibraryCollection: {
     field: 'state',

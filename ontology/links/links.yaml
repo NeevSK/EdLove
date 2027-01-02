@@ -801,6 +801,55 @@ classes:
           valid_to: {match: missing, why: "Fixed once noted; nothing ends it."}
           recorded_at: {match: missing}
 
+  JournalEntry:
+    stored_in:
+      - model: JournalEntry
+        match: exact
+        slots:
+          id: {field: id, match: exact}
+          person: {field: user_id, match: exact}
+          content: {field: content, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not when it was written offline."}
+          valid_to: {match: missing, why: "Fixed once written."}
+          recorded_at: {match: missing}
+
+  DecisionEntry:
+    stored_in:
+      - model: DecisionJournal
+        match: close
+        why: The row also holds is_reviewed and an idempotency key; the words may be rewritten directly by the owner (the API never does).
+        slots:
+          id: {field: id, match: exact}
+          person: {field: user_id, match: exact}
+          content: {field: decision_text, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time."}
+          valid_to: {match: missing, why: "Fixed once noted."}
+          recorded_at: {match: missing}
+
+  LetGo:
+    stored_in:
+      - model: FireJournalEntry
+        match: close
+        why: Rows burned before 2 Jan 2027 keep a 50-character content_preview; new burns keep none, and no reply returns it.
+        slots:
+          id: {field: id, match: exact}
+          person: {field: user_id, match: exact}
+          valid_from: {field: burned_at, match: close, why: "When it was burned, recorded by the server."}
+          valid_to: {match: missing, why: "Fixed once burned."}
+          recorded_at: {field: created_at, match: close}
+
+  DailyThought:
+    stored_in:
+      - model: DailyContent
+        match: close
+        why: The row also holds its kind, author, date and whether it is active.
+        slots:
+          id: {field: id, match: exact}
+          content: {field: content, match: exact}
+          valid_from: {field: date, match: close, why: "The day it is for, not a time."}
+          valid_to: {match: missing}
+          recorded_at: {field: created_at, match: close}
+
   LibraryResource:
     stored_in:
       - model: LibraryResource
@@ -1263,6 +1312,27 @@ capabilities:
     reads: [GuardianLink, Authority]
   ops.events.list:
     reads: [SchoolEvent]
+  wellbeing.journal.write:
+    transition: journal.write
+    match: exact
+  wellbeing.journal.entries:
+    reads: [JournalEntry]
+  wellbeing.journal.noteDecision:
+    transition: decision.note
+    match: exact
+  wellbeing.journal.decisions:
+    reads: [DecisionEntry]
+  wellbeing.journal.review:
+    edits: [DecisionEntry]
+    match: close
+    why: Sets is_reviewed; the words stay as written.
+  wellbeing.journal.burn:
+    transition: journal.burn
+    match: exact
+  wellbeing.journal.burned:
+    reads: [LetGo]
+  wellbeing.practice.today:
+    reads: [DailyThought]
   wellbeing.mood.list:
     reads: [MoodLog]
   wellbeing.mood.log:

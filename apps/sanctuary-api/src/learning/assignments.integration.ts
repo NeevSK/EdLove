@@ -4742,3 +4742,111 @@ describe(`family.verification on PostgreSQL ${['claim', 'verify', 'end', 'school
     ).rejects.toThrow(/row-level security/);
   });
 });
+
+describe(`wellbeing.journal and wellbeing.practice on PostgreSQL ${[
+  ...['write', 'entries', 'noteDecision', 'decisions', 'review', 'burn', 'burned'].map((verb) => `wellbeing.journal.${verb}`),
+  'wellbeing.practice.today',
+]
+  .map((name) => capabilityTag(name))
+  .join(' ')}`, () => {
+  beforeAll(async () => {
+    await pool.query('delete from public.api_request_budgets where account_id = any($1::uuid[])', [
+      [teacher, stranger, student, principal],
+    ]);
+    // The live tables, constraints and policies (14 Dec schema dump; Supabase grants tables to authenticated).
+    await pool.query(`
+      create table public.journal_entries (id uuid primary key default gen_random_uuid(),
+        user_id uuid not null references public.users(id) on delete cascade, content text not null,
+        created_at timestamptz not null default now());
+      alter table public.journal_entries enable row level security;
+      create policy "journal_entries_privacy" on public.journal_entries for all to authenticated
+        using ((user_id = get_my_id())) with check ((user_id = get_my_id()));
+      create table public.decision_journals (id uuid primary key default gen_random_uuid(),
+        user_id uuid not null references public.users(id) on delete cascade, decision_text text not null,
+        context text, is_reviewed boolean not null default false, idempotency_key text,
+        created_at timestamptz not null default now(),
+        constraint decision_journals_idempotency_key_key unique (idempotency_key));
+      alter table public.decision_journals enable row level security;
+      create policy "decision_journals_insert_own" on public.decision_journals for insert to authenticated with check ((user_id = get_my_id()));
+      create policy "decision_journals_read_own" on public.decision_journals for select to authenticated using ((user_id = get_my_id()));
+      create policy "decision_journals_update_own" on public.decision_journals for update to authenticated
+        using ((user_id = get_my_id())) with check ((user_id = get_my_id()));
+      create table public.fire_journal (id uuid primary key default gen_random_uuid(),
+        user_id uuid not null references public.users(id) on delete cascade, content_preview text,
+        is_burned boolean default false, burned_at timestamptz, created_at timestamptz not null default now());
+      alter table public.fire_journal enable row level security;
+      create policy "fire_journal_privacy" on public.fire_journal for all to authenticated
+        using ((user_id = get_my_id())) with check ((user_id = get_my_id()));
+      create table public.daily_content (id uuid primary key default gen_random_uuid(), type text not null,
+        content text not null, author text, date date not null, active boolean default true,
+        created_at timestamptz default now(),
+        constraint daily_content_type_check check ((type = any (array['motivation'::text, 'did_you_know'::text]))));
+      alter table public.daily_content enable row level security;
+      create policy "Anyone can view daily content" on public.daily_content for select to authenticated using (true);
+      grant select, insert, update, delete on public.journal_entries, public.decision_journals, public.fire_journal, public.daily_content to authenticated;
+    `);
+  });
+  afterAll(async () => {
+    await pool.query('drop table if exists public.journal_entries, public.decision_journals, public.fire_journal, public.daily_content');
+  });
+
+  const wj = (who: Who) => client(who).wellbeing.journal;
+
+  it('keeps a journal that only its writer reads, a page at a time', async () => {
+    const first = await wj('student').write({ content: 'Today I understood fractions.' });
+    expect(first).toMatchObject({ personId: student, content: 'Today I understood fractions.' });
+    for (let i = 0; i < 3; i += 1) await wj('student').write({ content: `entry ${i}` });
+    const one = await wj('student').entries({ limit: 2 });
+    expect(one.items.map((e) => e.content)).toEqual(['entry 2', 'entry 1']);
+    const two = await wj('student').entries({ limit: 2, cursor: one.nextCursor ?? undefined });
+    expect(two.items.map((e) => e.content)).toEqual(['entry 0', 'Today I understood fractions.']);
+    expect(two.nextCursor).toBeNull();
+    // Nobody else: not a teacher, not the principal.
+    expect((await wj('teacher').entries({})).items).toEqual([]);
+    expect((await wj('principal').entries({})).items).toEqual([]);
+    await expect(wj('student').entries({ cursor: 'nope' })).rejects.toMatchObject({ code: 'BAD_CURSOR' });
+  });
+
+  it('notes decisions once per key, marks them reviewed, and keeps them to their writer', async () => {
+    const key = randomUUID();
+    const noted = await wj('teacher').noteDecision({ decision: 'Move the test to Friday', context: 'Sports meet', idempotencyKey: key });
+    expect(noted).toMatchObject({ content: 'Move the test to Friday', context: 'Sports meet', reviewed: false });
+    expect((await wj('teacher').noteDecision({ decision: 'Move the test to Friday', context: 'Sports meet', idempotencyKey: key })).id).toBe(noted.id);
+    await expect(wj('teacher').noteDecision({ decision: 'Cancel it', idempotencyKey: key })).rejects.toMatchObject({ code: 'CONFLICT' });
+    // Someone else's key is a conflict, never a peek at their decision.
+    await expect(wj('student').noteDecision({ decision: 'Move the test to Friday', context: 'Sports meet', idempotencyKey: key })).rejects.toMatchObject({
+      code: 'CONFLICT',
+    });
+    await expect(wj('student').review({ decisionId: noted.id })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    const looked = await wj('teacher').review({ decisionId: noted.id });
+    expect(looked).toMatchObject({ reviewed: true, content: 'Move the test to Friday' });
+    await wj('teacher').noteDecision({ decision: 'Start a reading club', idempotencyKey: randomUUID() });
+    expect((await wj('teacher').decisions({ reviewed: false })).items.map((d) => d.content)).toEqual(['Start a reading club']);
+    expect((await wj('teacher').decisions({})).items).toHaveLength(2);
+    expect((await wj('student').decisions({})).items).toEqual([]);
+  });
+
+  it('burns without keeping a word', async () => {
+    const gone = await wj('student').burn({});
+    expect(gone.personId).toBe(student);
+    const row = (await pool.query('select content_preview, is_burned, burned_at from public.fire_journal where id = $1', [gone.id])).rows[0];
+    expect(row).toMatchObject({ content_preview: null, is_burned: true });
+    expect(row.burned_at).not.toBeNull();
+    expect((await wj('student').burned({})).items.map((b) => b.id)).toEqual([gone.id]);
+    expect((await wj('teacher').burned({})).items).toEqual([]);
+  });
+
+  it("gives everyone the day's thoughts", async () => {
+    await pool.query(
+      `insert into public.daily_content (type, content, author, date) values
+         ('motivation', 'Small steps count.', 'A teacher', '2027-01-02'),
+         ('did_you_know', 'Sri Lanka has two monsoons.', null, '2027-01-02'),
+         ('motivation', 'Hidden one', null, '2027-01-03')`,
+    );
+    await pool.query(`update public.daily_content set active = false where content = 'Hidden one'`);
+    const today = await client('student').wellbeing.practice.today({ date: '2027-01-02' });
+    expect(today.motivation).toMatchObject({ kind: 'motivation', content: 'Small steps count.', author: 'A teacher', date: '2027-01-02' });
+    expect(today.didYouKnow?.content).toBe('Sri Lanka has two monsoons.');
+    expect(await client('teacher').wellbeing.practice.today({ date: '2027-01-03' })).toEqual({ motivation: null, didYouKnow: null });
+  });
+});

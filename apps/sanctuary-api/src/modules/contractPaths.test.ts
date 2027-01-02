@@ -219,8 +219,16 @@ describe('contract paths', () => {
       'ops.staff.withdrawNote',
       'ops.staff.writeNote',
       'rewards.ledger.balance',
+      'wellbeing.journal.burn',
+      'wellbeing.journal.burned',
+      'wellbeing.journal.decisions',
+      'wellbeing.journal.entries',
+      'wellbeing.journal.noteDecision',
+      'wellbeing.journal.review',
+      'wellbeing.journal.write',
       'wellbeing.mood.list',
       'wellbeing.mood.log',
+      'wellbeing.practice.today',
     ]);
   });
 
