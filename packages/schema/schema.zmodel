@@ -241,7 +241,9 @@ model UserSocialLink {
 
   user          User     @relation(fields: [user_id], references: [id])
 
-  @@allow('read', auth() != null && (is_public == true || user_id == auth().id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
+  // Migration 20270102060000: a person reads and keeps their own; others see public ones only
+  // through profile_card_links, when they may see the person's card.
+  @@allow('read', auth() != null && (user_id == auth().id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
   @@allow('all', auth() != null && (user_id == auth().id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
 
   @@map("user_social_links")

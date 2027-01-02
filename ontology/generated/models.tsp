@@ -486,6 +486,15 @@ model PrincipalNote {
   validFrom: offsetDateTime;
 }
 
+/** A link a person puts on their profile (a website, a channel, a portfolio). It is theirs; others see it only if the person shows it and may see their profile. Taking it off forgets it. */
+model ProfileLink {
+  id: Id;
+  ownerId: Id;
+  linkUrl: string | null;
+  state: ListingState;
+  validFrom: offsetDateTime;
+}
+
 /** When a school does not send notices: its quiet hours on school nights and its rest days, as a weekly schedule in the school's time zone, with who may send anyway and how often. A school without its own uses the provisional defaults, and says so. */
 model QuietHours {
   id: Id;

@@ -44,6 +44,7 @@ namespace Gurudevi {
   entity PollVote;
   entity Post;
   entity PrincipalNote;
+  entity ProfileLink;
   entity QuietHours;
   entity Reaction;
   entity RecordResponse;
@@ -136,6 +137,8 @@ namespace Gurudevi {
   action "poll.vote" appliesTo { principal: [Person], resource: [PollVote] };
   action "post.write" appliesTo { principal: [Person], resource: [Post] };
   action "presence.arrive" appliesTo { principal: [Person], resource: [StaffPresence] };
+  action "profile_link.add" appliesTo { principal: [Person], resource: [ProfileLink] };
+  action "profile_link.remove" appliesTo { principal: [Person], resource: [ProfileLink] };
   action "quiet_hours.set" appliesTo { principal: [Person], resource: [QuietHours] };
   action "reaction.give" appliesTo { principal: [Person], resource: [Reaction] };
   action "record.correct" appliesTo { principal: [Person], resource: [OfficialRecord] };

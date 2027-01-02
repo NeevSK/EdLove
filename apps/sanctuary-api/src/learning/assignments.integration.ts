@@ -4491,3 +4491,130 @@ describe(`knowledge maps on PostgreSQL ${['maps', 'openMap', 'saveMap', 'shareMa
     ).rejects.toThrow(/row-level security/);
   });
 });
+
+describe(`journey.profile on PostgreSQL ${['me', 'card', 'update', 'links', 'setLink', 'removeLink'].map((verb) => capabilityTag(`journey.profile.${verb}`)).join(' ')}`, () => {
+  const elsewhere = randomUUID();
+  const elsewhereBond = randomUUID();
+
+  beforeAll(async () => {
+    await pool.query('delete from public.api_request_budgets where account_id = any($1::uuid[])', [
+      [teacher, stranger, student, principal],
+    ]);
+    // The live columns, table, grants and policies (14 Dec schema dump; Supabase grants tables to authenticated).
+    await pool.query(`
+      alter table public.users add column if not exists email text, add column if not exists full_name text not null default 'Sanctuary User',
+        add column if not exists avatar_url text, add column if not exists created_at timestamptz not null default now(),
+        add column if not exists updated_at timestamptz not null default now(), add column if not exists bio text,
+        add column if not exists public_profile boolean default true, add column if not exists username text unique,
+        add column if not exists escrowed_recovery_key text, add column if not exists deleted_by uuid,
+        add column if not exists deletion_reason text, add column if not exists index_number text,
+        add column if not exists nic_number text, add column if not exists experience_years integer,
+        add column if not exists subjects_taught text[] not null default '{}', add column if not exists qualifications text[] not null default '{}',
+        add column if not exists school_id uuid, add column if not exists tenant_kind text,
+        add column if not exists citizenship text not null default 'THIRD_CLASS', add column if not exists pricing_tier text not null default 'FREE',
+        add column if not exists phone text, add column if not exists profile_completed boolean default false,
+        add column if not exists metadata jsonb, add column if not exists display_name text, add column if not exists first_name text,
+        add column if not exists last_name text, add column if not exists capacity text, add column if not exists is_thuthimal boolean default false,
+        add column if not exists thuthimal_gifter text, add column if not exists thuthimal_gifted_at timestamptz,
+        add column if not exists capacity_label text;
+      -- The foundation keeps users without row security (its get_my_id reads the table as the caller), so
+      -- the live update policies can't be replayed here; the guard below holds whichever policy lets a write through.
+      grant select, update on public.users to authenticated;
+      create table public.user_social_links (id uuid primary key default gen_random_uuid(), user_id uuid not null references public.users(id) on delete cascade,
+        platform text not null, url text not null, is_public boolean not null default true, privacy_level text not null default 'public',
+        order_index integer not null default 0, created_at timestamptz not null default now(), updated_at timestamptz not null default now());
+      alter table public.user_social_links enable row level security;
+      grant select, insert, update, delete on public.user_social_links to authenticated;
+      create policy "Anyone can view public social links" on public.user_social_links for select to authenticated
+        using (((is_public = true) or (user_id = get_my_id())));
+      create policy "Users can manage their own social links" on public.user_social_links for all to authenticated
+        using ((user_id = get_my_id())) with check ((user_id = get_my_id()));
+    `);
+    // Someone at another school, with a public link.
+    await pool.query(`insert into public.users (id, display_name, public_profile) values ($1, 'Other school teacher', true)`, [elsewhere]);
+    await pool.query(
+      `insert into public.bonds (id, user_id, entity_id, entity_type, capacity, status, valid_from) values ($1, $2, $3, 'SCHOOL', 'teacher', 'active', now())`,
+      [elsewhereBond, elsewhere, randomUUID()],
+    );
+    await pool.query(`insert into public.user_social_links (user_id, platform, url) values ($1, 'website', 'https://example.org/elsewhere')`, [elsewhere]);
+    // Live, any account reads that link, and sets its own plan.
+    expect((await asAccount(studentSubject, 'select count(*)::int as n from public.user_social_links where user_id = $1', [elsewhere])).rows[0].n).toBe(1);
+    expect((await asAccount(studentSubject, `update public.users set pricing_tier = 'PRO' where id = $1`, [student])).rowCount).toBe(1);
+    const sql = await readFile(new URL('20270102060000_journey_profile.sql', migrations), 'utf8');
+    await pool.query(sql);
+    // Safe to apply repeatedly.
+    await pool.query(sql);
+  });
+  afterAll(async () => {
+    await pool.query('drop table if exists public.user_social_links');
+    await pool.query('drop trigger if exists users_protected_columns_guard on public.users');
+    await pool.query(
+      'drop function if exists public.profile_card_links(uuid), public.profile_card(uuid), public.may_see_profile(uuid), public.users_protected_columns_guard()',
+    );
+    await pool.query('delete from public.bonds where id = $1', [elsewhereBond]);
+  });
+
+  const jp = (who: Who) => client(who).journey.profile;
+
+  /** Runs SQL as one account under RLS, as the app's own session would. */
+  async function asAccount(subject: string, sql: string, values: unknown[]) {
+    const db = await pool.connect();
+    try {
+      await db.query('begin');
+      await db.query(`select set_config('request.jwt.claims',$1,true)`, [JSON.stringify({ sub: subject, role: 'authenticated' })]);
+      await db.query('set local role authenticated');
+      return await db.query(sql, values);
+    } finally {
+      await db.query('rollback');
+      db.release();
+    }
+  }
+
+  it('lets a person keep their own profile and links, and shows others only their card', async () => {
+    const mine = await jp('teacher').update({
+      displayName: 'Ms Perera',
+      username: 'msperera',
+      bio: 'Maths and music',
+      subjectsTaught: ['maths'],
+      phone: '+94 77 000 0000',
+      nicNumber: '900000000V',
+    });
+    expect(mine).toMatchObject({ id: teacher, displayName: 'Ms Perera', fullName: 'Ms Perera', username: 'msperera', phone: '+94 77 000 0000', state: 'active' });
+    expect((await jp('teacher').me({})).nicNumber).toBe('900000000V');
+    await expect(jp('student').update({ username: 'msperera' })).rejects.toMatchObject({ code: 'USERNAME_TAKEN' });
+    await expect(jp('teacher').update({ avatarUrl: 'javascript:alert(1)' })).rejects.toMatchObject({ code: 'BAD_LINK' });
+
+    const site = await jp('teacher').setLink({ platform: 'Website', url: 'https://example.org/perera' });
+    expect(site).toMatchObject({ ownerId: teacher, platform: 'website', isPublic: true, position: 0 });
+    const hidden = await jp('teacher').setLink({ platform: 'phone-book', url: 'https://example.org/private', isPublic: false });
+    // One per platform: setting it again changes it.
+    const moved = await jp('teacher').setLink({ platform: 'website', url: 'https://example.org/perera-new' });
+    expect(moved.id).toBe(site.id);
+    expect((await jp('teacher').links({})).items.map((l) => l.linkUrl)).toEqual(['https://example.org/perera-new', 'https://example.org/private']);
+
+    // A student at the same school sees the card: no phone or NIC, and only shown links.
+    const card = await jp('student').card({ personId: teacher });
+    expect(card).toMatchObject({ displayName: 'Ms Perera', username: 'msperera', subjectsTaught: ['maths'] });
+    expect(card.links.map((l) => l.id)).toEqual([site.id]);
+    expect(JSON.stringify(card)).not.toMatch(/900000000V|\+94/);
+
+    // Someone at another school, or who keeps their profile private, reads as not there.
+    await expect(jp('student').card({ personId: elsewhere })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await jp('teacher').update({ publicProfile: false });
+    await expect(jp('student').card({ personId: teacher })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    expect((await jp('teacher').card({ personId: teacher })).links.map((l) => l.id).sort()).toEqual([site.id, hidden.id].sort());
+    await jp('teacher').update({ publicProfile: true });
+
+    expect((await jp('teacher').removeLink({ linkId: hidden.id })).items.map((l) => l.id)).toEqual([site.id]);
+    await expect(jp('student').removeLink({ linkId: site.id })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  });
+
+  it('closes the live ways to set your own school, role, plan or gift, and to read everyone’s links', async () => {
+    for (const set of [`pricing_tier = 'INSTITUTIONAL'`, `capacity = 'principal'`, `school_id = gen_random_uuid()`, 'is_thuthimal = true', `citizenship = 'FIRST_CLASS'`, 'deleted_at = now()']) {
+      await expect(asAccount(studentSubject, `update public.users set ${set} where id = $1`, [student])).rejects.toThrow(/not the person's to change/);
+    }
+    // Their own words still change directly, as the settings screen does.
+    expect((await asAccount(studentSubject, `update public.users set metadata = '{"settings":{}}' where id = $1`, [student])).rowCount).toBe(1);
+    expect((await asAccount(studentSubject, 'select count(*)::int as n from public.user_social_links where user_id = $1', [elsewhere])).rows[0].n).toBe(0);
+  });
+});

@@ -11,6 +11,7 @@ import { communityConversationsContract } from './generated/community.conversati
 import { communityModerationContract } from './generated/community.moderation';
 import { communityNoticesContract } from './generated/community.notices';
 import { communityPostsContract } from './generated/community.posts';
+import { journeyProfileContract } from './generated/journey.profile';
 import { libraryCollectionsContract } from './generated/library.collections';
 import { libraryResourcesContract } from './generated/library.resources';
 import { opsInstitutionsContract } from './generated/ops.institutions';
@@ -574,6 +575,7 @@ export const appContract = {
     moderation: communityModerationContract,
   },
   journey: {
+    profile: journeyProfileContract,
     record: {
       read: foundation.input(z.undefined()).output(JourneyGrowthStateSchema.nullable()),
     },

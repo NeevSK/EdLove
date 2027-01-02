@@ -834,6 +834,20 @@ classes:
           recorded_at: {match: missing}
     also_in: [CollectionNode]
 
+  ProfileLink:
+    stored_in:
+      - model: UserSocialLink
+        match: close
+        why: user_social_links also keeps the platform, whether it is shown (is_public and a privacy_level that says the same) and its place in order.
+        slots:
+          id: {field: id, match: exact}
+          owner: {field: user_id, match: exact}
+          link_url: {field: url, match: exact}
+          state: {match: missing, why: "Taking a link off deletes the row (forgotten), so every stored row is published."}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
+          valid_to: {match: missing}
+          recorded_at: {field: updated_at, match: close, why: "Last change, not each change."}
+
   KnowledgeMap:
     stored_in:
       - model: MappingTopology
@@ -1314,6 +1328,24 @@ capabilities:
   library.collections.withdraw:
     transition: collection.withdraw
     match: exact
+  journey.profile.me:
+    reads: [Person]
+  journey.profile.card:
+    reads: [Person, ProfileLink]
+  journey.profile.update:
+    edits: [Person]
+    match: close
+    why: Changes the profile fields on the users row (name, username, avatar, bio, subjects...); the ontology's Person names only the display name.
+  journey.profile.links:
+    reads: [ProfileLink]
+  journey.profile.setLink:
+    transition: profile_link.add
+    match: close
+    why: Setting a link for a platform that already has one changes it (one per platform), as before 6 Nov.
+  journey.profile.removeLink:
+    transition: profile_link.remove
+    match: close
+    why: The row is deleted (forgotten), not kept as ended.
   library.collections.maps:
     reads: [KnowledgeMap]
   library.collections.openMap:

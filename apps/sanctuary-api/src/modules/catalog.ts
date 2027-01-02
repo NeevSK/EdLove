@@ -117,7 +117,7 @@ export const domainModules: readonly DomainManifest[] = (
           subdomain === 'conversations' ||
           subdomain === 'notices' ||
           subdomain === 'moderation')) ||
-      (domain === 'journey' && subdomain === 'record') ||
+      (domain === 'journey' && (subdomain === 'record' || subdomain === 'profile')) ||
       (domain === 'rewards' && subdomain === 'ledger') ||
       (domain === 'agents' && subdomain === 'memory')
         ? ('admitted' as const)
@@ -1909,6 +1909,60 @@ export const capabilities: readonly CapabilityManifest[] = [
     name: 'community.moderation.reports',
     module: 'community.moderation',
     kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'journey.profile.me',
+    module: 'journey.profile',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'journey.profile.card',
+    module: 'journey.profile',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'journey.profile.update',
+    module: 'journey.profile',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'journey.profile.links',
+    module: 'journey.profile',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'journey.profile.setLink',
+    module: 'journey.profile',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'journey.profile.removeLink',
+    module: 'journey.profile',
+    kind: 'command',
     channels: ['app'],
     assurance: 'session',
     status: 'admitted',

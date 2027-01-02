@@ -396,6 +396,14 @@ export const lifecycles = {
     create: [{ id: 'logbook.write', who: ['principal'] }],
     transitions: [],
   },
+  ProfileLink: {
+    field: 'state',
+    start: 'published',
+    within: null,
+    states: ['published', 'ended'],
+    create: [{ id: 'profile_link.add', who: ['person'] }],
+    transitions: [{ id: 'profile_link.remove', from: 'published', to: 'ended', who: ['person'] }],
+  },
   QuietHours: {
     field: null,
     start: null,

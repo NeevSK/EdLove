@@ -25,6 +25,14 @@ import { listSchoolEvents } from '../events/events';
 import { listFamilyLinks } from '../family/family';
 import { readJourneyRecord } from '../journey/journey';
 import {
+  listLinks,
+  myProfile,
+  personCard,
+  removeLink,
+  setLink,
+  updateProfile,
+} from '../journey/profile';
+import {
   checkLogbookNote,
   listLogbook,
   pinLogbookNote,
@@ -766,6 +774,22 @@ export const router = api.router({
     },
   },
   journey: {
+    profile: {
+      me: api.journey.profile.me.handler(({ context, signal }) => asAccount(context, signal, myProfile)),
+      card: api.journey.profile.card.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => personCard(db, input)),
+      ),
+      update: api.journey.profile.update.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => updateProfile(db, input)),
+      ),
+      links: api.journey.profile.links.handler(({ context, signal }) => asAccount(context, signal, listLinks)),
+      setLink: api.journey.profile.setLink.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => setLink(db, input)),
+      ),
+      removeLink: api.journey.profile.removeLink.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => removeLink(db, input)),
+      ),
+    },
     record: {
       read: api.journey.record.read.handler(({ context, signal }) =>
         asAccount(context, signal, (db) => readJourneyRecord(db, context.identity.accountId)),

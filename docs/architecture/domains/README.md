@@ -62,7 +62,7 @@ namespace that isn't admitted, or if a domain lacks its Cedar namespace in
 | | | Authoring and review | `library.editorial` | skeleton |
 | | | Media | `library.media` | skeleton |
 | | | Public commons | `library.commons` | skeleton |
-| Journey and profile | `journey` | Profile | `journey.profile` | skeleton |
+| Journey and profile | `journey` | Profile | `journey.profile` | admitted ([card](journey/profile.md)) |
 | | | Life record | `journey.record` | admitted ([card](journey/record.md)) |
 | | | Achievements and milestones | `journey.achievements` | skeleton |
 | | | Careers and portfolio | `journey.portfolio` | skeleton |

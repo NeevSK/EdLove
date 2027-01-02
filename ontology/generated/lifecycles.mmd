@@ -204,6 +204,11 @@ stateDiagram-v2
 stateDiagram-v2
   [*] --> PrincipalNote: logbook.write (principal)
 
+%% ProfileLink
+stateDiagram-v2
+  [*] --> published: profile_link.add (person)
+  published --> ended: profile_link.remove (person)
+
 %% QuietHours
 stateDiagram-v2
   [*] --> QuietHours: quiet_hours.set (principal)

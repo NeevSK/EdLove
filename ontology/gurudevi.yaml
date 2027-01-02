@@ -1524,6 +1524,39 @@ classes:
             who: [person]
             why: Someone starts a map of what they know, often offline, and keeps changing it.
 
+  ProfileLink:
+    description: >-
+      A link a person puts on their profile (a website, a channel, a portfolio). It is theirs;
+      others see it only if the person shows it and may see their profile. Taking it off forgets
+      it.
+    mixins:
+      - Structure
+      - Bitemporal
+    slots:
+      - id
+      - owner
+      - link_url
+      - state
+    slot_usage:
+      state:
+        range: ListingState
+    annotations:
+      ufo: object
+      lifecycle:
+        value:
+          state: state
+          start: published
+          create:
+            id: profile_link.add
+            who: [person]
+            why: Someone puts a link on their profile.
+          transitions:
+            - id: profile_link.remove
+              from: published
+              to: ended
+              who: [person]
+              why: Its owner takes the link off; it is forgotten.
+
   StaffPresence:
     description: >-
       One staff member's day at their school: when they came and when they left, as they said it
@@ -2429,6 +2462,12 @@ slots:
     description: The school mission this stands behind.
   commitment:
     description: What the person will do for it, in their own words.
+  owner:
+    range: Person
+    required: true
+    description: The person it belongs to.
+  link_url:
+    description: A web address (http or https).
   mood_score:
     range: integer
     required: true
