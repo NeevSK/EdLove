@@ -62,12 +62,16 @@ Read before any phase. Mark an item resolved with its commit and evidence; never
   and web suites never started, because `jsdom` was in no manifest. Now declared where it is used;
   cause and history in `docs/architecture/dependencies.md`, "Tests". A gate result from a machine
   with an old `node_modules` does not prove the lockfile: check on a clean install.
-- **Open, needs Naveen's machine:** a clean checkout cannot generate the Android project.
-  `apps/gurudevi-mobile/app.json` names the config plugins `withAndroidDebugTrustAnchors`,
-  `withProfileableBuild`, `withGradleWrapperVersion` and `withSubprojectsBuildConfig`, and the splash
-  image `assets/splash-poster-line-draw-transparent.png`; none is in git. `.gitignore`'s
-  `apps/**/*.js` hides the plugins, so they were never committed. Fix: `git add -f` them from the
-  machine that builds the app, and un-ignore `apps/gurudevi-mobile/plugins/`.
+- **Open, needs Naveen's machine:** a clean checkout cannot build the mobile Android app. 26 files it
+  needs are hidden by `.gitignore` and are in no commit, branch, tag or pull request on GitHub (full
+  history searched 2027-01-02): the config plugins `withAndroidDebugTrustAnchors`,
+  `withProfileableBuild`, `withGradleWrapperVersion` and `withSubprojectsBuildConfig`;
+  `react-native.config.js`; `assets/splash-poster-line-draw-transparent.png`; 17 mascot images; two
+  Tutii dance assets; and `assets/design-preview/garden-path.jpg`. All but the first are listed in
+  `.easignore`. Originals were in `C:/x` on 2026-10-27, and copies in the WSL folder
+  `/home/nsk/projects/verger-v2-verification-20261027/client`
+  ([record](../2026-10-27-android-modules-v2-implementation.md), "Complete client staging"). Fix:
+  `git add -f` them there.
 - **Verified 2026-12-30:** the Expo binding compiles against `expo-modules-core@59.0.5` (Gradle 9.4.1)
   and `:repo-verger-android:testDebugUnitTest` passed 52/52, 7 of them on the binding. Built in a
   throwaway copy with stand-ins for the missing files above; not run on a phone.
