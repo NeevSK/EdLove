@@ -131,6 +131,8 @@ import {
 } from '../library/collections';
 import {
   addResource,
+  libraryMap,
+  relatedResources,
   reportBrokenLink,
   searchResources,
   updateResource,
@@ -827,6 +829,12 @@ export const router = api.router({
       ),
       search: api.library.resources.search.handler(({ input, context, signal }) =>
         asAccount(context, signal, (db) => searchResources(db, input)),
+      ),
+      map: api.library.resources.map.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => libraryMap(db, input)),
+      ),
+      related: api.library.resources.related.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => relatedResources(db, input)),
       ),
     },
     collections: {

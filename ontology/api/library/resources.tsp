@@ -127,3 +127,50 @@ op search(
   @maxLength(80) subject?: string,
   @minValue(1) @maxValue(50) limit?: int32,
 ): ResourceResults;
+
+/** One point on the library map: a resource, or a topic resources share. */
+model MapPoint {
+  id: string;
+  label: string;
+
+  /** resource or topic. */
+  kind: string;
+
+  /** The resource's kind, or "curiosity" for a topic. */
+  group: string;
+
+  thumbnailUrl: string | null;
+  subjects: string[];
+  topics: string[];
+
+  /** Marked official by the ministry. */
+  official: boolean;
+}
+
+/** A line on the library map between two points. */
+model MapLine {
+  source: string;
+  target: string;
+  weight: float64;
+
+  /** topic, prerequisite, related, leads_to, part_of, example, or path (one step of an official collection). */
+  relationship: string;
+}
+
+/** The library map: public resources, the topics they share, the links between them, and the paths official collections draw. */
+model LibraryMap {
+  points: MapPoint[];
+  lines: MapLine[];
+}
+
+/** The library map, over what the caller may see. */
+@capability("library.resources.map")
+@query
+@rate("read")
+op map(@maxLength(80) subject?: string): LibraryMap;
+
+/** Resources near one the caller can see: the same subject, or topics or tags they share. */
+@capability("library.resources.related")
+@query
+@rate("read")
+op related(resourceId: Id, @minValue(1) @maxValue(20) limit?: int32): ResourceResults | NotFound;

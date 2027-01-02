@@ -6024,6 +6024,92 @@ export class SchemaType implements SchemaDef {
                 id: { type: "String" }
             }
         },
+        LibraryEdge: {
+            name: "LibraryEdge",
+            fields: {
+                id: {
+                    name: "id",
+                    type: "String",
+                    id: true,
+                    attributes: [{ name: "@id" }, { name: "@default", args: [{ name: "value", value: ExpressionUtils.call("uuid") }] }] as readonly AttributeApplication[],
+                    default: ExpressionUtils.call("uuid") as FieldDefault
+                },
+                from_node_id: {
+                    name: "from_node_id",
+                    type: "String",
+                    optional: true
+                },
+                to_node_id: {
+                    name: "to_node_id",
+                    type: "String",
+                    optional: true
+                },
+                relationship: {
+                    name: "relationship",
+                    type: "String",
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal("related") }] }] as readonly AttributeApplication[],
+                    default: "related" as FieldDefault
+                },
+                weight: {
+                    name: "weight",
+                    type: "Float",
+                    optional: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal(1.0) }] }] as readonly AttributeApplication[],
+                    default: 1 as FieldDefault
+                },
+                is_ai_generated: {
+                    name: "is_ai_generated",
+                    type: "Boolean",
+                    optional: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal(false) }] }] as readonly AttributeApplication[],
+                    default: false as FieldDefault
+                },
+                is_verified: {
+                    name: "is_verified",
+                    type: "Boolean",
+                    optional: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.literal(false) }] }] as readonly AttributeApplication[],
+                    default: false as FieldDefault
+                },
+                source_node_id: {
+                    name: "source_node_id",
+                    type: "String",
+                    optional: true
+                },
+                target_node_id: {
+                    name: "target_node_id",
+                    type: "String",
+                    optional: true
+                },
+                metadata: {
+                    name: "metadata",
+                    type: "Json",
+                    optional: true
+                },
+                created_at: {
+                    name: "created_at",
+                    type: "DateTime",
+                    optional: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
+                    default: ExpressionUtils.call("now") as FieldDefault
+                },
+                updated_at: {
+                    name: "updated_at",
+                    type: "DateTime",
+                    optional: true,
+                    attributes: [{ name: "@default", args: [{ name: "value", value: ExpressionUtils.call("now") }] }] as readonly AttributeApplication[],
+                    default: ExpressionUtils.call("now") as FieldDefault
+                }
+            },
+            attributes: [
+                { name: "@@allow", args: [{ name: "operation", value: ExpressionUtils.literal("read") }, { name: "condition", value: ExpressionUtils.literal(true) }] },
+                { name: "@@map", args: [{ name: "name", value: ExpressionUtils.literal("edges") }] }
+            ] as readonly AttributeApplication[],
+            idFields: ["id"],
+            uniqueFields: {
+                id: { type: "String" }
+            }
+        },
         CollectionNode: {
             name: "CollectionNode",
             fields: {

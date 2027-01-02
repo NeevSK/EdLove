@@ -64,6 +64,7 @@ export type Todo = $ModelResult<$Schema, "Todo">;
 export type MappingTopology = $ModelResult<$Schema, "MappingTopology">;
 export type LibraryResource = $ModelResult<$Schema, "LibraryResource">;
 export type LibraryCollection = $ModelResult<$Schema, "LibraryCollection">;
+export type LibraryEdge = $ModelResult<$Schema, "LibraryEdge">;
 export type CollectionNode = $ModelResult<$Schema, "CollectionNode">;
 export type CollectionNodeEvent = $ModelResult<$Schema, "CollectionNodeEvent">;
 export type ResourceEngagement = $ModelResult<$Schema, "ResourceEngagement">;

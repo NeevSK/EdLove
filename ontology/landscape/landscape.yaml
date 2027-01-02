@@ -154,7 +154,7 @@ domains:
       library.resources:
         title: Resources
         concepts: [Resource]
-        models: [LibraryResource, ResourceEngagement]
+        models: [LibraryResource, ResourceEngagement, LibraryEdge]
       library.collections:
         title: Collections
         concepts: [Collection, CollectionNode]

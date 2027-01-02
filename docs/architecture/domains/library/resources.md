@@ -127,6 +127,10 @@ the spec `ontology/api/library/resources.tsp`. When works arrive, these become `
   two security-definer functions; anyone else is FORBIDDEN.
 - Links must be http or https (BAD_LINK otherwise).
 - Search matches title or description, among resources the caller can see.
+- The library map (`getMapTopology` before 6 Nov) draws public resources, the topics they share,
+  the links in `edges`, and the steps of official collections; private and withdrawn resources
+  are never on it. Related resources (`getResonantKnowledge`, which the screen built from a
+  search) are those sharing a subject, topic or tag with one the caller can see.
 
 ## Commands
 
@@ -140,6 +144,8 @@ the spec `ontology/api/library/resources.tsp`. When works arrive, these become `
 ## Queries
 
 - `library.resources.search`
+- `library.resources.map`
+- `library.resources.related`
 - `library.resources.list`
 - `library.resources.get`
 - `library.resources.bookmarked`

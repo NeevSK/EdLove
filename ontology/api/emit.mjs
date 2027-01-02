@@ -154,6 +154,8 @@ for (const area of AREAS) {
       if (x.name === 'offsetDateTime') return 'z.iso.datetime({ offset: true })';
       if (x.name === 'plainDate') return 'z.iso.date()';
       if (['int32', 'int64', 'integer', 'safeint'].includes(x.name)) return 'z.number().int()';
+      // Approximate measures only (a map line's weight); amounts that must add up exactly use Decimal.
+      if (['float32', 'float64', 'float'].includes(x.name)) return 'z.number()';
       if (x.name === 'boolean') return 'z.boolean()';
       if (x.name === 'string') return 'z.string()';
     }

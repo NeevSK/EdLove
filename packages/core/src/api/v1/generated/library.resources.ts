@@ -43,6 +43,48 @@ export const ResourceView = z.strictObject({
 });
 export type ResourceView = z.infer<typeof ResourceView>;
 
+export const ResourcesMapInput = z.strictObject({
+  subject: z.string().trim().max(80).optional(),
+});
+export type ResourcesMapInput = z.infer<typeof ResourcesMapInput>;
+
+export const MapPoint = z.strictObject({
+  id: z.string(),
+  label: z.string(),
+  kind: z.string(),
+  group: z.string(),
+  thumbnailUrl: z.string().nullable(),
+  subjects: z.array(z.string()),
+  topics: z.array(z.string()),
+  official: z.boolean(),
+});
+export type MapPoint = z.infer<typeof MapPoint>;
+
+export const MapLine = z.strictObject({
+  source: z.string(),
+  target: z.string(),
+  weight: z.number(),
+  relationship: z.string(),
+});
+export type MapLine = z.infer<typeof MapLine>;
+
+export const LibraryMap = z.strictObject({
+  points: z.array(MapPoint),
+  lines: z.array(MapLine),
+});
+export type LibraryMap = z.infer<typeof LibraryMap>;
+
+export const ResourcesRelatedInput = z.strictObject({
+  resourceId: z.uuid(),
+  limit: z.number().int().min(1).max(20).optional(),
+});
+export type ResourcesRelatedInput = z.infer<typeof ResourcesRelatedInput>;
+
+export const ResourceResults = z.strictObject({
+  items: z.array(ResourceView),
+});
+export type ResourceResults = z.infer<typeof ResourceResults>;
+
 export const ResourcesReportBrokenLinkInput = z.strictObject({
   resourceId: z.uuid(),
 });
@@ -55,11 +97,6 @@ export const ResourcesSearchInput = z.strictObject({
   limit: z.number().int().min(1).max(50).optional(),
 });
 export type ResourcesSearchInput = z.infer<typeof ResourcesSearchInput>;
-
-export const ResourceResults = z.strictObject({
-  items: z.array(ResourceView),
-});
-export type ResourceResults = z.infer<typeof ResourceResults>;
 
 export const ResourcesUpdateInput = z.strictObject({
   resourceId: z.uuid(),
@@ -98,6 +135,20 @@ export const libraryResourcesContract = {
     })
     .input(ResourcesAddInput)
     .output(ResourceView),
+  map: oc
+    .errors({ UNAUTHORIZED: {}, FORBIDDEN: {}, SERVICE_UNAVAILABLE: {}, TOO_MANY_REQUESTS: {} })
+    .input(ResourcesMapInput)
+    .output(LibraryMap),
+  related: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      NOT_FOUND: {},
+    })
+    .input(ResourcesRelatedInput)
+    .output(ResourceResults),
   reportBrokenLink: oc
     .errors({
       UNAUTHORIZED: {},
@@ -161,6 +212,32 @@ export const libraryResourcesManifest = [
     idempotent: false,
     rate: 'write',
     errors: ['BAD_LINK'],
+  },
+  {
+    name: 'library.resources.map',
+    kind: 'query',
+    step: null,
+    edits: null,
+    outside: null,
+    requiresBond: null,
+    delegable: null,
+    offline: false,
+    idempotent: false,
+    rate: 'read',
+    errors: [],
+  },
+  {
+    name: 'library.resources.related',
+    kind: 'query',
+    step: null,
+    edits: null,
+    outside: null,
+    requiresBond: null,
+    delegable: null,
+    offline: false,
+    idempotent: false,
+    rate: 'read',
+    errors: ['NOT_FOUND'],
   },
   {
     name: 'library.resources.reportBrokenLink',

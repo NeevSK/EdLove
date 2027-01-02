@@ -1608,6 +1608,27 @@ model LibraryCollection {
   @@map("collections")
 }
 
+// A link between two library resources (prerequisite, related, leads_to, part_of, opposite,
+// example), drawn on the library map. Live column type is the enum node_relationship_type; read
+// here as text. Readable by everyone; written only by the service role (no write policy).
+model LibraryEdge {
+  id              String   @id @default(uuid())
+  from_node_id    String?
+  to_node_id      String?
+  relationship    String   @default("related")
+  weight          Float?   @default(1.0)
+  is_ai_generated Boolean? @default(false)
+  is_verified     Boolean? @default(false)
+  source_node_id  String?
+  target_node_id  String?
+  metadata        Json?
+  created_at      DateTime? @default(now())
+  updated_at      DateTime? @default(now())
+
+  @@allow('read', true)
+  @@map("edges")
+}
+
 // Ordered collection membership is the active source of truth. The array
 // projections on LibraryCollection remain active client/cache projections and
 // are maintained by database triggers.

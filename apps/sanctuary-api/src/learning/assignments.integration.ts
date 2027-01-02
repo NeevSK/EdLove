@@ -4069,26 +4069,8 @@ describe(`notify on PostgreSQL ${['list', 'unreadCount', 'markRead', 'markAllRea
   });
 });
 
-describe(`library.collections writes on PostgreSQL ${['make', 'update', 'add', 'remove', 'withdraw'].map((verb) => capabilityTag(`library.collections.${verb}`)).join(' ')}`, () => {
-  const res = { a: randomUUID(), b: randomUUID(), c: randomUUID(), hidden: randomUUID() };
-  const theirs = randomUUID();
-
-  beforeAll(async () => {
-    await pool.query('delete from public.api_request_budgets where account_id = any($1::uuid[])', [
-      [teacher, stranger, student, principal],
-    ]);
-    // The live tables, grants and policies (14 Dec schema dump; Supabase grants tables to authenticated).
-    await pool.query(`
-      create table public.nodes (id uuid primary key, creator_id uuid, title text not null,
-        visibility text not null default 'public', verified boolean default false, description text, type text not null default 'article',
-        format text not null default 'text', url text, thumbnail_url text, subjects text[] default '{}', topics text[] default '{}',
-        grades integer[] default '{}', creator_name text, views integer default 0, uses_count integer default 0,
-        endorsements integer default 0, bookmarks integer default 0);
-      alter table public.nodes enable row level security;
-      grant select, insert, update, delete on public.nodes to authenticated;
-      create policy "Public library nodes are viewable by everyone" on public.nodes for select to anon, authenticated
-        using (((visibility = 'public'::text) or (verified = true)));
-      create policy "nodes_creator_read_own" on public.nodes for select to authenticated using ((creator_id = get_my_id()));
+/** The live collections tables, grants and policies (14 Dec schema dump), for the library blocks. */
+const LIVE_COLLECTIONS_SQL = `
       create table public.collections (id uuid primary key default gen_random_uuid(), creator_id uuid, name text not null,
         is_public boolean default false, created_at timestamptz not null default now(), description text, icon_emoji text,
         metadata jsonb default '{}'::jsonb, updated_at timestamptz not null default now(), verified boolean default false,
@@ -4117,6 +4099,29 @@ describe(`library.collections writes on PostgreSQL ${['make', 'update', 'add', '
       create policy "collection_nodes_select_visible_collection" on public.collection_nodes for select to authenticated using ((exists (select 1
         from collections c where ((c.id = collection_nodes.collection_id) and ((c.visibility = any (array['public'::text, 'school'::text, 'shared'::text]))
           or (c.creator_id = get_my_id()))))));
+`;
+
+describe(`library.collections writes on PostgreSQL ${['make', 'update', 'add', 'remove', 'withdraw'].map((verb) => capabilityTag(`library.collections.${verb}`)).join(' ')}`, () => {
+  const res = { a: randomUUID(), b: randomUUID(), c: randomUUID(), hidden: randomUUID() };
+  const theirs = randomUUID();
+
+  beforeAll(async () => {
+    await pool.query('delete from public.api_request_budgets where account_id = any($1::uuid[])', [
+      [teacher, stranger, student, principal],
+    ]);
+    // The live tables, grants and policies (14 Dec schema dump; Supabase grants tables to authenticated).
+    await pool.query(`
+      create table public.nodes (id uuid primary key, creator_id uuid, title text not null,
+        visibility text not null default 'public', verified boolean default false, description text, type text not null default 'article',
+        format text not null default 'text', url text, thumbnail_url text, subjects text[] default '{}', topics text[] default '{}',
+        grades integer[] default '{}', creator_name text, views integer default 0, uses_count integer default 0,
+        endorsements integer default 0, bookmarks integer default 0);
+      alter table public.nodes enable row level security;
+      grant select, insert, update, delete on public.nodes to authenticated;
+      create policy "Public library nodes are viewable by everyone" on public.nodes for select to anon, authenticated
+        using (((visibility = 'public'::text) or (verified = true)));
+      create policy "nodes_creator_read_own" on public.nodes for select to authenticated using ((creator_id = get_my_id()));
+      ${LIVE_COLLECTIONS_SQL}
     `);
     await pool.query(
       `insert into public.nodes (id, creator_id, title, visibility) values
@@ -4212,7 +4217,7 @@ describe(`library.collections writes on PostgreSQL ${['make', 'update', 'add', '
   });
 });
 
-describe(`library.resources writes on PostgreSQL ${['add', 'update', 'withdraw', 'verify', 'reportBrokenLink', 'search'].map((verb) => capabilityTag(`library.resources.${verb}`)).join(' ')}`, () => {
+describe(`library.resources writes on PostgreSQL ${['add', 'update', 'withdraw', 'verify', 'reportBrokenLink', 'search', 'map', 'related'].map((verb) => capabilityTag(`library.resources.${verb}`)).join(' ')}`, () => {
   const staffBond = randomUUID();
   const theirs = randomUUID();
 
@@ -4239,6 +4244,12 @@ describe(`library.resources writes on PostgreSQL ${['add', 'update', 'withdraw',
         using (((visibility = 'public'::text) or (verified = true)));
       create policy "nodes_community_insert" on public.nodes for insert to authenticated with check ((creator_id = get_my_id()));
       create policy "nodes_creator_read_own" on public.nodes for select to authenticated using ((creator_id = get_my_id()));
+      create table public.edges (id uuid primary key default gen_random_uuid(), from_node_id uuid, to_node_id uuid,
+        relationship text not null default 'related', weight double precision default 1.0);
+      alter table public.edges enable row level security;
+      grant select, insert, update, delete on public.edges to authenticated;
+      create policy "Public edges are viewable by everyone" on public.edges for select to anon, authenticated using (true);
+      ${LIVE_COLLECTIONS_SQL}
     `);
     await pool.query(
       `insert into public.nodes (id, creator_id, creator_role, title, type, visibility) values ($1, $2, 'member', 'Stranger''s photosynthesis notes', 'document', 'private')`,
@@ -4249,6 +4260,7 @@ describe(`library.resources writes on PostgreSQL ${['add', 'update', 'withdraw',
       `insert into public.bonds (id, user_id, entity_id, entity_type, capacity, status, valid_from) values ($1, $2, 'GLOBAL', 'PLATFORM', 'admin', 'active', now())`,
       [staffBond, principal],
     );
+    await pool.query(await readFile(new URL('20270102030000_library_collection_writes.sql', migrations), 'utf8'));
     const sql = await readFile(new URL('20270102040000_library_resource_writes.sql', migrations), 'utf8');
     await pool.query(sql);
     // Safe to apply repeatedly.
@@ -4256,7 +4268,8 @@ describe(`library.resources writes on PostgreSQL ${['add', 'update', 'withdraw',
   });
   afterAll(async () => {
     await pool.query('delete from public.bonds where id = $1', [staffBond]);
-    await pool.query('drop table if exists public.nodes');
+    await pool.query('drop table if exists public.edges, public.collection_nodes, public.collections, public.nodes');
+    await pool.query('drop function if exists public.collection_withdrawn_guard()');
     await pool.query(
       'drop function if exists public.verify_library_resource(uuid), public.mark_library_link_broken(uuid), public.library_resource_withdrawn_guard(), public.is_platform_admin()',
     );
@@ -4343,5 +4356,35 @@ describe(`library.resources writes on PostgreSQL ${['add', 'update', 'withdraw',
     // A withdrawn resource stays as it was, even written to directly.
     await lr('stranger').withdraw({ resourceId: added.id });
     await expect(asAccount(strangerSubject, `update public.nodes set title = 'Back' where id = $1`, [added.id])).rejects.toThrow(/withdrawn/);
+  });
+
+  it('draws the library map from shared resources, their topics, links and official paths, and finds related ones', async () => {
+    const a = await lr('teacher').add({ title: 'Light and leaves', kind: 'video', format: 'video', subjects: ['science'], topics: ['plants', 'light'] });
+    const b = await lr('teacher').add({ title: 'Leaf structure', kind: 'document', format: 'pdf', subjects: ['science'], topics: ['plants'] });
+    const hidden = await lr('teacher').add({ title: 'My own plants draft', kind: 'document', format: 'text', subjects: ['science'], topics: ['plants'], visibility: 'private' });
+    const gone = await lr('teacher').add({ title: 'Old plants sheet', kind: 'document', format: 'pdf', subjects: ['science'], topics: ['plants'] });
+    await lr('teacher').withdraw({ resourceId: gone.id });
+    await pool.query(`insert into public.edges (from_node_id, to_node_id, relationship, weight) values ($1, $2, 'prerequisite', 3), ($1, $3, 'related', 1)`, [
+      b.id,
+      a.id,
+      hidden.id,
+    ]);
+    await pool.query(
+      `insert into public.collections (id, creator_id, name, visibility, is_official) values ($1, $2, 'Official plants path', 'public', true)`,
+      [randomUUID(), principal],
+    );
+    const path = (await pool.query(`select id from public.collections where name = 'Official plants path'`)).rows[0].id;
+    await pool.query(`insert into public.collection_nodes (collection_id, node_id, position) values ($1, $2, 0), ($1, $3, 1)`, [path, a.id, b.id]);
+
+    const map = await lr('student').map({ subject: 'science' });
+    expect(map.points.filter((p) => p.kind === 'resource').map((p) => p.id).sort()).toEqual([a.id, b.id].sort());
+    expect(map.points.filter((p) => p.kind === 'topic').map((p) => p.id).sort()).toEqual(['topic:light', 'topic:plants']);
+    expect(map.lines).toContainEqual({ source: b.id, target: a.id, weight: 3, relationship: 'prerequisite' });
+    expect(map.lines).toContainEqual({ source: a.id, target: b.id, weight: 2, relationship: 'path' });
+    // A private or withdrawn resource is never on the map, nor any line to it.
+    expect(map.lines.some((l) => l.target === hidden.id || l.source === gone.id || l.target === gone.id)).toBe(false);
+
+    expect((await lr('student').related({ resourceId: a.id })).items.map((r) => r.id)).toEqual([b.id]);
+    await expect(lr('student').related({ resourceId: hidden.id })).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });
 });

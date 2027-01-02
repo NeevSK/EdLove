@@ -147,6 +147,8 @@ describe('contract paths', () => {
       'library.resources.engage',
       'library.resources.get',
       'library.resources.list',
+      'library.resources.map',
+      'library.resources.related',
       'library.resources.reportBrokenLink',
       'library.resources.search',
       'library.resources.update',

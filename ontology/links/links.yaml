@@ -815,6 +815,7 @@ classes:
           valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
           valid_to: {field: withdrawn_at, match: close, why: "Set when withdrawn; recorded time, not valid time."}
           recorded_at: {match: missing}
+    also_in: [LibraryEdge]
 
   LibraryCollection:
     stored_in:
@@ -1270,6 +1271,10 @@ capabilities:
     match: close
     why: Platform staff's mark on the link (link_status, fail_count), kept on the row; the ontology does not model links.
   library.resources.search:
+    reads: [LibraryResource]
+  library.resources.map:
+    reads: [LibraryResource, LibraryCollection]
+  library.resources.related:
     reads: [LibraryResource]
   library.collections.list:
     reads: [LibraryCollection]
