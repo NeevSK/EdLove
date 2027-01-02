@@ -2545,6 +2545,10 @@ model CalendarEvent {
   grade_class_id   String?
   notice_lead_days Int?
   description      String?
+  // A cancelled event is kept (migration 20270102110000, ops.events).
+  cancelled_at     DateTime?
+  cancelled_by     String?
+  updated_at       DateTime @default(now())
 
   school       School   @relation(fields: [school_id], references: [id])
 
@@ -2552,7 +2556,9 @@ model CalendarEvent {
   // Postgres RLS (20261017210000) is the enforced rule; grade-class rows are
   // limited to class staff, enrolled students and verified guardians.
   @@allow('read', auth() != null && (auth().bonds?[entity_id == this.school_id] || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
-  @@allow('all', auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM'])
+  // The principal plans for the school, a teacher for a grade class they are assigned to
+  // (may_plan_school_event in the migration); nobody deletes.
+  @@allow('create,update', auth() != null && auth().bonds?[entity_id == this.school_id && status == 'active' && (capacity == 'principal' || capacity == 'teacher')])
   @@map("calendar_events")
 }
 

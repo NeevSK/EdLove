@@ -55,6 +55,7 @@ import {
 } from '../ops/presence';
 import * as attendance from '../ops/attendance';
 import * as inventory from '../ops/inventory';
+import * as schoolEvents from '../ops/events';
 import * as enrolment from '../ops/enrolment';
 import * as groups from '../community/groups';
 import * as conversations from '../community/conversations';
@@ -299,6 +300,18 @@ export const router = api.router({
         asAccount(context, signal, (db) =>
           listSchoolEvents(db, context.identity.accountId, input),
         ),
+      ),
+      calendar: api.ops.events.calendar.handler(({ input, context, signal }) =>
+        schoolEvents.calendar(context, input, signal),
+      ),
+      plan: api.ops.events.plan.handler(({ input, context, signal }) =>
+        schoolEvents.plan(context, input, signal),
+      ),
+      change: api.ops.events.change.handler(({ input, context, signal }) =>
+        schoolEvents.change(context, input, signal),
+      ),
+      cancel: api.ops.events.cancel.handler(({ input, context, signal }) =>
+        schoolEvents.cancel(context, input, signal),
       ),
     },
     staff: {

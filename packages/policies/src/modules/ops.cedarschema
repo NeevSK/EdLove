@@ -68,4 +68,13 @@ namespace Ops {
     resource: [School],
     context: { bond: Platform::Bond },
   };
+
+  // ops.events, the school's calendar (docs/architecture/domains/ops/events.md). Members read it;
+  // that a teacher plans only for a class they are assigned to is checked by the command
+  // (NOT_YOUR_CLASS) and kept by the data.
+  action "events.calendar", "events.plan", "events.change", "events.cancel" appliesTo {
+    principal: [Platform::Account],
+    resource: [School],
+    context: { bond: Platform::Bond },
+  };
 }

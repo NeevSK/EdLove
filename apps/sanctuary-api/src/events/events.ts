@@ -3,52 +3,45 @@ import type { DbClient } from '../core/dbPort';
 
 interface EventRow {
   id: string;
-  school_id: string | null;
+  school_id: string;
   title: string;
   description: string | null;
-  date: Date | string;
-  time: string | null;
-  location: string | null;
+  start_date: Date | string;
   type: string;
-  requires_rsvp: boolean;
 }
 
+/**
+ * The school's events from calendar_events (the Plan & Bridge calendar; `school_events` exists in
+ * no live database). Which rows the caller sees is the table's read policy. Platform-wide events
+ * (no school) are not kept anywhere, so no school given lists none. ops.events.calendar is the
+ * bond-based read with classes and paging.
+ */
 export async function listSchoolEvents(
   db: DbClient,
   _accountId: string,
   input: SchoolEventListInput,
 ): Promise<SchoolEventListResult> {
-  const params: unknown[] = [];
-  const conditions: string[] = [];
-
-  if (input.schoolId) {
-    params.push(input.schoolId);
-    conditions.push(`school_id = $${params.length}`);
-  } else {
-    conditions.push(`school_id IS NULL`);
-  }
-
-  params.push(input.limit);
+  if (!input.schoolId) return { items: [] };
   const res = await db.query<EventRow>(
-    `SELECT id, school_id, title, description, date, time, location, type, requires_rsvp
-     FROM public.school_events
-     WHERE ${conditions.join(' AND ')}
-     ORDER BY date ASC
-     LIMIT $${params.length}`,
-    params,
+    `SELECT id::text, school_id::text, title, description, start_date, type
+     FROM public.calendar_events
+     WHERE school_id = $1::uuid AND cancelled_at IS NULL
+     ORDER BY start_date ASC, id
+     LIMIT $2`,
+    [input.schoolId, input.limit],
   );
 
   return {
     items: res.rows.map((row) => ({
       id: row.id,
-      schoolId: row.school_id ?? null,
+      schoolId: row.school_id,
       title: row.title,
       description: row.description ?? null,
-      date: row.date instanceof Date ? row.date.toISOString() : String(row.date),
-      time: row.time ?? null,
-      location: row.location ?? null,
+      date: row.start_date instanceof Date ? row.start_date.toISOString() : String(row.start_date),
+      time: null,
+      location: null,
       type: row.type,
-      requiresRsvp: Boolean(row.requires_rsvp),
+      requiresRsvp: false,
     })),
   };
 }

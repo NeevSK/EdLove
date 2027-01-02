@@ -5,6 +5,7 @@ import { SchoolLevelSchema } from '../../logic/schemas/school.schema';
 import { devicesContract } from './generated/devices';
 import { notifyContract } from './generated/notify';
 import { opsAttendanceContract } from './generated/ops.attendance';
+import { opsEventsContract } from './generated/ops.events';
 import { opsInventoryContract } from './generated/ops.inventory';
 import { opsEnrolmentContract } from './generated/ops.enrolment';
 import { communityGroupsContract } from './generated/community.groups';
@@ -525,6 +526,8 @@ export const appContract = {
     },
     events: {
       list: foundation.input(SchoolEventListInput).output(SchoolEventListResult),
+      // Generated from ontology/api/ops/events.tsp; change the spec, not this.
+      ...opsEventsContract,
     },
     // Generated from ontology/api/ops/staff.tsp; change the spec, not this.
     staff: opsStaffContract,

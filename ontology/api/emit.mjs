@@ -122,6 +122,10 @@ const AREAS = [
     spec: 'ontology/api/ops/inventory.tsp',
     out: 'packages/core/src/api/v1/generated/ops.inventory.ts',
   },
+  {
+    spec: 'ontology/api/ops/events.tsp',
+    out: 'packages/core/src/api/v1/generated/ops.events.ts',
+  },
 ];
 const FOUNDATION_ERRORS = ['UNAUTHORIZED', 'FORBIDDEN', 'SERVICE_UNAVAILABLE', 'TOO_MANY_REQUESTS'];
 

@@ -959,16 +959,16 @@ classes:
 
   SchoolEvent:
     stored_in:
-      - model: SchoolEvent
+      - model: CalendarEvent
         match: close
-        why: The day and the time are kept apart (date, and time as text), with no time zone.
+        why: The Plan & Bridge calendar; school_events (model SchoolEvent) exists in no live database. The row also holds the grade class, kind, notice lead days and cancellation.
         slots:
           id: {field: id, match: exact}
           institution: {field: school_id, match: exact}
           title: {field: title, match: exact}
-          valid_from: {field: date, match: close, why: "The day of the event, without its time zone."}
-          valid_to: {match: missing}
-          recorded_at: {field: created_at, match: close, why: "Set once per row."}
+          valid_from: {field: start_date, match: close, why: "When the event starts, not when it was planned."}
+          valid_to: {field: end_date, match: close, why: "When it ends; a cancelled event keeps cancelled_at instead."}
+          recorded_at: {field: created_at, match: exact}
 
   GuardianLink:
     stored_in:
@@ -1345,6 +1345,18 @@ capabilities:
     reads: [GuardianLink, Authority]
   ops.events.list:
     reads: [SchoolEvent]
+  ops.events.calendar:
+    reads: [SchoolEvent]
+  ops.events.plan:
+    transition: event.plan
+    match: exact
+  ops.events.change:
+    edits: [SchoolEvent]
+    match: exact
+  ops.events.cancel:
+    edits: [SchoolEvent]
+    match: close
+    why: Sets cancelled_at and cancelled_by; the event is kept.
   ops.inventory.items:
     reads: [InventoryItem]
   ops.inventory.addItem:

@@ -5082,3 +5082,123 @@ describe("A principal's governance history stays theirs (migration 2027010210000
     expect(await readAs(teacherSubject)).toEqual([]);
   });
 });
+
+describe(`ops.events on PostgreSQL ${['calendar', 'plan', 'change', 'cancel', 'list']
+  .map((verb) => capabilityTag(`ops.events.${verb}`))
+  .join(' ')}`, () => {
+  const taught = randomUUID();
+  const other = randomUUID();
+  beforeAll(async () => {
+    await pool.query('delete from public.api_request_budgets where account_id = any($1::uuid[])', [
+      [teacher, stranger, student, principal],
+    ]);
+    // The live calendar table and its read policy (14 Dec schema dump), with stand-ins for the
+    // live helpers it calls, and the grade classes and teacher assignments it needs.
+    await pool.query(`
+      alter table public.users add column if not exists school_id uuid;
+      grant select (id, school_id) on public.users to authenticated;
+      create table public.grade_classes (id uuid primary key, school_id uuid not null, name text not null);
+      create table public.grade_class_teacher_assignments (id uuid primary key default gen_random_uuid(),
+        grade_class_id uuid not null references public.grade_classes(id), teacher_id uuid not null,
+        status text not null default 'active', effective_from timestamptz not null default now() - interval '1 day',
+        effective_to timestamptz);
+      create or replace function public.is_assigned_teacher_of(p_grade_class_id uuid) returns boolean
+        language sql stable security definer set search_path = public as $f$
+        select exists (select 1 from public.grade_class_teacher_assignments a join public.grade_classes c on c.id = a.grade_class_id
+          join public.bonds b on b.user_id = a.teacher_id and b.entity_type = 'SCHOOL' and b.entity_id = c.school_id::text
+           and b.capacity = 'teacher' and b.status = 'active'
+         where a.grade_class_id = p_grade_class_id and a.teacher_id = public.get_my_id() and a.status = 'active'
+           and a.effective_from <= now() and (a.effective_to is null or a.effective_to >= now())) $f$;
+      create or replace function public.plan_bridge_viewer_id() returns uuid language sql stable as 'select public.get_my_id()';
+      create or replace function public.academic_lifecycle_is_school_member(p_school uuid) returns boolean
+        language sql stable security definer set search_path = public as $f$
+        select exists (select 1 from public.bonds where user_id = public.get_my_id() and entity_type = 'SCHOOL'
+          and entity_id = p_school::text and status = 'active') $f$;
+      create or replace function public.plan_bridge_can_view_grade_class(p_class uuid) returns boolean
+        language sql stable security definer set search_path = public as $f$
+        select exists (select 1 from public.grade_classes c join public.bonds b on b.entity_id = c.school_id::text
+          and b.user_id = public.get_my_id() and b.entity_type = 'SCHOOL' and b.status = 'active'
+          and b.capacity in ('teacher', 'principal') where c.id = p_class) $f$;
+      create table public.calendar_events (id uuid primary key default gen_random_uuid(), school_id uuid not null,
+        title text not null, type text not null, start_date timestamptz not null, end_date timestamptz,
+        is_public boolean not null default true, created_by uuid, created_at timestamptz not null default now(),
+        grade_class_id uuid references public.grade_classes(id) on delete cascade, notice_lead_days integer,
+        description text,
+        constraint calendar_events_notice_lead_days_check check (((notice_lead_days is null) or ((notice_lead_days >= 0) and (notice_lead_days <= 60)))));
+      alter table public.calendar_events enable row level security;
+      grant select, insert, update, delete on public.calendar_events to authenticated;
+      create policy "calendar_events_read" on public.calendar_events for select to authenticated using (
+        case when (grade_class_id is null) then ((school_id in (select u.school_id from users u where (u.id = plan_bridge_viewer_id())))
+          or academic_lifecycle_is_school_member(school_id)) else plan_bridge_can_view_grade_class(grade_class_id) end);
+    `);
+    await pool.query(`insert into public.grade_classes (id, school_id, name) values ($1, $3, '7A'), ($2, $3, '7B')`, [taught, other, school]);
+    await pool.query(`insert into public.grade_class_teacher_assignments (grade_class_id, teacher_id) values ($1, $2)`, [taught, teacher]);
+    const sql = await readFile(new URL('20270102110000_ops_events.sql', migrations), 'utf8');
+    await pool.query(sql);
+    await pool.query(sql);
+  });
+  afterAll(async () => {
+    await pool.query('drop table if exists public.calendar_events, public.grade_class_teacher_assignments, public.grade_classes');
+    await pool.query(
+      `drop function if exists public.may_plan_school_event(uuid, uuid), public.grade_class_in_school(uuid, uuid),
+         public.is_principal_of_school(uuid), public.is_assigned_teacher_of(uuid), public.plan_bridge_viewer_id(),
+         public.academic_lifecycle_is_school_member(uuid), public.plan_bridge_can_view_grade_class(uuid)`,
+    );
+    await pool.query('revoke select (id, school_id) on public.users from authenticated');
+    await pool.query('alter table public.users drop column if exists school_id');
+  });
+
+  const ev = (who: Who) => client(who).ops.events;
+  const key = () => randomUUID();
+  const at = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
+
+  it('lets a teacher plan for their class and the principal for anyone, keeping cancelled events', async () => {
+    const meet = await ev('teacher').plan({ bondId: teacherBond, idempotencyKey: key(), gradeClassId: taught, title: 'Parents meeting', type: 'meeting', startsAt: at(3), noticeLeadDays: 2 });
+    expect(meet).toMatchObject({ gradeClassId: taught, plannedById: teacher, noticeLeadDays: 2, cancelledAt: null, institutionId: school });
+    await expect(ev('teacher').plan({ bondId: teacherBond, idempotencyKey: key(), gradeClassId: other, title: 'x', type: 'meeting', startsAt: at(1) })).rejects.toMatchObject({ code: 'NOT_YOUR_CLASS' });
+    await expect(ev('teacher').plan({ bondId: teacherBond, idempotencyKey: key(), title: 'School-wide', type: 'sports', startsAt: at(1) })).rejects.toMatchObject({ code: 'NOT_YOUR_CLASS' });
+    await expect(ev('stranger').plan({ bondId: strangerBond, idempotencyKey: key(), gradeClassId: taught, title: 'x', type: 'meeting', startsAt: at(1) })).rejects.toMatchObject({ code: 'NOT_YOUR_CLASS' });
+    await expect(ev('student').plan({ bondId: studentBond, idempotencyKey: key(), title: 'x', type: 'meeting', startsAt: at(1) })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(ev('principal').plan({ bondId: principalBond, idempotencyKey: key(), title: 'x', type: 'meeting', startsAt: at(2), endsAt: at(1) })).rejects.toMatchObject({ code: 'EVENT_DATES' });
+    await expect(ev('principal').plan({ bondId: principalBond, idempotencyKey: key(), gradeClassId: randomUUID(), title: 'x', type: 'meeting', startsAt: at(1) })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    const sports = await ev('principal').plan({ bondId: principalBond, idempotencyKey: key(), title: 'Sports meet', type: 'sports', startsAt: at(5), endsAt: at(6) });
+    expect(sports.gradeClassId).toBeNull();
+
+    const moved = await ev('teacher').change({ bondId: teacherBond, idempotencyKey: key(), eventId: meet.id, startsAt: at(4), title: 'Parents meeting (moved)' });
+    expect(moved.title).toBe('Parents meeting (moved)');
+    expect(Date.parse(moved.startsAt)).toBeGreaterThan(Date.parse(meet.startsAt));
+    await expect(ev('teacher').change({ bondId: teacherBond, idempotencyKey: key(), eventId: sports.id, title: 'Mine now' })).rejects.toMatchObject({ code: 'NOT_YOUR_CLASS' });
+
+    // Everyone at the school sees the school-wide event; the class event shows to its staff.
+    expect((await ev('student').calendar({ bondId: studentBond })).items.map((e) => e.title)).toEqual(['Sports meet']);
+    expect((await ev('teacher').calendar({ bondId: teacherBond })).items.map((e) => e.title)).toEqual(['Parents meeting (moved)', 'Sports meet']);
+
+    const off = await ev('principal').cancel({ bondId: principalBond, idempotencyKey: key(), eventId: meet.id });
+    expect(off.cancelledAt).not.toBeNull();
+    await expect(ev('teacher').change({ bondId: teacherBond, idempotencyKey: key(), eventId: meet.id, title: 'Back on' })).rejects.toMatchObject({ code: 'EVENT_CANCELLED' });
+    expect((await ev('teacher').calendar({ bondId: teacherBond })).items.map((e) => e.title)).toEqual(['Sports meet']);
+    expect((await ev('teacher').calendar({ bondId: teacherBond, includeCancelled: true })).items).toHaveLength(2);
+    expect((await client('student').ops.events.list({ schoolId: school, limit: 10 })).items.map((e) => e.title)).toEqual(['Sports meet']);
+  });
+
+  it('keeps events from being deleted or moved to another class, straight on the data', async () => {
+    const row = (await pool.query(`select id from public.calendar_events where grade_class_id is null limit 1`)).rows[0].id;
+    const db = await pool.connect();
+    const asPrincipal = async (sql: string, values: unknown[]) => {
+      await db.query('begin');
+      try {
+        await db.query(`select set_config('request.jwt.claims',$1,true)`, [JSON.stringify({ sub: principalSubject, role: 'authenticated' })]);
+        await db.query('set local role authenticated');
+        return await db.query(sql, values);
+      } finally {
+        await db.query('rollback');
+      }
+    };
+    try {
+      await expect(asPrincipal('delete from public.calendar_events where id = $1', [row])).rejects.toThrow(/permission denied/);
+      await expect(asPrincipal('update public.calendar_events set grade_class_id = $2 where id = $1', [row, taught])).rejects.toThrow(/permission denied/);
+    } finally {
+      db.release();
+    }
+  });
+});
