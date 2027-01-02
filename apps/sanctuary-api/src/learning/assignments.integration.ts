@@ -5424,3 +5424,61 @@ describe('growth_events kept private (migration 20270102130000)', () => {
     }
   });
 });
+
+describe(`ops.institutions.everySchool and totals on PostgreSQL ${capabilityTag('ops.institutions.everySchool')} ${capabilityTag('ops.institutions.totals')}`, () => {
+  const staffBond = randomUUID();
+  const other = randomUUID();
+  const gone = randomUUID();
+  beforeAll(async () => {
+    await pool.query('delete from public.api_request_budgets where account_id = any($1::uuid[])', [
+      [teacher, stranger, student, principal],
+    ]);
+    await pool.query(`
+      alter table public.users add column if not exists deleted_at timestamptz;
+      create table public.schools (id uuid primary key, name text not null, handle text,
+        created_at timestamptz not null default now(), deleted_at timestamptz,
+        tenant_kind text not null default 'customer');
+      alter table public.schools enable row level security;
+    `);
+    await pool.query(
+      `insert into public.schools (id, name, handle) values ($1, 'Fixture school', 'fixture'), ($2, 'Another school', null), ($3, 'Closed school', null)`,
+      [school, other, gone],
+    );
+    await pool.query(`update public.schools set deleted_at = now() where id = $1`, [gone]);
+    // The principal is platform staff for this block.
+    await pool.query(
+      `insert into public.bonds (id, user_id, entity_id, entity_type, capacity, status, valid_from) values ($1, $2, 'GLOBAL', 'PLATFORM', 'admin', 'active', now())`,
+      [staffBond, principal],
+    );
+    const sql = await readFile(new URL('20270102140000_platform_staff_views.sql', migrations), 'utf8');
+    await pool.query(sql);
+    await pool.query(sql);
+  });
+  afterAll(async () => {
+    await pool.query('delete from public.bonds where id = $1', [staffBond]);
+    await pool.query('drop table if exists public.schools');
+    await pool.query(
+      'drop function if exists public.platform_schools(boolean, text, uuid, integer), public.platform_totals(), public.is_platform_admin()',
+    );
+  });
+
+  it('shows platform staff every school and the counts, and nobody else anything', async () => {
+    const open = await client('principal').ops.institutions.everySchool({});
+    expect(open.items.map((s) => s.name)).toEqual(['Another school', 'Fixture school']);
+    const all = await client('principal').ops.institutions.everySchool({ includeClosed: true, limit: 2 });
+    expect(all.items.map((s) => s.name)).toEqual(['Another school', 'Closed school']);
+    expect(all.items[1]).toMatchObject({ state: 'ended' });
+    const rest = await client('principal').ops.institutions.everySchool({ includeClosed: true, limit: 2, cursor: all.nextCursor ?? undefined });
+    expect(rest).toMatchObject({ items: [{ name: 'Fixture school', handle: 'fixture', tenantKind: 'customer' }], nextCursor: null });
+    const counts = await client('principal').ops.institutions.totals({});
+    expect(counts).toMatchObject({ schools: 2 });
+    expect(counts.teachers).toBeGreaterThanOrEqual(2);
+    expect(counts.students).toBeGreaterThanOrEqual(1);
+    for (const who of ['teacher', 'student', 'stranger'] as const) {
+      await expect(client(who).ops.institutions.everySchool({}), who).rejects.toMatchObject({ code: 'FORBIDDEN' });
+      await expect(client(who).ops.institutions.totals({}), who).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    }
+    await pool.query(`update public.bonds set status = 'ended' where id = $1`, [staffBond]);
+    await expect(client('principal').ops.institutions.totals({})).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  });
+});

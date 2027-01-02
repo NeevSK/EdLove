@@ -76,6 +76,7 @@ import * as missions from '../community/missions';
 import * as posts from '../community/posts';
 import * as structure from '../institutions/structure';
 import * as schoolProfile from '../institutions/school';
+import * as platformStaff from '../institutions/platform';
 import {
   closeAssignment,
   createAssignment,
@@ -298,6 +299,12 @@ export const router = api.router({
         asAccount(context, signal, (db) =>
           revokeInviteCode(db, context.identity.accountId, input),
         ),
+      ),
+      everySchool: api.ops.institutions.everySchool.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => platformStaff.everySchool(db, input)),
+      ),
+      totals: api.ops.institutions.totals.handler(({ context, signal }) =>
+        asAccount(context, signal, platformStaff.totals),
       ),
       school: api.ops.institutions.school.handler(({ input, context, signal }) =>
         schoolProfile.school(context, input, signal ?? AbortSignal.timeout(5000)),

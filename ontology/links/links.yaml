@@ -1581,6 +1581,10 @@ capabilities:
     reads: [Section, GradeClass, AcademicCycle]
   ops.institutions.school:
     reads: [Institution]
+  ops.institutions.everySchool:
+    reads: [Institution]
+  ops.institutions.totals:
+    reads: [Institution, Classroom, Bond]
   ops.institutions.classrooms:
     reads: [Classroom]
   ops.institutions.addSection:

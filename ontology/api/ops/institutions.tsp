@@ -249,3 +249,51 @@ op classrooms(
   @maxLength(200) cursor?: string,
   @minValue(1) @maxValue(100) limit?: int32,
 ): SchoolClassrooms;
+
+/** A school as platform staff see it in the list of every school. */
+model PlatformSchool {
+  ...Institution;
+  @maxLength(80) handle: string | null;
+
+  /** When it closed, or null while it is open. */
+  validTo: offsetDateTime | null;
+
+  /** `customer`, `sample` or another kind of tenant. */
+  tenantKind: string;
+}
+
+/** Every school, by name. */
+model PlatformSchools {
+  items: PlatformSchool[];
+  nextCursor: string | null;
+}
+
+/** How big the platform is: open schools, people by their active bonds, open classrooms. */
+model PlatformTotals {
+  schools: int32;
+  people: int32;
+  students: int32;
+  teachers: int32;
+  principals: int32;
+  classrooms: int32;
+  countedAt: offsetDateTime;
+}
+
+/**
+ * Platform staff (an active PLATFORM admin bond) read every school, by name; anyone else is
+ * FORBIDDEN. No list of people: working default of 2 Jan 2027 (schools and counts only).
+ */
+@capability("ops.institutions.everySchool")
+@query
+@rate("read")
+op everySchool(
+  includeClosed?: boolean,
+  @maxLength(200) cursor?: string,
+  @minValue(1) @maxValue(100) limit?: int32,
+): PlatformSchools | BadCursor;
+
+/** Platform staff read how big the platform is; anyone else is FORBIDDEN. */
+@capability("ops.institutions.totals")
+@query
+@rate("read")
+op totals(): PlatformTotals;

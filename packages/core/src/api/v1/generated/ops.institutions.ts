@@ -120,6 +120,30 @@ export const CycleView = z.strictObject({
 });
 export type CycleView = z.infer<typeof CycleView>;
 
+export const InstitutionsEverySchoolInput = z.strictObject({
+  includeClosed: z.boolean().optional(),
+  cursor: z.string().trim().max(200).optional(),
+  limit: z.number().int().min(1).max(100).optional(),
+});
+export type InstitutionsEverySchoolInput = z.infer<typeof InstitutionsEverySchoolInput>;
+
+export const PlatformSchool = z.strictObject({
+  id: z.uuid(),
+  name: z.string(),
+  state: HolonState,
+  validFrom: z.iso.datetime({ offset: true }),
+  handle: z.string().max(80).nullable(),
+  validTo: z.iso.datetime({ offset: true }).nullable(),
+  tenantKind: z.string(),
+});
+export type PlatformSchool = z.infer<typeof PlatformSchool>;
+
+export const PlatformSchools = z.strictObject({
+  items: z.array(PlatformSchool),
+  nextCursor: z.string().nullable(),
+});
+export type PlatformSchools = z.infer<typeof PlatformSchools>;
+
 export const InstitutionsOpenClassInput = z.strictObject({
   gradeId: z.uuid(),
   cycleId: z.uuid(),
@@ -169,6 +193,22 @@ export const SchoolStructure = z.strictObject({
   sections: z.array(SectionView),
 });
 export type SchoolStructure = z.infer<typeof SchoolStructure>;
+
+export const InstitutionsTotalsInput = z.strictObject({
+
+});
+export type InstitutionsTotalsInput = z.infer<typeof InstitutionsTotalsInput>;
+
+export const PlatformTotals = z.strictObject({
+  schools: z.number().int(),
+  people: z.number().int(),
+  students: z.number().int(),
+  teachers: z.number().int(),
+  principals: z.number().int(),
+  classrooms: z.number().int(),
+  countedAt: z.iso.datetime({ offset: true }),
+});
+export type PlatformTotals = z.infer<typeof PlatformTotals>;
 
 /** ops.institutions: the procedures, for the v1 contract. */
 export const opsInstitutionsContract = {
@@ -237,6 +277,16 @@ export const opsInstitutionsContract = {
     })
     .input(InstitutionsDrawCycleInput)
     .output(CycleView),
+  everySchool: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      BAD_CURSOR: {},
+    })
+    .input(InstitutionsEverySchoolInput)
+    .output(PlatformSchools),
   openClass: oc
     .errors({
       UNAUTHORIZED: {},
@@ -284,6 +334,10 @@ export const opsInstitutionsContract = {
     })
     .input(InstitutionsStructureInput)
     .output(SchoolStructure),
+  totals: oc
+    .errors({ UNAUTHORIZED: {}, FORBIDDEN: {}, SERVICE_UNAVAILABLE: {}, TOO_MANY_REQUESTS: {} })
+    .input(InstitutionsTotalsInput)
+    .output(PlatformTotals),
 };
 
 /** ops.institutions: what each capability declares, for the catalog and the conformance audit. */
@@ -385,6 +439,19 @@ export const opsInstitutionsManifest = [
     errors: ['CYCLE_DATES', 'CYCLE_EXISTS'],
   },
   {
+    name: 'ops.institutions.everySchool',
+    kind: 'query',
+    step: null,
+    edits: null,
+    outside: null,
+    requiresBond: null,
+    delegable: null,
+    offline: false,
+    idempotent: false,
+    rate: 'read',
+    errors: ['BAD_CURSOR'],
+  },
+  {
     name: 'ops.institutions.openClass',
     kind: 'command',
     step: 'grade_class.create',
@@ -447,5 +514,18 @@ export const opsInstitutionsManifest = [
     idempotent: false,
     rate: 'read',
     errors: ['NOT_FOUND'],
+  },
+  {
+    name: 'ops.institutions.totals',
+    kind: 'query',
+    step: null,
+    edits: null,
+    outside: null,
+    requiresBond: null,
+    delegable: null,
+    offline: false,
+    idempotent: false,
+    rate: 'read',
+    errors: [],
   },
 ] as const;

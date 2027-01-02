@@ -65,6 +65,8 @@ It governs both:
 - `ops.institutions.school`: the bond's school (name, handle, picture, time zone, guardian policy); any member reads it. Before 6 Nov `school.getSchool`
 - `ops.institutions.classrooms`: the school's classrooms for its principal, by grade level or only those nobody teaches. Before 6 Nov `classrooms.getBySchool` and `getAvailableByGrade`; a teacher reads their own through `learning.classrooms.list`
 - `ops.institutions.structure`
+- `ops.institutions.everySchool`: platform staff (an active PLATFORM admin bond) read every school by name; anyone else FORBIDDEN. Before 6 Nov `founder.getAllSchools`
+- `ops.institutions.totals`: platform staff read open schools, people by active bond, open classrooms. Before 6 Nov `founder.getEcosystemStats`. WORKING DEFAULT (2 Jan 2027, not Neev's decision): schools and counts only; `founder.listAllUsers` (every account with its school) is not brought back
 
 ## Structure
 
