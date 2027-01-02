@@ -5,8 +5,11 @@ import {
   detectStubMarkers,
   extractFingerprint,
   extractRouteKey,
+  extractFunctionUnits,
+  findFunctionOverlaps,
   findHalfBrainClusters,
   findHistoryRegressions,
+  propagateDataCalls,
   getStem,
   jaccard,
   tokenizeIdentifier,
@@ -128,5 +131,61 @@ describe('half-brain-engine', () => {
       extractRouteKey('apps/gurudevi-web/app/(sanctuary)/library/reader/[bookId]/page.tsx'),
       extractRouteKey('apps/gurudevi-web/spa/routes/_app/library/reader/$bookId.tsx'),
     );
+  });
+
+  describe('function-level repeats', async () => {
+    const { parseSync } = await import('oxc-parser');
+    const parse = (file, source) => parseSync(file, source).program;
+    const units = (files) =>
+      propagateDataCalls(Object.entries(files).flatMap(([file, src]) => extractFunctionUnits(file, src, parse)));
+
+    it('reads table operations, RPCs, oRPC procedures and v1 capabilities per function', () => {
+      const [u] = units({
+        'packages/a/src/api.ts': `export const roomsAPI = { async list(me) {
+          await supabase.from('classrooms').select('id').eq('teacher_id', me);
+          await supabase.rpc('claim_student_profile', { code: 'x' });
+          await orpcClient.educational.getTeacherStats({});
+          return v1.learning.classrooms.list.queryOptions();
+        } };`,
+      });
+      assert.equal(u.id, 'roomsAPI.list');
+      assert.deepEqual(u.ops, [
+        'cap:learning.classrooms.list',
+        'classrooms.select',
+        'orpc:educational.getTeacherStats',
+        'rpc:claim_student_profile',
+      ]);
+    });
+
+    it('reports two differently named functions that do the same data job', () => {
+      const found = findFunctionOverlaps(
+        units({
+          'packages/a/src/x.ts': `export async function getTeacherRooms(me) { return supabase.from('classrooms').select('*').eq('teacher_id', me); }`,
+          'packages/b/src/y.ts': `export const lookupAPI = { async myRooms(me) { return supabase.from('classrooms').select('id').eq('teacher_id', me); } };`,
+        }),
+      );
+      assert.equal(found.length, 1);
+      assert.equal(found[0].kind, 'FUNCTION_OVERLAP');
+      assert.equal(found[0].key, 'getTeacherRooms <-> lookupAPI');
+    });
+
+    it('treats a wrapper as delegation, and two API doors onto one function as an alias', () => {
+      const found = findFunctionOverlaps(
+        units({
+          'packages/core/src/api/library.ts': `export const libraryAPI = { async fetchResources(q) { return orpcClient.library.getResources(q); } };`,
+          'packages/library/src/api/library.ts': `import { libraryAPI as sanctuaryLibraryAPI } from '@repo/core/api/library';
+            export const rawLibraryAPI = { async getResources(q) { return sanctuaryLibraryAPI.fetchResources(q); } };`,
+          'packages/admin/src/api.ts': `import { libraryAPI } from '@repo/core/api/library';
+            export const shelfService = { async resources(q) { return libraryAPI.fetchResources(q); } };`,
+        }),
+      );
+      assert.deepEqual(found.map((f) => [f.kind, f.key]), [['FUNCTION_ALIAS', 'rawLibraryAPI <-> shelfService']]);
+    });
+
+    it('ignores operations most functions reach through a shared helper', () => {
+      const files = {};
+      for (let i = 0; i < 12; i++) files[`packages/p${i}/src/f.ts`] = `export async function f${i}() { return supabase.from('users').select('id'); }`;
+      assert.equal(findFunctionOverlaps(units(files)).length, 0);
+    });
   });
 });

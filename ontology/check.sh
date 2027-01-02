@@ -19,6 +19,8 @@ echo "== links: reality to screen"
 # count above its ceiling (tooling/ratchet.json, ontologyLinkGaps), then fails if the
 # committed graph is stale: a change anywhere in the chain must show up in the PR.
 root="$(cd "$dir/.." && pwd)"
+# What each route's code really calls: regenerated from the route trees, must match the commit.
+(cd "$root" && node scripts/screen-calls.mjs --check)
 (cd "$root" && python -I ontology/scripts/links.py check)
 if [ -d "$root/.git" ] && ! git -C "$root" diff --quiet -- ontology/links/out; then
   echo "ontology/links/out is stale: run python -I ontology/scripts/links.py build and commit it"

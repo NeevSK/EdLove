@@ -1,0 +1,6794 @@
+[
+ {
+  "file": "apps/sanctuary-api/scripts/audit-contracts.ts",
+  "lastChanged": "2026-12-28",
+  "lines": 42,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "audit-api-composition.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "apps/sanctuary-api/scripts/capability-conformance.ts",
+  "lastChanged": "2026-11-08",
+  "lines": 213,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "apps/sanctuary-api:audit:conformance"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Capability conformance: reads the four layers for every capability, writes"
+ },
+ {
+  "file": "apps/sanctuary-api/scripts/test-foundation-database.ts",
+  "lastChanged": "2026-11-06",
+  "lines": 173,
+  "runBy": {
+   "ci": [
+    "api-foundation-database.yml"
+   ],
+   "packageScripts": [
+    "apps/sanctuary-api:test:database"
+   ],
+   "otherScripts": [
+    "audit-api-composition.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "Only the new prefixed database is mutated. The configured DB supplies the"
+ },
+ {
+  "file": "ontology/scripts/check-examples.py",
+  "lastChanged": "2026-11-26",
+  "lines": 69,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "ontology/scripts/check-reality.py",
+  "lastChanged": "2026-11-27",
+  "lines": 138,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "ontology/scripts/links.py",
+  "lastChanged": "2026-11-27",
+  "lines": 812,
+  "runBy": {
+   "ci": [
+    "ontology.yml"
+   ],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "---------------------------------------------------------------------------------------"
+ },
+ {
+  "file": "scripts/adopt-contracts.mjs",
+  "lastChanged": "2026-11-11",
+  "lines": 106,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Hand a package's copy of contracts to their owner in @repo/core, then remove the copy."
+ },
+ {
+  "file": "scripts/analyze-contrast.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 38,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Basic audit of a phase"
+ },
+ {
+  "file": "scripts/analyze-seams-and-bypasses.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 175,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "bundle-tools-metamodel.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "Flatten nodes"
+ },
+ {
+  "file": "scripts/architect-mapper.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 194,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Rule Definitions & Remedies"
+ },
+ {
+  "file": "scripts/archive-growthbook-flags.mjs",
+  "lastChanged": "2026-08-04",
+  "lines": 183,
+  "runBy": {
+   "ci": [
+    "quality-gate.yml"
+   ],
+   "packageScripts": [
+    "feature-lifecycle:archive"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/audit-4-pillars.mjs",
+  "lastChanged": "2026-10-22",
+  "lines": 252,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "4-Pillars Operationalized Health Matrix Scanner (Normalized Baseline)"
+ },
+ {
+  "file": "scripts/audit-a11ygate-substrate.mjs",
+  "lastChanged": "2026-11-24",
+  "lines": 604,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "audit:a11y-radar"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "scripts/audit-a11ygate-substrate.mjs"
+ },
+ {
+  "file": "scripts/audit-accessibility.ps1",
+  "lastChanged": "2026-04-24",
+  "lines": 20,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/audit-api-composition.mjs",
+  "lastChanged": "2026-11-26",
+  "lines": 475,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "audit:api-composition"
+   ],
+   "otherScripts": [
+    "audit-api-quality.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "The short-lived PowerSync token (identity.syncGrant)."
+ },
+ {
+  "file": "scripts/audit-api-contracts.ts",
+  "lastChanged": "2026-11-06",
+  "lines": 3,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "audit:api-contracts"
+   ],
+   "otherScripts": [
+    "audit-api-quality.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "Keep the workspace command stable; native SDK dependencies belong to the API package."
+ },
+ {
+  "file": "scripts/audit-api-errors.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 45,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "audit:api-errors"
+   ],
+   "otherScripts": [
+    "audit-api-quality.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "Guard the API's public error boundary during the typed-error migration."
+ },
+ {
+  "file": "scripts/audit-api-exceptions.mjs",
+  "lastChanged": "2026-08-14",
+  "lines": 48,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "audit:api-exceptions"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Deliberate exceptions are reviewed architecture decisions, not an escape"
+ },
+ {
+  "file": "scripts/audit-api-quality.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 58,
+  "runBy": {
+   "ci": [
+    "pr-guard.yml"
+   ],
+   "packageScripts": [
+    "audit:api-quality"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Production API quality gate."
+ },
+ {
+  "file": "scripts/audit-archetype-hierarchy.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 196,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "bundle-tools-metamodel.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "Canonical 7-Tier Archetypes"
+ },
+ {
+  "file": "scripts/audit-archetype-violations.mjs",
+  "lastChanged": "2026-11-12",
+  "lines": 257,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "ratchet.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "Tier import audit: checks every import against the tier standard in"
+ },
+ {
+  "file": "scripts/audit-auth-in-degree.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 79,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/audit-bundle-leak.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 61,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Use rg to find imports of heavy libs"
+ },
+ {
+  "file": "scripts/audit-c4-versions.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 89,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "deps-cli.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "scripts/audit-c4-versions.mjs"
+ },
+ {
+  "file": "scripts/audit-canonical-file-types.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 233,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "bundle-tools-metamodel.mjs",
+    "inspect-pareto-unclassified.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "── CORE 12 ARCHETYPES ────────────────────────────────────────────────────"
+ },
+ {
+  "file": "scripts/audit-cng-pipeline.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 120,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "check:cng"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "=============================================================================="
+ },
+ {
+  "file": "scripts/audit-colors.js",
+  "lastChanged": "2026-05-20",
+  "lines": 47,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Helper to check and record"
+ },
+ {
+  "file": "scripts/audit-data-boundaries.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 90,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "audit:data-boundaries"
+   ],
+   "otherScripts": [
+    "audit-api-quality.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "Inventory the data-access boundary. The Sanctuary HTTP app must use its"
+ },
+ {
+  "file": "scripts/audit-deprecations.ps1",
+  "lastChanged": "2026-10-17",
+  "lines": 87,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "audit:deprecations"
+   ],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "React 19 Deprecations & Removals"
+ },
+ {
+  "file": "scripts/audit-device-evidence.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 195,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "audit:device-evidence"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "=============================================================================="
+ },
+ {
+  "file": "scripts/audit-ecosystem-radar.mjs",
+  "lastChanged": "2026-11-22",
+  "lines": 478,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "deps:radar",
+    "deps:radar:all"
+   ],
+   "otherScripts": [
+    "deps-inventory.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "scripts/audit-ecosystem-radar.mjs"
+ },
+ {
+  "file": "scripts/audit-errors.ps1",
+  "lastChanged": "2026-04-27",
+  "lines": 213,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Force UTF8 for the session"
+ },
+ {
+  "file": "scripts/audit-export-integrity.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 72,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "1. Find all deep imports into this package from others"
+ },
+ {
+  "file": "scripts/audit-factory-callers.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 59,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "match import { ... s ... } from '@repo/core/logic'"
+ },
+ {
+  "file": "scripts/audit-feature-fidelity.mjs",
+  "lastChanged": "2026-07-26",
+  "lines": 247,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "FEATURE FIDELITY MIRROR (POLYMATH EDITION)"
+ },
+ {
+  "file": "scripts/audit-feature-flags.mjs",
+  "lastChanged": "2026-08-04",
+  "lines": 331,
+  "runBy": {
+   "ci": [
+    "quality-gate.yml"
+   ],
+   "packageScripts": [
+    "audit:feature-lifecycle"
+   ],
+   "otherScripts": [
+    "archive-growthbook-flags.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "Top-level object keys only: manifest flag keys are indented 2 spaces, while"
+ },
+ {
+  "file": "scripts/audit-feature-visibility-and-unwired-components.mjs",
+  "lastChanged": "2026-11-18",
+  "lines": 359,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Feature Visibility, Authority Bypasses & Unwired Components Scanner"
+ },
+ {
+  "file": "scripts/audit-flow-dag.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 124,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Mobile file-based routing: strip extension, keep route groups like (tabs)"
+ },
+ {
+  "file": "scripts/audit-folder-ontology.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 152,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "bundle-tools-metamodel.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "Group by immediate top-level folder"
+ },
+ {
+  "file": "scripts/audit-fullstack-cascade-layers.mjs",
+  "lastChanged": "2026-11-18",
+  "lines": 434,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Full-Stack 5-Layer Invariant & Discrepancy Cascade Analyzer"
+ },
+ {
+  "file": "scripts/audit-growthbook-features.mjs",
+  "lastChanged": "2026-08-04",
+  "lines": 157,
+  "runBy": {
+   "ci": [
+    "quality-gate.yml"
+   ],
+   "packageScripts": [
+    "audit:feature-lifecycle:control-plane"
+   ],
+   "otherScripts": [
+    "archive-growthbook-flags.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/audit-half-brains.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 478,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Temporal Half-Brain Auditor"
+ },
+ {
+  "file": "scripts/audit-imports.mjs",
+  "lastChanged": "2026-10-06",
+  "lines": 201,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Try to use fd first"
+ },
+ {
+  "file": "scripts/audit-java-contamination.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 147,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Find callers"
+ },
+ {
+  "file": "scripts/audit-knowledge-standards.py",
+  "lastChanged": "2026-12-28",
+  "lines": 314,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Collect level-1 / notation classes (1-letter lowercase a..z or top classes)"
+ },
+ {
+  "file": "scripts/audit-layer-chronology.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 283,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "bundle-tools-metamodel.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "Load the graph files from code-erd logic"
+ },
+ {
+  "file": "scripts/audit-legacy-ui.ps1",
+  "lastChanged": "2026-04-25",
+  "lines": 48,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Exclude the UI library itself and node_modules/dist"
+ },
+ {
+  "file": "scripts/audit-method-parity.mjs",
+  "lastChanged": "2026-12-30",
+  "lines": 135,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "AST Method-by-Method Parity Auditor (zero regex)"
+ },
+ {
+  "file": "scripts/audit-mobile-boundaries.mjs",
+  "lastChanged": "2026-08-13",
+  "lines": 75,
+  "runBy": {
+   "ci": [
+    "android-build.yml"
+   ],
+   "packageScripts": [
+    "apps/gurudevi-mobile:audit:boundaries"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/audit-package-architecture.mjs",
+  "lastChanged": "2026-05-22",
+  "lines": 150,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "SHINY OPTIMIZATION: Run one big rg pass for multiple patterns"
+ },
+ {
+  "file": "scripts/audit-permission-ecosystem-graph.mjs",
+  "lastChanged": "2026-11-12",
+  "lines": 182,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Core files in the permission & identity subsystem"
+ },
+ {
+  "file": "scripts/audit-pjc-bidirectional-coverage.mjs",
+  "lastChanged": "2026-11-18",
+  "lines": 482,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "apps/gurudevi-web:audit:pjc-coverage"
+   ],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Bidirectional PJC <-> Code Conformance & Reverse Coverage Analyzer"
+ },
+ {
+  "file": "scripts/audit-quarantine.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 113,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Sovereign Supply-Chain Quarantine Auditor (pnpm v12)"
+ },
+ {
+  "file": "scripts/audit-registry-coverage.mjs",
+  "lastChanged": "2026-11-12",
+  "lines": 290,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "audit:registry-coverage",
+    "audit:registry-coverage:strict"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/audit-route-inventory.mjs",
+  "lastChanged": "2026-10-24",
+  "lines": 232,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "generate-gate-d0-evidence-audit.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "The inventory remains usable in exported source snapshots without Git metadata."
+ },
+ {
+  "file": "scripts/audit-screen-reachability-and-journey-mapping.mjs",
+  "lastChanged": "2026-11-18",
+  "lines": 397,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Screen Reachability, Island Detection & User Journey Mapping Analyzer"
+ },
+ {
+  "file": "scripts/audit-seams.mjs",
+  "lastChanged": "2026-10-22",
+  "lines": 550,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "check:seams"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "@file scripts/audit-seams.mjs"
+ },
+ {
+  "file": "scripts/audit-semantic-overlaps.mjs",
+  "lastChanged": "2026-11-12",
+  "lines": 189,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "bundle-tools-metamodel.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "Extract exported symbols from a file"
+ },
+ {
+  "file": "scripts/audit-state-architecture.mjs",
+  "lastChanged": "2026-11-12",
+  "lines": 309,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "audit:state-architecture"
+   ],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/audit-test-evidence-levels.mjs",
+  "lastChanged": "2026-10-06",
+  "lines": 110,
+  "runBy": {
+   "ci": [
+    "pr-guard.yml"
+   ],
+   "packageScripts": [
+    "check:test-evidence"
+   ],
+   "otherScripts": [
+    "surgical-push-check.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/audit-tier-content.mjs",
+  "lastChanged": "2026-11-18",
+  "lines": 297,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "ratchet.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "Tier content audit: what each file actually contains, across every package and app."
+ },
+ {
+  "file": "scripts/audit-tree-shaking.mjs",
+  "lastChanged": "2026-08-13",
+  "lines": 80,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "apps/gurudevi-mobile:audit:tree-shaking"
+   ],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/audit-ui-api.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 72,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Look for exported interface or type ending in Props"
+ },
+ {
+  "file": "scripts/audit-version-drift.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 923,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "check:version-drift",
+    "audit:version-drift"
+   ],
+   "otherScripts": [
+    "deps-inventory.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "audit-version-drift.mjs"
+ },
+ {
+  "file": "scripts/audit-web-wiring.mjs",
+  "lastChanged": "2026-10-20",
+  "lines": 344,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "audit:web-wiring",
+    "audit:web-wiring:strict"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Might be relative or external"
+ },
+ {
+  "file": "scripts/audit-worker-parity.mjs",
+  "lastChanged": "2026-08-14",
+  "lines": 69,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "audit:worker-parity",
+    "audit:worker-parity:strict"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/audit-wrapper.ps1",
+  "lastChanged": "2026-04-27",
+  "lines": 122,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "audit:size"
+   ],
+   "otherScripts": [
+    "biome-audit.ps1",
+    "fix-package-scripts.mjs",
+    "toggle-reports.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "Robust PowerShell Audit Wrapper"
+ },
+ {
+  "file": "scripts/biome-audit.ps1",
+  "lastChanged": "2026-04-08",
+  "lines": 18,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "biome:audit"
+   ],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "If extra arguments were passed via pnpm run biome:audit -- <args>"
+ },
+ {
+  "file": "scripts/breakdown-flat-components.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 96,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/breakdown-legacy-sources.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 103,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Group by directory/package"
+ },
+ {
+  "file": "scripts/bridge-schema-zod.mjs",
+  "lastChanged": "2026-05-25",
+  "lines": 122,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Nested object support (simple)"
+ },
+ {
+  "file": "scripts/build-android.mjs",
+  "lastChanged": "2026-10-22",
+  "lines": 425,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "build:android",
+    "build:android:mold",
+    "build:android:release"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "scripts/build-android.mjs — Unified, High-Performance Android Build Pipeline for WSL2"
+ },
+ {
+  "file": "scripts/build-api-map-data.mjs",
+  "lastChanged": "2026-12-30",
+  "lines": 372,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "audit:api-map"
+   ],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Dynamic API Capability Map Generator"
+ },
+ {
+  "file": "scripts/build-knowledge-index.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 871,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "scripts/build-knowledge-index.mjs"
+ },
+ {
+  "file": "scripts/build-wsl-dev-client.sh",
+  "lastChanged": "2026-09-05",
+  "lines": 50,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Run from WSL so Gradle, the Android SDK, NDK and CMake share one Linux toolchain."
+ },
+ {
+  "file": "scripts/build_visualizer.py",
+  "lastChanged": "2026-10-06",
+  "lines": 241,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "{{ box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans"
+ },
+ {
+  "file": "scripts/bundle-tools-metamodel.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 168,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Load all reports"
+ },
+ {
+  "file": "scripts/check-a11y-systemic.mjs",
+  "lastChanged": "2026-11-24",
+  "lines": 164,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "check:a11y-systemic"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Systemic Accessibility Gate (scripts/check-a11y-systemic.mjs)"
+ },
+ {
+  "file": "scripts/check-architectural-contamination.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 491,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "audit:contamination",
+    "check:contamination",
+    "check:contamination:strict"
+   ],
+   "otherScripts": [
+    "bundle-tools-metamodel.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "RN Web (*.web.tsx) is migration source only, tracked under ui-legacy-ratchet.json"
+ },
+ {
+  "file": "scripts/check-authorization-parity.mjs",
+  "lastChanged": "2026-11-16",
+  "lines": 282,
+  "runBy": {
+   "ci": [
+    "quality-gate.yml"
+   ],
+   "packageScripts": [
+    "audit:authorization-parity"
+   ],
+   "otherScripts": [
+    "audit-api-quality.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "Fails closed when the shared authorization vocabulary drifts from Cedar,"
+ },
+ {
+  "file": "scripts/check-classroom-boundaries.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 116,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "check:classroom-boundaries"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/check-code.mjs",
+  "lastChanged": "2026-06-13",
+  "lines": 182,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/check-database-drift.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 316,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "audit:database-parity"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/check-db-behavior.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 112,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "audit:db-behavior"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/check-db-trust.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 97,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "audit:db-trust"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/check-deep-imports.mjs",
+  "lastChanged": "2026-07-26",
+  "lines": 47,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "check:deep-imports"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Match import/export ... from '@repo/pkg/src/...' or '../../packages/pkg/src/...'"
+ },
+ {
+  "file": "scripts/check-editorial-content.mjs",
+  "lastChanged": "2026-09-01",
+  "lines": 93,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "check:editorial"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/check-effect-boundaries.mjs",
+  "lastChanged": "2026-11-16",
+  "lines": 73,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "check:effect-boundaries"
+   ],
+   "otherScripts": [
+    "surgical-push-check.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/check-gate-d0-capability-inventory.mjs",
+  "lastChanged": "2026-10-24",
+  "lines": 150,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "generate-gate-d0-evidence-audit.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "This dependency-free checker enforces a documented structural subset of the"
+ },
+ {
+  "file": "scripts/check-gate-d0-scope-drift-register.mjs",
+  "lastChanged": "2026-10-24",
+  "lines": 171,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/check-hollow-stubs.mjs",
+  "lastChanged": "2026-10-22",
+  "lines": 165,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "check:hollow-stubs"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "=============================================================================="
+ },
+ {
+  "file": "scripts/check-hygiene.mjs",
+  "lastChanged": "2026-07-26",
+  "lines": 64,
+  "runBy": {
+   "ci": [
+    ".husky/pre-push"
+   ],
+   "packageScripts": [
+    "check:hygiene"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Sovereign Hygiene Audit (Node.js version)"
+ },
+ {
+  "file": "scripts/check-hygiene.ps1",
+  "lastChanged": "2026-04-30",
+  "lines": 34,
+  "runBy": {
+   "ci": [
+    ".husky/pre-push"
+   ],
+   "packageScripts": [
+    "check:hygiene"
+   ],
+   "otherScripts": [
+    "check-hygiene.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "1. Circular Dependencies"
+ },
+ {
+  "file": "scripts/check-icons.mjs",
+  "lastChanged": "2026-10-06",
+  "lines": 136,
+  "runBy": {
+   "ci": [
+    "pr-guard.yml",
+    "quality-gate.yml"
+   ],
+   "packageScripts": [
+    "check:icons",
+    "packages/ui:validate-icons"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Icon Bridge Contract Verifier"
+ },
+ {
+  "file": "scripts/check-identity-alignment.mjs",
+  "lastChanged": "2026-10-27",
+  "lines": 164,
+  "runBy": {
+   "ci": [
+    ".husky/pre-push"
+   ],
+   "packageScripts": [
+    "identity:check"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "GuruDevi Identity Alignment Checker"
+ },
+ {
+  "file": "scripts/check-legacy-feature-flag-schema.mjs",
+  "lastChanged": "2026-07-26",
+  "lines": 112,
+  "runBy": {
+   "ci": [
+    "quality-gate.yml"
+   ],
+   "packageScripts": [
+    "feature-lifecycle:schema-check"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/check-live-headers.mjs",
+  "lastChanged": "2026-11-13",
+  "lines": 74,
+  "runBy": {
+   "ci": [
+    "gurudevi-web-deploy.yml"
+   ],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Checks a deployed Gurudevi site answers as its build said it would: the security headers on"
+ },
+ {
+  "file": "scripts/check-memory-sinks.ps1",
+  "lastChanged": "2026-05-02",
+  "lines": 28,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Sovereign Memory Sink Auditor (Shiny Edition 2026)"
+ },
+ {
+  "file": "scripts/check-migration-state.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 41,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "audit:migration-state"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/check-monorepo-boundaries.mjs",
+  "lastChanged": "2026-05-22",
+  "lines": 177,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "--- Explicit Legit/Approved Infrastructure Exceptions ---"
+ },
+ {
+  "file": "scripts/check-native-slop.mjs",
+  "lastChanged": "2026-10-22",
+  "lines": 221,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "check:native-slop"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "=============================================================================="
+ },
+ {
+  "file": "scripts/check-observability-boundaries.mjs",
+  "lastChanged": "2026-07-28",
+  "lines": 106,
+  "runBy": {
+   "ci": [
+    "pr-guard.yml",
+    "quality-gate.yml"
+   ],
+   "packageScripts": [
+    "check:observability-boundaries"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/check-platform-readiness.mjs",
+  "lastChanged": "2026-08-13",
+  "lines": 87,
+  "runBy": {
+   "ci": [
+    "quality-gate.yml"
+   ],
+   "packageScripts": [
+    "check:platform-readiness"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/check-query-plans.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 105,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "audit:query-plans"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/check-reference-only.mjs",
+  "lastChanged": "2026-11-12",
+  "lines": 128,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "ratchet.mjs",
+    "reference-only.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "Keeps tooling/live-web-files.json honest. A `.web` file outside apps/gurudevi-web is"
+ },
+ {
+  "file": "scripts/check-route-intent-slice.mjs",
+  "lastChanged": "2026-09-21",
+  "lines": 66,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "check:route-intent-slice"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "git diff --no-index intentionally exits 1 when it finds the new file."
+ },
+ {
+  "file": "scripts/check-sanctuary-experience-contract.mjs",
+  "lastChanged": "2026-09-01",
+  "lines": 195,
+  "runBy": {
+   "ci": [
+    "pr-guard.yml",
+    "quality-gate.yml"
+   ],
+   "packageScripts": [
+    "check:sanctuary-experience"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/check-schema-drift.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 1061,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "⚖️ Sovereign Schema Drift & Deep Alignment Auditor"
+ },
+ {
+  "file": "scripts/check-self-boundaries.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 52,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "check:self-boundaries"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/check-shiny-tools.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 64,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "deps-inventory.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "In interactive mode, autoPrompt allows asking the user permission to download & install missing tools"
+ },
+ {
+  "file": "scripts/check-state-architecture-policy.mjs",
+  "lastChanged": "2026-10-23",
+  "lines": 129,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "check:state-architecture-policy",
+    "test:state-architecture-policy"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/check-supabase-boundaries.mjs",
+  "lastChanged": "2026-11-12",
+  "lines": 89,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "check:supabase-boundaries"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Architectural Boundary Linter for Supabase Decoupling (Hexagonal Architecture)."
+ },
+ {
+  "file": "scripts/check-supabase-migration-grants.mjs",
+  "lastChanged": "2026-10-27",
+  "lines": 56,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "check:supabase-migration-grants"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/check-tcdi.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 49,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "check:tcdi"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "scripts/check-tcdi.mjs"
+ },
+ {
+  "file": "scripts/check-three-imports.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 10,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/check-toolchain.mjs",
+  "lastChanged": "2026-08-13",
+  "lines": 48,
+  "runBy": {
+   "ci": [
+    "browser-e2e.yml",
+    "pr-guard.yml"
+   ],
+   "packageScripts": [
+    "toolchain:check"
+   ],
+   "otherScripts": [
+    "deps-inventory.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/check-two-self.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 10,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/check-ui-boundaries.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 194,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "check:ui-boundaries"
+   ],
+   "otherScripts": [
+    "fix-check-boundaries.mjs",
+    "fix-check-boundaries2.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "UI boundaries (scripts/check-ui-boundaries.mjs)"
+ },
+ {
+  "file": "scripts/check-ui-internal-legacy.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 32,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/check-ui-slop.mjs",
+  "lastChanged": "2026-09-12",
+  "lines": 85,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/check-web-stack.mjs",
+  "lastChanged": "2026-11-13",
+  "lines": 124,
+  "runBy": {
+   "ci": [
+    "quality-gate.yml"
+   ],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Web stack gate (decision: docs/decisions/2026-11-12-web-stack-astro-vite.md)."
+ },
+ {
+  "file": "scripts/check-world.mjs",
+  "lastChanged": "2026-11-11",
+  "lines": 168,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "check:world"
+   ],
+   "otherScripts": [
+    "fix-check-world.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "World guardrail (scripts/check-world.mjs)"
+ },
+ {
+  "file": "scripts/check_edu_manifests.py",
+  "lastChanged": "2026-10-06",
+  "lines": 30,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/check_harvest_status.py",
+  "lastChanged": "2026-10-06",
+  "lines": 28,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/classify-archetypes.mjs",
+  "lastChanged": "2026-11-11",
+  "lines": 14,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "print-adapter-violations.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "Tier classification for the architecture audits, from the standard in"
+ },
+ {
+  "file": "scripts/classify-effects.mjs",
+  "lastChanged": "2026-11-13",
+  "lines": 218,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Sorts every \"effect that sets state\" (oxlint react/set-state-in-effect and"
+ },
+ {
+  "file": "scripts/classify-remaining.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 52,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Classify: are all primitives within our basic standard set?"
+ },
+ {
+  "file": "scripts/codemods/web-migrate.mjs",
+  "lastChanged": "2026-11-12",
+  "lines": 360,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Next -> Vite codemod for the Gurudevi web app (decision: docs/decisions/2026-11-12-web-stack-astro-vite.md)."
+ },
+ {
+  "file": "scripts/commit-ledger.ps1",
+  "lastChanged": "2026-04-29",
+  "lines": 91,
+  "runBy": {
+   "ci": [
+    ".husky/prepare-commit-msg"
+   ],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "1. Get staged changes"
+ },
+ {
+  "file": "scripts/compile-ontology.ps1",
+  "lastChanged": "2026-12-28",
+  "lines": 50,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "ont:compile"
+   ],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Compile LinkML ontologies (Reality + Deps + Software) into JSON Schema, OWL, and SHACL, and validate instances."
+ },
+ {
+  "file": "scripts/debug-legacy-count.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 96,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "print occurrences in untracked files or recently modified files"
+ },
+ {
+  "file": "scripts/debug-metro-id.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 93,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Metro bundle format usually defines modules like:"
+ },
+ {
+  "file": "scripts/deps-cli.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 676,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "maintenance:outdated",
+    "deps",
+    "deps:scan",
+    "deps:upgrade",
+    "deps:upgrade:latest"
+   ],
+   "otherScripts": [
+    "intel-cli.mjs",
+    "deps-engine.mjs",
+    "deps-inventory.mjs",
+    "deps-ledger.mjs",
+    "sync-toolchain.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "scripts/deps-cli.mjs"
+ },
+ {
+  "file": "scripts/diagnose-hierarchy-anomalies.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 48,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Build lookup maps"
+ },
+ {
+  "file": "scripts/diagnose-logout-modal.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 66,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/education-atlas/adapters/cabinet-adapter.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 125,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "scripts/education-atlas/adapters/cabinet-adapter.mjs"
+ },
+ {
+  "file": "scripts/education-atlas/adapters/edresearch-bridge.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 581,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "scripts/education-atlas/adapters/edresearch-bridge.mjs"
+ },
+ {
+  "file": "scripts/education-atlas/adapters/ldf-adapter.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 127,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Register Lanka Data Foundation as an authoritative source in the registry"
+ },
+ {
+  "file": "scripts/education-atlas/adapters/nuuuwan-adapter.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 119,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Register Nuwan Senaratna open news archive in sources registry"
+ },
+ {
+  "file": "scripts/education-atlas/db.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 41,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "cabinet-adapter.mjs",
+    "ldf-adapter.mjs",
+    "nuuuwan-adapter.mjs",
+    "gazette-parser.mjs",
+    "telegram-channel-monitor.mjs",
+    "import-manus-export.mjs",
+    "verify-status.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "Configure WAL and resilience pragmas"
+ },
+ {
+  "file": "scripts/education-atlas/dossiers/generate-dossier.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 128,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "scripts/education-atlas/dossiers/generate-dossier.mjs"
+ },
+ {
+  "file": "scripts/education-atlas/harvesters/gazette-parser.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 168,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Match YYYY-MM-DD dates in the HTML payload"
+ },
+ {
+  "file": "scripts/education-atlas/harvesters/moe-temporal-census-harvester.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 162,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "scripts/education-atlas/harvesters/moe-temporal-census-harvester.mjs"
+ },
+ {
+  "file": "scripts/education-atlas/harvesters/telegram-channel-monitor.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 174,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Ensure source entry exists"
+ },
+ {
+  "file": "scripts/education-atlas/import-manus-export.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 161,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Default scratch path from archive extraction"
+ },
+ {
+  "file": "scripts/education-atlas/importers/import-school-contacts.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 150,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "scripts/education-atlas/importers/import-school-contacts.mjs"
+ },
+ {
+  "file": "scripts/education-atlas/importers/import-spatial-mesh.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 201,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "scripts/education-atlas/importers/import-spatial-mesh.mjs"
+ },
+ {
+  "file": "scripts/education-atlas/importers/populate-tentative-coordinates.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 125,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "scripts/education-atlas/importers/populate-tentative-coordinates.mjs"
+ },
+ {
+  "file": "scripts/education-atlas/importers/seed-co-curricular-and-resource-distribution.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 482,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "scripts/education-atlas/importers/seed-co-curricular-and-resource-distribution.mjs"
+ },
+ {
+  "file": "scripts/education-atlas/importers/seed-governance-and-culture.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 552,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "scripts/education-atlas/importers/seed-governance-and-culture.mjs"
+ },
+ {
+  "file": "scripts/education-atlas/importers/seed-higher-ed-and-vocational.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 1709,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "scripts/education-atlas/importers/seed-higher-ed-and-vocational.mjs"
+ },
+ {
+  "file": "scripts/education-atlas/importers/seed-higher-ed-facilities-tne-and-scholarships.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 1073,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "scripts/education-atlas/importers/seed-higher-ed-facilities-tne-and-scholarships.mjs"
+ },
+ {
+  "file": "scripts/education-atlas/importers/seed-public-finance-charities-and-competitions.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 1170,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "scripts/education-atlas/importers/seed-public-finance-charities-and-competitions.mjs"
+ },
+ {
+  "file": "scripts/education-atlas/link-entities.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 520,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "scripts/education-atlas/link-entities.mjs"
+ },
+ {
+  "file": "scripts/education-atlas/link-school-events.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 145,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "scripts/education-atlas/link-school-events.mjs"
+ },
+ {
+  "file": "scripts/education-atlas/migrations/002-add-temporal-mesh.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 301,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "scripts/education-atlas/migrations/002-add-temporal-mesh.mjs"
+ },
+ {
+  "file": "scripts/education-atlas/migrations/003-add-spatial-mesh.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 134,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "scripts/education-atlas/migrations/003-add-spatial-mesh.mjs"
+ },
+ {
+  "file": "scripts/education-atlas/migrations/004-add-governance-and-culture.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 279,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "scripts/education-atlas/migrations/004-add-governance-and-culture.mjs"
+ },
+ {
+  "file": "scripts/education-atlas/migrations/005-add-temporal-census-and-quality.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 235,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "scripts/education-atlas/migrations/005-add-temporal-census-and-quality.mjs"
+ },
+ {
+  "file": "scripts/education-atlas/migrations/006-add-finance-and-edtech-mesh.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 107,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "scripts/education-atlas/migrations/006-add-finance-and-edtech-mesh.mjs"
+ },
+ {
+  "file": "scripts/education-atlas/migrations/007-add-ugc-admissions-mesh.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 229,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "scripts/education-atlas/migrations/007-add-ugc-admissions-mesh.mjs"
+ },
+ {
+  "file": "scripts/education-atlas/migrations/008-add-tertiary-and-vocational-mesh.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 124,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "scripts/education-atlas/migrations/008-add-tertiary-and-vocational-mesh.mjs"
+ },
+ {
+  "file": "scripts/education-atlas/migrations/009-add-higher-ed-facilities-tne-and-scholarships.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 141,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "scripts/education-atlas/migrations/009-add-higher-ed-facilities-tne-and-scholarships.mjs"
+ },
+ {
+  "file": "scripts/education-atlas/migrations/010-add-public-finance-charities-and-competitions.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 86,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "scripts/education-atlas/migrations/010-add-public-finance-charities-and-competitions.mjs"
+ },
+ {
+  "file": "scripts/education-atlas/migrations/011-add-co-curricular-and-resource-distribution.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 88,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "scripts/education-atlas/migrations/011-add-co-curricular-and-resource-distribution.mjs"
+ },
+ {
+  "file": "scripts/education-atlas/register-research-venues.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 464,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "scripts/education-atlas/register-research-venues.mjs"
+ },
+ {
+  "file": "scripts/education-atlas/temporal-query-engine.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 162,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "scripts/education-atlas/temporal-query-engine.mjs"
+ },
+ {
+  "file": "scripts/education-atlas/verify-status.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 68,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Sources summary"
+ },
+ {
+  "file": "scripts/effect-vs-async-demo.ts",
+  "lastChanged": "2026-07-28",
+  "lines": 154,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Effect vs Async/Await — Side-by-Side Demo"
+ },
+ {
+  "file": "scripts/extract_tri_layer_graph.py",
+  "lastChanged": "2026-10-06",
+  "lines": 533,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Core educational scholars to ensure are prominently indexed"
+ },
+ {
+  "file": "scripts/fetch-knowledge-standards.mjs",
+  "lastChanged": "2026-12-23",
+  "lines": 875,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "scripts/fetch-knowledge-standards.mjs"
+ },
+ {
+  "file": "scripts/find-brand-pulse.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 31,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/find-flat-target.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 101,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/find-native-leaks.mjs",
+  "lastChanged": "2026-10-06",
+  "lines": 158,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Known native-only packages across our monorepo that require shims for web"
+ },
+ {
+  "file": "scripts/find-sanctuary-button.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 31,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/find-screen-wrapper.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 21,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/find-ui-internal-files.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 31,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/fix-check-boundaries.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 15,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/fix-check-boundaries2.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 12,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/fix-check-world.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 33,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/fix-library-jsx.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 46,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "1. Fix SpreadsheetGrid.tsx"
+ },
+ {
+  "file": "scripts/fix-mygrades-variant.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 12,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/fix-package-scripts.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 36,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Find all package.json files"
+ },
+ {
+  "file": "scripts/fix-remaining-views.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 42,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "1. GuardianSelfView.tsx"
+ },
+ {
+  "file": "scripts/fix-self-views.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 24,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/fix-syntax.js",
+  "lastChanged": "2026-05-20",
+  "lines": 41,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "1. Fix => > corruption"
+ },
+ {
+  "file": "scripts/fix-teacher-admin.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 15,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/fixtures/state-architecture-policy/bad.ts",
+  "lastChanged": "2026-10-23",
+  "lines": 6,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "test:state-architecture-policy"
+   ],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/fixtures/state-architecture-policy/good.ts",
+  "lastChanged": "2026-10-23",
+  "lines": 11,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "test:state-architecture-policy"
+   ],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/fonts/build-world-fonts.py",
+  "lastChanged": "2026-10-27",
+  "lines": 119,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/gen-tokens-dart.mjs",
+  "lastChanged": "2026-11-24",
+  "lines": 104,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Ensure output directory exists"
+ },
+ {
+  "file": "scripts/gen-zmodel-dart.mjs",
+  "lastChanged": "2026-11-24",
+  "lines": 133,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Skip multi-line policy attributes or conditions"
+ },
+ {
+  "file": "scripts/generate-debt-lens.mjs",
+  "lastChanged": "2026-05-22",
+  "lines": 108,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Get LOC and file count using tokei if available, fallback to simple find"
+ },
+ {
+  "file": "scripts/generate-feature-matrix-html.mjs",
+  "lastChanged": "2026-10-20",
+  "lines": 1869,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Feature Matrix Runner Generator (Light Theme, Omnichannel, Agentic MCP & Full-Stack Seam Discrepancies)"
+ },
+ {
+  "file": "scripts/generate-gate-d0-capability-discovery.mjs",
+  "lastChanged": "2026-10-24",
+  "lines": 149,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "generate-gate-d0-evidence-audit.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/generate-gate-d0-evidence-audit.mjs",
+  "lastChanged": "2026-10-24",
+  "lines": 199,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/generate-gate-d0-package-inventory.mjs",
+  "lastChanged": "2026-10-24",
+  "lines": 186,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "generate-gate-d0-evidence-audit.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/generate-growth-signals.mjs",
+  "lastChanged": "2026-08-29",
+  "lines": 49,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Polymath - Growth Signal Generator"
+ },
+ {
+  "file": "scripts/generate-inventory.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 203,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Selective recursion for high-value folders"
+ },
+ {
+  "file": "scripts/generate-layered-dag-html.mjs",
+  "lastChanged": "2026-11-11",
+  "lines": 311,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Columns are the architecture tiers (tooling/architecture-tiers.mjs), not import depth: depth"
+ },
+ {
+  "file": "scripts/generate-llms-txt.ts",
+  "lastChanged": "2026-10-15",
+  "lines": 159,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Docs7-style llms.txt generator"
+ },
+ {
+  "file": "scripts/generate-luminosity-lens.mjs",
+  "lastChanged": "2026-05-22",
+  "lines": 81,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Only a warning if it doesn't also have phase logic"
+ },
+ {
+  "file": "scripts/generate-obsidian-graph.mjs",
+  "lastChanged": "2026-11-11",
+  "lines": 306,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Embed d3 so the page works offline and in sandboxed previews, where a CDN script is blocked"
+ },
+ {
+  "file": "scripts/generate-openapi-spec.ts",
+  "lastChanged": "2026-10-06",
+  "lines": 66,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Import the router dynamically"
+ },
+ {
+  "file": "scripts/generate-readme-usage.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 80,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Simple Regex for exports with JSDocs"
+ },
+ {
+  "file": "scripts/generate-skeleton-lens.mjs",
+  "lastChanged": "2026-05-22",
+  "lines": 106,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Skip invalid package.json"
+ },
+ {
+  "file": "scripts/generate-skills-catalog.ts",
+  "lastChanged": "2026-09-05",
+  "lines": 60,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "withSkills 1-line catalog generator"
+ },
+ {
+  "file": "scripts/grep-code.ps1",
+  "lastChanged": "2026-04-25",
+  "lines": 87,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "1. Parameter Normalization for rg"
+ },
+ {
+  "file": "scripts/harden-monorepo.mjs",
+  "lastChanged": "2026-05-22",
+  "lines": 148,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "1. Update package.json"
+ },
+ {
+  "file": "scripts/harmonize-dependencies.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 152,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "deps:harmonize",
+    "deps:check",
+    "maintenance:align",
+    "maintenance:fix"
+   ],
+   "otherScripts": [
+    "deps-inventory.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "harmonize-dependencies.mjs"
+ },
+ {
+  "file": "scripts/harvest-catalog-parity.mjs",
+  "lastChanged": "2026-10-27",
+  "lines": 412,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "1. Roles recognized across Gurudevi Platform"
+ },
+ {
+  "file": "scripts/harvest-file-archetypes.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 59,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/harvest-live-deprecations.mjs",
+  "lastChanged": "2026-10-20",
+  "lines": 282,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "sync-upstream-terrain.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "harvest-live-deprecations.mjs"
+ },
+ {
+  "file": "scripts/heal-admin-icons.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 76,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "1. Move lucide imports to @repo/ui"
+ },
+ {
+  "file": "scripts/heal-admin-subscriptions.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 55,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "1. Replace const { ... } = useStore() with atomic selectors"
+ },
+ {
+  "file": "scripts/heal-architecture.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 158,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "--- Architectural Healer: The Sovereign Transition ---"
+ },
+ {
+  "file": "scripts/heal-codebase.ps1",
+  "lastChanged": "2026-04-01",
+  "lines": 64,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Process files passed as arguments"
+ },
+ {
+  "file": "scripts/heal-core-api.ps1",
+  "lastChanged": "2026-04-01",
+  "lines": 41,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Process files passed as arguments"
+ },
+ {
+  "file": "scripts/heal-core-hooks.ps1",
+  "lastChanged": "2026-04-01",
+  "lines": 40,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Process files passed as arguments"
+ },
+ {
+  "file": "scripts/heal-core.ps1",
+  "lastChanged": "2026-04-01",
+  "lines": 55,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Process files passed as arguments"
+ },
+ {
+  "file": "scripts/heal-icons.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 45,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Replace lucide-react-native with @repo/ui/icons"
+ },
+ {
+  "file": "scripts/heal-jsx-complete.ps1",
+  "lastChanged": "2026-04-29",
+  "lines": 51,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Smart discovery with cross-platform fallback"
+ },
+ {
+  "file": "scripts/heal-jsx.ps1",
+  "lastChanged": "2026-04-01",
+  "lines": 46,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Process files passed as arguments"
+ },
+ {
+  "file": "scripts/hermes-bench.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 112,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "bench:hermes"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "@file scripts/hermes-bench.mjs"
+ },
+ {
+  "file": "scripts/i18n-fallback-policy-check.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 83,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/i18n-key-coverage-check.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 123,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/i18n/audit-i18n.js",
+  "lastChanged": "2026-05-20",
+  "lines": 68,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/i18n/audit-keys.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 117,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "i18n:audit"
+   ],
+   "otherScripts": [
+    "check.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/i18n/check-inline-fallbacks.js",
+  "lastChanged": "2026-06-08",
+  "lines": 36,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "i18n:no-inline-fallbacks"
+   ],
+   "otherScripts": [
+    "check.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/i18n/check-orthography.mjs",
+  "lastChanged": "2026-10-20",
+  "lines": 149,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "check.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "STRICT LINGUISTIC & PHILOSOPHICAL ORTHOGRAPHY SENTINEL"
+ },
+ {
+  "file": "scripts/i18n/check.mjs",
+  "lastChanged": "2026-10-20",
+  "lines": 21,
+  "runBy": {
+   "ci": [
+    "ontology.yml",
+    "quality-gate.yml",
+    ".husky/pre-push"
+   ],
+   "packageScripts": [
+    "i18n:check"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/infra-doctor.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 197,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "infra:doctor"
+   ],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Read-only infrastructure & Plane 1 ontology drift checker."
+ },
+ {
+  "file": "scripts/inline-barrels.mjs",
+  "lastChanged": "2026-11-12",
+  "lines": 190,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Retire pass-through files: point every importer at the module that declares each name, then"
+ },
+ {
+  "file": "scripts/inspect-auth-seam.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 66,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Group by role"
+ },
+ {
+  "file": "scripts/inspect-browser-theme.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 61,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Click it to see popover"
+ },
+ {
+  "file": "scripts/inspect-file-archetypes.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 14,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/inspect-managers.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 16,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/inspect-pareto-unclassified.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 60,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Group by immediate folder inside packages/core/src/"
+ },
+ {
+  "file": "scripts/inspect-pkg-imports.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 33,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/inspect-three-views.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 15,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/intel-cli.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 299,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "codegraph",
+    "intel"
+   ],
+   "otherScripts": [
+    "bundle-tools-metamodel.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "scripts/intel-cli.mjs"
+ },
+ {
+  "file": "scripts/kill-hanging-node-pnpm.ps1",
+  "lastChanged": "2026-06-26",
+  "lines": 60,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Script to identify and kill hanging Node and pnpm processes that are not related to the current shell/IDE session."
+ },
+ {
+  "file": "scripts/knowledge-org.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 1359,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "scripts/knowledge-org.mjs"
+ },
+ {
+  "file": "scripts/layout-icon-codemod.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 193,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Layout + Icon Codemod (Dry-Run / Live)"
+ },
+ {
+  "file": "scripts/lib/adapters/dart-flutter.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 245,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "registry.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "scripts/lib/adapters/dart-flutter.mjs"
+ },
+ {
+  "file": "scripts/lib/adapters/pnpm-node.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 49,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "registry.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "scripts/lib/adapters/pnpm-node.mjs"
+ },
+ {
+  "file": "scripts/lib/adapters/python-uv.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 207,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "registry.mjs",
+    "project-graph.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "scripts/lib/adapters/python-uv.mjs"
+ },
+ {
+  "file": "scripts/lib/adapters/registry.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 85,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "deps-cli.mjs",
+    "portalServer.mjs",
+    "deps.mjs",
+    "projects.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "scripts/lib/adapters/registry.mjs"
+ },
+ {
+  "file": "scripts/lib/ast-parity.mjs",
+  "lastChanged": "2026-12-30",
+  "lines": 431,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "audit-method-parity.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "Zero-regex AST method-by-method parity engine powered by TypeScript 7.1+"
+ },
+ {
+  "file": "scripts/lib/database-drift-ast.mjs",
+  "lastChanged": "2026-08-24",
+  "lines": 406,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "check-database-drift.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "Database and ZenStack Drift Scorecard"
+ },
+ {
+  "file": "scripts/lib/dependency-cohorts.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 29,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "audit-ecosystem-radar.mjs",
+    "audit-version-drift.mjs",
+    "harmonize-dependencies.mjs",
+    "deps-engine.mjs",
+    "stack-map.mjs",
+    "sync-deps-ontology.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "dependency-cohorts.mjs"
+ },
+ {
+  "file": "scripts/lib/deps-capability-map.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 181,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "deps-cli.mjs",
+    "deps.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "scripts/lib/deps-capability-map.mjs"
+ },
+ {
+  "file": "scripts/lib/deps-delta-dossier.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 620,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "deps-cli.mjs",
+    "deps.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "scripts/lib/deps-delta-dossier.mjs"
+ },
+ {
+  "file": "scripts/lib/deps-engine.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 555,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "deps-cli.mjs",
+    "pnpm-node.mjs",
+    "deps-inventory.mjs",
+    "deps-ledger.mjs",
+    "deps.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "scripts/lib/deps-engine.mjs"
+ },
+ {
+  "file": "scripts/lib/deps-inventory.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 467,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "deps-cli.mjs",
+    "pnpm-node.mjs",
+    "deps-capability-map.mjs",
+    "deps-engine.mjs",
+    "deps-ledger.mjs",
+    "deps-toolchain.mjs",
+    "deps.mjs",
+    "platform.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "scripts/lib/deps-inventory.mjs"
+ },
+ {
+  "file": "scripts/lib/deps-ledger.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 360,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "deps-cli.mjs",
+    "dart-flutter.mjs",
+    "pnpm-node.mjs",
+    "python-uv.mjs",
+    "deps-delta-dossier.mjs",
+    "deps-engine.mjs",
+    "deps.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "scripts/lib/deps-ledger.mjs"
+ },
+ {
+  "file": "scripts/lib/deps-toolchain.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 454,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "deps-cli.mjs",
+    "deps-inventory.mjs",
+    "sync-toolchain.mjs",
+    "deps.mjs",
+    "platform.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "scripts/lib/deps-toolchain.mjs"
+ },
+ {
+  "file": "scripts/lib/fast-scan.mjs",
+  "lastChanged": "2026-10-22",
+  "lines": 127,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "audit-ecosystem-radar.mjs",
+    "check-native-slop.mjs",
+    "deps-delta-dossier.mjs",
+    "deps-engine.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "scripts/lib/fast-scan.mjs"
+ },
+ {
+  "file": "scripts/lib/fd-resolver.mjs",
+  "lastChanged": "2026-10-06",
+  "lines": 31,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "audit-imports.mjs",
+    "find-native-leaks.mjs",
+    "report-cognitive-load.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "Resolve a usable `fd` command, or null when `fd` is unavailable."
+ },
+ {
+  "file": "scripts/lib/haha-receipt.mjs",
+  "lastChanged": "2026-12-23",
+  "lines": 142,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "fetch-knowledge-standards.mjs",
+    "sync-deps-ontology.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "Zero-dep helper emitting HAHA Workbench Layer 3 (`pipeline.cue` #PipelineReceipt v0.1.0)"
+ },
+ {
+  "file": "scripts/lib/half-brain-engine.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 624,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "audit-half-brains.mjs",
+    "ast-parity.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "Pure deterministic engine for the temporal half-brain audit."
+ },
+ {
+  "file": "scripts/lib/host-env.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 255,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "deps-cli.mjs",
+    "dart-flutter.mjs",
+    "deps-delta-dossier.mjs",
+    "deps-toolchain.mjs",
+    "intel-dag.mjs",
+    "project-graph.mjs",
+    "shiny-tools.mjs",
+    "portalServer.mjs",
+    "deps.mjs",
+    "platform.mjs",
+    "projects.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "scripts/lib/host-env.mjs"
+ },
+ {
+  "file": "scripts/lib/intel-anatomy.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 345,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "intel-py-ast.mjs",
+    "reports.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "scripts/lib/intel-anatomy.mjs"
+ },
+ {
+  "file": "scripts/lib/intel-dag.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 472,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "intel-anatomy.mjs",
+    "deps.mjs",
+    "platform.mjs",
+    "projects.mjs",
+    "reports.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "scripts/lib/intel-dag.mjs"
+ },
+ {
+  "file": "scripts/lib/intel-pilot.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 503,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "intel-cli.mjs",
+    "intel-unified-search.mjs",
+    "intel-usecases.mjs",
+    "intel.mjs",
+    "reports.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "scripts/lib/intel-pilot.mjs"
+ },
+ {
+  "file": "scripts/lib/intel-py-ast.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 473,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "intel-anatomy.mjs",
+    "intel-dag.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "scripts/lib/intel-py-ast.mjs"
+ },
+ {
+  "file": "scripts/lib/intel-unified-search.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 114,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "intel.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "scripts/lib/intel-unified-search.mjs"
+ },
+ {
+  "file": "scripts/lib/intel-usecases.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 347,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "bundle-tools-metamodel.mjs",
+    "intel-cli.mjs",
+    "simulate-impact.mjs",
+    "trace-deletion-impact.mjs",
+    "intel.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "scripts/lib/intel-usecases.mjs"
+ },
+ {
+  "file": "scripts/lib/machine-definitions.mjs",
+  "lastChanged": "2026-11-16",
+  "lines": 69,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "ratchet.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "Finds every XState machine definition and what it declares, from the AST (TypeScript 6 API)."
+ },
+ {
+  "file": "scripts/lib/ontology-deps.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 210,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "audit-version-drift.mjs",
+    "dependency-cohorts.mjs",
+    "deps-capability-map.mjs",
+    "deps-delta-dossier.mjs",
+    "deps-engine.mjs",
+    "deps-inventory.mjs",
+    "plane.mjs",
+    "stack-map.mjs",
+    "architecture-tiers.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "scripts/lib/ontology-deps.mjs"
+ },
+ {
+  "file": "scripts/lib/portal-config.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 313,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "deps-cli.mjs",
+    "portalServer.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "scripts/lib/portal-config.mjs"
+ },
+ {
+  "file": "scripts/lib/portal-copy-audit.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 176,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "scripts/lib/portal-copy-audit.mjs"
+ },
+ {
+  "file": "scripts/lib/project-graph.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 423,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "intel-dag.mjs",
+    "project-registry.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "scripts/lib/project-graph.mjs"
+ },
+ {
+  "file": "scripts/lib/project-registry.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 146,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "deps-cli.mjs",
+    "intel-dag.mjs",
+    "portalServer.mjs",
+    "platform.mjs",
+    "projects.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "scripts/lib/project-registry.mjs"
+ },
+ {
+  "file": "scripts/lib/reachability.mjs",
+  "lastChanged": "2026-10-20",
+  "lines": 231,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "audit-version-drift.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "scripts/lib/reachability.mjs"
+ },
+ {
+  "file": "scripts/lib/reconcile-extractors.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 3301,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "plane.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "Pure read-only extractors comparing live workspace truth sources against"
+ },
+ {
+  "file": "scripts/lib/remove-declaration.mjs",
+  "lastChanged": "2026-11-12",
+  "lines": 28,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Remove named top-level declarations (with their JSDoc) from a TypeScript file, using the parser"
+ },
+ {
+  "file": "scripts/lib/shiny-tools.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 624,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "audit-ecosystem-radar.mjs",
+    "check-shiny-tools.mjs",
+    "deps-cli.mjs",
+    "harvest-live-deprecations.mjs",
+    "dart-flutter.mjs",
+    "deps-capability-map.mjs",
+    "deps-inventory.mjs",
+    "deps-toolchain.mjs",
+    "fast-scan.mjs",
+    "reachability.mjs",
+    "projects.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "Sovereign Shiny Tools & CLI Registry (Multi-OS & Capability-Aware)"
+ },
+ {
+  "file": "scripts/lib/structured-parsers.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 241,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "dart-flutter.mjs",
+    "python-uv.mjs",
+    "deps-engine.mjs",
+    "deps-inventory.mjs",
+    "deps-toolchain.mjs",
+    "intel-dag.mjs",
+    "ontology-deps.mjs",
+    "project-graph.mjs",
+    "reconcile-extractors.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "scripts/lib/structured-parsers.mjs"
+ },
+ {
+  "file": "scripts/lib/workspace-pull-safety.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 32,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "workspace-sync.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "Include untracked files: rsync can overwrite them without any Git recovery path."
+ },
+ {
+  "file": "scripts/lib/wsl-workspace.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 39,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "build-android.mjs",
+    "sync-wsl.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "Resolve the Linux-ext4 working copy inside WSL2."
+ },
+ {
+  "file": "scripts/library/generate_seed_batch.py",
+  "lastChanged": "2026-03-13",
+  "lines": 284,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/list-classroom-primitives.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 32,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/list-flat-components.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 19,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/list-nonweb-details.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 34,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/list-packages.ps1",
+  "lastChanged": "2026-04-29",
+  "lines": 28,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Discovery Script: List all Monorepo Targets (SHINY VERSION)"
+ },
+ {
+  "file": "scripts/mcp-call.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 92,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/mcp-proxy.mjs",
+  "lastChanged": "2026-06-11",
+  "lines": 93,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "mcp:supabase:debug"
+   ],
+   "otherScripts": [
+    "setup-mcp.ts"
+   ]
+  },
+  "canFail": true,
+  "purpose": "The Sovereign Bridge Proxy: A runtime harness for environment-aware MCP servers."
+ },
+ {
+  "file": "scripts/migrate-library-brandpulse.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 29,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Replace import"
+ },
+ {
+  "file": "scripts/migrate-supabase-client-imports.mjs",
+  "lastChanged": "2026-08-10",
+  "lines": 62,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/migrate-to-catalog.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 150,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Sovereign Catalog Migration Codemod (pnpm v12)"
+ },
+ {
+  "file": "scripts/move-exports.mjs",
+  "lastChanged": "2026-11-12",
+  "lines": 143,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "adopt-contracts.mjs",
+    "inline-barrels.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "Re-point imports of named exports from one module to another, across all packages and apps."
+ },
+ {
+  "file": "scripts/move-modules.mjs",
+  "lastChanged": "2026-11-12",
+  "lines": 145,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Move source files and rewrite every import of them, across all packages and apps."
+ },
+ {
+  "file": "scripts/normalize-imports.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 144,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Polymath Monorepo - Import Normalizer"
+ },
+ {
+  "file": "scripts/ota-safety-check.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 111,
+  "runBy": {
+   "ci": [
+    "pr-guard.yml",
+    "quality-gate.yml"
+   ],
+   "packageScripts": [
+    "check:ota-safety",
+    "ota-safety:init"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "OTA Safety Check — compares current fingerprint vs last-known-good production fingerprint."
+ },
+ {
+  "file": "scripts/pjc.ts",
+  "lastChanged": "2026-11-18",
+  "lines": 811,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "audit:spec-pipeline"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/plane.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 696,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "plane"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Modular Three-Plane Control Plane CLI (scripts/plane.mjs)."
+ },
+ {
+  "file": "scripts/portal.mjs",
+  "lastChanged": "2026-11-18",
+  "lines": 17,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/preflight-build.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 53,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "preflight:build"
+   ],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Pre-build Preflight — runs before any EAS build."
+ },
+ {
+  "file": "scripts/print-adapter-violations.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 32,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/probe-hops.mjs",
+  "lastChanged": "2026-11-11",
+  "lines": 78,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Live probe of every hop from this machine: the version each service reports, where it runs"
+ },
+ {
+  "file": "scripts/profile-nonweb-imports.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 50,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Breakdown by package"
+ },
+ {
+  "file": "scripts/pure-layout-codemod.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 210,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Pure Layout Codemod (Dry-Run / Live)"
+ },
+ {
+  "file": "scripts/purge-admin-screen-wrapper.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 46,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/purge-analytics-sanctuary-card.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 18,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/purge-error-and-empty-states.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 45,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/purge-global-header.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 183,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "1. apps/gurudevi-mobile/app/(tabs)/_layout.tsx"
+ },
+ {
+  "file": "scripts/purge-graphics-sanctuary-card.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 20,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/purge-last-package-screen-wrappers.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 43,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "1. packages/admin/src/screens/DocumentListScreen.web.tsx"
+ },
+ {
+  "file": "scripts/purge-last-self-brandpulse.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 39,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "MoodLotus.web.tsx"
+ },
+ {
+  "file": "scripts/purge-library-screen-wrapper.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 20,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/purge-more-screen-wrapper.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 46,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/purge-people-sanctuary-modal.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 43,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/purge-positive-invitation.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 77,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/purge-remaining-screen-wrappers.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 16,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/purge-sanctuary-card.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 46,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/purge-sanctuary-flash-list.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 21,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/purge-sanctuary-input.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 21,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/purge-sanctuary-modal-final.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 100,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "1. PasswordRecoveryBoundary.tsx"
+ },
+ {
+  "file": "scripts/purge-self-brand-pulse.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 42,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/purge-self-states.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 17,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/purge-self-views-screen-wrapper.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 20,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/purge-skeleton-loader.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 87,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Replace import from @repo/ui/components/SkeletonLoader"
+ },
+ {
+  "file": "scripts/purge-stale-artifacts.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 108,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "SOVEREIGN PURGE: Stale Artifact Cleaner"
+ },
+ {
+  "file": "scripts/purge-unified-self.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 9,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/purge-unused-invitation.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 8,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/purge-web-sanctuary-card.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 16,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/query-journey.ts",
+  "lastChanged": "2026-11-06",
+  "lines": 12,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/ratchet.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 492,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "ratchet",
+    "ratchet:update"
+   ],
+   "otherScripts": [
+    "audit-archetype-violations.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "EdLove / Gurudevi Architecture Ratchet Gate (scripts/ratchet.mjs)"
+ },
+ {
+  "file": "scripts/recovery/fix-gurudevi-mobile-parse.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 656,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Forward-recovery helper for \"missing special characters\" corruption."
+ },
+ {
+  "file": "scripts/refactor/analyze-errors.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 131,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Parses a TSC error file and generates a summary of errors per file and per category."
+ },
+ {
+  "file": "scripts/refactor/apply-web-migration-codemod.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 47,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "migration:web:codemod"
+   ],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/refactor/check-barrel-imports.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 65,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/refactor/check-web-boundaries.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 58,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "migration:web:check"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Remove comments and normalize whitespace for thin adapter detection"
+ },
+ {
+  "file": "scripts/refactor/debug-parse.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 9,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/refactor/find-app-domain-imports.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 35,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "migration:web:imports"
+   ],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/refactor/fix-userid-typos.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 67,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "We look for patterns where identityAPI.getMyInternalId() is called and assigned to userId"
+ },
+ {
+  "file": "scripts/refactor/generate-barrels.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 162,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "migration:web:barrels"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Auto-generate barrel files (index.ts) for package screens"
+ },
+ {
+  "file": "scripts/refactor/generate-web-migration-manifest.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 75,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "migration:web:inventory"
+   ],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/refactor/gluestack-v3-migrator.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 230,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "1. Remove sx props and convert to className/style"
+ },
+ {
+  "file": "scripts/refactor/identity-migration.mjs",
+  "lastChanged": "2026-08-13",
+  "lines": 143,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "GuruDevi Identity Migration Codemod"
+ },
+ {
+  "file": "scripts/refactor/mapping-sweep.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 85,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Primitive Mapping Sweep"
+ },
+ {
+  "file": "scripts/refactor/relocate-imports.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 60,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Polymath - Import Relocation Codemod"
+ },
+ {
+  "file": "scripts/refactor/repair-core-subpath-imports.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 213,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "1. Build a map of subpaths from package.json"
+ },
+ {
+  "file": "scripts/refactor/repair-ui-subpath-imports.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 382,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/refactor/rewrite-ui-root-imports.mjs",
+  "lastChanged": "2026-10-29",
+  "lines": 472,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/refactor/sovereign-cycle-checker.mjs",
+  "lastChanged": "2026-08-22",
+  "lines": 216,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "apps/edlove-web:check-cycles",
+    "apps/gurudevi-marketingWeb:check-cycles",
+    "apps/gurudevi-mobile:check-cycles",
+    "audit:cycles",
+    "packages/accounting:check-cycles",
+    "packages/admin:check-cycles",
+    "packages/ai:check-cycles",
+    "packages/analytics:check-cycles",
+    "packages/classroom:check-cycles",
+    "packages/community:check-cycles",
+    "packages/core:check-cycles",
+    "packages/database:check-cycles",
+    "packages/form-builder:check-cycles",
+    "packages/graphics:check-cycles",
+    "packages/library:check-cycles",
+    "packages/payments:check-cycles",
+    "packages/people:check-cycles",
+    "packages/platform-mcp:check-cycles",
+    "packages/profile:check-cycles",
+    "packages/scanner-kit:check-cycles",
+    "packages/self:check-cycles",
+    "packages/types-shim:check-cycles",
+    "packages/ui:check-cycles",
+    "packages/workforce:check-cycles"
+   ],
+   "otherScripts": [
+    "check-hygiene.mjs",
+    "check-hygiene.ps1",
+    "harden-monorepo.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "Sovereign Proactive Sentinel"
+ },
+ {
+  "file": "scripts/refactor/sovereign-healer.mjs",
+  "lastChanged": "2026-05-22",
+  "lines": 163,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/refactor/sovereign-repair-engine.mjs",
+  "lastChanged": "2026-08-13",
+  "lines": 392,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Sovereign Repair Engine"
+ },
+ {
+  "file": "scripts/refactor/sovereign-sentinel-v2.mjs",
+  "lastChanged": "2026-05-22",
+  "lines": 139,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Sovereign Sentinel V2 (Rust-Enhanced)"
+ },
+ {
+  "file": "scripts/refactor/sweep-sx.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 187,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Stage 1: SX Prop Sweep"
+ },
+ {
+  "file": "scripts/refactor/sweep-typography.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 94,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Stage 2: Typography Sweep"
+ },
+ {
+  "file": "scripts/refactor/tokens-to-world.mjs",
+  "lastChanged": "2026-10-29",
+  "lines": 48,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Codemod: legacy static colour tokens -> world tokens."
+ },
+ {
+  "file": "scripts/refactor/universal-sweep.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 186,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Robust Systematic Prop Sweep (V3)"
+ },
+ {
+  "file": "scripts/repoint-qr-generator.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 64,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "1. packages/ui/src/qr/index.ts"
+ },
+ {
+  "file": "scripts/report-cognitive-load.mjs",
+  "lastChanged": "2026-10-06",
+  "lines": 131,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Try to use fd first"
+ },
+ {
+  "file": "scripts/report-mobile-bundle-packages.mjs",
+  "lastChanged": "2026-08-13",
+  "lines": 80,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/report-mobile-bundle.mjs",
+  "lastChanged": "2026-08-24",
+  "lines": 21,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/report-mobile-route-bundles.mjs",
+  "lastChanged": "2026-11-25",
+  "lines": 80,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "apps/gurudevi-mobile:audit:route-bundles"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/route-catalog.mjs",
+  "lastChanged": "2026-11-18",
+  "lines": 84,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "audit:spec-pipeline"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Route catalogue: every place a person can navigate to, read from the two route trees"
+ },
+ {
+  "file": "scripts/run-and-report.mjs",
+  "lastChanged": "2026-09-12",
+  "lines": 405,
+  "runBy": {
+   "ci": [
+    "android-build.yml",
+    "api-foundation-database.yml",
+    "cloudflare-gurudevi-platform.yml",
+    "deploy-canary.yml",
+    "gurudevi-web-deploy.yml",
+    "pr-guard.yml",
+    "quality-gate.yml",
+    "release-sbom-provenance.yml",
+    "storage-contract.yml",
+    "web-deploy.yml",
+    ".husky/pre-push"
+   ],
+   "packageScripts": [
+    "apps/edlove-web:dev",
+    "apps/edlove-web:build",
+    "apps/edlove-web:preview",
+    "apps/edlove-web:astro",
+    "apps/edlove-web:lint",
+    "apps/edlove-web:check-types",
+    "apps/edlove-web:astro:sync",
+    "apps/edlove-web:lint:biome",
+    "apps/edlove-web:lint:eslint",
+    "apps/edlove-web:format",
+    "apps/edlove-web:check-cycles",
+    "apps/edlove-web:test",
+    "apps/edlove-web:test:watch",
+    "apps/edlove-web:test:ui",
+    "apps/edlove-web:clean",
+    "apps/gurudevi-marketingWeb:dev",
+    "apps/gurudevi-marketingWeb:build",
+    "apps/gurudevi-marketingWeb:preview",
+    "apps/gurudevi-marketingWeb:astro",
+    "apps/gurudevi-marketingWeb:lint",
+    "apps/gurudevi-marketingWeb:check-types",
+    "apps/gurudevi-marketingWeb:astro:sync",
+    "apps/gurudevi-marketingWeb:lint:biome",
+    "apps/gurudevi-marketingWeb:lint:eslint",
+    "apps/gurudevi-marketingWeb:format",
+    "apps/gurudevi-marketingWeb:check-cycles",
+    "apps/gurudevi-marketingWeb:test",
+    "apps/gurudevi-marketingWeb:test:watch",
+    "apps/gurudevi-marketingWeb:test:ui",
+    "apps/gurudevi-marketingWeb:doctor",
+    "apps/gurudevi-marketingWeb:doctor:design",
+    "apps/gurudevi-marketingWeb:clean",
+    "apps/gurudevi-mobile:start",
+    "apps/gurudevi-mobile:dev",
+    "apps/gurudevi-mobile:dev:no-doppler",
+    "apps/gurudevi-mobile:dev:setup-env",
+    "apps/gurudevi-mobile:android",
+    "apps/gurudevi-mobile:ios",
+    "apps/gurudevi-mobile:web",
+    "apps/gurudevi-mobile:web:prod",
+    "apps/gurudevi-mobile:build:web",
+    "apps/gurudevi-mobile:test",
+    "apps/gurudevi-mobile:test:g1:route-gate",
+    "apps/gurudevi-mobile:test:g1:capability",
+    "apps/gurudevi-mobile:lint",
+    "apps/gurudevi-mobile:check-types",
+    "apps/gurudevi-mobile:test:watch",
+    "apps/gurudevi-mobile:build:dev",
+    "apps/gurudevi-mobile:build:dev:ios",
+    "apps/gurudevi-mobile:build:preview",
+    "apps/gurudevi-mobile:build:preview:ios",
+    "apps/gurudevi-mobile:build:prod",
+    "apps/gurudevi-mobile:submit:android",
+    "apps/gurudevi-mobile:submit:ios",
+    "apps/gurudevi-mobile:version:inc",
+    "apps/gurudevi-mobile:audit:web",
+    "apps/gurudevi-mobile:audit:style-stack",
+    "apps/gurudevi-mobile:audit:bundle",
+    "apps/gurudevi-mobile:audit:contrast",
+    "apps/gurudevi-mobile:audit:font-scaling",
+    "apps/gurudevi-mobile:fix:web-shim",
+    "apps/gurudevi-mobile:lint:fast",
+    "apps/gurudevi-mobile:lint:slow",
+    "apps/gurudevi-mobile:lint:biome",
+    "apps/gurudevi-mobile:lint:eslint",
+    "apps/gurudevi-mobile:format",
+    "apps/gurudevi-mobile:check-cycles",
+    "apps/gurudevi-mobile:test:ui",
+    "apps/gurudevi-mobile:test:e2e",
+    "apps/gurudevi-mobile:test:e2e:dev",
+    "apps/gurudevi-mobile:test:e2e:headed",
+    "apps/gurudevi-mobile:test:e2e:ui",
+    "apps/gurudevi-mobile:doctor",
+    "apps/gurudevi-mobile:clean",
+    "apps/gurudevi-web:test:g1:self-floor",
+    "apps/gurudevi-web:test:g1:self-journal",
+    "apps/gurudevi-web:test:g1:workspace-practice",
+    "apps/gurudevi-web:test:e2e",
+    "apps/gurudevi-web:test:g4:owned-auth",
+    "apps/gurudevi-web:test:e2e:ui",
+    "apps/gurudevi-web:test:e2e:headed",
+    "apps/gurudevi-web:test:e2e:mobile",
+    "apps/gurudevi-web:test:e2e:desktop",
+    "apps/sanctuary-api:build",
+    "apps/sanctuary-api:test",
+    "apps/sanctuary-api:test:database",
+    "apps/sanctuary-api:test:socket",
+    "apps/sanctuary-api:test:bun",
+    "build",
+    "dev",
+    "start",
+    "lint",
+    "lint:biome",
+    "lint:eslint",
+    "format",
+    "format:fix",
+    "run:report",
+    "audit:react-doctor",
+    "check-types",
+    "check-all",
+    "audit:security",
+    "audit:cycles",
+    "ios",
+    "i18n:audit",
+    "i18n:no-inline-fallbacks",
+    "migration:web:inventory",
+    "migration:web:imports",
+    "migration:web:codemod",
+    "migration:web:check",
+    "migration:web:barrels",
+    "ai:fix",
+    "check:hygiene",
+    "check:self-boundaries",
+    "check:classroom-boundaries",
+    "maintenance:outdated",
+    "stack-map",
+    "stack-map:bootstrap",
+    "stack-map:deps",
+    "maintenance:doctor",
+    "change",
+    "change:smart",
+    "version:all",
+    "mcp:supabase:debug",
+    "audit:deprecations",
+    "audit:duplication",
+    "packages/accounting:lint",
+    "packages/accounting:check-types",
+    "packages/accounting:lint:biome",
+    "packages/accounting:lint:eslint",
+    "packages/accounting:format",
+    "packages/accounting:check-cycles",
+    "packages/accounting:test",
+    "packages/accounting:test:watch",
+    "packages/accounting:test:ui",
+    "packages/accounting:clean",
+    "packages/admin:lint",
+    "packages/admin:check-types",
+    "packages/admin:lint:biome",
+    "packages/admin:lint:eslint",
+    "packages/admin:format",
+    "packages/admin:check-cycles",
+    "packages/admin:test",
+    "packages/admin:test:watch",
+    "packages/admin:test:ui",
+    "packages/admin:clean",
+    "packages/ai:lint",
+    "packages/ai:typecheck",
+    "packages/ai:check-types",
+    "packages/ai:clean",
+    "packages/ai:lint:biome",
+    "packages/ai:lint:eslint",
+    "packages/ai:format",
+    "packages/ai:check-cycles",
+    "packages/ai:test",
+    "packages/ai:test:watch",
+    "packages/ai:test:ui",
+    "packages/analytics:lint",
+    "packages/analytics:check-types",
+    "packages/analytics:clean",
+    "packages/analytics:lint:biome",
+    "packages/analytics:lint:eslint",
+    "packages/analytics:format",
+    "packages/analytics:check-cycles",
+    "packages/analytics:test",
+    "packages/analytics:test:watch",
+    "packages/analytics:test:ui",
+    "packages/classroom:check-types",
+    "packages/classroom:lint",
+    "packages/classroom:clean",
+    "packages/classroom:lint:biome",
+    "packages/classroom:lint:eslint",
+    "packages/classroom:format",
+    "packages/classroom:check-cycles",
+    "packages/classroom:test",
+    "packages/classroom:test:watch",
+    "packages/classroom:test:ui",
+    "packages/community:lint",
+    "packages/community:check-types",
+    "packages/community:clean",
+    "packages/community:lint:biome",
+    "packages/community:lint:eslint",
+    "packages/community:format",
+    "packages/community:check-cycles",
+    "packages/community:test",
+    "packages/community:test:watch",
+    "packages/community:test:ui",
+    "packages/core:lint",
+    "packages/core:lint:biome",
+    "packages/core:lint:eslint",
+    "packages/core:format",
+    "packages/core:check-cycles",
+    "packages/core:check-types",
+    "packages/core:test:g0:practice-boundary",
+    "packages/core:test:logic",
+    "packages/core:test:g1:account-transition",
+    "packages/core:test:g1:account-switch",
+    "packages/core:test:invariants",
+    "packages/core:test",
+    "packages/core:test:watch",
+    "packages/core:test:ui",
+    "packages/database:lint",
+    "packages/database:check-types",
+    "packages/database:lint:biome",
+    "packages/database:lint:eslint",
+    "packages/database:format",
+    "packages/database:check-cycles",
+    "packages/database:test",
+    "packages/database:test:watch",
+    "packages/database:test:ui",
+    "packages/database:clean",
+    "packages/editorial:test",
+    "packages/form-builder:lint",
+    "packages/form-builder:check-types",
+    "packages/form-builder:lint:biome",
+    "packages/form-builder:lint:eslint",
+    "packages/form-builder:format",
+    "packages/form-builder:check-cycles",
+    "packages/form-builder:test",
+    "packages/form-builder:test:watch",
+    "packages/form-builder:test:native",
+    "packages/form-builder:test:ui",
+    "packages/form-builder:clean",
+    "packages/graphics:lint",
+    "packages/graphics:check-types",
+    "packages/graphics:clean",
+    "packages/graphics:lint:biome",
+    "packages/graphics:lint:eslint",
+    "packages/graphics:format",
+    "packages/graphics:check-cycles",
+    "packages/graphics:test",
+    "packages/graphics:test:watch",
+    "packages/graphics:test:ui",
+    "packages/library:lint",
+    "packages/library:check-types",
+    "packages/library:clean",
+    "packages/library:lint:biome",
+    "packages/library:lint:eslint",
+    "packages/library:format",
+    "packages/library:check-cycles",
+    "packages/library:test",
+    "packages/library:test:watch",
+    "packages/library:test:ui",
+    "packages/payments:lint",
+    "packages/payments:check-types",
+    "packages/payments:lint:biome",
+    "packages/payments:lint:eslint",
+    "packages/payments:format",
+    "packages/payments:check-cycles",
+    "packages/payments:test",
+    "packages/payments:test:watch",
+    "packages/payments:test:ui",
+    "packages/payments:clean",
+    "packages/people:lint",
+    "packages/people:check-types",
+    "packages/people:lint:biome",
+    "packages/people:lint:eslint",
+    "packages/people:format",
+    "packages/people:check-cycles",
+    "packages/people:test",
+    "packages/people:test:watch",
+    "packages/people:test:ui",
+    "packages/people:clean",
+    "packages/platform-mcp:build",
+    "packages/platform-mcp:watch",
+    "packages/platform-mcp:start",
+    "packages/platform-mcp:lint",
+    "packages/platform-mcp:lint:biome",
+    "packages/platform-mcp:lint:eslint",
+    "packages/platform-mcp:format",
+    "packages/platform-mcp:check-cycles",
+    "packages/platform-mcp:check-types",
+    "packages/platform-mcp:test",
+    "packages/platform-mcp:test:watch",
+    "packages/platform-mcp:test:ui",
+    "packages/platform-mcp:clean",
+    "packages/policies:test",
+    "packages/profile:lint",
+    "packages/profile:lint:biome",
+    "packages/profile:lint:eslint",
+    "packages/profile:format",
+    "packages/profile:check-cycles",
+    "packages/profile:check-types",
+    "packages/profile:test",
+    "packages/profile:test:watch",
+    "packages/profile:test:ui",
+    "packages/profile:clean",
+    "packages/scanner-kit:check-types",
+    "packages/scanner-kit:lint",
+    "packages/scanner-kit:lint:biome",
+    "packages/scanner-kit:lint:eslint",
+    "packages/scanner-kit:format",
+    "packages/scanner-kit:check-cycles",
+    "packages/scanner-kit:test",
+    "packages/scanner-kit:test:watch",
+    "packages/scanner-kit:test:ui",
+    "packages/scanner-kit:clean",
+    "packages/schema:generate",
+    "packages/schema:check-types",
+    "packages/schema:clean",
+    "packages/self:lint",
+    "packages/self:typecheck",
+    "packages/self:check-types",
+    "packages/self:clean",
+    "packages/self:lint:biome",
+    "packages/self:lint:eslint",
+    "packages/self:format",
+    "packages/self:check-cycles",
+    "packages/self:test",
+    "packages/self:test:watch",
+    "packages/self:test:ui",
+    "packages/types-shim:lint",
+    "packages/types-shim:lint:biome",
+    "packages/types-shim:lint:eslint",
+    "packages/types-shim:format",
+    "packages/types-shim:check-cycles",
+    "packages/types-shim:check-types",
+    "packages/types-shim:test",
+    "packages/types-shim:test:watch",
+    "packages/types-shim:test:ui",
+    "packages/types-shim:clean",
+    "packages/ui:build",
+    "packages/ui:typecheck",
+    "packages/ui:check-types",
+    "packages/ui:lint",
+    "packages/ui:lint:biome",
+    "packages/ui:lint:eslint",
+    "packages/ui:format",
+    "packages/ui:check-cycles",
+    "packages/ui:test:boundary",
+    "packages/ui:test:runtime",
+    "packages/ui:test:watch",
+    "packages/ui:test:ui",
+    "packages/ui:test:a11y",
+    "packages/ui:test:leaks",
+    "packages/ui:test:shuffle",
+    "packages/ui:test:native",
+    "packages/ui:clean",
+    "packages/verger-android:test",
+    "packages/verger-core:test",
+    "packages/verger-web:test",
+    "packages/workforce:lint",
+    "packages/workforce:check-types",
+    "packages/workforce:lint:biome",
+    "packages/workforce:lint:eslint",
+    "packages/workforce:format",
+    "packages/workforce:check-cycles",
+    "packages/workforce:test",
+    "packages/workforce:test:watch",
+    "packages/workforce:test:ui",
+    "packages/workforce:clean"
+   ],
+   "otherScripts": [
+    "check-route-intent-slice.mjs",
+    "toggle-reports.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "Parse arguments manually to handle flags and arbitrary trailing args cleanly"
+ },
+ {
+  "file": "scripts/run-and-report.ps1",
+  "lastChanged": "2026-06-22",
+  "lines": 282,
+  "runBy": {
+   "ci": [
+    "android-build.yml",
+    "api-foundation-database.yml",
+    "cloudflare-gurudevi-platform.yml",
+    "deploy-canary.yml",
+    "gurudevi-web-deploy.yml",
+    "pr-guard.yml",
+    "quality-gate.yml",
+    "release-sbom-provenance.yml",
+    "storage-contract.yml",
+    "web-deploy.yml",
+    ".husky/pre-push"
+   ],
+   "packageScripts": [
+    "apps/edlove-web:dev",
+    "apps/edlove-web:build",
+    "apps/edlove-web:preview",
+    "apps/edlove-web:astro",
+    "apps/edlove-web:lint",
+    "apps/edlove-web:check-types",
+    "apps/edlove-web:astro:sync",
+    "apps/edlove-web:lint:biome",
+    "apps/edlove-web:lint:eslint",
+    "apps/edlove-web:format",
+    "apps/edlove-web:check-cycles",
+    "apps/edlove-web:test",
+    "apps/edlove-web:test:watch",
+    "apps/edlove-web:test:ui",
+    "apps/edlove-web:clean",
+    "apps/gurudevi-marketingWeb:dev",
+    "apps/gurudevi-marketingWeb:build",
+    "apps/gurudevi-marketingWeb:preview",
+    "apps/gurudevi-marketingWeb:astro",
+    "apps/gurudevi-marketingWeb:lint",
+    "apps/gurudevi-marketingWeb:check-types",
+    "apps/gurudevi-marketingWeb:astro:sync",
+    "apps/gurudevi-marketingWeb:lint:biome",
+    "apps/gurudevi-marketingWeb:lint:eslint",
+    "apps/gurudevi-marketingWeb:format",
+    "apps/gurudevi-marketingWeb:check-cycles",
+    "apps/gurudevi-marketingWeb:test",
+    "apps/gurudevi-marketingWeb:test:watch",
+    "apps/gurudevi-marketingWeb:test:ui",
+    "apps/gurudevi-marketingWeb:doctor",
+    "apps/gurudevi-marketingWeb:doctor:design",
+    "apps/gurudevi-marketingWeb:clean",
+    "apps/gurudevi-mobile:start",
+    "apps/gurudevi-mobile:dev",
+    "apps/gurudevi-mobile:dev:no-doppler",
+    "apps/gurudevi-mobile:dev:setup-env",
+    "apps/gurudevi-mobile:android",
+    "apps/gurudevi-mobile:ios",
+    "apps/gurudevi-mobile:web",
+    "apps/gurudevi-mobile:web:prod",
+    "apps/gurudevi-mobile:build:web",
+    "apps/gurudevi-mobile:test",
+    "apps/gurudevi-mobile:test:g1:route-gate",
+    "apps/gurudevi-mobile:test:g1:capability",
+    "apps/gurudevi-mobile:lint",
+    "apps/gurudevi-mobile:check-types",
+    "apps/gurudevi-mobile:test:watch",
+    "apps/gurudevi-mobile:build:dev",
+    "apps/gurudevi-mobile:build:dev:ios",
+    "apps/gurudevi-mobile:build:preview",
+    "apps/gurudevi-mobile:build:preview:ios",
+    "apps/gurudevi-mobile:build:prod",
+    "apps/gurudevi-mobile:submit:android",
+    "apps/gurudevi-mobile:submit:ios",
+    "apps/gurudevi-mobile:version:inc",
+    "apps/gurudevi-mobile:audit:web",
+    "apps/gurudevi-mobile:audit:style-stack",
+    "apps/gurudevi-mobile:audit:bundle",
+    "apps/gurudevi-mobile:audit:contrast",
+    "apps/gurudevi-mobile:audit:font-scaling",
+    "apps/gurudevi-mobile:fix:web-shim",
+    "apps/gurudevi-mobile:lint:fast",
+    "apps/gurudevi-mobile:lint:slow",
+    "apps/gurudevi-mobile:lint:biome",
+    "apps/gurudevi-mobile:lint:eslint",
+    "apps/gurudevi-mobile:format",
+    "apps/gurudevi-mobile:check-cycles",
+    "apps/gurudevi-mobile:test:ui",
+    "apps/gurudevi-mobile:test:e2e",
+    "apps/gurudevi-mobile:test:e2e:dev",
+    "apps/gurudevi-mobile:test:e2e:headed",
+    "apps/gurudevi-mobile:test:e2e:ui",
+    "apps/gurudevi-mobile:doctor",
+    "apps/gurudevi-mobile:clean",
+    "apps/gurudevi-web:test:g1:self-floor",
+    "apps/gurudevi-web:test:g1:self-journal",
+    "apps/gurudevi-web:test:g1:workspace-practice",
+    "apps/gurudevi-web:test:e2e",
+    "apps/gurudevi-web:test:g4:owned-auth",
+    "apps/gurudevi-web:test:e2e:ui",
+    "apps/gurudevi-web:test:e2e:headed",
+    "apps/gurudevi-web:test:e2e:mobile",
+    "apps/gurudevi-web:test:e2e:desktop",
+    "apps/sanctuary-api:build",
+    "apps/sanctuary-api:test",
+    "apps/sanctuary-api:test:database",
+    "apps/sanctuary-api:test:socket",
+    "apps/sanctuary-api:test:bun",
+    "build",
+    "dev",
+    "start",
+    "lint",
+    "lint:biome",
+    "lint:eslint",
+    "format",
+    "format:fix",
+    "run:report",
+    "audit:react-doctor",
+    "check-types",
+    "check-all",
+    "audit:security",
+    "audit:cycles",
+    "ios",
+    "i18n:audit",
+    "i18n:no-inline-fallbacks",
+    "migration:web:inventory",
+    "migration:web:imports",
+    "migration:web:codemod",
+    "migration:web:check",
+    "migration:web:barrels",
+    "ai:fix",
+    "check:hygiene",
+    "check:self-boundaries",
+    "check:classroom-boundaries",
+    "maintenance:outdated",
+    "stack-map",
+    "stack-map:bootstrap",
+    "stack-map:deps",
+    "maintenance:doctor",
+    "change",
+    "change:smart",
+    "version:all",
+    "mcp:supabase:debug",
+    "audit:deprecations",
+    "audit:duplication",
+    "packages/accounting:lint",
+    "packages/accounting:check-types",
+    "packages/accounting:lint:biome",
+    "packages/accounting:lint:eslint",
+    "packages/accounting:format",
+    "packages/accounting:check-cycles",
+    "packages/accounting:test",
+    "packages/accounting:test:watch",
+    "packages/accounting:test:ui",
+    "packages/accounting:clean",
+    "packages/admin:lint",
+    "packages/admin:check-types",
+    "packages/admin:lint:biome",
+    "packages/admin:lint:eslint",
+    "packages/admin:format",
+    "packages/admin:check-cycles",
+    "packages/admin:test",
+    "packages/admin:test:watch",
+    "packages/admin:test:ui",
+    "packages/admin:clean",
+    "packages/ai:lint",
+    "packages/ai:typecheck",
+    "packages/ai:check-types",
+    "packages/ai:clean",
+    "packages/ai:lint:biome",
+    "packages/ai:lint:eslint",
+    "packages/ai:format",
+    "packages/ai:check-cycles",
+    "packages/ai:test",
+    "packages/ai:test:watch",
+    "packages/ai:test:ui",
+    "packages/analytics:lint",
+    "packages/analytics:check-types",
+    "packages/analytics:clean",
+    "packages/analytics:lint:biome",
+    "packages/analytics:lint:eslint",
+    "packages/analytics:format",
+    "packages/analytics:check-cycles",
+    "packages/analytics:test",
+    "packages/analytics:test:watch",
+    "packages/analytics:test:ui",
+    "packages/classroom:check-types",
+    "packages/classroom:lint",
+    "packages/classroom:clean",
+    "packages/classroom:lint:biome",
+    "packages/classroom:lint:eslint",
+    "packages/classroom:format",
+    "packages/classroom:check-cycles",
+    "packages/classroom:test",
+    "packages/classroom:test:watch",
+    "packages/classroom:test:ui",
+    "packages/community:lint",
+    "packages/community:check-types",
+    "packages/community:clean",
+    "packages/community:lint:biome",
+    "packages/community:lint:eslint",
+    "packages/community:format",
+    "packages/community:check-cycles",
+    "packages/community:test",
+    "packages/community:test:watch",
+    "packages/community:test:ui",
+    "packages/core:lint",
+    "packages/core:lint:biome",
+    "packages/core:lint:eslint",
+    "packages/core:format",
+    "packages/core:check-cycles",
+    "packages/core:check-types",
+    "packages/core:test:g0:practice-boundary",
+    "packages/core:test:logic",
+    "packages/core:test:g1:account-transition",
+    "packages/core:test:g1:account-switch",
+    "packages/core:test:invariants",
+    "packages/core:test",
+    "packages/core:test:watch",
+    "packages/core:test:ui",
+    "packages/database:lint",
+    "packages/database:check-types",
+    "packages/database:lint:biome",
+    "packages/database:lint:eslint",
+    "packages/database:format",
+    "packages/database:check-cycles",
+    "packages/database:test",
+    "packages/database:test:watch",
+    "packages/database:test:ui",
+    "packages/database:clean",
+    "packages/editorial:test",
+    "packages/form-builder:lint",
+    "packages/form-builder:check-types",
+    "packages/form-builder:lint:biome",
+    "packages/form-builder:lint:eslint",
+    "packages/form-builder:format",
+    "packages/form-builder:check-cycles",
+    "packages/form-builder:test",
+    "packages/form-builder:test:watch",
+    "packages/form-builder:test:native",
+    "packages/form-builder:test:ui",
+    "packages/form-builder:clean",
+    "packages/graphics:lint",
+    "packages/graphics:check-types",
+    "packages/graphics:clean",
+    "packages/graphics:lint:biome",
+    "packages/graphics:lint:eslint",
+    "packages/graphics:format",
+    "packages/graphics:check-cycles",
+    "packages/graphics:test",
+    "packages/graphics:test:watch",
+    "packages/graphics:test:ui",
+    "packages/library:lint",
+    "packages/library:check-types",
+    "packages/library:clean",
+    "packages/library:lint:biome",
+    "packages/library:lint:eslint",
+    "packages/library:format",
+    "packages/library:check-cycles",
+    "packages/library:test",
+    "packages/library:test:watch",
+    "packages/library:test:ui",
+    "packages/payments:lint",
+    "packages/payments:check-types",
+    "packages/payments:lint:biome",
+    "packages/payments:lint:eslint",
+    "packages/payments:format",
+    "packages/payments:check-cycles",
+    "packages/payments:test",
+    "packages/payments:test:watch",
+    "packages/payments:test:ui",
+    "packages/payments:clean",
+    "packages/people:lint",
+    "packages/people:check-types",
+    "packages/people:lint:biome",
+    "packages/people:lint:eslint",
+    "packages/people:format",
+    "packages/people:check-cycles",
+    "packages/people:test",
+    "packages/people:test:watch",
+    "packages/people:test:ui",
+    "packages/people:clean",
+    "packages/platform-mcp:build",
+    "packages/platform-mcp:watch",
+    "packages/platform-mcp:start",
+    "packages/platform-mcp:lint",
+    "packages/platform-mcp:lint:biome",
+    "packages/platform-mcp:lint:eslint",
+    "packages/platform-mcp:format",
+    "packages/platform-mcp:check-cycles",
+    "packages/platform-mcp:check-types",
+    "packages/platform-mcp:test",
+    "packages/platform-mcp:test:watch",
+    "packages/platform-mcp:test:ui",
+    "packages/platform-mcp:clean",
+    "packages/policies:test",
+    "packages/profile:lint",
+    "packages/profile:lint:biome",
+    "packages/profile:lint:eslint",
+    "packages/profile:format",
+    "packages/profile:check-cycles",
+    "packages/profile:check-types",
+    "packages/profile:test",
+    "packages/profile:test:watch",
+    "packages/profile:test:ui",
+    "packages/profile:clean",
+    "packages/scanner-kit:check-types",
+    "packages/scanner-kit:lint",
+    "packages/scanner-kit:lint:biome",
+    "packages/scanner-kit:lint:eslint",
+    "packages/scanner-kit:format",
+    "packages/scanner-kit:check-cycles",
+    "packages/scanner-kit:test",
+    "packages/scanner-kit:test:watch",
+    "packages/scanner-kit:test:ui",
+    "packages/scanner-kit:clean",
+    "packages/schema:generate",
+    "packages/schema:check-types",
+    "packages/schema:clean",
+    "packages/self:lint",
+    "packages/self:typecheck",
+    "packages/self:check-types",
+    "packages/self:clean",
+    "packages/self:lint:biome",
+    "packages/self:lint:eslint",
+    "packages/self:format",
+    "packages/self:check-cycles",
+    "packages/self:test",
+    "packages/self:test:watch",
+    "packages/self:test:ui",
+    "packages/types-shim:lint",
+    "packages/types-shim:lint:biome",
+    "packages/types-shim:lint:eslint",
+    "packages/types-shim:format",
+    "packages/types-shim:check-cycles",
+    "packages/types-shim:check-types",
+    "packages/types-shim:test",
+    "packages/types-shim:test:watch",
+    "packages/types-shim:test:ui",
+    "packages/types-shim:clean",
+    "packages/ui:build",
+    "packages/ui:typecheck",
+    "packages/ui:check-types",
+    "packages/ui:lint",
+    "packages/ui:lint:biome",
+    "packages/ui:lint:eslint",
+    "packages/ui:format",
+    "packages/ui:check-cycles",
+    "packages/ui:test:boundary",
+    "packages/ui:test:runtime",
+    "packages/ui:test:watch",
+    "packages/ui:test:ui",
+    "packages/ui:test:a11y",
+    "packages/ui:test:leaks",
+    "packages/ui:test:shuffle",
+    "packages/ui:test:native",
+    "packages/ui:clean",
+    "packages/verger-android:test",
+    "packages/verger-core:test",
+    "packages/verger-web:test",
+    "packages/workforce:lint",
+    "packages/workforce:check-types",
+    "packages/workforce:lint:biome",
+    "packages/workforce:lint:eslint",
+    "packages/workforce:format",
+    "packages/workforce:check-cycles",
+    "packages/workforce:test",
+    "packages/workforce:test:watch",
+    "packages/workforce:test:ui",
+    "packages/workforce:clean"
+   ],
+   "otherScripts": [
+    "check-route-intent-slice.mjs",
+    "run-and-report.mjs",
+    "toggle-reports.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "Force UTF8 for the session"
+ },
+ {
+  "file": "scripts/run-rn-terrain.mjs",
+  "lastChanged": "2026-10-27",
+  "lines": 64,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "apps/gurudevi-mobile:doctor:terrain",
+    "apps/gurudevi-mobile:audit:imports",
+    "apps/gurudevi-mobile:audit:grants",
+    "apps/gurudevi-mobile:verify:hermes",
+    "apps/gurudevi-mobile:verify:yoga",
+    "audit:capabilities",
+    "audit:imports",
+    "audit:grants",
+    "check:doctor",
+    "check:hermes",
+    "check:yoga",
+    "context:rn"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "scripts/run-rn-terrain.mjs"
+ },
+ {
+  "file": "scripts/scaffold-feature-context.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 60,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Use rg -l to list files with matches. This is lightning fast."
+ },
+ {
+  "file": "scripts/scaffold-mocks.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 55,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Scaffolding mocks for internal packages or relative domain logic"
+ },
+ {
+  "file": "scripts/scene-shots/skia-headless.ts",
+  "lastChanged": "2026-10-27",
+  "lines": 4,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "react-native-skia's headless build, plus the `vec` helper it leaves out."
+ },
+ {
+  "file": "scripts/schema-ledger.mjs",
+  "lastChanged": "2026-11-11",
+  "lines": 140,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Schema ledger: every table and column, classified by where it exists (live database,"
+ },
+ {
+  "file": "scripts/scoped-biome.mjs",
+  "lastChanged": "2026-08-24",
+  "lines": 67,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "apps/edlove-web:lint:biome",
+    "apps/edlove-web:format",
+    "apps/gurudevi-marketingWeb:lint:biome",
+    "apps/gurudevi-marketingWeb:format",
+    "apps/gurudevi-mobile:lint:biome",
+    "apps/gurudevi-mobile:format",
+    "apps/gurudevi-web:lint:biome",
+    "format:fix",
+    "packages/accounting:lint:biome",
+    "packages/accounting:format",
+    "packages/admin:lint:biome",
+    "packages/admin:format",
+    "packages/ai:lint:biome",
+    "packages/ai:format",
+    "packages/analytics:lint:biome",
+    "packages/analytics:format",
+    "packages/classroom:lint:biome",
+    "packages/classroom:format",
+    "packages/community:lint:biome",
+    "packages/community:format",
+    "packages/core:lint:biome",
+    "packages/core:format",
+    "packages/database:lint:biome",
+    "packages/database:format",
+    "packages/form-builder:lint:biome",
+    "packages/form-builder:format",
+    "packages/graphics:lint:biome",
+    "packages/graphics:format",
+    "packages/library:lint:biome",
+    "packages/library:format",
+    "packages/payments:lint:biome",
+    "packages/payments:format",
+    "packages/people:lint:biome",
+    "packages/people:format",
+    "packages/platform-mcp:lint:biome",
+    "packages/platform-mcp:format",
+    "packages/profile:lint:biome",
+    "packages/profile:format",
+    "packages/scanner-kit:lint:biome",
+    "packages/scanner-kit:format",
+    "packages/self:lint:biome",
+    "packages/self:format",
+    "packages/types-shim:lint:biome",
+    "packages/types-shim:format",
+    "packages/ui:lint:biome",
+    "packages/ui:format",
+    "packages/workforce:lint:biome",
+    "packages/workforce:format"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Filter out options to find any explicit file paths passed"
+ },
+ {
+  "file": "scripts/scoped-check.mjs",
+  "lastChanged": "2026-06-22",
+  "lines": 182,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Gather files from git"
+ },
+ {
+  "file": "scripts/search-docs.ps1",
+  "lastChanged": "2026-04-25",
+  "lines": 104,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "1. Hybrid Check: If it looks like a code pattern and hybrid is on, use Biome"
+ },
+ {
+  "file": "scripts/serve-dashboard.mjs",
+  "lastChanged": "2026-11-18",
+  "lines": 18,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "deps-inventory.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "Forwarding wrapper ensuring single source of truth for portal server"
+ },
+ {
+  "file": "scripts/setup-mcp.ts",
+  "lastChanged": "2026-05-20",
+  "lines": 126,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "--- Alchemist's Path: Discovery ---"
+ },
+ {
+  "file": "scripts/setup-wsl-native.sh",
+  "lastChanged": "2026-10-17",
+  "lines": 61,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "deps-toolchain.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "Download official Android command-line tools"
+ },
+ {
+  "file": "scripts/shared-rules/motion.py",
+  "lastChanged": "2026-12-28",
+  "lines": 72,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/shiny-sink-audit.mjs",
+  "lastChanged": "2026-05-22",
+  "lines": 72,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "🚀 Shiny Memory Sink Auditor (Node Edition)"
+ },
+ {
+  "file": "scripts/simulate-impact.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 79,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "intel-usecases.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "scripts/simulate-impact.mjs"
+ },
+ {
+  "file": "scripts/skill-doctor.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 229,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "skills:doctor"
+   ],
+   "otherScripts": [
+    "sync-upstream-skills.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "Sovereign Skill Doctor & Diagnostic Linter"
+ },
+ {
+  "file": "scripts/smart-changeset.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 68,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "change:smart"
+   ],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Smart Changeset Generator"
+ },
+ {
+  "file": "scripts/sounds/build-cues.ts",
+  "lastChanged": "2026-11-13",
+  "lines": 45,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Renders the shared sound recipes (packages/ui/src/sensory/cues.ts) to small"
+ },
+ {
+  "file": "scripts/sovereign-audit.mjs",
+  "lastChanged": "2026-07-08",
+  "lines": 160,
+  "runBy": {
+   "ci": [
+    ".husky/pre-push"
+   ],
+   "packageScripts": [
+    "identity:check",
+    "check:circular",
+    "check:unused",
+    "check:architecture"
+   ],
+   "otherScripts": [
+    "toggle-reports.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "Sovereign Audit Sentinel (Node.js version)"
+ },
+ {
+  "file": "scripts/sovereign-core-hygiene.ps1",
+  "lastChanged": "2026-05-02",
+  "lines": 39,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Sovereign Core Hygiene Tool"
+ },
+ {
+  "file": "scripts/sovereign-ui-healer.mjs",
+  "lastChanged": "2026-05-22",
+  "lines": 86,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "🛠️ Sovereign UI Healer"
+ },
+ {
+  "file": "scripts/stack-map.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 1082,
+  "runBy": {
+   "ci": [
+    "storage-contract.yml"
+   ],
+   "packageScripts": [
+    "stack-map",
+    "stack-map:bootstrap",
+    "stack-map:deps"
+   ],
+   "otherScripts": [
+    "audit-version-drift.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "stack-map.mjs — Stack Map generator for the Polymath monorepo."
+ },
+ {
+  "file": "scripts/surgical-check.mjs",
+  "lastChanged": "2026-06-09",
+  "lines": 59,
+  "runBy": {
+   "ci": [
+    ".lintstagedrc.cjs"
+   ],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Surgical Sentinel (Pre-commit)"
+ },
+ {
+  "file": "scripts/surgical-push-check.mjs",
+  "lastChanged": "2026-11-16",
+  "lines": 75,
+  "runBy": {
+   "ci": [
+    ".husky/pre-push"
+   ],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Get changed files compared to remote tracking branch"
+ },
+ {
+  "file": "scripts/surgical-repair-v2.js",
+  "lastChanged": "2026-05-20",
+  "lines": 46,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "1. Fix broken object assignments: const obj: Type => { ... } -> const obj: Type = { ... }"
+ },
+ {
+  "file": "scripts/surgical-repair.js",
+  "lastChanged": "2026-05-20",
+  "lines": 78,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "1. Repair broken arrow functions (Result of corrupted regex)"
+ },
+ {
+  "file": "scripts/sync-deps-ontology.mjs",
+  "lastChanged": "2026-12-23",
+  "lines": 721,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "deps-inventory.mjs",
+    "ontology-deps.mjs",
+    "stack-map.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "scripts/sync-deps-ontology.mjs"
+ },
+ {
+  "file": "scripts/sync-skills.mjs",
+  "lastChanged": "2026-10-15",
+  "lines": 144,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "A. Read local playbooks"
+ },
+ {
+  "file": "scripts/sync-supabase-schools-spatial.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 219,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "scripts/sync-supabase-schools-spatial.mjs"
+ },
+ {
+  "file": "scripts/sync-toolchain.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 46,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "deps-inventory.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "scripts/sync-toolchain.mjs"
+ },
+ {
+  "file": "scripts/sync-upstream-skills.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 205,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "skills:audit",
+    "skills:sync"
+   ],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Sovereign Upstream Skills Synchronizer & Progressive Disclosure Engine"
+ },
+ {
+  "file": "scripts/sync-upstream-terrain.mjs",
+  "lastChanged": "2026-10-20",
+  "lines": 148,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "scripts/sync-upstream-terrain.mjs"
+ },
+ {
+  "file": "scripts/sync-wsl.mjs",
+  "lastChanged": "2026-11-22",
+  "lines": 59,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "sync:wsl"
+   ],
+   "otherScripts": [
+    "build-android.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "1. Verify WSL availability"
+ },
+ {
+  "file": "scripts/test-db-behavior-fixtures.mjs",
+  "lastChanged": "2026-08-10",
+  "lines": 72,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "test:db-behavior-fixtures"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/test-extended-archetypes.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 86,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Refined Archetype Matchers (12 Core + 6 Specialized Cross-Cutting = 18 Total)"
+ },
+ {
+  "file": "scripts/test-sleekness.ts",
+  "lastChanged": "2026-05-20",
+  "lines": 17,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/toggle-reports.mjs",
+  "lastChanged": "2026-06-22",
+  "lines": 103,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "wrap:reports",
+    "unwrap:reports"
+   ],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Find all package.json files in the monorepo"
+ },
+ {
+  "file": "scripts/topological-anatomy-engine.mjs",
+  "lastChanged": "2026-11-06",
+  "lines": 344,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Normalizes relative or monorepo alias import paths to a canonical repo-relative path."
+ },
+ {
+  "file": "scripts/trace-deletion-impact.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 72,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "intel-usecases.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "scripts/trace-deletion-impact.mjs"
+ },
+ {
+  "file": "scripts/trace-rn-imports.mjs",
+  "lastChanged": "2026-08-20",
+  "lines": 85,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Third party package"
+ },
+ {
+  "file": "scripts/ts-fix.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 57,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "ai:fix"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Attempt to automatically fix everything it can"
+ },
+ {
+  "file": "scripts/typecheck-engine.mjs",
+  "lastChanged": "2026-12-14",
+  "lines": 130,
+  "runBy": {
+   "ci": [
+    "pr-guard.yml",
+    "quality-gate.yml",
+    "storage-contract.yml",
+    ".husky/pre-push"
+   ],
+   "packageScripts": [
+    "check-types",
+    "check-types:fast",
+    "check-types:tsrs",
+    "check-types:tsgo",
+    "check-types:profile"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Polymath Platform: Sovereign Dual-Engine Typechecker"
+ },
+ {
+  "file": "scripts/unentangle-hosts.ps1",
+  "lastChanged": "2026-10-27",
+  "lines": 26,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Unentangle Windows hosts file from explore.gurudevi.app loopback"
+ },
+ {
+  "file": "scripts/unicode-shield.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 63,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Unicode Shield: A utility to prevent mojibake/encoding corruption."
+ },
+ {
+  "file": "scripts/utils/execution.mjs",
+  "lastChanged": "2026-05-20",
+  "lines": 68,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "audit-feature-fidelity.mjs",
+    "purge-stale-artifacts.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "Standardized Execution Layer for Sovereign Tools (MJS version)"
+ },
+ {
+  "file": "scripts/validate-mascot-assets.mjs",
+  "lastChanged": "2026-09-01",
+  "lines": 102,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "packages/ui:validate-mascot-assets"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/verger-android-jvm.sh",
+  "lastChanged": "2026-10-30",
+  "lines": 65,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "verger:android-jvm"
+   ],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Compiles verger's Android sensing code against the real android.jar (API 36) and runs its JUnit"
+ },
+ {
+  "file": "scripts/verger-check.mjs",
+  "lastChanged": "2026-10-30",
+  "lines": 78,
+  "runBy": {
+   "ci": [
+    "pr-guard.yml"
+   ],
+   "packageScripts": [
+    "verger:check"
+   ],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Simulator suites compete for CPU when each test file starts a worker."
+ },
+ {
+  "file": "scripts/verger-check.sh",
+  "lastChanged": "2026-10-27",
+  "lines": 32,
+  "runBy": {
+   "ci": [
+    "pr-guard.yml"
+   ],
+   "packageScripts": [
+    "verger:check"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Verger's verification gate: every typecheck and test that guards verger, in one command."
+ },
+ {
+  "file": "scripts/verify-doppler-config.mjs",
+  "lastChanged": "2026-11-24",
+  "lines": 109,
+  "runBy": {
+   "ci": [
+    "doppler-contract.yml"
+   ],
+   "packageScripts": [
+    "audit:secrets",
+    "toolchain:check",
+    "env:check",
+    "env:check:ci"
+   ],
+   "otherScripts": [
+    "deps-inventory.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/verify-onboarding-principal.mjs",
+  "lastChanged": "2026-11-18",
+  "lines": 118,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Clear any existing session/draft"
+ },
+ {
+  "file": "scripts/verify-overview-journey.mjs",
+  "lastChanged": "2026-11-18",
+  "lines": 107,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Clear any existing stored school to start at step 1"
+ },
+ {
+  "file": "scripts/verify-school-journey.mjs",
+  "lastChanged": "2026-11-18",
+  "lines": 123,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "1. Test Workspace Overview for Principal Role"
+ },
+ {
+  "file": "scripts/verify-spatial-rooms.mjs",
+  "lastChanged": "2026-11-18",
+  "lines": 70,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Test 1: Workspace (Doorway Aperture)"
+ },
+ {
+  "file": "scripts/verify-tutii-wellbeing-sangha.mjs",
+  "lastChanged": "2026-11-18",
+  "lines": 84,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "1. Verify /self (Life Wellbeing Concierge)"
+ },
+ {
+  "file": "scripts/vite-run.mjs",
+  "lastChanged": "2026-09-04",
+  "lines": 53,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "vite:run"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "Sovereign Vite Module Runner CLI Wrapper"
+ },
+ {
+  "file": "scripts/with-dotenv-fallback.mjs",
+  "lastChanged": "2026-08-13",
+  "lines": 23,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "scripts/workspace-sync.mjs",
+  "lastChanged": "2026-10-17",
+  "lines": 184,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [
+    "sync:workspace",
+    "sync:push",
+    "sync:pull"
+   ],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": "@file workspace-sync.mjs"
+ },
+ {
+  "file": "tooling/architecture-tiers.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 113,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "audit-archetype-violations.mjs",
+    "audit-tier-content.mjs",
+    "classify-archetypes.mjs",
+    "generate-layered-dag-html.mjs",
+    "ratchet.mjs",
+    "sync-deps-ontology.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "The architecture tier standard, as data. One source for the classifier, the import checker and"
+ },
+ {
+  "file": "tooling/oxlint-custom-rules/src/index.ts",
+  "lastChanged": "2026-09-05",
+  "lines": 23,
+  "runBy": {
+   "ci": [
+    "android-build.yml",
+    "cloudflare-gurudevi-platform.yml",
+    "deploy-canary.yml",
+    "gurudevi-web-deploy.yml",
+    "release-sbom-provenance.yml",
+    "sentry-sourcemap-upload.yml",
+    "web-deploy.yml"
+   ],
+   "packageScripts": [
+    "apps/sanctuary-api:dev:bun",
+    "apps/sanctuary-api:build",
+    "apps/sanctuary-api:start:bun:local",
+    "mcp:supabase:debug",
+    "packages/platform-mcp:start"
+   ],
+   "otherScripts": [
+    "adopt-contracts.mjs",
+    "audit-a11ygate-substrate.mjs",
+    "audit-api-composition.mjs",
+    "audit-archetype-violations.mjs",
+    "audit-canonical-file-types.mjs",
+    "audit-export-integrity.mjs",
+    "audit-layer-chronology.mjs",
+    "audit-permission-ecosystem-graph.mjs",
+    "audit-tier-content.mjs",
+    "check-reference-only.mjs",
+    "gen-tokens-dart.mjs",
+    "generate-readme-usage.mjs",
+    "harvest-file-archetypes.mjs",
+    "heal-architecture.mjs",
+    "inline-barrels.mjs",
+    "inspect-browser-theme.mjs",
+    "intel-dag.mjs",
+    "reconcile-extractors.mjs",
+    "mcp-call.mjs",
+    "move-exports.mjs",
+    "move-modules.mjs",
+    "normalize-imports.mjs",
+    "check-barrel-imports.mjs",
+    "generate-barrels.mjs",
+    "repair-core-subpath-imports.mjs",
+    "repair-ui-subpath-imports.mjs",
+    "rewrite-ui-root-imports.mjs",
+    "sovereign-cycle-checker.mjs",
+    "sovereign-healer.mjs",
+    "sovereign-repair-engine.mjs",
+    "sovereign-sentinel-v2.mjs",
+    "repoint-qr-generator.mjs",
+    "skia-headless.ts",
+    "setup-mcp.ts",
+    "sovereign-core-hygiene.ps1",
+    "test-extended-archetypes.mjs",
+    "test-sleekness.ts",
+    "topological-anatomy-engine.mjs",
+    "trace-rn-imports.mjs",
+    "verify-onboarding-principal.mjs",
+    "verify-overview-journey.mjs",
+    "verify-school-journey.mjs",
+    "verify-spatial-rooms.mjs",
+    "verify-tutii-wellbeing-sangha.mjs",
+    "files.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": ""
+ },
+ {
+  "file": "tooling/oxlint-custom-rules/src/rules/ban-use-store.ts",
+  "lastChanged": "2026-10-06",
+  "lines": 45,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "index.ts"
+   ]
+  },
+  "canFail": false,
+  "purpose": "@type {import('oxlint').Rule} */"
+ },
+ {
+  "file": "tooling/oxlint-custom-rules/src/rules/max-use-state.ts",
+  "lastChanged": "2026-10-06",
+  "lines": 91,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "index.ts"
+   ]
+  },
+  "canFail": false,
+  "purpose": "@type {import('oxlint').Rule} */"
+ },
+ {
+  "file": "tooling/oxlint-custom-rules/src/rules/no-restricted-syntax.ts",
+  "lastChanged": "2026-09-05",
+  "lines": 104,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "index.ts"
+   ]
+  },
+  "canFail": false,
+  "purpose": "@type {import('oxlint').Rule} */"
+ },
+ {
+  "file": "tooling/oxlint-custom-rules/src/types.d.ts",
+  "lastChanged": "2026-09-05",
+  "lines": 138,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Minimal types for Oxlint JS plugin development"
+ },
+ {
+  "file": "tooling/portal/server/auditLinkIntegrity.mjs",
+  "lastChanged": "2026-11-18",
+  "lines": 78,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": false,
+  "purpose": "Now let's audit data served by APIs:"
+ },
+ {
+  "file": "tooling/portal/server/portalServer.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 148,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "deps-cli.mjs",
+    "deps-inventory.mjs",
+    "deps-ledger.mjs",
+    "portal.mjs",
+    "serve-dashboard.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "tooling/portal/server/portalServer.mjs"
+ },
+ {
+  "file": "tooling/portal/server/routes/deps.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 448,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "portalServer.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "tooling/portal/server/routes/deps.mjs"
+ },
+ {
+  "file": "tooling/portal/server/routes/files.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 213,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "portalServer.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "tooling/portal/server/routes/files.mjs"
+ },
+ {
+  "file": "tooling/portal/server/routes/http.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 19,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "deps.mjs",
+    "files.mjs",
+    "intel.mjs",
+    "notes.mjs",
+    "platform.mjs",
+    "projects.mjs",
+    "reports.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "tooling/portal/server/routes/http.mjs"
+ },
+ {
+  "file": "tooling/portal/server/routes/intel.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 165,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "portalServer.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "tooling/portal/server/routes/intel.mjs"
+ },
+ {
+  "file": "tooling/portal/server/routes/notes.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 110,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "portalServer.mjs"
+   ]
+  },
+  "canFail": true,
+  "purpose": "tooling/portal/server/routes/notes.mjs"
+ },
+ {
+  "file": "tooling/portal/server/routes/platform.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 366,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "audit-api-composition.mjs",
+    "portalServer.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "tooling/portal/server/routes/platform.mjs"
+ },
+ {
+  "file": "tooling/portal/server/routes/projects.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 191,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "portalServer.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "tooling/portal/server/routes/projects.mjs"
+ },
+ {
+  "file": "tooling/portal/server/routes/reports.mjs",
+  "lastChanged": "2026-12-28",
+  "lines": 170,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "portalServer.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "tooling/portal/server/routes/reports.mjs"
+ },
+ {
+  "file": "tooling/portal/server/testResolver.mjs",
+  "lastChanged": "2026-11-18",
+  "lines": 23,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": []
+  },
+  "canFail": true,
+  "purpose": ""
+ },
+ {
+  "file": "tooling/reference-only.mjs",
+  "lastChanged": "2026-11-12",
+  "lines": 31,
+  "runBy": {
+   "ci": [],
+   "packageScripts": [],
+   "otherScripts": [
+    "audit-api-composition.mjs",
+    "audit-archetype-violations.mjs",
+    "audit-registry-coverage.mjs",
+    "audit-tier-content.mjs",
+    "check-reference-only.mjs",
+    "machine-definitions.mjs",
+    "ratchet.mjs"
+   ]
+  },
+  "canFail": false,
+  "purpose": "`*.web.ts(x)` files outside apps/gurudevi-web are reference only: the web app is"
+ }
+]

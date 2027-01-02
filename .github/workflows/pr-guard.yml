@@ -2,15 +2,49 @@ name: Monorepo Clockwork Guard 🦅
 
 on:
   push:
-    branches: [ main-dev ]
+    branches: [ main-dev, feat/expo-59-rn-89-test ]
   pull_request:
-    branches: [ main-dev ]
+    branches: [ main-dev, feat/expo-59-rn-89-test ]
 
 permissions:
   contents: read
   pull-requests: write
 
 jobs:
+  drift:
+    # The checks that catch drift, at their starting counts (tooling/ratchet.json): the same job
+    # built twice under other names, the route catalogue, and the architectural ratchet. Each
+    # passes on today's line and fails when a count rises.
+    # Index of every check and what it catches: docs/architecture/2027-01-01-drift/02-rails-and-checks.md
+    name: Drift (repeats, routes, ratchet)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - name: Install pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts --fetch-timeout 100000
+      - name: Route catalogue is current
+        run: node scripts/route-catalog.mjs --check
+      - name: What each screen calls is current
+        run: node scripts/screen-calls.mjs --check
+      - name: No new repeats (same job under another name, copied file names)
+        run: node scripts/audit-half-brains.mjs --ratchet
+      - name: ripgrep for the ratchet
+        # ratchet.mjs counts patterns with rg, which the runner image does not ship.
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ripgrep
+      - name: Architectural ratchet
+        run: node scripts/ratchet.mjs
+
   guard:
     name: Lint & Typecheck
     runs-on: ${{ matrix.os }}

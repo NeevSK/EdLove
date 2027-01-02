@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-12T06:02:26.076Z",
+  "generatedAt": "2027-01-01T16:42:37.231Z",
   "entryCount": 10,
   "counts": {
     "evidence": 4,
@@ -54,10 +54,10 @@
         "packages/form-builder/src/FormBuilder.tsx",
         "packages/form-builder/src/NativeForm.tsx",
         "packages/form-builder/src/__tests__/battery.test.ts",
-        "packages/form-builder/src/apps/index.ts",
-        "packages/form-builder/src/apps/resilience-sensing-schema.ts",
-        "packages/form-builder/src/components/BatterySequenceCard.tsx",
-        "packages/form-builder/src/components/index.ts"
+        "packages/form-builder/src/activity/__tests__/activity.test.ts",
+        "packages/form-builder/src/activity/__tests__/boundary.test.ts",
+        "packages/form-builder/src/activity/journal.ts",
+        "packages/form-builder/src/activity/mode.ts"
       ],
       "consumerEvidence": [
         "packages/form-builder/src/FormBuilder.tsx"
@@ -256,10 +256,10 @@
         "packages/self/src/components/TomorrowPrep.tsx",
         "packages/self/src/components/WindDownRitual.tsx",
         "packages/self/src/features/featureCatalog.ts",
+        "packages/self/src/hooks/useStudentGrades.ts",
         "packages/self/src/screens/self/AdminSelfView.tsx",
         "packages/self/src/screens/self/PrincipalSelfView.tsx",
-        "packages/self/src/screens/self/TeacherSelfView.tsx",
-        "packages/self/src/screens/self/roleResolution.ts"
+        "packages/self/src/screens/self/TeacherSelfView.tsx"
       ],
       "consumerEvidence": [],
       "route": "evidence",

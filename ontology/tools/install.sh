@@ -20,8 +20,10 @@ CUE_VERSION=0.14.2
 CUE_SHA256=de6bcd5a601ca53dde09de8e5f884a4bad23c91306f04ca6a6ce11dab48a8307   # linux amd64
 ALLOY_VERSION=6.2.0
 ALLOY_SHA256=6b8c1cb5bc93bedfc7c61435c4e1ab6e688a242dc702a394628d9a9801edb78d
-TLA_VERSION=1.8.0
-TLA_SHA256=67f9575c3b9ef7a0787b1bded34812862ffe79d711298e5a75b1a77720b19928
+# v1.8.0 on GitHub is a rolling pre-release rebuilt from master every night, so no checksum
+# holds for it. v1.7.4 is the newest tagged, immutable release (built 2024-08-08).
+TLA_VERSION=1.7.4
+TLA_SHA256=936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88
 
 fetch() { # url sha256 out
   if [ -f "$3" ] && echo "$2  $3" | sha256sum -c --status; then return; fi

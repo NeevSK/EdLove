@@ -621,3 +621,297 @@ export function formatMarkdownReport(report) {
   }
   return `${lines.join('\n')}\n`;
 }
+
+// ---------------------------------------------------------------------------------------
+// 5. FUNCTION_OVERLAP: the same job done by two differently named functions.
+//
+// CAPABILITY_OVERLAP above compares whole files, so two functions inside bigger files
+// rarely reach its score. This part cuts each file into named functions (top-level
+// functions and the methods of top-level objects such as `libraryAPI = { ... }`) and
+// gives each one a data signature: the table operations it runs (`classrooms.select`),
+// the database functions (`rpc:claim_invite_code`), the legacy oRPC procedures
+// (`orpc:library.getResources`) and the v1 capabilities (`cap:library.resources.list`)
+// it calls. Two functions in different files or objects whose signatures match closely
+// are reported, unless one of them calls the other (a wrapper is not a repeat).
+// The parser is passed in (oxc-parser's parseSync) so the engine stays free of imports.
+// ---------------------------------------------------------------------------------------
+
+const TABLE_VERBS = new Set(['select', 'insert', 'update', 'upsert', 'delete']);
+const V1_ROOTS = new Set(['v1', 'v1Client']);
+const V1_SUFFIXES = new Set(['queryOptions', 'mutationOptions', 'infiniteOptions', 'key', 'queryKey', 'mutationKey', 'call']);
+const LEGACY_API_RE = /^[a-z][A-Za-z]*API$/;
+
+function memberChain(node) {
+  // `a.b.c` -> ['a','b','c']; stops at anything that is not a plain member or identifier.
+  const names = [];
+  let cur = node;
+  while (cur && cur.type === 'MemberExpression' && !cur.computed && cur.property?.type === 'Identifier') {
+    names.unshift(cur.property.name);
+    cur = cur.object;
+  }
+  if (cur?.type === 'Identifier') names.unshift(cur.name);
+  else return null;
+  return names;
+}
+
+function stringArg(call) {
+  const a = call.arguments?.[0];
+  if (!a) return null;
+  if (a.type === 'Literal' && typeof a.value === 'string') return a.value;
+  if (a.type === 'TemplateLiteral' && a.expressions.length === 0) return a.quasis[0]?.value?.cooked ?? null;
+  return null;
+}
+
+/** Walk an ESTree node, calling visit(node, parent) for every object node. */
+function walkAst(node, visit, parent = null) {
+  if (!node || typeof node.type !== 'string') return;
+  if (visit(node, parent) === false) return;
+  for (const key in node) {
+    if (key === 'parent' || key === 'loc' || key === 'range') continue;
+    const v = node[key];
+    if (Array.isArray(v)) for (const c of v) { if (c && typeof c.type === 'string') walkAst(c, visit, node); }
+    else if (v && typeof v.type === 'string') walkAst(v, visit, node);
+  }
+}
+
+/** Data operations and called names inside one function body. */
+export function dataSignatureOf(body) {
+  const ops = new Set();
+  const calls = new Set();
+  const chains = new Set();
+  walkAst(body, (n) => {
+    if (n.type !== 'CallExpression') return;
+    const callee = n.callee;
+    if (callee?.type === 'Identifier') calls.add(callee.name);
+    if (callee?.type !== 'MemberExpression' || callee.computed) return;
+    const prop = callee.property?.name;
+    if (prop) calls.add(prop);
+    if (prop === 'rpc') {
+      const fn = stringArg(n);
+      if (fn) ops.add(`rpc:${fn}`);
+      return;
+    }
+    if (prop && TABLE_VERBS.has(prop)) {
+      // Find `.from('t')` further down this call chain.
+      let cur = callee.object;
+      while (cur) {
+        if (cur.type === 'CallExpression' && cur.callee?.type === 'MemberExpression' && cur.callee.property?.name === 'from') {
+          const t = stringArg(cur);
+          if (t) ops.add(`${t}.${prop}`);
+          break;
+        }
+        cur = cur.type === 'CallExpression' ? cur.callee?.object : cur.type === 'MemberExpression' ? cur.object : null;
+      }
+      return;
+    }
+    const chain = memberChain(callee);
+    if (!chain) return;
+    if (chain.length >= 2 && chain[0] !== 'this') chains.add(chain.slice(-2).join('.'));
+    if (chain[0] === 'this' && chain.length === 2) chains.add(`this.${chain[1]}`);
+    if (chain[0] === 'orpcClient' && chain.length >= 3) ops.add(`orpc:${chain[1]}.${chain[2]}`);
+    else if (V1_ROOTS.has(chain[0]) && chain.length >= 3) {
+      const parts = chain.slice(1).filter((p) => !V1_SUFFIXES.has(p));
+      if (parts.length >= 2) ops.add(`cap:${parts.join('.')}`);
+    } else if (LEGACY_API_RE.test(chain[0]) && chain.length === 2) calls.add(`${chain[0]}.${chain[1]}`);
+    else if (chain[0] === 'api' && chain.length === 3) calls.add(`${chain[1]}API.${chain[2]}`);
+  });
+  return { ops: [...ops].sort(), calls: [...calls].sort(), chains: [...chains].sort() };
+}
+
+function isFunctionNode(n) {
+  return n && (n.type === 'FunctionDeclaration' || n.type === 'FunctionExpression' || n.type === 'ArrowFunctionExpression');
+}
+
+/**
+ * Named functions of one file with their data signatures.
+ * parse(filename, source) must return an ESTree Program (oxc-parser's parseSync(...).program).
+ */
+export function extractFunctionUnits(filePath, content, parse) {
+  const norm = normalizePath(filePath);
+  let program;
+  try {
+    program = parse(norm, content);
+  } catch {
+    return [];
+  }
+  if (!program?.body) return [];
+  const units = [];
+  // `import { libraryAPI as sanctuaryLibraryAPI }`: calls through the local name resolve to the imported one.
+  const aliases = new Map();
+  for (const stmt of program.body) {
+    if (stmt.type !== 'ImportDeclaration') continue;
+    for (const sp of stmt.specifiers || []) {
+      if (sp.type === 'ImportSpecifier' && sp.imported?.name && sp.local?.name && sp.imported.name !== sp.local.name) {
+        aliases.set(sp.local.name, sp.imported.name);
+      }
+    }
+  }
+  const add = (name, owner, fnNode) => {
+    const body = fnNode.body;
+    if (!body) return;
+    const sig = dataSignatureOf(body);
+    sig.chains = sig.chains.map((c) => {
+      const [q, m] = c.split('.');
+      return aliases.has(q) ? `${aliases.get(q)}.${m}` : c;
+    });
+    if (sig.ops.length === 0 && sig.chains.length === 0) return;
+    units.push({ path: norm, owner, name, id: owner ? `${owner}.${name}` : name, ops: sig.ops, own: sig.ops, calls: sig.calls, chains: sig.chains });
+  };
+  const visitObject = (owner, obj) => {
+    for (const p of obj.properties || []) {
+      if (p.type !== 'Property' || p.computed) continue;
+      const key = p.key?.name ?? (typeof p.key?.value === 'string' ? p.key.value : null);
+      if (!key) continue;
+      if (isFunctionNode(p.value)) add(key, owner, p.value);
+      else if (p.value?.type === 'ObjectExpression') visitObject(`${owner}.${key}`, p.value);
+    }
+  };
+  for (let stmt of program.body) {
+    if ((stmt.type === 'ExportNamedDeclaration' || stmt.type === 'ExportDefaultDeclaration') && stmt.declaration) stmt = stmt.declaration;
+    if (stmt.type === 'FunctionDeclaration' && stmt.id) add(stmt.id.name, null, stmt);
+    else if (stmt.type === 'VariableDeclaration') {
+      for (const d of stmt.declarations) {
+        if (d.id?.type !== 'Identifier' || !d.init) continue;
+        let init = d.init;
+        if (init.type === 'TSAsExpression' || init.type === 'TSSatisfiesExpression') init = init.expression;
+        if (isFunctionNode(init)) add(d.id.name, null, init);
+        else if (init.type === 'ObjectExpression') visitObject(d.id.name, init);
+      }
+    } else if (stmt.type === 'ClassDeclaration' && stmt.id) {
+      for (const m of stmt.body?.body || []) {
+        if (m.type === 'MethodDefinition' && m.key?.type === 'Identifier' && isFunctionNode(m.value)) add(m.key.name, stmt.id.name, m.value);
+      }
+    }
+  }
+  return units;
+}
+
+const squash = (v) => String(v || '').toLowerCase().replace(/(api|manager|repository|adapter|service|runtime|factory|store)$/g, '');
+
+/**
+ * Give each function the data operations of the functions it calls, through layers such as
+ * `classroomStudentsAPI.getAll -> educational.classroomStudents.getAll -> repository.getAll`.
+ * A call `x.m` resolves only when exactly one function named `m` has an owner that reads as `x`
+ * (`classroomStudents` ~ `ClassroomStudentsRepository`), or `this.m` in the same owner.
+ */
+export function propagateDataCalls(units, { depth = 4 } = {}) {
+  const byName = new Map();
+  for (const u of units) {
+    if (!byName.has(u.name)) byName.set(u.name, []);
+    byName.get(u.name).push(u);
+  }
+  const resolve = (u, chain) => {
+    const [q, m] = chain.split('.');
+    const cands = byName.get(m) || [];
+    const hits = q === 'this'
+      ? cands.filter((c) => c.path === u.path && c.owner === u.owner)
+      : cands.filter((c) => c !== u && c.owner && (squash(c.owner).endsWith(squash(q)) || squash(q).endsWith(squash(c.owner.split('.').pop()))));
+    return hits.length === 1 ? hits[0] : null;
+  };
+  const edges = new Map(units.map((u) => [u, (u.chains || []).map((c) => resolve(u, c)).filter(Boolean)]));
+  for (const u of units) {
+    const ops = new Set(u.own || u.ops);
+    let frontier = edges.get(u) || [];
+    const seen = new Set([u]);
+    for (let d = 0; d < depth && frontier.length; d++) {
+      const next = [];
+      for (const v of frontier) {
+        if (seen.has(v)) continue;
+        seen.add(v);
+        for (const op of v.own || v.ops) ops.add(op);
+        next.push(...(edges.get(v) || []));
+      }
+      frontier = next;
+    }
+    u.ops = [...ops].sort();
+    u.delegatesTo = (edges.get(u) || []).map((v) => v.id);
+  }
+  return units.filter((u) => u.ops.length > 0);
+}
+
+const isWrite = (op) => /\.(insert|update|upsert|delete)$/.test(op) || op.startsWith('rpc:');
+
+/**
+ * Repeats: functions in different places that do the same data job, grouped by the two
+ * places (object or file) they live in, so `documentWorkflowAPI <-> DocumentWorkflowEngine`
+ * is one finding listing its function pairs. Operations that most functions reach through a
+ * shared helper (such as the signed-in identity lookup) are ambient and are not compared.
+ */
+export function findFunctionOverlaps(units, { minScore = 0.6, ambientShare = 0.03, ambientMin = 8 } = {}) {
+  const freq = new Map();
+  for (const u of units) for (const op of u.ops) freq.set(op, (freq.get(op) || 0) + 1);
+  const ambientAt = Math.max(ambientMin, Math.ceil(units.length * ambientShare));
+  const ambient = new Set([...freq].filter(([, n]) => n > ambientAt).map(([op]) => op));
+  const sig = units.map((u) => u.ops.filter((op) => !ambient.has(op)));
+  const byOp = new Map();
+  sig.forEach((ops, i) => {
+    for (const op of ops) {
+      if (!byOp.has(op)) byOp.set(op, []);
+      byOp.get(op).push(i);
+    }
+  });
+  const seen = new Set();
+  const groups = new Map();
+  const placeOf = (u) => (u.owner ? u.owner.split('.')[0] : u.name) + ' @ ' + u.path;
+  for (const idxs of byOp.values()) {
+    for (let x = 0; x < idxs.length; x++) {
+      for (let y = x + 1; y < idxs.length; y++) {
+        const [i, j] = idxs[x] < idxs[y] ? [idxs[x], idxs[y]] : [idxs[y], idxs[x]];
+        const key = `${i}:${j}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const a = units[i];
+        const b = units[j];
+        if (a.path === b.path && a.owner === b.owner) continue;
+        // A wrapper that calls the other is delegation, not a repeat.
+        if (a.calls.includes(b.name) || b.calls.includes(a.name)) continue;
+        if ((a.delegatesTo || []).includes(b.id) || (b.delegatesTo || []).includes(a.id)) continue;
+        // Two differently named doors onto the same lower function: an alias, reported apart.
+        const via = (a.delegatesTo || []).find((v) => (b.delegatesTo || []).includes(v));
+        if (via) {
+          // Only doors that present themselves as an API (xxxAPI, repositories, services, managers)
+          // count: a screen and a hook calling the same function is ordinary use, not an alias.
+          const door = (u) => u.owner && /(API|Api|Repository|Service|Services|Manager|Gateway|Client)$/.test(u.owner.split('.')[0]);
+          if (a.owner !== b.owner && door(a) && door(b)) {
+            const [pa, pb] = [placeOf(a), placeOf(b)].sort();
+            const gk = `alias | ${pa} | ${pb}`;
+            if (!groups.has(gk)) groups.set(gk, { alias: true, places: [pa, pb], pairs: [] });
+            const [fa, fb] = placeOf(a) === pa ? [a, b] : [b, a];
+            groups.get(gk).pairs.push({ a: fa.id, b: fb.id, shared: [via], score: 1 });
+          }
+          continue;
+        }
+        const score = jaccard(sig[i], sig[j]);
+        if (score < minScore) continue;
+        const shared = sig[i].filter((o) => sig[j].includes(o));
+        if (!(shared.some(isWrite) || shared.length >= 2 || (sig[i].length === 1 && sig[j].length === 1))) continue;
+        const [pa, pb] = [placeOf(a), placeOf(b)].sort();
+        const gk = `${pa} | ${pb}`;
+        if (!groups.has(gk)) groups.set(gk, { places: [pa, pb], pairs: [] });
+        const [fa, fb] = placeOf(a) === pa ? [a, b] : [b, a];
+        groups.get(gk).pairs.push({ a: fa.id, b: fb.id, shared, score: Number(score.toFixed(2)) });
+      }
+    }
+  }
+  const out = [];
+  for (const g of groups.values()) {
+    const best = Math.max(...g.pairs.map((p) => p.score));
+    const ops = [...new Set(g.pairs.flatMap((p) => p.shared))].sort();
+    const [na, nb] = g.places.map((p) => p.split(' @ ')[0]);
+    out.push({
+      kind: g.alias ? 'FUNCTION_ALIAS' : 'FUNCTION_OVERLAP',
+      severity: g.alias ? 'info' : g.pairs.length >= 2 || (best === 1 && ops.length >= 2) ? 'warn' : 'info',
+      key: `${na} <-> ${nb}`,
+      reason: g.alias
+        ? `${g.pairs.length} pair(s) of differently named doors onto the same function (${ops.slice(0, 4).join(', ')}${ops.length > 4 ? ', ...' : ''})`
+        : `${g.pairs.length} function pair(s) doing the same data job (${ops.slice(0, 6).join(', ')}${ops.length > 6 ? ', ...' : ''})`,
+      score: best,
+      places: g.places,
+      pairs: g.pairs,
+      functions: g.places.map((p) => ({ id: p.split(' @ ')[0], path: p.split(' @ ')[1] })),
+      files: [],
+    });
+  }
+  out.sort((p, q) => (p.kind === q.kind ? 0 : p.kind === 'FUNCTION_OVERLAP' ? -1 : 1) || q.pairs.length - p.pairs.length || q.score - p.score || p.key.localeCompare(q.key));
+  return out;
+}
