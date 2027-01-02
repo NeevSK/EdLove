@@ -305,6 +305,14 @@ export const lifecycles = {
       { id: 'notice.fail', from: 'scheduled', to: 'failed', who: ['system'] },
     ],
   },
+  Notification: {
+    field: null,
+    start: null,
+    within: null,
+    states: [],
+    create: [{ id: 'notification.deliver', who: ['system'] }],
+    transitions: [],
+  },
   Observation: {
     field: null,
     start: null,

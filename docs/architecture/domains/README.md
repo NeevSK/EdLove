@@ -85,7 +85,7 @@ namespace that isn't admitted, or if a domain lacks its Cedar namespace in
 | Consent, privacy and minors | `consent` | skeleton |
 | Audit | `audit` | skeleton |
 | Records lifecycle | `records` | skeleton |
-| Notifications and delivery | `notify` | skeleton |
+| Notifications and delivery | `notify` | admitted (`list`, `unreadCount`, `markRead`, `markAllRead`; [card](platform/notify.md)) |
 | Files and media | `files` | skeleton |
 | Search | `search` | skeleton |
 | Time and calendar | `calendar` | skeleton |

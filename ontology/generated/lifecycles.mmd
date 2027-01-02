@@ -157,6 +157,10 @@ stateDiagram-v2
   scheduled --> sent: notice.release (system)
   scheduled --> failed: notice.fail (system)
 
+%% Notification
+stateDiagram-v2
+  [*] --> Notification: notification.deliver (system)
+
 %% Observation
 stateDiagram-v2
   [*] --> Observation: observation.note (teacher)

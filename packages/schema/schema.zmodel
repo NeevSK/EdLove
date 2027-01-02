@@ -521,10 +521,10 @@ model Notification {
   @@index([user_id, created_at])
   @@index([user_id, is_read])
 
+  // Migration 20270102010000: the recipient reads and marks read (is_read, read_at only, a
+  // column grant); only the system delivers, and nothing deletes.
   @@allow('read', user_id == auth().id)
-  @@allow('create', user_id == auth().id)
   @@allow('update', user_id == auth().id)
-  @@allow('delete', user_id == auth().id)
 
   @@map("notifications")
 }

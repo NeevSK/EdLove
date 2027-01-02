@@ -19,6 +19,7 @@ import {
   signOutOthers,
   unlinkDevice,
 } from '../devices/devices';
+import { listNotifications, markAllRead, markRead, unreadCount } from '../notify/notify';
 import { listCommunityGroups } from '../community/community';
 import { listSchoolEvents } from '../events/events';
 import { listFamilyLinks } from '../family/family';
@@ -566,6 +567,16 @@ export const router = api.router({
     events: api.devices.events.handler(({ input, context, signal }) =>
       asAccount(context, signal, (db) => listAuthEvents(db, input)),
     ),
+  },
+  notify: {
+    list: api.notify.list.handler(({ input, context, signal }) =>
+      asAccount(context, signal, (db) => listNotifications(db, input)),
+    ),
+    unreadCount: api.notify.unreadCount.handler(({ context, signal }) => asAccount(context, signal, unreadCount)),
+    markRead: api.notify.markRead.handler(({ input, context, signal }) =>
+      asAccount(context, signal, (db) => markRead(db, input)),
+    ),
+    markAllRead: api.notify.markAllRead.handler(({ context, signal }) => asAccount(context, signal, markAllRead)),
   },
   family: {
     access: {

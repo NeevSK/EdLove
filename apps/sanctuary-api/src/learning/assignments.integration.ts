@@ -3892,3 +3892,93 @@ describe(`community.notices on PostgreSQL ${['classes', 'settings', 'preview', '
     expect((await asAccount(studentSubject, 'select id from public.announcements where id = $1', [fresh.id])).rows).toEqual([]);
   });
 });
+
+describe(`notify on PostgreSQL ${['list', 'unreadCount', 'markRead', 'markAllRead'].map((verb) => capabilityTag(`notify.${verb}`)).join(' ')}`, () => {
+  const ids = { grade: randomUUID(), post: randomUUID(), notice: randomUUID(), theirs: randomUUID() };
+
+  beforeAll(async () => {
+    await pool.query('delete from public.api_request_budgets where account_id = any($1::uuid[])', [
+      [teacher, stranger, student, principal],
+    ]);
+    // The live table, grants and policies (14 Dec schema dump; Supabase grants tables to authenticated).
+    await pool.query(`
+      create table public.notifications (id uuid primary key default gen_random_uuid(), user_id uuid not null,
+        type text not null, title text not null, body text not null, metadata jsonb default '{}'::jsonb,
+        read_at timestamptz, created_at timestamptz not null default now(), is_read boolean not null default false,
+        reference_id uuid, reference_type text, idempotency_key text unique);
+      alter table public.notifications enable row level security;
+      grant select, insert, update, delete on public.notifications to authenticated;
+      create policy "Users can update own notifications" on public.notifications for update to authenticated
+        using ((get_my_id() = user_id));
+      create policy "Users can view own notifications" on public.notifications for select to authenticated
+        using ((get_my_id() = user_id));
+    `);
+    await pool.query(
+      `insert into public.notifications (id, user_id, type, title, body, created_at, is_read) values
+        ($1, $5, 'grade', 'New mark', 'Your essay was marked', now() - interval '3 hours', false),
+        ($2, $5, 'group_post', 'New post', 'Chess club posted', now() - interval '2 hours', true),
+        ($3, $5, 'school_notice', 'Sports day', 'Sports day is on Friday', now() - interval '1 hour', false),
+        ($4, $6, 'grade', 'Not yours', 'Someone else', now(), false)`,
+      [ids.grade, ids.post, ids.notice, ids.theirs, student, teacher],
+    );
+    const sql = await readFile(new URL('20270102010000_notify_read_marks.sql', migrations), 'utf8');
+    await pool.query(sql);
+    // Safe to apply repeatedly.
+    await pool.query(sql);
+  });
+  afterAll(async () => {
+    await pool.query('drop table if exists public.notifications');
+  });
+
+  const n = (who: Who) => client(who).notify;
+
+  /** Runs SQL as one account under RLS, as the app's own session would. */
+  async function asAccount(subject: string, sql: string, values: unknown[]) {
+    const db = await pool.connect();
+    try {
+      await db.query('begin');
+      await db.query(`select set_config('request.jwt.claims',$1,true)`, [JSON.stringify({ sub: subject, role: 'authenticated' })]);
+      await db.query('set local role authenticated');
+      return await db.query(sql, values);
+    } finally {
+      await db.query('rollback');
+      db.release();
+    }
+  }
+
+  it("shows a person only their own notifications, and lets them mark them read", async () => {
+    expect(await n('student').unreadCount({})).toEqual({ count: 2 });
+    const first = await n('student').list({ limit: 2 });
+    expect(first.items.map((x) => [x.id, x.kind, x.readAt === null])).toEqual([
+      [ids.notice, 'school_notice', true],
+      [ids.post, 'group_post', false],
+    ]);
+    expect((await n('student').list({ cursor: first.nextCursor ?? undefined })).items.map((x) => x.id)).toEqual([ids.grade]);
+    expect((await n('student').list({ unreadOnly: true })).items.map((x) => x.id)).toEqual([ids.notice, ids.grade]);
+
+    const read = await n('student').markRead({ notificationId: ids.notice });
+    expect(read).toMatchObject({ id: ids.notice, recipientId: student, title: 'Sports day', content: 'Sports day is on Friday' });
+    expect(read.readAt).not.toBeNull();
+    // Again changes nothing.
+    expect((await n('student').markRead({ notificationId: ids.notice })).readAt).toBe(read.readAt);
+    // Someone else's reads as not there.
+    await expect(n('student').markRead({ notificationId: ids.theirs })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    expect(await n('student').markAllRead({})).toEqual({ count: 0 });
+    expect(await n('teacher').unreadCount({})).toEqual({ count: 1 });
+    expect((await n('teacher').list({})).items.map((x) => x.id)).toEqual([ids.theirs]);
+  });
+
+  it('closes the live way to rewrite a notification, and lets no one write or delete one', async () => {
+    await expect(
+      asAccount(studentSubject, `update public.notifications set body = 'Your essay got full marks' where id = $1`, [ids.grade]),
+    ).rejects.toThrow(/permission denied/);
+    await expect(asAccount(studentSubject, 'update public.notifications set user_id = $2 where id = $1', [ids.grade, teacher])).rejects.toThrow(
+      /permission denied/,
+    );
+    await expect(
+      asAccount(studentSubject, `insert into public.notifications (user_id, type, title, body) values ($1, 'grade', 'Fake', 'Fake')`, [student]),
+    ).rejects.toThrow(/permission denied/);
+    await expect(asAccount(studentSubject, 'delete from public.notifications where id = $1', [ids.grade])).rejects.toThrow(/permission denied/);
+    expect((await asAccount(studentSubject, 'update public.notifications set is_read = false where id = $1', [ids.theirs])).rowCount).toBe(0);
+  });
+});

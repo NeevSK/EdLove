@@ -1435,6 +1435,27 @@ classes:
             who: [person]
             why: Someone raises a worry about what they saw, or who they met.
 
+  Notification:
+    description: >-
+      Word sent to one person that something happened for them: a notice from their child's
+      school, a message, a mark. Delivered once; the person marks it read, and nobody else sees it.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - recipient
+      - title
+      - content
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: notification.deliver
+            who: [system]
+            why: Something the person should know happened; the system tells them once.
+
   StaffPresence:
     description: >-
       One staff member's day at their school: when they came and when they left, as they said it
@@ -2330,6 +2351,10 @@ slots:
     range: ReportTarget
     required: true
     description: Whom the reporter wants to see it.
+  recipient:
+    range: Person
+    required: true
+    description: The person it is for.
   mood_score:
     range: integer
     required: true

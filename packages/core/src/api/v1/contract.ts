@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { isEdloveAccountId } from '../../logic/schemas/edloveUuidV8';
 import { SchoolLevelSchema } from '../../logic/schemas/school.schema';
 import { devicesContract } from './generated/devices';
+import { notifyContract } from './generated/notify';
 import { opsAttendanceContract } from './generated/ops.attendance';
 import { opsEnrolmentContract } from './generated/ops.enrolment';
 import { communityGroupsContract } from './generated/community.groups';
@@ -548,6 +549,8 @@ export const appContract = {
   },
   // Generated from ontology/api/platform/devices.tsp; change the spec, not this.
   devices: devicesContract,
+  // Generated from ontology/api/platform/notify.tsp; change the spec, not this.
+  notify: notifyContract,
   family: {
     access: {
       list: foundation.input(z.undefined()).output(FamilyAccessListResult),

@@ -380,6 +380,15 @@ model Notice {
   validFrom: offsetDateTime;
 }
 
+/** Word sent to one person that something happened for them: a notice from their child's school, a message, a mark. Delivered once; the person marks it read, and nobody else sees it. */
+model Notification {
+  id: Id;
+  recipientId: Id;
+  title: string;
+  content: string | null;
+  validFrom: offsetDateTime;
+}
+
 /** What a teacher noticed about one student on their roll: a moment in their teaching relation. Private to its writer (Neev, 31 Dec 2026: a personal note is readable only by its writer unless they explicitly share it) until they show it to the student or hand it over to the student's next teachers. Working default (1 Jan 2027, the coordinator's call): kept on the classroom place for now, and moves under the teaching relation (docs/architecture/domains/learning/relations.md) once that is built. */
 model Observation {
   id: Id;

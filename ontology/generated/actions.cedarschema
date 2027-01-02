@@ -33,6 +33,7 @@ namespace Gurudevi {
   entity MoodLog;
   entity NoteShare;
   entity Notice;
+  entity Notification;
   entity Observation;
   entity OfficialRecord;
   entity Payment;
@@ -119,6 +120,7 @@ namespace Gurudevi {
   action "notice.release" appliesTo { principal: [Person], resource: [Notice] };
   action "notice.reschedule" appliesTo { principal: [Person], resource: [Notice] };
   action "notice.schedule" appliesTo { principal: [Person], resource: [Notice] };
+  action "notification.deliver" appliesTo { principal: [Person], resource: [Notification] };
   action "observation.note" appliesTo { principal: [Person], resource: [Observation] };
   action "payment.record" appliesTo { principal: [Person], resource: [Payment] };
   action "person.close" appliesTo { principal: [Person], resource: [Person] };

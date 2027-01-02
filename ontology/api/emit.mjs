@@ -55,6 +55,10 @@ const AREAS = [
     out: 'packages/core/src/api/v1/generated/devices.ts',
   },
   {
+    spec: 'ontology/api/platform/notify.tsp',
+    out: 'packages/core/src/api/v1/generated/notify.ts',
+  },
+  {
     spec: 'ontology/api/ops/staff.tsp',
     out: 'packages/core/src/api/v1/generated/ops.staff.ts',
   },

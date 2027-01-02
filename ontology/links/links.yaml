@@ -381,6 +381,20 @@ classes:
           valid_to: {match: missing}
           recorded_at: {field: created_at, match: close, why: "Row creation time."}
 
+  Notification:
+    stored_in:
+      - model: Notification
+        match: close
+        why: The row also keeps its read mark (is_read, read_at), the only thing its recipient changes.
+        slots:
+          id: {field: id, match: exact}
+          recipient: {field: user_id, match: exact}
+          title: {field: title, match: exact}
+          content: {field: body, match: exact}
+          valid_from: {field: created_at, match: close, why: "When it was delivered."}
+          valid_to: {match: missing}
+          recorded_at: {field: created_at, match: close, why: "Row creation time."}
+
   AcademicCycle:
     stored_in:
       - model: AcademicCycle
@@ -1308,6 +1322,18 @@ capabilities:
     transition: bond.end
     match: close
     why: The assignment's status becomes ended with an end time; the row is kept.
+  notify.list:
+    reads: [Notification]
+  notify.unreadCount:
+    reads: [Notification]
+  notify.markRead:
+    edits: [Notification]
+    match: close
+    why: Sets the read mark (is_read, read_at); what was sent stays.
+  notify.markAllRead:
+    edits: [Notification]
+    match: close
+    why: Sets the read mark on every unread notification of the caller.
   devices.list:
     reads: [DeviceLink, Device]
   devices.register:
