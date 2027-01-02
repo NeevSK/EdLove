@@ -158,7 +158,7 @@ domains:
       library.collections:
         title: Collections
         concepts: [Collection, CollectionNode]
-        models: [LibraryCollection, CollectionNode, CollectionNodeEvent]
+        models: [LibraryCollection, CollectionNode, CollectionNodeEvent, MappingTopology]
       library.editorial:
         title: Authoring and review
         concepts: [EditorialSubmission]

@@ -319,6 +319,14 @@ model InviteCode {
   validFrom: offsetDateTime;
 }
 
+/** A map someone draws of what they know or are learning: points and the lines between them, saved as their own. It is theirs alone unless they make it public or give someone a link that stops working after some days. */
+model KnowledgeMap {
+  id: Id;
+  authorId: Id;
+  title: string;
+  validFrom: offsetDateTime;
+}
+
 /** What a teacher prepares for a classroom to learn from, with its materials. */
 model Lesson {
   id: Id;

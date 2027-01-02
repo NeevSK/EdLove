@@ -51,8 +51,26 @@ Spec: `ontology/api/library/collections.tsp` (all but fork). Before 6 Nov the sc
 - `library.collections.add`: at the end or at a place; adding one already there moves it.
 - `library.collections.remove`: taking out one that is not there changes nothing.
 - `library.collections.withdraw`: ends it (`ListingState` ended).
+- `library.collections.saveMap`: saves a knowledge map the caller drew, new (under an id they
+  choose, so it can be drawn offline) or a change to their own.
+- `library.collections.shareMap`: a share link that works for 1 to 30 days (7 by default); the
+  old link stops.
+- `library.collections.stopSharingMap`: the link stops.
+
+### Knowledge maps
+
+A knowledge map (`mapping_topologies`, ontology `KnowledgeMap`) is a drawing someone makes of
+what they know: points and lines, saved as the screen drew them. Before 6 Nov the screens called
+`mapping.getById` and `mapping.upsert`. It is its maker's alone unless they make it public or
+share a link; a link is opened only through `open_shared_map`, which never shows the token and
+opens nothing once the link has stopped. Live, every map had a token by default that never
+expired, and the read policy let anyone read every such map (migration
+`20270102050000_library_knowledge_maps.sql`, not applied yet, withdraws those tokens).
 
 ## Queries
 
+- `library.collections.maps`: the maps the caller drew.
+- `library.collections.openMap`: the caller's own or a public map by id, or anyone's by a link
+  that still works.
 - `library.collections.list`
 - `library.collections.get`

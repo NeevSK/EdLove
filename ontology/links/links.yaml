@@ -834,6 +834,19 @@ classes:
           recorded_at: {match: missing}
     also_in: [CollectionNode]
 
+  KnowledgeMap:
+    stored_in:
+      - model: MappingTopology
+        match: close
+        why: mapping_topologies also keeps the drawing itself (nodes, links, perspectives, context), whether it is public, and its share link.
+        slots:
+          id: {field: id, match: exact}
+          author: {field: owner_id, match: exact}
+          title: {field: name, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
+          valid_to: {match: missing}
+          recorded_at: {field: updated_at, match: close, why: "Last change, not each change."}
+
   ResourceEngagement:
     stored_in:
       - model: ResourceEngagement
@@ -1301,6 +1314,22 @@ capabilities:
   library.collections.withdraw:
     transition: collection.withdraw
     match: exact
+  library.collections.maps:
+    reads: [KnowledgeMap]
+  library.collections.openMap:
+    reads: [KnowledgeMap]
+  library.collections.saveMap:
+    transition: map.make
+    match: close
+    why: It also saves changes to the caller's own map (the old upsert), so a map drawn offline keeps one id.
+  library.collections.shareMap:
+    edits: [KnowledgeMap]
+    match: close
+    why: Sets the share link and when it stops (share_token, share_token_expires_at), kept on the row.
+  library.collections.stopSharingMap:
+    edits: [KnowledgeMap]
+    match: close
+    why: Clears the share link, kept on the row.
   agents.memory.list:
     reads: [AiMessage]
   ops.staff.writeNote:

@@ -129,6 +129,7 @@ import {
   updateCollection,
   withdrawCollection,
 } from '../library/collections';
+import { listMaps, openMap, saveMap, shareMap, stopSharingMap } from '../library/maps';
 import {
   addResource,
   libraryMap,
@@ -867,6 +868,19 @@ export const router = api.router({
       ),
       withdraw: api.library.collections.withdraw.handler(({ input, context, signal }) =>
         asAccount(context, signal, (db) => withdrawCollection(db, input)),
+      ),
+      maps: api.library.collections.maps.handler(({ context, signal }) => asAccount(context, signal, listMaps)),
+      openMap: api.library.collections.openMap.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => openMap(db, input)),
+      ),
+      saveMap: api.library.collections.saveMap.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => saveMap(db, input)),
+      ),
+      shareMap: api.library.collections.shareMap.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => shareMap(db, input)),
+      ),
+      stopSharingMap: api.library.collections.stopSharingMap.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => stopSharingMap(db, input)),
       ),
     },
   },

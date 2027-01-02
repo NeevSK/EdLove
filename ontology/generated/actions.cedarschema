@@ -27,6 +27,7 @@ namespace Gurudevi {
   entity GuardianLink;
   entity Institution;
   entity InviteCode;
+  entity KnowledgeMap;
   entity Lesson;
   entity LibraryCollection;
   entity LibraryResource;
@@ -109,6 +110,7 @@ namespace Gurudevi {
   action "lesson.withdraw" appliesTo { principal: [Person], resource: [Lesson] };
   action "lesson.write" appliesTo { principal: [Person], resource: [Lesson] };
   action "logbook.write" appliesTo { principal: [Person], resource: [PrincipalNote] };
+  action "map.make" appliesTo { principal: [Person], resource: [KnowledgeMap] };
   action "mark.give" appliesTo { principal: [Person], resource: [GradeMark] };
   action "mark.publish" appliesTo { principal: [Person], resource: [GradeMark] };
   action "mark.withdraw" appliesTo { principal: [Person], resource: [GradeMark] };

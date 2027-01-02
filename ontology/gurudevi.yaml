@@ -1500,6 +1500,30 @@ classes:
             who: [person]
             why: Someone at the school says they stand behind its mission.
 
+  KnowledgeMap:
+    description: >-
+      A map someone draws of what they know or are learning: points and the lines between them,
+      saved as their own. It is theirs alone unless they make it public or give someone a link
+      that stops working after some days.
+    mixins:
+      - Structure
+      - Bitemporal
+    slots:
+      - id
+      - author
+      - title
+    slot_usage:
+      author:
+        description: The person who drew it.
+    annotations:
+      ufo: object
+      lifecycle:
+        value:
+          create:
+            id: map.make
+            who: [person]
+            why: Someone starts a map of what they know, often offline, and keeps changing it.
+
   StaffPresence:
     description: >-
       One staff member's day at their school: when they came and when they left, as they said it

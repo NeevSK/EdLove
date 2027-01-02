@@ -85,3 +85,103 @@ op remove(collectionId: Id, resourceId: Id): CollectionView | NotFound | Withdra
 @command
 @rate("write")
 op withdraw(collectionId: Id): CollectionView | NotFound | Withdrawn;
+
+/** A map the caller drew, in their list of maps. */
+model MapSummary {
+  id: Id;
+  title: string;
+  description: string | null;
+
+  /** Anyone may open it. */
+  isPublic: boolean;
+
+  /** Until when its share link works; null when it has none. */
+  sharedUntil: offsetDateTime | null;
+
+  updatedAt: offsetDateTime;
+}
+
+/** The caller's maps, last changed first. */
+model MapList {
+  items: MapSummary[];
+}
+
+/** A map someone drew: the ontology's KnowledgeMap, with its points and lines as they saved them. */
+model KnowledgeMapView {
+  ...KnowledgeMap;
+  description: string | null;
+
+  /** The points, as the drawing screen saved them. */
+  points: unknown[];
+
+  /** The lines between points, as the drawing screen saved them. */
+  lines: unknown[];
+
+  /** The ways the screen may show it (network, tree, timeline...). */
+  perspectives: string[];
+
+  /** What the screen keeps beside the drawing (title, date, zoom). */
+  context: unknown;
+
+  isPublic: boolean;
+  updatedAt: offsetDateTime;
+
+  /** The caller drew it. */
+  mine: boolean;
+
+  /** Its share link and when it stops working, shown only to the one who drew it. */
+  shareToken: string | null;
+
+  sharedUntil: offsetDateTime | null;
+}
+
+/** A share link for a map, and when it stops working. */
+model MapShareLink {
+  token: string;
+  expiresAt: offsetDateTime;
+}
+
+/** The maps the caller drew. */
+@capability("library.collections.maps")
+@query
+@rate("read")
+op maps(): MapList;
+
+/** One map: the caller's own or a public one by its id, or anyone's through a share link that still works. */
+@capability("library.collections.openMap")
+@query
+@rate("read")
+op openMap(mapId?: Id, @minLength(32) @maxLength(64) @pattern("^[0-9a-f]+$") shareToken?: string): KnowledgeMapView | NotFound;
+
+/**
+ * The caller saves a map they drew: a new one (under an id they choose, so it can be drawn
+ * offline) or a change to their own. A new map needs its points and lines.
+ */
+@capability("library.collections.saveMap")
+@step("map.make")
+@command
+@rate("write")
+op saveMap(
+  mapId: Id,
+  @minLength(1) @maxLength(120) title?: string,
+  @maxLength(2000) description?: string | null,
+  @maxItems(2000) points?: unknown[],
+  @maxItems(4000) lines?: unknown[],
+  @maxItems(12) perspectives?: string[],
+  context?: unknown,
+  isPublic?: boolean,
+): KnowledgeMapView | NotFound;
+
+/** The maker gives their map a new share link that works for some days; the old one stops. */
+@capability("library.collections.shareMap")
+@edits("KnowledgeMap")
+@command
+@rate("write")
+op shareMap(mapId: Id, @minValue(1) @maxValue(30) days?: int32): MapShareLink | NotFound;
+
+/** The maker stops their map's share link. */
+@capability("library.collections.stopSharingMap")
+@edits("KnowledgeMap")
+@command
+@rate("write")
+op stopSharingMap(mapId: Id): KnowledgeMapView | NotFound;

@@ -4388,3 +4388,106 @@ describe(`library.resources writes on PostgreSQL ${['add', 'update', 'withdraw',
     await expect(lr('student').related({ resourceId: hidden.id })).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });
 });
+
+describe(`knowledge maps on PostgreSQL ${['maps', 'openMap', 'saveMap', 'shareMap', 'stopSharingMap'].map((verb) => capabilityTag(`library.collections.${verb}`)).join(' ')}`, () => {
+  const oldMap = randomUUID();
+
+  beforeAll(async () => {
+    await pool.query('delete from public.api_request_budgets where account_id = any($1::uuid[])', [
+      [teacher, stranger, student, principal],
+    ]);
+    // The live table, grants and policies (14 Dec schema dump; Supabase grants tables to anon and authenticated).
+    await pool.query(`
+      create table public.mapping_topologies (id uuid primary key default gen_random_uuid(), owner_id uuid references public.users(id) on delete cascade,
+        name text not null, description text, nodes jsonb not null default '[]', links jsonb not null default '[]',
+        supported_perspectives text[] default '{}', context jsonb default '{}', is_public boolean default false,
+        share_token text unique default encode(sha256(gen_random_uuid()::text::bytea), 'hex'),
+        created_at timestamptz default now(), updated_at timestamptz default now(), share_token_expires_at timestamptz);
+      alter table public.mapping_topologies enable row level security;
+      grant select, insert, update, delete on public.mapping_topologies to anon, authenticated;
+      create policy "Owners can manage their own topologies" on public.mapping_topologies for all
+        using ((get_my_id() = owner_id)) with check ((get_my_id() = owner_id));
+      create policy "Public can view public or shared topologies" on public.mapping_topologies for select
+        using (((is_public = true) or ((share_token is not null) and ((share_token_expires_at is null) or (share_token_expires_at > now())))));
+    `);
+    // Drawn before the fix: it got a token by default that never expires.
+    await pool.query(`insert into public.mapping_topologies (id, owner_id, name) values ($1, $2, 'Stranger''s private map')`, [oldMap, stranger]);
+    // Live, anyone can read it.
+    expect(
+      (await asAccount(studentSubject, 'select count(*)::int as n from public.mapping_topologies where id = $1', [oldMap])).rows[0].n,
+    ).toBe(1);
+    const sql = await readFile(new URL('20270102050000_library_knowledge_maps.sql', migrations), 'utf8');
+    await pool.query(sql);
+    // Safe to apply repeatedly.
+    await pool.query(sql);
+  });
+  afterAll(async () => {
+    await pool.query('drop table if exists public.mapping_topologies');
+    await pool.query('drop function if exists public.open_shared_map(text)');
+  });
+
+  const lc = (who: Who) => client(who).library.collections;
+
+  /** Runs SQL as one account under RLS, as the app's own session would. */
+  async function asAccount(subject: string, sql: string, values: unknown[]) {
+    const db = await pool.connect();
+    try {
+      await db.query('begin');
+      await db.query(`select set_config('request.jwt.claims',$1,true)`, [JSON.stringify({ sub: subject, role: 'authenticated' })]);
+      await db.query('set local role authenticated');
+      return await db.query(sql, values);
+    } finally {
+      await db.query('rollback');
+      db.release();
+    }
+  }
+
+  it('keeps a map its maker’s alone until they make it public or share a link, and the link stops', async () => {
+    const id = randomUUID();
+    const points = [{ id: 'a', label: 'Photosynthesis', x: 10, y: 20 }, { id: 'b', label: 'Light' }];
+    const lines = [{ source: 'a', target: 'b', relationship: 'needs' }];
+    await expect(lc('student').saveMap({ mapId: id, title: 'Plants' })).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+    const made = await lc('student').saveMap({ mapId: id, title: 'Plants', points, lines, perspectives: ['network'] });
+    expect(made).toMatchObject({ id, authorId: student, title: 'Plants', points, lines, isPublic: false, mine: true, shareToken: null });
+    // Saving again changes it; unnamed parts stay.
+    expect(await lc('student').saveMap({ mapId: id, description: 'For the test' })).toMatchObject({ description: 'For the test', points });
+    expect((await lc('student').maps({})).items.map((m) => m.id)).toEqual([id]);
+
+    // Private: someone else can't open it, change it, or take its id.
+    await expect(lc('teacher').openMap({ mapId: id })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(lc('teacher').saveMap({ mapId: id, title: 'Mine', points: [], lines: [] })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(lc('teacher').shareMap({ mapId: id })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+
+    const link = await lc('student').shareMap({ mapId: id, days: 3 });
+    expect(link.token).toMatch(/^[0-9a-f]{32}$/);
+    const opened = await lc('teacher').openMap({ shareToken: link.token });
+    expect(opened).toMatchObject({ id, title: 'Plants', mine: false, shareToken: null, sharedUntil: null });
+    expect((await lc('student').openMap({ mapId: id })).shareToken).toBe(link.token);
+    // Through the link, still not by id, and the token shows nowhere in the table for others.
+    await expect(lc('teacher').openMap({ mapId: id })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+
+    const again = await lc('student').shareMap({ mapId: id });
+    await expect(lc('teacher').openMap({ shareToken: link.token })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await lc('student').stopSharingMap({ mapId: id });
+    await expect(lc('teacher').openMap({ shareToken: again.token })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+
+    await lc('student').saveMap({ mapId: id, isPublic: true });
+    expect(await lc('teacher').openMap({ mapId: id })).toMatchObject({ isPublic: true, mine: false });
+  });
+
+  it('closes the live way everyone read every map, and links that never stop', async () => {
+    expect(
+      (await asAccount(studentSubject, 'select count(*)::int as n from public.mapping_topologies where id = $1', [oldMap])).rows[0].n,
+    ).toBe(0);
+    expect((await pool.query('select share_token from public.mapping_topologies where id = $1', [oldMap])).rows[0].share_token).toBeNull();
+    const expired = 'a'.repeat(32);
+    await pool.query(`update public.mapping_topologies set share_token = $2, share_token_expires_at = now() - interval '1 day' where id = $1`, [
+      oldMap,
+      expired,
+    ]);
+    await expect(lc('teacher').openMap({ shareToken: expired })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(
+      asAccount(studentSubject, `insert into public.mapping_topologies (owner_id, name) values ($1, 'As someone else')`, [stranger]),
+    ).rejects.toThrow(/row-level security/);
+  });
+});

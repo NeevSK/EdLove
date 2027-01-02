@@ -41,11 +41,84 @@ export const CollectionsMakeInput = z.strictObject({
 });
 export type CollectionsMakeInput = z.infer<typeof CollectionsMakeInput>;
 
+export const CollectionsMapsInput = z.strictObject({
+
+});
+export type CollectionsMapsInput = z.infer<typeof CollectionsMapsInput>;
+
+export const MapSummary = z.strictObject({
+  id: z.uuid(),
+  title: z.string(),
+  description: z.string().nullable(),
+  isPublic: z.boolean(),
+  sharedUntil: z.iso.datetime({ offset: true }).nullable(),
+  updatedAt: z.iso.datetime({ offset: true }),
+});
+export type MapSummary = z.infer<typeof MapSummary>;
+
+export const MapList = z.strictObject({
+  items: z.array(MapSummary),
+});
+export type MapList = z.infer<typeof MapList>;
+
+export const CollectionsOpenMapInput = z.strictObject({
+  mapId: z.uuid().optional(),
+  shareToken: z.string().trim().min(32).max(64).regex(new RegExp("^[0-9a-f]+$")).optional(),
+});
+export type CollectionsOpenMapInput = z.infer<typeof CollectionsOpenMapInput>;
+
+export const KnowledgeMapView = z.strictObject({
+  id: z.uuid(),
+  authorId: z.uuid(),
+  title: z.string(),
+  validFrom: z.iso.datetime({ offset: true }),
+  description: z.string().nullable(),
+  points: z.array(z.unknown()),
+  lines: z.array(z.unknown()),
+  perspectives: z.array(z.string()),
+  context: z.unknown(),
+  isPublic: z.boolean(),
+  updatedAt: z.iso.datetime({ offset: true }),
+  mine: z.boolean(),
+  shareToken: z.string().nullable(),
+  sharedUntil: z.iso.datetime({ offset: true }).nullable(),
+});
+export type KnowledgeMapView = z.infer<typeof KnowledgeMapView>;
+
 export const CollectionsRemoveInput = z.strictObject({
   collectionId: z.uuid(),
   resourceId: z.uuid(),
 });
 export type CollectionsRemoveInput = z.infer<typeof CollectionsRemoveInput>;
+
+export const CollectionsSaveMapInput = z.strictObject({
+  mapId: z.uuid(),
+  title: z.string().trim().min(1).max(120).optional(),
+  description: z.string().trim().max(2000).nullable().optional(),
+  points: z.array(z.unknown()).max(2000).optional(),
+  lines: z.array(z.unknown()).max(4000).optional(),
+  perspectives: z.array(z.string()).max(12).optional(),
+  context: z.unknown().optional(),
+  isPublic: z.boolean().optional(),
+});
+export type CollectionsSaveMapInput = z.infer<typeof CollectionsSaveMapInput>;
+
+export const CollectionsShareMapInput = z.strictObject({
+  mapId: z.uuid(),
+  days: z.number().int().min(1).max(30).optional(),
+});
+export type CollectionsShareMapInput = z.infer<typeof CollectionsShareMapInput>;
+
+export const MapShareLink = z.strictObject({
+  token: z.string(),
+  expiresAt: z.iso.datetime({ offset: true }),
+});
+export type MapShareLink = z.infer<typeof MapShareLink>;
+
+export const CollectionsStopSharingMapInput = z.strictObject({
+  mapId: z.uuid(),
+});
+export type CollectionsStopSharingMapInput = z.infer<typeof CollectionsStopSharingMapInput>;
 
 export const CollectionsUpdateInput = z.strictObject({
   collectionId: z.uuid(),
@@ -85,6 +158,20 @@ export const libraryCollectionsContract = {
     })
     .input(CollectionsMakeInput)
     .output(CollectionView),
+  maps: oc
+    .errors({ UNAUTHORIZED: {}, FORBIDDEN: {}, SERVICE_UNAVAILABLE: {}, TOO_MANY_REQUESTS: {} })
+    .input(CollectionsMapsInput)
+    .output(MapList),
+  openMap: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      NOT_FOUND: {},
+    })
+    .input(CollectionsOpenMapInput)
+    .output(KnowledgeMapView),
   remove: oc
     .errors({
       UNAUTHORIZED: {},
@@ -96,6 +183,36 @@ export const libraryCollectionsContract = {
     })
     .input(CollectionsRemoveInput)
     .output(CollectionView),
+  saveMap: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      NOT_FOUND: {},
+    })
+    .input(CollectionsSaveMapInput)
+    .output(KnowledgeMapView),
+  shareMap: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      NOT_FOUND: {},
+    })
+    .input(CollectionsShareMapInput)
+    .output(MapShareLink),
+  stopSharingMap: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      NOT_FOUND: {},
+    })
+    .input(CollectionsStopSharingMapInput)
+    .output(KnowledgeMapView),
   update: oc
     .errors({
       UNAUTHORIZED: {},
@@ -149,6 +266,32 @@ export const libraryCollectionsManifest = [
     errors: ['NOT_FOUND'],
   },
   {
+    name: 'library.collections.maps',
+    kind: 'query',
+    step: null,
+    edits: null,
+    outside: null,
+    requiresBond: null,
+    delegable: null,
+    offline: false,
+    idempotent: false,
+    rate: 'read',
+    errors: [],
+  },
+  {
+    name: 'library.collections.openMap',
+    kind: 'query',
+    step: null,
+    edits: null,
+    outside: null,
+    requiresBond: null,
+    delegable: null,
+    offline: false,
+    idempotent: false,
+    rate: 'read',
+    errors: ['NOT_FOUND'],
+  },
+  {
     name: 'library.collections.remove',
     kind: 'command',
     step: null,
@@ -160,6 +303,45 @@ export const libraryCollectionsManifest = [
     idempotent: false,
     rate: 'write',
     errors: ['NOT_FOUND', 'WITHDRAWN'],
+  },
+  {
+    name: 'library.collections.saveMap',
+    kind: 'command',
+    step: 'map.make',
+    edits: null,
+    outside: null,
+    requiresBond: null,
+    delegable: null,
+    offline: false,
+    idempotent: false,
+    rate: 'write',
+    errors: ['NOT_FOUND'],
+  },
+  {
+    name: 'library.collections.shareMap',
+    kind: 'command',
+    step: null,
+    edits: 'KnowledgeMap',
+    outside: null,
+    requiresBond: null,
+    delegable: null,
+    offline: false,
+    idempotent: false,
+    rate: 'write',
+    errors: ['NOT_FOUND'],
+  },
+  {
+    name: 'library.collections.stopSharingMap',
+    kind: 'command',
+    step: null,
+    edits: 'KnowledgeMap',
+    outside: null,
+    requiresBond: null,
+    delegable: null,
+    offline: false,
+    idempotent: false,
+    rate: 'write',
+    errors: ['NOT_FOUND'],
   },
   {
     name: 'library.collections.update',

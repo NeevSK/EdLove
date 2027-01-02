@@ -122,6 +122,10 @@ stateDiagram-v2
   [*] --> open: invite.create (founder, principal)
   open --> ended: invite.withdraw (founder, principal)
 
+%% KnowledgeMap
+stateDiagram-v2
+  [*] --> KnowledgeMap: map.make (person)
+
 %% Lesson
 stateDiagram-v2
   [*] --> draft: lesson.write (teacher)

@@ -1493,8 +1493,10 @@ model MappingTopology {
   created_at               DateTime @default(now())
   updated_at               DateTime @default(now())
 
-  @@allow('read', auth() != null && (is_public == true || owner_id == auth().id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
-  @@allow('all', auth() != null && (owner_id == auth().id || auth().bonds?[capacity == 'admin' && entity_type == 'PLATFORM']))
+  // Migration 20270102050000: the maker's alone unless public; a share link is opened only
+  // through open_shared_map, never by reading the table.
+  @@allow('read', is_public == true || (auth() != null && owner_id == auth().id))
+  @@allow('all', auth() != null && owner_id == auth().id)
 
   @@map("mapping_topologies")
 }
