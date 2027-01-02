@@ -236,6 +236,14 @@ export const lifecycles = {
       { id: 'invite.withdraw', from: 'open', to: 'ended', who: ['founder', 'principal'] },
     ],
   },
+  KnowledgeMap: {
+    field: null,
+    start: null,
+    within: null,
+    states: [],
+    create: [{ id: 'map.make', who: ['person'] }],
+    transitions: [],
+  },
   Lesson: {
     field: 'state',
     start: 'draft',
