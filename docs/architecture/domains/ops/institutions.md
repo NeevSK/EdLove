@@ -62,6 +62,8 @@ It governs both:
 
 - `ops.institutions.handleAvailable`
 - `ops.institutions.listInviteCodes`
+- `ops.institutions.school`: the bond's school (name, handle, picture, time zone, guardian policy); any member reads it. Before 6 Nov `school.getSchool`
+- `ops.institutions.classrooms`: the school's classrooms for its principal, by grade level or only those nobody teaches. Before 6 Nov `classrooms.getBySchool` and `getAvailableByGrade`; a teacher reads their own through `learning.classrooms.list`
 - `ops.institutions.structure`
 
 ## Structure

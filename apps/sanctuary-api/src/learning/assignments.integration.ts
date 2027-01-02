@@ -5202,3 +5202,63 @@ describe(`ops.events on PostgreSQL ${['calendar', 'plan', 'change', 'cancel', 'l
     }
   });
 });
+
+describe(`ops.institutions.school and classrooms on PostgreSQL ${capabilityTag('ops.institutions.school')} ${capabilityTag('ops.institutions.classrooms')}`, () => {
+  const grade = randomUUID();
+  const open = randomUUID();
+  const closed = randomUUID();
+  beforeAll(async () => {
+    await pool.query('delete from public.api_request_budgets where account_id = any($1::uuid[])', [
+      [teacher, stranger, student, principal],
+    ]);
+    // The live columns these reads need (14 Dec schema dump).
+    await pool.query(`
+      alter table public.classrooms add column if not exists grade_id uuid;
+      create table public.schools (id uuid primary key, name text not null, created_at timestamptz not null default now(),
+        deleted_at timestamptz, handle text, type text, avatar_url text, timezone text not null default 'Asia/Colombo',
+        guardian_verification_policy text not null default 'open');
+      alter table public.schools enable row level security;
+    `);
+    await pool.query(`insert into public.schools (id, name, handle, type) values ($1, 'Fixture school', 'fixture', 'secondary')`, [school]);
+    await pool.query(`insert into public.classrooms (id, school_id, teacher_id, name, grade_id) values ($1, $2, null, 'Grade 6 art', $3)`, [open, school, grade]);
+    await pool.query(`insert into public.classrooms (id, school_id, teacher_id, name, is_archived) values ($1, $2, $3, 'Grade 5 music', true)`, [closed, school, teacher]);
+  });
+  afterAll(async () => {
+    await pool.query('delete from public.classrooms where id = any($1::uuid[])', [[open, closed]]);
+    await pool.query('drop table if exists public.schools');
+    await pool.query('alter table public.classrooms drop column if exists grade_id');
+  });
+
+  it('shows the school to its members only, though RLS hides the row', async () => {
+    for (const [who, bondId] of [['student', studentBond], ['teacher', teacherBond], ['principal', principalBond]] as const) {
+      expect(await client(who).ops.institutions.school({ bondId }), who).toMatchObject({
+        id: school, name: 'Fixture school', handle: 'fixture', type: 'secondary', timezone: 'Asia/Colombo', state: 'active',
+      });
+    }
+    await pool.query('update public.schools set deleted_at = now() where id = $1', [school]);
+    await expect(client('student').ops.institutions.school({ bondId: studentBond })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await pool.query('update public.schools set deleted_at = null where id = $1', [school]);
+  });
+
+  it("lists every classroom of the school for its principal, and nobody else", async () => {
+    const all = await client('principal').ops.institutions.classrooms({ bondId: principalBond, limit: 100 });
+    const names = all.items.map((c) => c.name);
+    expect(names).toContain('Grade 6 art');
+    expect(names).not.toContain('Grade 5 music');
+    expect(names).toEqual([...names].sort());
+    const withClosed = await client('principal').ops.institutions.classrooms({ bondId: principalBond, includeClosed: true, limit: 100 });
+    expect(withClosed.items.find((c) => c.id === closed)).toMatchObject({ state: 'ended', teacherId: teacher });
+    const free = await client('principal').ops.institutions.classrooms({ bondId: principalBond, unassigned: true, gradeLevelId: grade });
+    expect(free.items.map((c) => c.id)).toEqual([open]);
+    const untaught = await client('principal').ops.institutions.classrooms({ bondId: principalBond, unassigned: true, includeClosed: true, limit: 100 });
+    expect(untaught.items.map((c) => c.id)).toContain(open);
+    expect(untaught.items.map((c) => c.id)).not.toContain(closed);
+    const first = await client('principal').ops.institutions.classrooms({ bondId: principalBond, includeClosed: true, limit: 1 });
+    expect(first.nextCursor).not.toBeNull();
+    const second = await client('principal').ops.institutions.classrooms({ bondId: principalBond, includeClosed: true, limit: 1, cursor: first.nextCursor ?? undefined });
+    expect(second.items[0]?.id).not.toBe(first.items[0]?.id);
+    await expect(client('principal').ops.institutions.classrooms({ bondId: principalBond, cursor: 'nope' })).rejects.toMatchObject({ code: 'BAD_CURSOR' });
+    await expect(client('teacher').ops.institutions.classrooms({ bondId: teacherBond })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(client('student').ops.institutions.classrooms({ bondId: studentBond })).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  });
+});

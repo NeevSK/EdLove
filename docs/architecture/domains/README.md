@@ -40,7 +40,7 @@ namespace that isn't admitted, or if a domain lacks its Cedar namespace in
 | | | Assessments and quizzes | `learning.assessments` | card ([draft](learning/assessments.md)) |
 | | | Grading | `learning.grading` | admitted ([card](learning/grading.md)) |
 | | | Classroom notes | `learning.notes` | admitted ([card](learning/notes.md)) |
-| Institution operations | `ops` | Schools and academic structure | `ops.institutions` | admitted (`provision`, `handleAvailable`, `update`, `createInviteCode`, `listInviteCodes`, `revokeInviteCode`, `structure`, `addSection`, `closeSection`, `addGrade`, `drawCycle`, `redrawCycle`, `openClass`, `closeClass`; [card](ops/institutions.md)) |
+| Institution operations | `ops` | Schools and academic structure | `ops.institutions` | admitted (`provision`, `handleAvailable`, `update`, `createInviteCode`, `listInviteCodes`, `revokeInviteCode`, `school`, `classrooms`, `structure`, `addSection`, `closeSection`, `addGrade`, `drawCycle`, `redrawCycle`, `openClass`, `closeClass`; [card](ops/institutions.md)) |
 | | | Enrolment | `ops.enrolment` | admitted (`classMembers`, `unplaced`, `place`, `move`, `endPlacement`, `assignTeacher`, `endAssignment`; [card](ops/enrolment.md)) |
 | | | Timetables | `ops.timetables` | skeleton |
 | | | Attendance | `ops.attendance` | admitted (`myClasses`, `roll`, `markRoll`, `correctMark`, `history`, `mine`, `schoolDay`, `report`; [card](ops/attendance.md)) |
@@ -81,7 +81,7 @@ namespace that isn't admitted, or if a domain lacks its Cedar namespace in
 | Bonds and authority | `authority` | admitted (`refreshSnapshot`; boundary in `security.ts`; domain namespaces permit nothing yet; [card](platform/authority.md)) |
 | Durable operations | `operations` | skeleton (store and dispatcher implemented internally) |
 | Request budgets | `budgets` | skeleton |
-| Devices and trust | `devices` | admitted (`list`, `register`, `unlink`, `sessions`, `signOut`, `signOutOthers`, `events`; [card](platform/devices.md)) |
+| Devices and trust | `devices` | admitted (`list`, `register`, `unlink`, `sessions`, `signOut`, `signOutOthers`, `events`, `setPushAddress`, `stopPush`; [card](platform/devices.md)) |
 | Consent, privacy and minors | `consent` | skeleton |
 | Audit | `audit` | skeleton |
 | Records lifecycle | `records` | skeleton |

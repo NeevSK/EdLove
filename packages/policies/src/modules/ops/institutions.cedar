@@ -2,7 +2,7 @@
 // Any member of the school, through their own bond, reads how it is arranged.
 permit (
   principal,
-  action == Ops::Action::"institutions.structure",
+  action in [Ops::Action::"institutions.structure", Ops::Action::"institutions.school"],
   resource is Ops::School
 )
 when {
@@ -26,6 +26,19 @@ permit (
     Ops::Action::"institutions.openClass",
     Ops::Action::"institutions.closeClass"
   ],
+  resource is Ops::School
+)
+when {
+  context.bond.capacity == "principal" &&
+  context.bond.entityType == "SCHOOL" &&
+  context.bond.citizenship == "FIRST_CLASS" &&
+  resource.schoolId == context.bond.entityId
+};
+
+// The principal reads every classroom of the school (teachers read their own in learning).
+permit (
+  principal,
+  action == Ops::Action::"institutions.classrooms",
   resource is Ops::School
 )
 when {

@@ -1579,6 +1579,10 @@ capabilities:
     reads: [AttendanceMark]
   ops.institutions.structure:
     reads: [Section, GradeClass, AcademicCycle]
+  ops.institutions.school:
+    reads: [Institution]
+  ops.institutions.classrooms:
+    reads: [Classroom]
   ops.institutions.addSection:
     transition: section.create
     match: exact
@@ -1655,6 +1659,10 @@ capabilities:
     outside: Ends a sign-in session, which is the identity provider's row, not a thing in the model.
   devices.signOutOthers:
     outside: Ends the caller's other sign-in sessions, which are the identity provider's rows.
+  devices.setPushAddress:
+    outside: Keeps the address the delivery service (Expo or the browser) gave for a linked device.
+  devices.stopPush:
+    outside: Forgets a device's push address, the delivery service's, not a thing in the model.
   devices.events:
     outside: >-
       Reads the caller's sign-in events in security_audit_logs, a security log the server and
@@ -1683,6 +1691,11 @@ platform_tables:
     The sign-in and device security log: what the app reported and what the server saw about a
     person's sessions. It is security plumbing read back only by the person it is about
     (devices.events), not a fact about people, circles or learning.
+  user_push_tokens: >-
+    The address the delivery service (Expo or the browser) gave for a person's device, one per
+    device and account; the send-push function reads it and forgets dead ones. Delivery plumbing
+    kept and forgotten by the person (devices.setPushAddress, devices.stopPush), not a fact
+    about people, circles or learning.
 
 # Ontology values and where the code spells the same set. links.py compares every source
 # with the ontology enum, and names words spelt more than one way.

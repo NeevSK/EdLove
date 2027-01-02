@@ -173,3 +173,79 @@ op openClass(
 @requiresBond("SCHOOL", #["principal"])
 @rate("write")
 op closeClass(gradeClassId: Id): GradeClassView | NotFound | ClassClosed;
+
+/** The school as its members see it. */
+model SchoolProfile {
+  ...Institution;
+  @maxLength(80) handle: string | null;
+
+  /** primary, secondary, combined, or null. */
+  type: string | null;
+
+  avatarUrl: string | null;
+
+  /** The school's own time zone; its days are counted in it. */
+  timezone: string;
+
+  /** `open` or `strict`: how a guardian's claim on a student is confirmed. */
+  guardianVerificationPolicy: string;
+}
+
+/** The bond's school: its name, handle, picture and time zone. Any member reads it. */
+@capability("ops.institutions.school")
+@query
+@requiresBond("SCHOOL", #["student", "teacher", "principal"])
+@delegable("run")
+@offline
+@rate("read")
+op school(): SchoolProfile | NotFound;
+
+/** A classroom of the school as the principal sees it in the list. */
+model SchoolClassroom {
+  id: Id;
+  name: string;
+  state: HolonState;
+  validFrom: offsetDateTime;
+
+  /** When it closed, or null while it is open. */
+  validTo: offsetDateTime | null;
+
+  /** The teacher, or null while nobody teaches it. */
+  teacherId: Id | null;
+
+  /** The older grade level the classroom was filed under, or null. */
+  gradeLevelId: Id | null;
+
+  /** Free text until subjects are rows of their own. */
+  subject: string | null;
+
+  /** The school year, for example 2027. */
+  academicYear: string;
+
+  /** Active places on its roll. */
+  onRoll: int32;
+}
+
+/** The school's classrooms, by name. */
+model SchoolClassrooms {
+  items: SchoolClassroom[];
+  nextCursor: string | null;
+}
+
+/**
+ * The school's classrooms, open ones unless closed ones are asked for too. The principal reads
+ * them all; a teacher reads their own through learning.classrooms.list. `unassigned` keeps only
+ * classrooms nobody teaches.
+ */
+@capability("ops.institutions.classrooms")
+@query
+@requiresBond("SCHOOL", #["principal"])
+@delegable("run")
+@rate("read")
+op classrooms(
+  gradeLevelId?: Id,
+  unassigned?: boolean,
+  includeClosed?: boolean,
+  @maxLength(200) cursor?: string,
+  @minValue(1) @maxValue(100) limit?: int32,
+): SchoolClassrooms;

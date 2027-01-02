@@ -18,6 +18,8 @@ import {
   signOut,
   signOutOthers,
   unlinkDevice,
+  setPushAddress,
+  stopPush,
 } from '../devices/devices';
 import { listNotifications, markAllRead, markRead, unreadCount } from '../notify/notify';
 import { listCommunityGroups } from '../community/community';
@@ -64,6 +66,7 @@ import * as notices from '../community/notices';
 import * as missions from '../community/missions';
 import * as posts from '../community/posts';
 import * as structure from '../institutions/structure';
+import * as schoolProfile from '../institutions/school';
 import {
   closeAssignment,
   createAssignment,
@@ -269,6 +272,12 @@ export const router = api.router({
         asAccount(context, signal, (db) =>
           revokeInviteCode(db, context.identity.accountId, input),
         ),
+      ),
+      school: api.ops.institutions.school.handler(({ input, context, signal }) =>
+        schoolProfile.school(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      classrooms: api.ops.institutions.classrooms.handler(({ input, context, signal }) =>
+        schoolProfile.classrooms(context, input, signal ?? AbortSignal.timeout(5000)),
       ),
       structure: api.ops.institutions.structure.handler(({ input, context, signal }) =>
         structure.structure(context, input, signal ?? AbortSignal.timeout(5000)),
@@ -660,6 +669,12 @@ export const router = api.router({
     ),
     unlink: api.devices.unlink.handler(({ input, context, signal }) =>
       asAccount(context, signal, (db) => unlinkDevice(db, input)),
+    ),
+    setPushAddress: api.devices.setPushAddress.handler(({ input, context, signal }) =>
+      asAccount(context, signal, (db) => setPushAddress(db, input)),
+    ),
+    stopPush: api.devices.stopPush.handler(({ input, context, signal }) =>
+      asAccount(context, signal, (db) => stopPush(db, input)),
     ),
     sessions: api.devices.sessions.handler(({ context, signal }) =>
       asAccount(context, signal, (db) => listSessions(db, context.identity)),

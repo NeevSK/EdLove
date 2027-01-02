@@ -228,6 +228,18 @@ describe('domain-namespaced Cedar engine', () => {
       expect(ask('structure', { citizenship: 'SECOND_CLASS' }).permitted).toBe(false);
     });
 
+    it("lets any member read their school's profile, and only the principal list its classrooms", () => {
+      for (const capacity of ['student', 'teacher', 'principal']) {
+        expect(ask('school', { capacity }).policies, capacity).toEqual(['ops/institutions.cedar#0']);
+        expect(ask('school', { capacity }, 'school-2').permitted, capacity).toBe(false);
+      }
+      expect(ask('school', { capacity: 'guardian' }).permitted).toBe(false);
+      expect(ask('classrooms', {}).policies).toEqual(['ops/institutions.cedar#2']);
+      expect(ask('classrooms', {}, 'school-2').permitted).toBe(false);
+      expect(ask('classrooms', { capacity: 'teacher' }).permitted).toBe(false);
+      expect(ask('classrooms', { citizenship: 'SECOND_CLASS' }).permitted).toBe(false);
+    });
+
     it("lets only the school's principal arrange it", () => {
       for (const verb of ['addSection', 'closeSection', 'addGrade', 'drawCycle', 'redrawCycle', 'openClass', 'closeClass']) {
         expect(ask(verb, {}).policies, verb).toEqual(['ops/institutions.cedar#1']);

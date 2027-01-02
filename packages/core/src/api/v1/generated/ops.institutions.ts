@@ -53,6 +53,36 @@ export const InstitutionsAddSectionInput = z.strictObject({
 });
 export type InstitutionsAddSectionInput = z.infer<typeof InstitutionsAddSectionInput>;
 
+export const InstitutionsClassroomsInput = z.strictObject({
+  gradeLevelId: z.uuid().optional(),
+  unassigned: z.boolean().optional(),
+  includeClosed: z.boolean().optional(),
+  cursor: z.string().trim().max(200).optional(),
+  limit: z.number().int().min(1).max(100).optional(),
+  bondId: z.uuid(),
+});
+export type InstitutionsClassroomsInput = z.infer<typeof InstitutionsClassroomsInput>;
+
+export const SchoolClassroom = z.strictObject({
+  id: z.uuid(),
+  name: z.string(),
+  state: HolonState,
+  validFrom: z.iso.datetime({ offset: true }),
+  validTo: z.iso.datetime({ offset: true }).nullable(),
+  teacherId: z.uuid().nullable(),
+  gradeLevelId: z.uuid().nullable(),
+  subject: z.string().nullable(),
+  academicYear: z.string(),
+  onRoll: z.number().int(),
+});
+export type SchoolClassroom = z.infer<typeof SchoolClassroom>;
+
+export const SchoolClassrooms = z.strictObject({
+  items: z.array(SchoolClassroom),
+  nextCursor: z.string().nullable(),
+});
+export type SchoolClassrooms = z.infer<typeof SchoolClassrooms>;
+
 export const InstitutionsCloseClassInput = z.strictObject({
   gradeClassId: z.uuid(),
   bondId: z.uuid(),
@@ -109,6 +139,24 @@ export const InstitutionsRedrawCycleInput = z.strictObject({
 });
 export type InstitutionsRedrawCycleInput = z.infer<typeof InstitutionsRedrawCycleInput>;
 
+export const InstitutionsSchoolInput = z.strictObject({
+  bondId: z.uuid(),
+});
+export type InstitutionsSchoolInput = z.infer<typeof InstitutionsSchoolInput>;
+
+export const SchoolProfile = z.strictObject({
+  id: z.uuid(),
+  name: z.string(),
+  state: HolonState,
+  validFrom: z.iso.datetime({ offset: true }),
+  handle: z.string().max(80).nullable(),
+  type: z.string().nullable(),
+  avatarUrl: z.string().nullable(),
+  timezone: z.string(),
+  guardianVerificationPolicy: z.string(),
+});
+export type SchoolProfile = z.infer<typeof SchoolProfile>;
+
 export const InstitutionsStructureInput = z.strictObject({
   cycleId: z.uuid().optional(),
   bondId: z.uuid(),
@@ -148,6 +196,10 @@ export const opsInstitutionsContract = {
     })
     .input(InstitutionsAddSectionInput)
     .output(SectionView),
+  classrooms: oc
+    .errors({ UNAUTHORIZED: {}, FORBIDDEN: {}, SERVICE_UNAVAILABLE: {}, TOO_MANY_REQUESTS: {} })
+    .input(InstitutionsClassroomsInput)
+    .output(SchoolClassrooms),
   closeClass: oc
     .errors({
       UNAUTHORIZED: {},
@@ -212,6 +264,16 @@ export const opsInstitutionsContract = {
     })
     .input(InstitutionsRedrawCycleInput)
     .output(CycleView),
+  school: oc
+    .errors({
+      UNAUTHORIZED: {},
+      FORBIDDEN: {},
+      SERVICE_UNAVAILABLE: {},
+      TOO_MANY_REQUESTS: {},
+      NOT_FOUND: {},
+    })
+    .input(InstitutionsSchoolInput)
+    .output(SchoolProfile),
   structure: oc
     .errors({
       UNAUTHORIZED: {},
@@ -257,6 +319,22 @@ export const opsInstitutionsManifest = [
     idempotent: true,
     rate: 'write',
     errors: ['SECTION_EXISTS'],
+  },
+  {
+    name: 'ops.institutions.classrooms',
+    kind: 'query',
+    step: null,
+    edits: null,
+    outside: null,
+    requiresBond: {
+      entity: 'SCHOOL',
+      capacities: ['principal'],
+    },
+    delegable: 'run',
+    offline: false,
+    idempotent: false,
+    rate: 'read',
+    errors: [],
   },
   {
     name: 'ops.institutions.closeClass',
@@ -337,6 +415,22 @@ export const opsInstitutionsManifest = [
     idempotent: true,
     rate: 'write',
     errors: ['CYCLE_DATES', 'CYCLE_EXISTS', 'NOT_FOUND'],
+  },
+  {
+    name: 'ops.institutions.school',
+    kind: 'query',
+    step: null,
+    edits: null,
+    outside: null,
+    requiresBond: {
+      entity: 'SCHOOL',
+      capacities: ['student', 'teacher', 'principal'],
+    },
+    delegable: 'run',
+    offline: true,
+    idempotent: false,
+    rate: 'read',
+    errors: ['NOT_FOUND'],
   },
   {
     name: 'ops.institutions.structure',

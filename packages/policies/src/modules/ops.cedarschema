@@ -49,7 +49,7 @@ namespace Ops {
 
   // ops.institutions, the school's structure (docs/architecture/domains/ops/institutions.md).
   // Any member of the school reads it; its principal changes it.
-  action "institutions.structure", "institutions.addSection", "institutions.closeSection",
+  action "institutions.structure", "institutions.school", "institutions.classrooms", "institutions.addSection", "institutions.closeSection",
     "institutions.addGrade", "institutions.drawCycle", "institutions.redrawCycle",
     "institutions.openClass", "institutions.closeClass" appliesTo {
     principal: [Platform::Account],
