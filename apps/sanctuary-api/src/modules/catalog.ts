@@ -115,7 +115,8 @@ export const domainModules: readonly DomainManifest[] = (
         (subdomain === 'groups' ||
           subdomain === 'posts' ||
           subdomain === 'conversations' ||
-          subdomain === 'notices')) ||
+          subdomain === 'notices' ||
+          subdomain === 'moderation')) ||
       (domain === 'journey' && subdomain === 'record') ||
       (domain === 'rewards' && subdomain === 'ledger') ||
       (domain === 'agents' && subdomain === 'memory')
@@ -1611,6 +1612,60 @@ export const capabilities: readonly CapabilityManifest[] = [
     name: 'community.notices.setQuietHours',
     module: 'community.notices',
     kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.moderation.block',
+    module: 'community.moderation',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.moderation.unblock',
+    module: 'community.moderation',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.moderation.blocked',
+    module: 'community.moderation',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.moderation.blockStatus',
+    module: 'community.moderation',
+    kind: 'query',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.moderation.report',
+    module: 'community.moderation',
+    kind: 'command',
+    channels: ['app'],
+    assurance: 'session',
+    status: 'admitted',
+    requiredEvidence: 'G2',
+  },
+  {
+    name: 'community.moderation.reports',
+    module: 'community.moderation',
+    kind: 'query',
     channels: ['app'],
     assurance: 'session',
     status: 'admitted',

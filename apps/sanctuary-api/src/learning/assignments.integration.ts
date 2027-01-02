@@ -2905,7 +2905,7 @@ describe(`ops.enrolment on PostgreSQL ${['classMembers', 'unplaced', 'place', 'm
   });
 });
 
-describe(`community groups, posts and conversations on PostgreSQL ${[...['get', 'create', 'update', 'join', 'leave', 'members', 'decide', 'acceptAll', 'setRole', 'remove'].map((verb) => capabilityTag(`community.groups.${verb}`)), ...['feed', 'write', 'edit', 'remove', 'comments', 'comment', 'removeComment', 'react', 'unreact', 'vote'].map((verb) => capabilityTag(`community.posts.${verb}`)), ...['list', 'open', 'messages', 'send', 'unsend', 'groupMessages', 'sendToGroup', 'unsendInGroup'].map((verb) => capabilityTag(`community.conversations.${verb}`))].join(' ')}`, () => {
+describe(`community groups, posts, conversations and moderation on PostgreSQL ${[...['get', 'create', 'update', 'join', 'leave', 'members', 'decide', 'acceptAll', 'setRole', 'remove'].map((verb) => capabilityTag(`community.groups.${verb}`)), ...['feed', 'write', 'edit', 'remove', 'comments', 'comment', 'removeComment', 'react', 'unreact', 'vote'].map((verb) => capabilityTag(`community.posts.${verb}`)), ...['list', 'open', 'messages', 'send', 'unsend', 'groupMessages', 'sendToGroup', 'unsendInGroup'].map((verb) => capabilityTag(`community.conversations.${verb}`)), ...['block', 'unblock', 'blocked', 'blockStatus', 'report', 'reports'].map((verb) => capabilityTag(`community.moderation.${verb}`))].join(' ')}`, () => {
   const otherSchool = randomUUID();
   const elsewhere = randomUUID();
   let made: string[] = [];
@@ -3101,6 +3101,26 @@ describe(`community groups, posts and conversations on PostgreSQL ${[...['get', 
           where ((m.group_id = group_messages.group_id) and (m.user_id = get_my_id()) and (m.status = 'active'::text)))));
       create policy "group_messages_own_delete" on public.group_messages for delete to authenticated
         using ((author_id = get_my_id()));
+      -- Blocks and reports as live (14 Dec schema dump; Supabase grants tables to authenticated).
+      alter table public.user_blocks add constraint unique_block_pair unique (blocker_id, blocked_id),
+        add constraint no_self_block check ((blocker_id <> blocked_id));
+      alter table public.user_blocks enable row level security;
+      grant insert, delete on public.user_blocks to authenticated;
+      create policy "user_blocks_delete_own" on public.user_blocks for delete to authenticated using ((get_my_id() = blocker_id));
+      create policy "user_blocks_insert_own" on public.user_blocks for insert to authenticated with check ((get_my_id() = blocker_id));
+      create policy "user_blocks_read_own" on public.user_blocks for select to authenticated using ((get_my_id() = blocker_id));
+      create type public.report_target_type as enum ('teacher', 'principal', 'platform');
+      create table public.community_reports (id uuid primary key default gen_random_uuid(), reporter_id uuid not null,
+        post_id uuid references public.community_posts(id) on delete set null,
+        group_id uuid references public.community_groups(id) on delete set null, target_user_id uuid,
+        reason text not null, report_target public.report_target_type default 'platform'::public.report_target_type,
+        assigned_handler_id uuid, status text default 'pending'::text, created_at timestamptz not null default now());
+      alter table public.community_reports enable row level security;
+      grant select, insert, update, delete on public.community_reports to authenticated;
+      create policy "community_reports_insert_own" on public.community_reports for insert to authenticated
+        with check ((get_my_id() = reporter_id));
+      create policy "community_reports_read_own" on public.community_reports for select to authenticated
+        using ((get_my_id() = reporter_id));
     `);
     await pool.query(
       `insert into public.community_groups(id, school_id, name, created_by, is_public) values ($1, $2, 'Elsewhere', $3, true)`,
@@ -3110,6 +3130,7 @@ describe(`community groups, posts and conversations on PostgreSQL ${[...['get', 
       '20270101290000_community_groups.sql',
       '20270101300000_community_posts.sql',
       '20270101310000_community_conversations.sql',
+      '20270101330000_community_moderation.sql',
     ]) {
       const sql = await readFile(new URL(file, migrations), 'utf8');
       await pool.query(sql);
@@ -3119,6 +3140,9 @@ describe(`community groups, posts and conversations on PostgreSQL ${[...['get', 
   });
   afterAll(async () => {
     await pool.query(`
+      drop table if exists public.community_reports;
+      drop type if exists public.report_target_type;
+      drop function if exists public.my_blocked_people();
       drop table if exists public.group_messages, public.direct_messages, public.direct_conversations,
         public.community_entity_versions, public.user_blocks, public.community_poll_votes,
         public.community_reactions, public.community_comments, public.community_posts,
@@ -3457,6 +3481,68 @@ describe(`community groups, posts and conversations on PostgreSQL ${[...['get', 
       asAccount(studentSubject, `update public.direct_messages set content = 'edited' where conversation_id = $1 and author_id = $2`, [talk, student]),
     ).rejects.toThrow(/kept as it was sent/);
     expect((await asAccount(principalSubject, 'delete from public.group_messages where group_id = $1', [staffRoom])).rowCount).toBe(0);
+  });
+
+  const m = (who: Who) => client(who).community.moderation;
+
+  it("lets a person keep someone away, see only their own blocks, and lift them", async () => {
+    await expect(m('student').block({ ...as('student'), personId: student })).rejects.toMatchObject({ code: 'SELF' });
+    await expect(m('student').block({ ...as('student'), personId: randomUUID() })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+
+    const wall = await m('student').block({ ...as('student'), personId: teacher });
+    expect(wall).toMatchObject({ blockerId: student, blockedId: teacher, state: 'held', displayName: 'Ms Perera' });
+    // Blocking again returns the block as it stands.
+    expect((await m('student').block({ ...as('student'), personId: teacher })).id).toBe(wall.id);
+    expect((await m('student').blocked(bond('student'))).items.map((b) => b.blockedId)).toEqual([teacher]);
+    expect((await m('teacher').blocked(bond('teacher'))).items).toEqual([]);
+    expect(await m('student').blockStatus({ ...bond('student'), personId: teacher })).toEqual({ personId: teacher, blocked: true, byMe: true });
+    // The other person knows only that a wall stands, as the old screens did, not who set it up.
+    expect(await m('teacher').blockStatus({ ...bond('teacher'), personId: student })).toEqual({ personId: student, blocked: true, byMe: false });
+    // It holds everywhere: no new conversation.
+    await expect(c('teacher').open({ ...as('teacher'), personId: student })).rejects.toMatchObject({ code: 'BLOCKED' });
+    // Only its maker lifts it.
+    expect(await m('teacher').unblock({ ...as('teacher'), personId: student })).toEqual({ personId: student, blocked: true, byMe: false });
+    expect(await m('student').unblock({ ...as('student'), personId: teacher })).toEqual({ personId: teacher, blocked: false, byMe: false });
+    expect((await pool.query('select count(*)::int as n from public.user_blocks')).rows[0]).toEqual({ n: 0 });
+  });
+
+  it('takes reports of what the reporter can see, and shows them only to the reporter', async () => {
+    // The student asks to join chess again, is let in, and reads a post there.
+    await g('student').join({ ...as('student'), groupId: chess });
+    await pool.query(`update public.community_group_members set status = 'active' where group_id = $1 and user_id = $2`, [chess, student]);
+    const post = (await client('teacher').community.posts.write({ ...as('teacher'), groupId: chess, content: 'Who mocked whom?' })).id;
+    const worry = 'This post makes fun of a classmate';
+    await expect(m('student').report({ ...as('student'), concern: worry, sendTo: 'teacher' })).rejects.toMatchObject({ code: 'BAD_TARGET' });
+    await expect(m('student').report({ ...as('student'), postId: post, groupId: chess, concern: worry, sendTo: 'teacher' })).rejects.toMatchObject({ code: 'BAD_TARGET' });
+    await expect(m('student').report({ ...as('student'), personId: student, concern: worry, sendTo: 'teacher' })).rejects.toMatchObject({ code: 'SELF' });
+    // What the caller can't see is not confirmed: a hidden group, a person they never met.
+    await expect(m('student').report({ ...as('student'), groupId: secret, concern: worry, sendTo: 'principal' })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(m('student').report({ ...as('student'), personId: randomUUID(), concern: worry, sendTo: 'platform' })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+
+    const made = await m('student').report({ ...as('student'), postId: post, concern: worry, sendTo: 'teacher' });
+    expect(made).toMatchObject({ authorId: student, reportedPostId: post, reportedGroupId: null, reportedPersonId: null, concern: worry, reportTarget: 'teacher', status: 'pending' });
+    const aboutPerson = await m('student').report({ ...as('student'), personId: stranger, concern: 'He keeps sending me messages', sendTo: 'principal' });
+    const mine = await m('student').reports({ ...bond('student'), limit: 1 });
+    expect(mine.items.map((r) => r.id)).toEqual([aboutPerson.id]);
+    expect((await m('student').reports({ ...bond('student'), cursor: mine.nextCursor ?? undefined })).items.map((r) => r.id)).toEqual([made.id]);
+    expect((await m('teacher').reports(bond('teacher'))).items).toEqual([]);
+  });
+
+  it('closes the live ways to settle or forge a report, and to block for someone else', async () => {
+    // A reporter could write the status and handler themselves.
+    await expect(
+      asAccount(studentSubject, `insert into public.community_reports (reporter_id, target_user_id, reason, status) values ($1, $2, 'Already sorted out', 'resolved')`, [student, stranger]),
+    ).rejects.toThrow(/permission denied/);
+    await expect(
+      asAccount(studentSubject, `insert into public.community_reports (reporter_id, target_user_id, reason) values ($1, $2, 'Forged report here')`, [teacher, stranger]),
+    ).rejects.toThrow(/row-level security/);
+    await expect(
+      asAccount(studentSubject, `insert into public.community_reports (reporter_id, reason) values ($1, 'About nothing at all')`, [student]),
+    ).rejects.toThrow(/community_reports_one_target/);
+    await expect(asAccount(studentSubject, `update public.community_reports set status = 'dismissed'`, [])).rejects.toThrow(/permission denied/);
+    await expect(
+      asAccount(studentSubject, 'insert into public.user_blocks (blocker_id, blocked_id) values ($1, $2)', [teacher, stranger]),
+    ).rejects.toThrow(/row-level security/);
   });
 });
 

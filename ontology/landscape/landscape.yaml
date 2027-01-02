@@ -146,7 +146,7 @@ domains:
       community.moderation:
         title: Moderation and safety
         concepts: [Block, Report]
-        models: [UserBlock]
+        models: [UserBlock, CommunityReport]
   library:
     title: Library and commons
     kind: business

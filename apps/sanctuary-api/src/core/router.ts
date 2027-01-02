@@ -46,6 +46,7 @@ import * as attendance from '../ops/attendance';
 import * as enrolment from '../ops/enrolment';
 import * as groups from '../community/groups';
 import * as conversations from '../community/conversations';
+import * as moderation from '../community/moderation';
 import * as notices from '../community/notices';
 import * as posts from '../community/posts';
 import * as structure from '../institutions/structure';
@@ -696,6 +697,26 @@ export const router = api.router({
       ),
       setQuietHours: api.community.notices.setQuietHours.handler(({ input, context, signal }) =>
         notices.setQuietHours(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+    },
+    moderation: {
+      block: api.community.moderation.block.handler(({ input, context, signal }) =>
+        moderation.block(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      unblock: api.community.moderation.unblock.handler(({ input, context, signal }) =>
+        moderation.unblock(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      blocked: api.community.moderation.blocked.handler(({ input, context, signal }) =>
+        moderation.blocked(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      blockStatus: api.community.moderation.blockStatus.handler(({ input, context, signal }) =>
+        moderation.blockStatus(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      report: api.community.moderation.report.handler(({ input, context, signal }) =>
+        moderation.report(context, input, signal ?? AbortSignal.timeout(5000)),
+      ),
+      reports: api.community.moderation.reports.handler(({ input, context, signal }) =>
+        moderation.reports(context, input, signal ?? AbortSignal.timeout(5000)),
       ),
     },
   },

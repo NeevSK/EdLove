@@ -7,6 +7,7 @@ namespace Gurudevi {
   entity AttendanceCorrection;
   entity AttendanceMark;
   entity Authority;
+  entity Block;
   entity Bond;
   entity Circle;
   entity Classroom;
@@ -42,6 +43,7 @@ namespace Gurudevi {
   entity QuietHours;
   entity Reaction;
   entity RecordResponse;
+  entity Report;
   entity ResourceEngagement;
   entity SchoolEvent;
   entity Section;
@@ -63,6 +65,8 @@ namespace Gurudevi {
   action "authority.revoke" appliesTo { principal: [Person], resource: [Authority] };
   action "batch.close" appliesTo { principal: [Person], resource: [TuitionBatch] };
   action "batch.open" appliesTo { principal: [Person], resource: [TuitionBatch] };
+  action "block.lift" appliesTo { principal: [Person], resource: [Block] };
+  action "block.set" appliesTo { principal: [Person], resource: [Block] };
   action "bond.end" appliesTo { principal: [Person], resource: [Bond] };
   action "bond.form" appliesTo { principal: [Person], resource: [Bond] };
   action "bond.restore" appliesTo { principal: [Person], resource: [Bond] };
@@ -130,6 +134,7 @@ namespace Gurudevi {
   action "record.make_official" appliesTo { principal: [Person], resource: [OfficialRecord] };
   action "record.respond" appliesTo { principal: [Person], resource: [RecordResponse] };
   action "record.write" appliesTo { principal: [Person], resource: [OfficialRecord] };
+  action "report.make" appliesTo { principal: [Person], resource: [Report] };
   action "resource.add" appliesTo { principal: [Person], resource: [LibraryResource] };
   action "resource.engage" appliesTo { principal: [Person], resource: [ResourceEngagement] };
   action "resource.withdraw" appliesTo { principal: [Person], resource: [LibraryResource] };

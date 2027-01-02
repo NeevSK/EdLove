@@ -1377,6 +1377,64 @@ classes:
             who: [principal]
             why: The principal sets when the school stays quiet, or changes it.
 
+  Block:
+    description: >-
+      One person's wall against another: while it holds, neither reaches the other (no
+      conversation, no message, no post seen between them). Only its maker sets or lifts it, and
+      no one else learns of it beyond the two. Lifting it forgets it.
+    mixins:
+      - Structure
+      - Bitemporal
+    slots:
+      - id
+      - blocker
+      - blocked
+      - state
+    slot_usage:
+      state:
+        range: AuthorityState
+    annotations:
+      ufo: object
+      lifecycle:
+        value:
+          state: state
+          start: held
+          create:
+            id: block.set
+            who: [person]
+            why: Someone stops another person reaching them.
+          transitions:
+            - id: block.lift
+              from: held
+              to: ended
+              who: [person]
+              why: Its maker lets the other person reach them again; the wall is forgotten.
+
+  Report:
+    description: >-
+      Someone telling the people who keep a school safe about a post, a group or a person, in
+      their own words, and whom they want to see it (a teacher, the principal, or the platform).
+      Made once; the reporter sees what became of it.
+    mixins:
+      - Course
+      - Bitemporal
+    slots:
+      - id
+      - author
+      - reported_post
+      - reported_group
+      - reported_person
+      - concern
+      - report_target
+    annotations:
+      ufo: event
+      lifecycle:
+        value:
+          create:
+            id: report.make
+            who: [person]
+            why: Someone raises a worry about what they saw, or who they met.
+
   StaffPresence:
     description: >-
       One staff member's day at their school: when they came and when they left, as they said it
@@ -2248,6 +2306,30 @@ slots:
     range: NoticeState
     required: true
     description: Where a notice is, from scheduled to sent or called off.
+  blocker:
+    range: Person
+    required: true
+    description: The person who set the block.
+  blocked:
+    range: Person
+    required: true
+    description: The person kept away.
+  reported_post:
+    range: Post
+    description: The post reported, if a post.
+  reported_group:
+    range: Group
+    description: The group reported, if a group.
+  reported_person:
+    range: Person
+    description: The person reported, if a person.
+  concern:
+    required: true
+    description: What worries the reporter, in their own words.
+  report_target:
+    range: ReportTarget
+    required: true
+    description: Whom the reporter wants to see it.
   mood_score:
     range: integer
     required: true
@@ -2368,6 +2450,12 @@ enums:
       draft: {}
       published: {}
       ended: {}
+  ReportTarget:
+    description: Whom a report goes to (the live report_target_type).
+    permissible_values:
+      teacher: {}
+      principal: {}
+      platform: {}
   NoticeState:
     description: Lifecycle of a school notice (the live announcements.status values).
     permissible_values:

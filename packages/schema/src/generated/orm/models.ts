@@ -36,6 +36,7 @@ export type DirectConversation = $ModelResult<$Schema, "DirectConversation">;
 export type DirectMessage = $ModelResult<$Schema, "DirectMessage">;
 export type PrincipalNote = $ModelResult<$Schema, "PrincipalNote">;
 export type UserBlock = $ModelResult<$Schema, "UserBlock">;
+export type CommunityReport = $ModelResult<$Schema, "CommunityReport">;
 export type Lesson = $ModelResult<$Schema, "Lesson">;
 export type Material = $ModelResult<$Schema, "Material">;
 export type AttendanceRecord = $ModelResult<$Schema, "AttendanceRecord">;

@@ -29,6 +29,11 @@ stateDiagram-v2
   [*] --> held: authority.grant (founder, principal)
   held --> ended: authority.revoke (founder, principal)
 
+%% Block
+stateDiagram-v2
+  [*] --> held: block.set (person)
+  held --> ended: block.lift (person)
+
 %% Bond
 stateDiagram-v2
   [*] --> active: bond.form (system)
@@ -194,6 +199,10 @@ stateDiagram-v2
 %% RecordResponse
 stateDiagram-v2
   [*] --> RecordResponse: record.respond (person)
+
+%% Report
+stateDiagram-v2
+  [*] --> Report: report.make (person)
 
 %% ResourceEngagement
 stateDiagram-v2

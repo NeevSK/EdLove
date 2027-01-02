@@ -70,6 +70,9 @@ enum PublicationState { draft, published, ended }
 /** Whether an official record stands as written or has been corrected by a newer one. */
 enum RecordState { written, corrected }
 
+/** Whom a report goes to (the live report_target_type). */
+enum ReportTarget { teacher, principal, platform }
+
 /** The span of time a school draws for a school year (for example 2026). */
 model AcademicCycle {
   id: Id;
@@ -126,6 +129,15 @@ model Authority {
   id: Id;
   grantedById: Id;
   power: Power;
+  state: AuthorityState;
+  validFrom: offsetDateTime;
+}
+
+/** One person's wall against another: while it holds, neither reaches the other (no conversation, no message, no post seen between them). Only its maker sets or lifts it, and no one else learns of it beyond the two. Lifting it forgets it. */
+model Block {
+  id: Id;
+  blockerId: Id;
+  blockedId: Id;
   state: AuthorityState;
   validFrom: offsetDateTime;
 }
@@ -460,6 +472,18 @@ model RecordResponse {
   recordId: Id;
   personId: Id;
   content: string | null;
+  validFrom: offsetDateTime;
+}
+
+/** Someone telling the people who keep a school safe about a post, a group or a person, in their own words, and whom they want to see it (a teacher, the principal, or the platform). Made once; the reporter sees what became of it. */
+model Report {
+  id: Id;
+  authorId: Id;
+  reportedPostId: Id | null;
+  reportedGroupId: Id | null;
+  reportedPersonId: Id | null;
+  concern: string;
+  reportTarget: ReportTarget;
   validFrom: offsetDateTime;
 }
 

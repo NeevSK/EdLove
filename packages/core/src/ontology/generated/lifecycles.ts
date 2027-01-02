@@ -57,6 +57,14 @@ export const lifecycles = {
       { id: 'authority.revoke', from: 'held', to: 'ended', who: ['founder', 'principal'] },
     ],
   },
+  Block: {
+    field: 'state',
+    start: 'held',
+    within: null,
+    states: ['held', 'ended'],
+    create: [{ id: 'block.set', who: ['person'] }],
+    transitions: [{ id: 'block.lift', from: 'held', to: 'ended', who: ['person'] }],
+  },
   Bond: {
     field: 'state',
     start: 'active',
@@ -378,6 +386,14 @@ export const lifecycles = {
     within: null,
     states: [],
     create: [{ id: 'record.respond', who: ['person'] }],
+    transitions: [],
+  },
+  Report: {
+    field: null,
+    start: null,
+    within: null,
+    states: [],
+    create: [{ id: 'report.make', who: ['person'] }],
     transitions: [],
   },
   ResourceEngagement: {

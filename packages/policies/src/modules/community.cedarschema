@@ -49,6 +49,20 @@ namespace Community {
     authorActor: Bool,
   };
 
+  // A person's own safety in a school: their blocks and their reports. Decided on the bond's
+  // school; what the caller may see of a reported thing is checked under RLS after.
+  entity Safety {
+    schoolId: String,
+  };
+
+  // community.moderation (docs/architecture/domains/community/moderation.md).
+  action "moderation.block", "moderation.unblock", "moderation.blocked", "moderation.blockStatus",
+    "moderation.report", "moderation.reports" appliesTo {
+    principal: [Platform::Account],
+    resource: [Safety],
+    context: { bond: Platform::Bond },
+  };
+
   // community.notices (docs/architecture/domains/community/notices.md).
   action "notices.classes", "notices.settings", "notices.preview", "notices.list", "notices.board",
     "notices.schedule", "notices.reschedule", "notices.cancel", "notices.setQuietHours" appliesTo {

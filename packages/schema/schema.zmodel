@@ -877,6 +877,28 @@ model UserBlock {
   @@map("user_blocks")
 }
 
+// A report of a post, a group or a person (community.moderation). report_target is the live
+// enum report_target_type (teacher, principal, platform). Migration 20270101330000: the reporter
+// writes only what and why (one target, 10..1000 characters); status and handler are not theirs.
+model CommunityReport {
+  id                  String   @id @default(uuid())
+  reporter_id         String
+  post_id             String?
+  group_id            String?
+  target_user_id      String?
+  reason              String
+  report_target       String?  @default("platform")
+  assigned_handler_id String?
+  status              String?  @default("pending")
+  created_at          DateTime @default(now())
+
+  @@index([reporter_id, created_at])
+  @@allow('read', auth() != null && reporter_id == auth().id)
+  @@allow('create', auth() != null && reporter_id == auth().id)
+
+  @@map("community_reports")
+}
+
 model Lesson {
   id           String   @id @default(uuid())
   classroom_id String

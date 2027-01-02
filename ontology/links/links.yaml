@@ -348,6 +348,39 @@ classes:
           recorded_at: {field: updated_at, match: close, why: "Stamped on each change."}
           valid_to: {match: missing, why: "A rule is changed in place, never ended."}
 
+  Block:
+    stored_in:
+      - model: UserBlock
+        match: close
+        why: A row stands while the block holds; lifting it deletes the row, so an ended block is forgotten.
+        slots:
+          id: {field: id, match: exact}
+          blocker: {field: blocker_id, match: exact}
+          blocked: {field: blocked_id, match: exact}
+          state: {match: missing, why: "Held while the row exists; there is no ended row."}
+          valid_from: {field: created_at, match: exact}
+          valid_to: {match: missing, why: "Lifting forgets the block."}
+          recorded_at: {field: created_at, match: close, why: "Row creation time."}
+
+  Report:
+    stored_in:
+      - model: CommunityReport
+        match: close
+        why: >-
+          community_reports, the table with the live insert policy; the older group_reports is not
+          written. Status and handler belong to whoever handles it, which nothing does yet.
+        slots:
+          id: {field: id, match: exact}
+          author: {field: reporter_id, match: exact}
+          reported_post: {field: post_id, match: exact}
+          reported_group: {field: group_id, match: exact}
+          reported_person: {field: target_user_id, match: exact}
+          concern: {field: reason, match: exact}
+          report_target: {field: report_target, match: exact}
+          valid_from: {field: created_at, match: close, why: "Row creation time."}
+          valid_to: {match: missing}
+          recorded_at: {field: created_at, match: close, why: "Row creation time."}
+
   AcademicCycle:
     stored_in:
       - model: AcademicCycle
@@ -1101,6 +1134,22 @@ capabilities:
     edits: [GroupMessage]
     match: close
     why: Sets deleted_at; the row and its words are kept.
+  community.moderation.block:
+    transition: block.set
+    match: exact
+  community.moderation.unblock:
+    transition: block.lift
+    match: close
+    why: Lifting deletes the row, so the block is forgotten rather than kept as ended.
+  community.moderation.blocked:
+    reads: [Block]
+  community.moderation.blockStatus:
+    reads: [Block]
+  community.moderation.report:
+    transition: report.make
+    match: exact
+  community.moderation.reports:
+    reads: [Report]
   community.notices.classes:
     reads: [GradeClass, Bond]
   community.notices.settings:

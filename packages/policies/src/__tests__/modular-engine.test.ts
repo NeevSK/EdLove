@@ -446,6 +446,27 @@ describe('domain-namespaced Cedar engine', () => {
     });
   });
 
+  describe('community.moderation', () => {
+    const ask = (verb: string, capacity: string, schoolId = 'school-1', citizenship = 'FIRST_CLASS') =>
+      decideCapability(set, {
+        ...request,
+        capability: `Community::moderation.${verb}`,
+        bond: { ...request.bond, capacity, citizenship },
+        resource: { type: 'Safety', id: 'school-1', attributes: { schoolId } },
+      });
+    const all = ['block', 'unblock', 'blocked', 'blockStatus', 'report', 'reports'];
+
+    it('lets anyone at the school keep themselves safe, only through their own bond there', () => {
+      for (const verb of all) {
+        for (const capacity of ['student', 'teacher', 'principal'])
+          expect(ask(verb, capacity).policies, verb).toEqual(['community/moderation.cedar#0']);
+        expect(ask(verb, 'student', 'school-2').permitted, verb).toBe(false);
+        expect(ask(verb, 'guardian').permitted, verb).toBe(false);
+        expect(ask(verb, 'student', 'school-1', 'SECOND_CLASS').permitted, verb).toBe(false);
+      }
+    });
+  });
+
   describe('learning.assignments', () => {
     const classroom = (
       attributes: Partial<Record<'schoolId' | 'taughtByActor' | 'enrolledActor', string | boolean>>,
