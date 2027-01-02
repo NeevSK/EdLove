@@ -122,6 +122,13 @@ import {
   listLibraryCollections,
   listLibraryResources,
 } from '../library/library';
+import {
+  addToCollection,
+  makeCollection,
+  removeFromCollection,
+  updateCollection,
+  withdrawCollection,
+} from '../library/collections';
 import { readRewardsBalance } from '../rewards/rewards';
 import { listMoodLogs, logMood } from '../wellbeing/wellbeing';
 import type { Platform } from '../platform';
@@ -811,6 +818,21 @@ export const router = api.router({
         asAccount(context, signal, (db) =>
           forkLibraryCollection(db, context.identity.accountId, input),
         ),
+      ),
+      make: api.library.collections.make.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => makeCollection(db, input)),
+      ),
+      update: api.library.collections.update.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => updateCollection(db, input)),
+      ),
+      add: api.library.collections.add.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => addToCollection(db, input)),
+      ),
+      remove: api.library.collections.remove.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => removeFromCollection(db, input)),
+      ),
+      withdraw: api.library.collections.withdraw.handler(({ input, context, signal }) =>
+        asAccount(context, signal, (db) => withdrawCollection(db, input)),
       ),
     },
   },

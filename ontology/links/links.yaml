@@ -827,9 +827,9 @@ classes:
           author: {field: creator_id, match: exact}
           institution: {field: school_id, match: exact}
           forked_from: {field: original_collection_id, match: exact}
-          state: {match: missing, why: "No withdrawn state."}
+          state: {field: withdrawn_at, match: close, why: "Withdrawn when withdrawn_at is set (migration 20270102030000); published otherwise."}
           valid_from: {field: created_at, match: close, why: "Row creation time, not valid time."}
-          valid_to: {match: missing}
+          valid_to: {field: withdrawn_at, match: close, why: "Set when withdrawn; recorded time, not valid time."}
           recorded_at: {match: missing}
     also_in: [CollectionNode]
 
@@ -1258,6 +1258,24 @@ capabilities:
     reads: [LibraryCollection, LibraryResource]
   library.collections.fork:
     transition: collection.fork
+    match: exact
+  library.collections.make:
+    transition: collection.make
+    match: close
+    why: A new collection is private until its maker shares it; the ontology calls it published from the start, since who sees it is not a state.
+  library.collections.update:
+    edits: [LibraryCollection]
+    match: exact
+  library.collections.add:
+    edits: [LibraryCollection]
+    match: close
+    why: Changes its list of resources (collection_nodes, with resource_ids kept in step).
+  library.collections.remove:
+    edits: [LibraryCollection]
+    match: close
+    why: Changes its list of resources (collection_nodes, with resource_ids kept in step).
+  library.collections.withdraw:
+    transition: collection.withdraw
     match: exact
   agents.memory.list:
     reads: [AiMessage]

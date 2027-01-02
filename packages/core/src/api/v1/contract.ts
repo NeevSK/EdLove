@@ -11,6 +11,7 @@ import { communityConversationsContract } from './generated/community.conversati
 import { communityModerationContract } from './generated/community.moderation';
 import { communityNoticesContract } from './generated/community.notices';
 import { communityPostsContract } from './generated/community.posts';
+import { libraryCollectionsContract } from './generated/library.collections';
 import { opsInstitutionsContract } from './generated/ops.institutions';
 import { opsStaffContract } from './generated/ops.staff';
 import { learningAssignmentsContract } from './generated/learning.assignments';
@@ -602,6 +603,7 @@ export const appContract = {
       fork: libraryFoundation
         .input(LibraryCollectionForkInput)
         .output(LibraryCollectionForkResult),
+      ...libraryCollectionsContract,
     },
   },
 } satisfies RouterContract;

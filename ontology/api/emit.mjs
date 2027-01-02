@@ -91,6 +91,10 @@ const AREAS = [
     out: 'packages/core/src/api/v1/generated/community.notices.ts',
   },
   {
+    spec: 'ontology/api/library/collections.tsp',
+    out: 'packages/core/src/api/v1/generated/library.collections.ts',
+  },
+  {
     spec: 'ontology/api/community/moderation.tsp',
     out: 'packages/core/src/api/v1/generated/community.moderation.ts',
   },

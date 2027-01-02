@@ -4068,3 +4068,146 @@ describe(`notify on PostgreSQL ${['list', 'unreadCount', 'markRead', 'markAllRea
     expect((await asAccount(studentSubject, 'update public.notifications set is_read = false where id = $1', [ids.theirs])).rowCount).toBe(0);
   });
 });
+
+describe(`library.collections writes on PostgreSQL ${['make', 'update', 'add', 'remove', 'withdraw'].map((verb) => capabilityTag(`library.collections.${verb}`)).join(' ')}`, () => {
+  const res = { a: randomUUID(), b: randomUUID(), c: randomUUID(), hidden: randomUUID() };
+  const theirs = randomUUID();
+
+  beforeAll(async () => {
+    await pool.query('delete from public.api_request_budgets where account_id = any($1::uuid[])', [
+      [teacher, stranger, student, principal],
+    ]);
+    // The live tables, grants and policies (14 Dec schema dump; Supabase grants tables to authenticated).
+    await pool.query(`
+      create table public.nodes (id uuid primary key, creator_id uuid, title text not null,
+        visibility text not null default 'public', verified boolean default false, description text, type text not null default 'article',
+        format text not null default 'text', url text, thumbnail_url text, subjects text[] default '{}', topics text[] default '{}',
+        grades integer[] default '{}', creator_name text, views integer default 0, uses_count integer default 0,
+        endorsements integer default 0, bookmarks integer default 0);
+      alter table public.nodes enable row level security;
+      grant select, insert, update, delete on public.nodes to authenticated;
+      create policy "Public library nodes are viewable by everyone" on public.nodes for select to anon, authenticated
+        using (((visibility = 'public'::text) or (verified = true)));
+      create policy "nodes_creator_read_own" on public.nodes for select to authenticated using ((creator_id = get_my_id()));
+      create table public.collections (id uuid primary key default gen_random_uuid(), creator_id uuid, name text not null,
+        is_public boolean default false, created_at timestamptz not null default now(), description text, icon_emoji text,
+        metadata jsonb default '{}'::jsonb, updated_at timestamptz not null default now(), verified boolean default false,
+        type text default 'subject', subject text, subjects text[] not null default '{}', grades integer[] not null default '{}',
+        resource_ids uuid[] not null default '{}', sequence_order integer[] not null default '{}',
+        visibility text not null default 'public', is_official boolean not null default false, forks integer not null default 0,
+        used_by_count integer not null default 0, endorsements integer not null default 0, estimated_duration text,
+        school_id uuid, original_collection_id uuid references public.collections(id) on delete set null,
+        thumbnail_url text, topics text[] not null default '{}',
+        constraint collections_visibility_check check (visibility = any (array['private','class','grade','school','public'])));
+      alter table public.collections enable row level security;
+      grant select, insert, update, delete on public.collections to authenticated;
+      create policy "Public collections are viewable by everyone" on public.collections for select to anon, authenticated
+        using (((is_public = true) or (verified = true)));
+      create policy "Users can manage their own collections" on public.collections for all to authenticated
+        using ((get_my_id() = creator_id));
+      create table public.collection_nodes (id uuid primary key default gen_random_uuid(), collection_id uuid references public.collections(id) on delete cascade,
+        node_id uuid references public.nodes(id), added_at timestamptz default now(), position integer not null default 0, added_by uuid,
+        constraint collection_nodes_collection_id_node_id_key unique (collection_id, node_id));
+      alter table public.collection_nodes enable row level security;
+      grant select, insert, update, delete on public.collection_nodes to authenticated;
+      create policy "collection_nodes_owner_delete" on public.collection_nodes for delete to authenticated using ((exists (select 1
+        from collections c where ((c.id = collection_nodes.collection_id) and (c.creator_id = get_my_id())))));
+      create policy "collection_nodes_owner_insert" on public.collection_nodes for insert to authenticated with check ((exists (select 1
+        from collections c where ((c.id = collection_nodes.collection_id) and (c.creator_id = get_my_id())))));
+      create policy "collection_nodes_select_visible_collection" on public.collection_nodes for select to authenticated using ((exists (select 1
+        from collections c where ((c.id = collection_nodes.collection_id) and ((c.visibility = any (array['public'::text, 'school'::text, 'shared'::text]))
+          or (c.creator_id = get_my_id()))))));
+    `);
+    await pool.query(
+      `insert into public.nodes (id, creator_id, title, visibility) values
+        ($1, $5, 'Photosynthesis', 'public'), ($2, $5, 'Cell division', 'public'), ($3, $5, 'Osmosis', 'public'),
+        ($4, $6, 'Draft notes', 'private')`,
+      [res.a, res.b, res.c, res.hidden, teacher, stranger],
+    );
+    await pool.query(`insert into public.collections (id, creator_id, name, visibility, is_public) values ($1, $2, 'Stranger''s pack', 'private', false)`, [
+      theirs,
+      stranger,
+    ]);
+    const sql = await readFile(new URL('20270102030000_library_collection_writes.sql', migrations), 'utf8');
+    await pool.query(sql);
+    // Safe to apply repeatedly.
+    await pool.query(sql);
+  });
+  afterAll(async () => {
+    await pool.query('drop table if exists public.collection_nodes, public.collections, public.nodes');
+    await pool.query('drop function if exists public.collection_withdrawn_guard()');
+  });
+
+  const lc = (who: Who) => client(who).library.collections;
+
+  /** Runs SQL as one account under RLS, as the app's own session would. */
+  async function asAccount(subject: string, sql: string, values: unknown[]) {
+    const db = await pool.connect();
+    try {
+      await db.query('begin');
+      await db.query(`select set_config('request.jwt.claims',$1,true)`, [JSON.stringify({ sub: subject, role: 'authenticated' })]);
+      await db.query('set local role authenticated');
+      return await db.query(sql, values);
+    } finally {
+      await db.query('rollback');
+      db.release();
+    }
+  }
+
+  it('lets a maker make, change, fill, reorder and withdraw their own collection', async () => {
+    const made = await lc('teacher').make({ name: 'Biology unit 1', subjects: ['biology'], grades: [10], resourceIds: [res.a, res.b, res.a] });
+    expect(made).toMatchObject({ name: 'Biology unit 1', authorId: teacher, state: 'published', visibility: 'private', resourceIds: [res.a, res.b] });
+    // Someone else's private resource reads as not there.
+    await expect(lc('teacher').make({ name: 'Peek', resourceIds: [res.hidden] })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+
+    const shared = await lc('teacher').update({ collectionId: made.id, visibility: 'public', description: 'Plants and cells' });
+    expect(shared).toMatchObject({ visibility: 'public', description: 'Plants and cells', name: 'Biology unit 1' });
+    expect((await lc('teacher').update({ collectionId: made.id, description: null })).description).toBeNull();
+
+    expect((await lc('teacher').add({ collectionId: made.id, resourceId: res.c, position: 0 })).resourceIds).toEqual([res.c, res.a, res.b]);
+    // Adding one already there moves it.
+    expect((await lc('teacher').add({ collectionId: made.id, resourceId: res.c })).resourceIds).toEqual([res.a, res.b, res.c]);
+    expect((await lc('teacher').remove({ collectionId: made.id, resourceId: res.a })).resourceIds).toEqual([res.b, res.c]);
+    expect((await lc('teacher').remove({ collectionId: made.id, resourceId: res.a })).resourceIds).toEqual([res.b, res.c]);
+    const stored = await pool.query('select resource_ids::text[] as ids from public.collections where id = $1', [made.id]);
+    expect(stored.rows[0].ids).toEqual([res.b, res.c]);
+
+    // Shared, others see it through the existing reads.
+    expect((await client('student').library.collections.get({ id: made.id })).resources.map((r) => r.id)).toEqual([res.b, res.c]);
+
+    // Someone else's reads as not there, whatever they try.
+    await expect(lc('student').update({ collectionId: made.id, name: 'Mine now' })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(lc('student').add({ collectionId: made.id, resourceId: res.a })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(lc('teacher').withdraw({ collectionId: theirs })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+
+    const ended = await lc('teacher').withdraw({ collectionId: made.id });
+    expect(ended).toMatchObject({ state: 'ended', resourceIds: [res.b, res.c] });
+    await expect(lc('teacher').withdraw({ collectionId: made.id })).rejects.toMatchObject({ code: 'WITHDRAWN' });
+    await expect(lc('teacher').add({ collectionId: made.id, resourceId: res.a })).rejects.toMatchObject({ code: 'WITHDRAWN' });
+    // Kept, and shown to no one but its maker.
+    await expect(client('student').library.collections.get({ id: made.id })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    expect((await pool.query('select count(*)::int as n from public.collections where id = $1', [made.id])).rows[0].n).toBe(1);
+  });
+
+  it('closes the live ways to mark your own collection verified or official, set its counts, or delete it', async () => {
+    const made = await lc('stranger').make({ name: 'My pack' });
+    for (const set of ['verified = true', 'is_official = true', 'forks = 999', 'endorsements = 999', 'creator_id = null']) {
+      await expect(asAccount(strangerSubject, `update public.collections set ${set} where id = $1`, [made.id])).rejects.toThrow(/permission denied/);
+    }
+    await expect(asAccount(strangerSubject, 'delete from public.collections where id = $1', [made.id])).rejects.toThrow(/permission denied/);
+    await expect(
+      asAccount(strangerSubject, `insert into public.collections (creator_id, name, verified) values ($1, 'Fake', true)`, [stranger]),
+    ).rejects.toThrow(/row-level security/);
+    await expect(
+      asAccount(strangerSubject, `insert into public.collections (creator_id, name) values ($1, 'As someone else')`, [teacher]),
+    ).rejects.toThrow(/row-level security/);
+    // A withdrawn collection stays as it was, even written to directly.
+    await lc('stranger').withdraw({ collectionId: made.id });
+    await expect(asAccount(strangerSubject, `update public.collections set name = 'Back' where id = $1`, [made.id])).rejects.toThrow(/withdrawn/);
+    // Someone else's membership can't be moved.
+    const mine = await lc('teacher').make({ name: 'Order', resourceIds: [res.a] });
+    expect(
+      (await asAccount(strangerSubject, 'update public.collection_nodes set position = 5 where collection_id = $1', [mine.id])).rowCount,
+    ).toBe(0);
+  });
+});
